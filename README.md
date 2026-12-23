@@ -1,0 +1,38 @@
+# Estatísticas do Vasco
+
+Site com os jogos oficiais do time principal do Vasco da Gama desde 2006: resultados, tabus, calendário, rodadas, técnicos, estádios e recordes.
+
+É um site estático. Não há servidor, login nem instalação.
+
+## Rodar no computador
+
+```bash
+python3 -m http.server 8000
+```
+
+Depois, abra `http://localhost:8000`. Abrir o `index.html` direto pelo arquivo não funciona, porque o navegador bloqueia a leitura dos dados.
+
+## Arquivos
+
+| Arquivo | Conteúdo |
+|---|---|
+| `index.html` | Site inteiro: estrutura, visual e funções |
+| `jogos.json` | Jogos disputados e marcados |
+| `posicoes.json` | Posição e pontos por rodada do Brasileirão |
+| `previstos.json` | Datas previstas das fases que o Vasco ainda pode disputar |
+| `times.json` | Estado ou país de cada adversário |
+| `meta.json` | Data da última atualização dos dados |
+| `archivo.woff2` | Fonte Archivo |
+
+## Regras
+
+- A coluna PRESENÇA da planilha nunca entra neste repositório.
+- Os dados vêm da planilha "Jogos Vasco". Mudança nela precisa ser levada para os arquivos `.json`.
+
+## Versões guardadas
+
+- `modo-claro`: última versão com o modo claro e o botão de troca. Hoje o site é só escuro.
+
+## Créditos
+
+Classificação do Brasileirão: [Brasileirao_Dataset](https://github.com/adaoduque/Brasileirao_Dataset), de Adão Duque, licença CC BY 4.0.
