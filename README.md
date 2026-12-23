@@ -31,7 +31,7 @@ Depois, abra `http://localhost:8000`. Abrir o `index.html` direto pelo arquivo n
 
 ## Versões guardadas
 
-- `modo-claro`: última versão com o modo claro e o botão de troca. Hoje o site é só escuro.
+- Modo claro: a primeira versão do histórico (`8f7f4c8`) tem o modo claro e o botão de troca. Hoje o site é só escuro.
 
 ## Créditos
 
