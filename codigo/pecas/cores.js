@@ -1,5 +1,5 @@
 import { guardarPreferencia } from '../nucleo/preferencias.js';
-import { desenharLinhas } from '../site.js';
+import { desenharLinhas } from '../paginas/rodadas-graficos.js';
 
 export const marcarBotoesDeCores = () =>
   document
