@@ -81,14 +81,19 @@ São 1.326 jogos disputados e 44 marcados.
 | Placar | 1.326 |
 | Mando | 1.326 |
 | Estádio | 1.326 |
-| Passagens de técnico | 66 de 72 |
+| Passagens de técnico | 68 de 72 |
 | Pênaltis | As 22 disputas têm placar |
 
 **Em aberto. Não mudar sem fonte nova:**
 
-- Horário de Vasco × Ipatinga, 28/11/2009: 17:00 ou 17:10.
-- Horário de alguns jogos fora do Brasileirão antes de 2013, com pequena diferença entre fontes (até 15 minutos).
-- Técnico, sem segunda fonte em 11 jogos: Valdir Bigode (19/03/2017), Diogo Siston (03 e 06/03/2021), Fábio Cortez (15 a 28/11/2021), Emílio Faro (14 e 19/01/2023) e Ramon Cardoso (11 a 19/01/2025).
+- Técnico de nove jogos comandados por outro treinador quando o titular já estava contratado. O mantenedor vai decidir:
+
+| Jogos | No site | Titular |
+|---|---|---|
+| Portuguesa-RJ, 03/03/2021, e Volta Redonda, 06/03/2021 | Diogo Siston | Marcelo Cabo, [anunciado em 27/02/2021](https://www.espn.com.br/futebol/artigo/_/id/8251422/vasco-anuncia-marcelo-cabo-ex-atletico-go-como-novo-tecnico) |
+| Madureira, 14/01/2023, e Audax Rio, 19/01/2023 | Emílio Faro | Maurício Barbieri, [anunciado em 06/12/2022](https://www.espn.com.br/futebol/artigo/_/id/11333410/vasco-anuncia-barbieri-como-treinador-abel-braga-como-diretor-tecnico-e-dirigente-crava-ja-temos-jogadores-contratados) |
+| Boavista, 18/01/2024, e Sampaio Corrêa-RJ, 21/01/2024 | William Batista | Ramón Díaz, no cargo desde 2023 |
+| Nova Iguaçu, 11/01/2025, Bangu, 16/01/2025, e Boavista, 19/01/2025 | Ramon Cardoso | Fábio Carille, [anunciado em 19/12/2024](https://www.espn.com.br/futebol/vasco/artigo/_/id/14584686/vasco-anuncia-fabio-carille-como-novo-tecnico-temporada-2025) |
 
 **Não "corrigir" de volta:** a data de Vasco × Puerto Cabello é 08/04/2025; o técnico de CSA × Vasco, 21/07/2021, é Alexandre Gomes; Vasco × Gama, 04/04/2007, foi no Maracanã. Jogos do Carioca em São Januário com mando "Fora" estão certos: o adversário tinha o mando.
 
@@ -98,6 +103,13 @@ São 1.326 jogos disputados e 44 marcados.
 | Macaé × Vasco, 31/03/2009 | 21:45 | A Ferj mudou o horário a pedido da TV | [Boletim da Ferj nº 7653](https://static.fferj.com.br/media/upload/transparencia/2009/3/24/606801c6-3b0e-4b0c-acc4-1fd46dcfcd34.pdf), [ficha da Ferj](https://fferj.com.br/noticias/ja-classificado--vasco-vence-o-macae-esporte--1-a-0) |
 | Os 5 primeiros de 2008, de 20/01 a 02/02 | Técnico Romário | Estava suspenso, e Alfredo Sampaio ficou no banco. Sampaio assumiu em 06/02 | [Lancenet, na NetVasco](https://www.netvasco.com.br/news/noticias14/50478.shtml), [Terra](https://www.terra.com.br/esportes/lance/amor-e-odio-lembre-idas-e-vindas-entre-eurico-e-tecnicos-do-vasco,d204a71135f706258ec7d4e786e9f21ccgwt29kh.html), [Lance](https://www.lance.com.br/vasco/ex-vasco-revela-quem-teria-provocado-saida-de-romario-do-comando-tecnico-do-clube-em-2008.html). Contra: [SuperVasco](https://www.supervasco.com/noticias/confira-aqui-o-balanco-do-vasco-em-2008-36768.html), que não o considera técnico oficial. O mantenedor decidiu pela regra do técnico |
 | Boavista, 02/03/2008, e Macaé, 13/03/2008 | Mando "Fora" | Os pequenos só recebiam os grandes no Maracanã, no Engenhão ou em São Januário, sem perder o mando | [Tabela, na NetVasco](https://www.netvasco.com.br/news/noticias14/46954.shtml), [UOL, na NetVasco](https://www.netvasco.com.br/news/noticias14/46961.shtml), [Lancenet, no SuperVasco](https://www.supervasco.com/noticias/confira-os-publicos-em-sao-januario-em-2008-34709.html) |
+| Vasco × Botafogo, 21/02/2010 | 17:01 | Uma liminar proibia jogos no Rio entre 10h e 17h, e a Ferj marcou para 17h01 | Boletins da Ferj [nº 7854, marcação](https://static.fferj.com.br/media/upload/transparencia/2010/2/18/b8a38569-8f0e-4163-957c-726b447c38fb.pdf), [nº 7859, resultado](https://static.fferj.com.br/media/upload/transparencia/2010/2/25/411bf749-e369-4437-b78b-2d5c479f7a89.pdf) e [nº 7852, liminar](https://static.fferj.com.br/media/upload/transparencia/2010/2/11/d5f40d47-7a08-4b5d-b0d4-ecb57bf46186.pdf); [Globo Online, na NetVasco](https://www.netvasco.com.br/news/noticias15/75559.shtml). Contra: UOL e GloboEsporte, 17h, provável arredondamento |
+| Corinthians × Vasco, 23/05/2012 | 22:00 | 21:50 era o horário da ida | [ESPN](https://www.espn.com.br/futebol/resultados/_/data/20120523/liga/conmebol.libertadores), [Lancenet, na NetVasco](https://www.netvasco.com.br/n/111005/x), [site do Vasco, na NetVasco](https://www.netvasco.com.br/n/110919/x), [Campeões do Futebol](https://www.campeoesdofutebol.com.br/corinthians_libertadores_2012.html). Contra: [GloboEsporte de 10/05, na NetVasco](https://www.netvasco.com.br/n/110166/x), 21h50. O documento da Conmebol não foi encontrado |
+| Ipatinga × Vasco, 28/11/2009 | 17:00 | Nenhuma fonte encontrada com 17:10. O documento oficial não foi encontrado | [GloboEsporte, na NetVasco](https://www.netvasco.com.br/news/noticias15/72693.shtml), UOL e Lancenet |
+| Botafogo, 19/03/2017 | Técnico Valdir Bigode | Confirmado por segunda fonte | [Estadão, no A Tarde](https://atarde.com.br/esportes/interino-valdir-bigode-diz-que-empate-foi-bom-para-o-vasco-pelas-circunstancias-852754) |
+| Vila Nova, 15/11, Remo, 19/11, e Londrina, 28/11/2021 | Técnico Fábio Cortez | Confirmado por segunda fonte | [Gazeta Esportiva](https://www.gazetaesportiva.com/campeonatos/brasileiro-serie-b/vasco-vira-sobre-o-vila-nova-mas-sofre-o-empate-logo-depois-pela-serie-b/), [ESPN, na antevéspera do Remo](https://www.espn.com.br/futebol/artigo/_/id/9533456/fabio-cortez-deve-fazer-mudancas-no-vasco), [Terra](https://www.terra.com.br/esportes/futebol/londrina-vence-o-vasco-conquista-manutencao-na-serie-b-e-rebaixa-remo-e-vitoria,64842e3d8e997d3315a823014db29e79tc4wvl6o.html) |
+
+Os horários fora do Brasileirão antes de 2013 foram conferidos com a ESPN, os boletins da Ferj, as tabelas das copas e notícias da época.
 
 **Desempate pela melhor campanha:** final do Carioca de 2014 ([Lance](https://www.lance.com.br/flamengo/gol-titulo-fim-lamentacao-vasco-roubado-mais-gostoso-polemica-final-completa-seis-anos.html), [WSCOM](https://wscom.com.br/esporte/2014/04/06/vasco-sai-na-frente-mas-fla-empata/)) e semifinal da Taça Rio de 2021 ([Madureira](https://madureiraec.com.br/noticias/madureira-se-despede-da-taa-rio-com-derrota-para-o-vasco)).
 
