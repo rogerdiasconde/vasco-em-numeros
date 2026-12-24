@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-O site é o `index.html`, com visual e funções, mais arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json` e `previstos.json`, troca os códigos por nomes e calcula tudo no navegador.
+O site é o `index.html`, com as funções, o `estilo.css`, com o visual, e arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json` e `previstos.json`, troca os códigos por nomes e calcula tudo no navegador.
 
 O código nasceu como protótipo: linhas longas e nomes curtos. Funciona e está testado, mas é difícil de ler. Separar em arquivos menores é a principal melhoria pendente.
 
