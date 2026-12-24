@@ -41,7 +41,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 ## Páginas
 
-**Início:** sempre a temporada atual, mesmo zerada. O bloco do técnico diz de que ano são os números, e o dos últimos confrontos, contra quem. Próximo jogo em quadrinhos. "Neste dia" só aparece quando há jogo na data. Tabus não ficam aqui.
+**Início:** a temporada atual. Antes da estreia, a que terminou, com as campanhas em cada campeonato. O primeiro placar traz a nova. O bloco do técnico diz de que ano são os números, e o dos últimos confrontos, contra quem. Próximo jogo em quadrinhos. "Neste dia" só aparece quando há jogo na data. Tabus não ficam aqui.
 
 **Páginas de estatística** (adversário, técnico, estádio, campeonato, temporada, rodada), nesta ordem: números gerais, últimos jogos, próximos, tabus e "Fique sabendo", gráficos, tabelas, comparação. Com atalhos fixos no alto.
 
@@ -86,7 +86,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 Sem compromisso de data. Só entram com aprovação do mantenedor.
 
-Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), resumo da temporada anterior antes da estreia, ícone na tela inicial do celular, atualização automática dos resultados, com aprovação antes de publicar, e história completa (versão 2.0).
+Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), ícone na tela inicial do celular, atualização automática dos resultados, com aprovação antes de publicar, e história completa (versão 2.0).
 
 ## Já testado e descartado
 

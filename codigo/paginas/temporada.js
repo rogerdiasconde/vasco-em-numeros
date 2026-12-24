@@ -26,7 +26,8 @@ export function retrospectiva(jogos) {
   ].join('');
 }
 
-function tabelaDeCampanhas(jogos, ano) {
+/** Até onde foi em cada campeonato do ano, com os números. */
+export function tabelaDeCampanhas(jogos, ano) {
   const linhas = CAMPEONATOS.filter(c => jogos.some(jogo => jogo.c == c)).map(c => {
     const soma = somar(jogos.filter(jogo => jogo.c == c));
     const edicao = { t: ano, c };
