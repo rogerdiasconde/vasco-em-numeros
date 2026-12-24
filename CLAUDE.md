@@ -1,6 +1,6 @@
 # Vasco em Números
 
-Site estático com os jogos oficiais do time principal do Vasco desde 2006. Está no ar em https://rogerdiasconde.github.io/vasco-em-numeros/. O dono do projeto é o Roger. Responda sempre em português do Brasil, com frases curtas e sem termos técnicos desnecessários.
+Site estático com os jogos oficiais do time principal do Vasco desde 2006. Endereço previsto: https://rogerdiasconde.github.io/vasco-em-numeros/ (o Roger liga o GitHub Pages nas configurações). O dono do projeto é o Roger. Responda sempre em português do Brasil, com frases curtas e sem termos técnicos desnecessários.
 
 ## Ler antes de mexer
 
@@ -18,7 +18,7 @@ Site estático com os jogos oficiais do time principal do Vasco desde 2006. Est�
 4. **O código de um jogo, time, estádio, técnico ou campeonato nunca muda e nunca é reaproveitado.**
 5. **Nenhum link antigo pode quebrar.** `links-antigos.json` está fechado.
 6. **Nada privado no repositório:** endereço da planilha, senha, chave, e-mail ou link de documento. Isso fica em `CLAUDE.local.md`, que o git ignora.
-7. **Tudo o que entra na `main` vai para o ar.** O repositório é público e o GitHub Pages usa a `main`. Trabalhar em outro ramo e só juntar com o sim do Roger.
+7. **Tudo o que entra na `main` vai para o ar.** Vale desde que o GitHub Pages for ligado, usando a `main`. Tratar o repositório como público. Trabalhar em outro ramo e só juntar com o sim do Roger.
 
 ## Jeito de trabalhar
 
