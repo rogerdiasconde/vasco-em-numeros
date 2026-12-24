@@ -50,6 +50,7 @@ HTML, CSS e JavaScript puros: sem servidor próprio, sem etapa de montagem e sem
 |---|---|
 | `index.html`, `estilo.css` | Estrutura e visual |
 | `codigo/` | Funções do site |
+| `icones/`, `site.webmanifest` | Ícone na tela inicial do celular |
 | `*.json` | Jogos, nomes, classificação e datas |
 | `ferramentas/` | Conferir os dados, atualizar um jogo e conferir a publicação |
 | `testes/` | Testes dos dados e do site |

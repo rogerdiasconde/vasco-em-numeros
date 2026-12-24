@@ -32,6 +32,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 ## Navegação
 
+- **Na tela inicial do celular:** o site tem ícone próprio, VASCO com uma linha vermelha, e abre em tela cheia. Sem internet ele não abre, de propósito: dado antigo poderia passar por atual.
 - **Arquivo que demora ou falha:** com os jogos e os nomes na mão, o site espera até 4 segundos pelos outros arquivos, abre sem eles e avisa. Sem os jogos ou os nomes, mostra o erro e o botão "Tentar de novo".
 - Barra no topo e, no celular, também embaixo: Início, Jogos, Calendário, Adversários e Mais.
 - Botão Voltar ao lado do nome: volta à tela anterior, no mesmo ponto e com os mesmos filtros. Trocar de mês ou de rodada não conta como outra tela.
@@ -88,7 +89,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 Sem compromisso de data. Só entram com aprovação do mantenedor.
 
-Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), ícone na tela inicial do celular, atualização automática dos resultados, com aprovação antes de publicar, e história completa (versão 2.0).
+Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), atualização automática dos resultados, com aprovação antes de publicar, e história completa (versão 2.0).
 
 ## Já testado e descartado
 
