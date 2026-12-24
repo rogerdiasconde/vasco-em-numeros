@@ -95,7 +95,7 @@ if velho:
         if links.get(a) != n:
             erro(f"o link antigo {a} foi mudado ou apagado")
 
-feitos = [j for j in jogos if "gp" in j]
+feitos = [j for j in jogos if "gp" in j and "gc" in j]
 v, e = sum(j["gp"] > j["gc"] for j in feitos), sum(j["gp"] == j["gc"] for j in feitos)
 print(f"{len(jogos)} jogos: {len(feitos)} realizados ({v} V, {e} E, {len(feitos) - v - e} D) e {len(jogos) - len(feitos)} marcados")
 if erros:
