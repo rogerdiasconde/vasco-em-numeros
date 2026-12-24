@@ -36,10 +36,14 @@ def main(site):
             problemas.append(f"{nome}: não abriu. {conteudo}")
         elif conteudo != arquivo.read_bytes():
             problemas.append(f"{nome}: diferente")
+    # a visita comum abre a página inicial sem a versão no endereço
+    raiz = baixar(site.rstrip("/") + "/")
+    if raiz != INDEX.read_bytes():
+        problemas.append("página inicial, como o visitante recebe: " + (f"não abriu. {raiz}" if isinstance(raiz, Exception) else "diferente"))
     if problemas:
         print("- " + "\n- ".join(problemas))
-        sys.exit(f"{len(problemas)} de {len(nomes)} arquivos não batem. Se acabou de publicar, espere uns minutos e repita.")
-    print(f"No ar, a versão {versao}: os {len(nomes)} arquivos são iguais aos desta cópia.")
+        sys.exit(f"{len(problemas)} de {len(nomes) + 1} conferências não batem. Se acabou de publicar, espere uns minutos e repita.")
+    print(f"No ar, a versão {versao}: os {len(nomes)} arquivos e a página inicial são iguais aos desta cópia.")
 
 
 if __name__ == "__main__":

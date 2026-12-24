@@ -15,26 +15,26 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 
 | Comando | Confere | Esperado |
 |---|---|---|
-| `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `111 de 111` |
+| `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `117 de 117` |
 | `python3 testes/conferidor.py` | O conferidor recusa cada valor errado e avisa cada pendência. Não usa navegador | `Tudo certo` |
 | `python3 testes/atualizacao.py` | O comando que atualiza um jogo muda só o que foi pedido e recusa pedido errado. Não usa navegador | `Tudo certo` |
 | `python3 testes/regras.py` | Confrontos anteriores e tabus iguais à lista que abrem, dia de Brasília em qualquer fuso, contagem dos futuros, próximo jogo igual em todas as páginas, previsões que saem quando o jogo entra, Brasileirão em andamento | `Tudo certo` |
-| `python3 testes/falhas.py` | Sem um arquivo secundário, ou com ele errado, o site abre e avisa. Sem jogos ou cadastro, mostra o erro | `Tudo certo` |
+| `python3 testes/falhas.py` | Sem um arquivo secundário, ou com ele errado ou demorado, o site abre e avisa. Sem jogos ou cadastro, mostra o erro | `Tudo certo` |
 | `python3 testes/largura.py` | Tela que passa da largura e nome cortado, de 320 a 1366 px | Só `fim` |
 | `python3 testes/seguranca.py` | Código malicioso no endereço, na busca e no armazenamento | `Tudo certo` |
 | `python3 testes/acessibilidade.py` | Contraste e tamanho dos botões | `Tudo certo`. Os 3 avisos conhecidos, dos quadradinhos do "Mês a mês", estão explicados no próprio teste |
-| `python3 testes/iphone.py` | iPhones simulados no motor do Safari: 20 telas em 4 tamanhos, menu, busca, filtro, calendário, Voltar e link antigo. Guarda fotos em `testes/fotos-iphone/` | `Tudo certo` |
+| `python3 testes/aparelhos.py` | iPhones e iPad simulados no motor do Safari: 20 telas em 6 tamanhos, menu, busca, filtro, calendário, Voltar e link antigo. Com `NAVEGADOR=chromium`, celulares e tablets Android, em 4 tamanhos. Guarda fotos em `testes/fotos-aparelhos/` | `Tudo certo` |
 | `python3 testes/telas.py` | Mudança no código sem mudança na tela: compara mais de 4 mil telas e 200 fotos com a versão da `main` | `Nenhuma diferença` |
 
 Todos encerram com falha quando acham problema.
 
 `funcoes.py` e `largura.py` rodam também em outros navegadores: `NAVEGADOR=firefox python3 testes/funcoes.py`, ou `NAVEGADOR=webkit`, o motor do Safari.
 
-O iPhone simulado não mostra a barra do Safari, o teclado cobrindo a tela nem a velocidade de um aparelho.
+O aparelho simulado não mostra a barra do navegador, o teclado cobrindo a tela nem a velocidade de um aparelho.
 
 ## No GitHub
 
-A cada pull request, o GitHub roda o conferidor e todos os testes, menos `telas.py`, em quatro partes ao mesmo tempo: dados e site, Firefox, Safari, e ferramentas no Windows. As fotos do iPhone simulado ficam 7 dias na página da execução, em "Artifacts". O roteiro está em `.github/workflows/testes.yml`. Ele só lê o repositório: não junta, não publica e não altera nada. O resultado do conferidor, com os avisos, aparece no resumo da execução. Para rodar sem pull request: aba Actions, "Testes", "Run workflow".
+A cada pull request, o GitHub roda o conferidor e todos os testes, menos `telas.py`, em quatro partes ao mesmo tempo: dados e site, Firefox, Safari, e ferramentas no Windows. As fotos do iPhone e do iPad simulados ficam 7 dias na página da execução, em "Artifacts". O roteiro está em `.github/workflows/testes.yml`. Ele só lê o repositório: não junta, não publica e não altera nada. O resultado do conferidor, com os avisos, aparece no resumo da execução. Para rodar sem pull request: aba Actions, "Testes", "Run workflow".
 
 As versões do Playwright, do axe e das ações do GitHub são fixas no roteiro. Atualizar de tempos em tempos, em um pull request próprio.
 
