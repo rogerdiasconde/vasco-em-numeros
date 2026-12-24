@@ -3,7 +3,7 @@
 import { maiorSequencia, somar, TIPOS_DE_SEQUENCIA } from '../calculos/retrospecto.js';
 import { estadiosJuntos, estadiosNoMesmoLugar, jogos } from '../nucleo/dados.js';
 import { comFiltro, endereco, filtros, listaDoFiltro, NOME_DA_LISTA, semFiltros } from '../nucleo/endereco.js';
-import { $, esc, porcento } from '../nucleo/textos.js';
+import { $, esc, juntarComE, plural, porcento } from '../nucleo/textos.js';
 import { linkDaData, tabela } from './linhas.js';
 
 /** Caixa com título, valor e detalhe, como as do próximo jogo. */
@@ -40,7 +40,11 @@ export function barraDeResultados(soma) {
   ]
     .filter(([, valor]) => valor)
     .map(([classe, valor]) => `<i class="${classe}" style="flex:${valor}"></i>`);
-  const leitura = `${soma.V} vitórias, ${soma.E} empates e ${soma.D} derrotas`;
+  const leitura = juntarComE([
+    plural(soma.V, 'vitória', 'vitórias'),
+    plural(soma.E, 'empate', 'empates'),
+    plural(soma.D, 'derrota', 'derrotas'),
+  ]);
   return `<div class="vb" role="img" aria-label="${leitura}">${partes.join('')}</div>`;
 }
 

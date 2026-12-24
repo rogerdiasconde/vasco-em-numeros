@@ -1,7 +1,7 @@
 """Funções do site, no computador e no celular: menu, busca, filtros, calendário, comparações e partida.
 
-A data fica parada em 23/12/2026, para o próximo jogo ser sempre o mesmo. Alguns números esperados
-(ex.: 17 vitórias sobre o Madureira) mudam quando entram jogos novos: nesse caso, corrigir o número aqui.
+A data fica parada em 23/12/2026, e os dados são os fixos de dados_fixos.py. Jogo novo não muda os números esperados
+(ex.: 17 vitórias sobre o Madureira): só corrigir aqui se mudar a base fixa ou uma regra de cálculo.
 
 Rodar: python3 testes/funcoes.py
 Precisa de: pip install playwright && playwright install chromium
