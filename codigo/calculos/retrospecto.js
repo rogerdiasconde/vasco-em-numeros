@@ -48,6 +48,19 @@ export function jogosSem(jogos, resultado) {
   return quantos;
 }
 
+/**
+ * A sequência em aberto, sem vencer ou sem perder, a que for maior: { quantos, sem, ultimo }.
+ * "sem" é V ou D, e "ultimo" é o último jogo com esse resultado. Se todos foram empates, "sem" fica vazio.
+ */
+export function sequenciaAtual(jogos) {
+  const semVencer = jogosSem(jogos, 'V');
+  const semPerder = jogosSem(jogos, 'D');
+  const quantos = Math.max(semVencer, semPerder);
+  if (semVencer == semPerder) return { quantos, sem: '' };
+  const sem = semVencer > semPerder ? 'V' : 'D';
+  return { quantos, sem, ultimo: jogos.findLast(jogo => jogo.s == sem) };
+}
+
 export const TIPOS_DE_SEQUENCIA = [
   ['Vitórias seguidas', jogo => jogo.s == 'V'],
   ['Sem perder', jogo => jogo.s != 'D'],

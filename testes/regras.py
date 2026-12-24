@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, str(RAIZ / 'ferramentas'))
 from atualizar import aplicar
-from conferir import ARQUIVOS, conferir as conferir_dados
+from conferir import ARQUIVOS, FASES, conferir as conferir_dados
 
 JOGOS = dados_fixos('jogos.json')
 MARCADOS = sorted((j for j in JOGOS if 'gp' not in j), key=lambda j: j['d'])
@@ -27,11 +27,13 @@ def conferir(certo, texto):
 CONFRONTOS = """async () => {
   const { realizados } = await import('./codigo/nucleo/dados.js');
   const E = await import('./codigo/nucleo/endereco.js');
+  const { painel } = await import('./codigo/pecas/painel.js');
   const { paginaDaPartida } = await import('./codigo/paginas/partida.js');
   const abrir = texto => { history.replaceState(null, '', texto); E.lerEndereco(() => {}); };
   const erros = [];
   let links = 0;
   let tabus = 0;
+  let empates = 0;
   for (const jogo of realizados) {
     const pagina = E.enderecoDoJogo(jogo);
     abrir('#' + pagina);
@@ -43,18 +45,22 @@ CONFRONTOS = """async () => {
       links++;
       if (naLista != +link.querySelector('b').textContent) erros.push(link.getAttribute('href'));
     }
-    // e a sequência de cada tabu tem de ser a mesma na lista que ele abre
+    // e a sequência de cada tabu tem de ser a mesma na lista que ele abre, com as mesmas palavras no painel
     for (const linha of tela.querySelectorAll('.ln2:has(.k)')) {
-      const [, quantos, verbo] = /(\\d+) jogos sem (vencer|perder)/.exec(linha.textContent) || [];
+      const [, quantos, sequencia] = /(\\d+) (jogos sem vencer|jogos sem perder|empates seguidos)/.exec(linha.textContent) || [];
       if (!quantos) continue;
       abrir(linha.querySelector('.k').getAttribute('href'));
       const lista = realizados.filter(outro => E.atende(outro, E.filtros));
-      const seguidos = lista.length - 1 - lista.findLastIndex(outro => outro.s == (verbo == 'vencer' ? 'V' : 'D'));
+      const quebra = { 'jogos sem vencer': 'V', 'jogos sem perder': 'D', 'empates seguidos': 'VD' }[sequencia];
+      const seguidos = lista.length - 1 - lista.findLastIndex(outro => quebra.includes(outro.s));
       tabus++;
+      if (sequencia == 'empates seguidos') empates++;
+      const nome = { V: 'Sem vencer', D: 'Sem perder', VD: 'Empates seguidos' }[quebra];
+      if (!painel(lista, []).includes(nome)) erros.push(`${pagina}, tabu: ${sequencia} aqui, e o painel de ${location.hash} não diz "${nome}"`);
       if (seguidos != +quantos) erros.push(`${pagina}, tabu: ${quantos} aqui, ${seguidos} em ${location.hash}`);
     }
   }
-  return { links, tabus, erros };
+  return { links, tabus, empates, erros };
 }"""
 
 
@@ -235,6 +241,38 @@ def estadio_fechado(navegador):
         conferir(('Olímpico' in tabus) == aparece, f'{tela}: Olímpico nos tabus deveria ser {aparece}')
     abrir_tela(pagina, 'e-olimpico-monumental')
     conferir('Retrospecto, 6 jogos' in pagina.inner_text('.pn'), 'a página do Olímpico continua com os 6 jogos')
+    # na página do próprio estádio, sozinho ou com outro filtro, também não há tabu. Antes de fechar, havia
+    for tela, aparece in (('e-olimpico-monumental', False), ('a-gremio--e-olimpico-monumental', False), ('e-palestra-italia', False),
+                          ('a-gremio--l-2012-12-01--e-olimpico-monumental', True), ('e-sao-januario', True)):
+        texto = abrir_tela(pagina, tela)
+        conferir(('Sem vencer' in texto or 'Sem perder' in texto) == aparece, f'{tela}: sequência no painel deveria ser {aparece}')
+        conferir(('Tabus' in pagina.locator('h2').all_inner_texts() or 'Tabus desde 2006' in texto) == aparece, f'{tela}: tabus deveria ser {aparece}')
+    pagina.context.close()
+
+
+def so_empates(navegador):
+    """Dois jogos, dois empates: não há maior vitória nem derrota, e o título "Fique sabendo" não pode ficar sozinho."""
+    pagina = nova(navegador, '2026-12-24')
+    for tela in ('jogo-x-20060511-24', 'a-fluminense--l-2006-05-11'):
+        conferir('Fique sabendo' not in abrir_tela(pagina, tela), f'{tela}: "Fique sabendo" vazio')
+    pagina.context.close()
+
+
+def fases_conhecidas(navegador):
+    """Toda fase que o conferidor aceita vira uma campanha no site. Uma desconhecida não derruba a página."""
+    copas = {'CP018': 'c-libertadores', 'CP021': 'c-copa-do-brasil', 'CP033': 'c-sul-americana'}
+    modelo = {campo: valor for campo, valor in next(j for j in JOGOS if j['c'] == 'CP021' and 'gp' in j).items() if campo not in 'pk'}
+    novos = []
+    for copa in copas:
+        for i, fase in enumerate([*sorted(FASES[copa]), 'Fase inventada']):
+            ano = str(1950 + i)
+            novos.append({**modelo, 'id': f'CRVG-{ano}0101-{copa[-2:]}', 't': ano, 'd': f'{ano}-01-01', 'c': copa, 'f': fase})
+    pagina = nova(navegador, '2026-12-24', [*JOGOS, *novos])
+    for copa, tela in copas.items():
+        texto = abrir_tela(pagina, tela)
+        conferir(texto.count('Fase não identificada') == 1, f'{tela}: só a fase inventada deveria ficar sem nome')
+    for tela in ('competicoes', 'temporadas', 'inicio'):
+        abrir_tela(pagina, tela)
     pagina.context.close()
 
 
@@ -290,8 +328,8 @@ with S() as p:
     pagina = nova(navegador, str(datetime.date.today()), None)
     abrir_tela(pagina, 'inicio')
     resultado = pagina.evaluate(CONFRONTOS)
-    print(resultado['links'], 'links de confrontos anteriores e', resultado['tabus'], 'de tabus,', len(resultado['erros']), 'errados')
-    conferir(resultado['links'] > 3000 and resultado['tabus'] > 2900 and not resultado['erros'], f"confrontos: {resultado['erros'][:3]}")
+    print(resultado['links'], 'links de confrontos anteriores e', resultado['tabus'], 'de tabus,', resultado['empates'], 'só de empates,', len(resultado['erros']), 'errados')
+    conferir(resultado['links'] > 3000 and resultado['tabus'] > 2900 and resultado['empates'] >= 26 and not resultado['erros'], f"confrontos: {resultado['erros'][:3]}")
     # daqui para baixo, com dados fixos
     usar_dados_fixos()
     proximo_jogo(navegador)
@@ -301,6 +339,8 @@ with S() as p:
     contagem_dos_futuros(navegador)
     textos_claros(navegador)
     estadio_fechado(navegador)
+    so_empates(navegador)
+    fases_conhecidas(navegador)
     inicio_depois_da_estreia(navegador)
 
 for erro in erros:
