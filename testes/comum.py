@@ -1,5 +1,6 @@
 """Base dos testes: sobe um servidor na pasta do site e abre o navegador."""
 import datetime, functools, http.server, shutil, threading
+from dados_fixos import ler_fixo
 from pathlib import Path
 from playwright.sync_api import sync_playwright as S
 
@@ -12,7 +13,27 @@ class Quieto(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quieto, directory=str(RAIZ)))
+class DoSite(Quieto):
+    """Entrega os arquivos da pasta. Depois de usar_dados_fixos(), os .json vêm da versão fixa."""
+    fixos = False
+
+    def do_GET(self):
+        nome = self.path.split("?")[0].strip("/")
+        if not (self.fixos and nome.endswith(".json")):
+            return super().do_GET()
+        conteudo = ler_fixo(nome)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(conteudo)))
+        self.end_headers()
+        self.wfile.write(conteudo)
+
+
+def usar_dados_fixos():
+    DoSite.fixos = True
+
+
+servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(DoSite, directory=str(RAIZ)))
 threading.Thread(target=servidor.serve_forever, daemon=True).start()
 U = f"http://127.0.0.1:{servidor.server_port}/index.html#"
 

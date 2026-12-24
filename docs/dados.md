@@ -21,14 +21,19 @@ A temporada, B número, C jogo, D campeonato, E rodada, F data, G dia, H hora, I
 
 ## Depois de cada jogo
 
-1. Conferir placar, horário, estádio e técnico em duas fontes independentes.
-2. Apresentar a mudança ao mantenedor e esperar a aprovação.
-3. Preencher a planilha, sem tocar em PRESENÇA. Se o jogo decidiu um mata-mata, preencher a coluna W: Classificado, Eliminado, Campeão ou Vice. Pênaltis vão na coluna V.
-4. Atualizar o mesmo jogo no `jogos.json`: `gp`, `gc`, `n` e, se houver, `p` e `k`. Data confirmada: corrigir `d` e `h` e tirar `j`.
-5. No Brasileirão, acrescentar a rodada em `posicoes.json`.
-6. Tirar de `previstos.json` as datas que viraram jogo ou deixaram de valer.
-7. Mudar a data em `meta.json`.
-8. Rodar `python3 ferramentas/versao.py`, o conferidor e os testes. Alguns testes têm números esperados que mudam com jogos novos.
+No Claude Code, basta pedir "atualize o jogo" ou escrever `/atualizar-jogo`. O roteiro completo está em `.claude/skills/atualizar-jogo/SKILL.md`: buscar em duas fontes independentes, mostrar a lista, esperar a aprovação do mantenedor e só então gravar.
+
+Quem altera os arquivos é um comando só:
+
+```bash
+python3 ferramentas/atualizar.py                                              # jogos sem placar e próximos, com o código
+python3 ferramentas/atualizar.py CÓDIGO placar=2x1 tecnico="Nome"             # só mostra o que mudaria
+python3 ferramentas/atualizar.py CÓDIGO placar=2x1 tecnico="Nome" --gravar    # grava, depois da aprovação
+```
+
+Ele muda `jogos.json`, `posicoes.json`, `previstos.json`, `meta.json` e a versão do site, e lista o que preencher em cada coluna da planilha. Não acessa a planilha. Se o conferidor achar erro, nada é gravado. Serve também para confirmar data, horário e estádio de jogo marcado. Todos os campos estão no começo do arquivo.
+
+Na planilha, dia, resultado, pontos, tipo e status são fórmulas: não preencher. Jogo novo, time, estádio ou técnico novo: seguir `identificadores.md`.
 
 Se o Vasco cair na fase de grupos ou na primeira fase do Carioca, marcar "Eliminado" no último jogo da fase.
 

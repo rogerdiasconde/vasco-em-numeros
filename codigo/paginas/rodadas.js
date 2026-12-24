@@ -151,7 +151,8 @@ const CABECALHO_DA_RODADA =
   '<span title="Gols pró">GP</span><span title="Gols contra">GC</span></div>';
 
 function tabelaDaRodada(temporadas) {
-  const anos = temporadas.map(temporada => naRodada(temporada, rodada));
+  // a temporada em andamento só entra nas rodadas que já tem
+  const anos = temporadas.map(temporada => naRodada(temporada, rodada)).filter(Boolean);
   const melhor = anos.reduce((a, b) => (b.pos < a.pos ? b : a));
   const pior = anos.reduce((a, b) => (b.pos > a.pos ? b : a));
   const linhas = anos.map(({ t, pos, pts }) => {

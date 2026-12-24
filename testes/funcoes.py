@@ -6,10 +6,9 @@ A data fica parada em 23/12/2026, para o próximo jogo ser sempre o mesmo. Algun
 Rodar: python3 testes/funcoes.py
 Precisa de: pip install playwright && playwright install chromium
 """
-from comum import S, abrir, U, HOJE
-import json
-from pathlib import Path
-G=json.loads((Path(__file__).resolve().parent.parent/'jogos.json').read_text(encoding='utf-8'))
+from comum import S, abrir, U, HOJE, usar_dados_fixos
+from dados_fixos import dados_fixos
+usar_dados_fixos();G=dados_fixos('jogos.json')
 FEITOS=sum('gp' in j for j in G);MARCADOS=len(G)-FEITOS
 R=[]
 def T(n,f):

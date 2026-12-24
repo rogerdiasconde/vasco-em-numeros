@@ -29,8 +29,9 @@ const itensDasPosicoes = () =>
   });
 
 const itensDosPontos = () =>
-  temporadasNaSerieA().map(temporada => {
-    const { pts, pos } = naRodada(temporada, rodada);
+  temporadasNaSerieA().flatMap(temporada => {
+    const { pts, pos } = naRodada(temporada, rodada) || {};
+    if (!pos) return [];
     return {
       valor: pts,
       rotulo: "'" + temporada.slice(2),

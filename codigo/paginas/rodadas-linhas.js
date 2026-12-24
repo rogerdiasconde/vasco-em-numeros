@@ -57,6 +57,12 @@ export function aproximar(fator, centro) {
 /** Temporada destacada. */
 let emFoco = null;
 
+/** Última rodada com classificação, até a pedida. A temporada em andamento para antes das outras. Zero se não há. */
+function ultimaRodada(temporada, ate) {
+  while (ate && !naRodada(temporada, ate)) ate--;
+  return ate;
+}
+
 /** Medidas do desenho atual e as contas de posição. */
 function criarQuadro(lugar) {
   const porPosicao = medida == 'pos';
@@ -67,7 +73,7 @@ function criarQuadro(lugar) {
   const util = largura - ESQUERDA - DIREITA;
   const umaSo = de == ate;
   const passo = umaSo ? largura : util / (ate - de);
-  const maisPontos = Math.max(0, ...temporadas.map(temporada => naRodada(temporada, ate).pts));
+  const maisPontos = Math.max(0, ...temporadas.map(temporada => naRodada(temporada, ultimaRodada(temporada, ate))?.pts || 0));
   const degrau = maisPontos > 30 ? 10 : 5;
   const maximo = porPosicao ? 20 : Math.max(degrau, Math.ceil(maisPontos / degrau) * degrau);
   return {
@@ -86,7 +92,7 @@ function criarQuadro(lugar) {
       porPosicao
         ? TOPO + ((valor - 1) * (altura - TOPO - BASE - 8)) / 19
         : altura - BASE - (valor * (altura - TOPO - BASE)) / maximo,
-    valorEm: (temporada, numero) => naRodada(temporada, numero)[medida],
+    valorEm: (temporada, numero) => naRodada(temporada, numero)?.[medida],
   };
 }
 
@@ -161,9 +167,11 @@ const rodadasDoTrecho = ({ de, ate }) => Array.from({ length: ate - de + 1 }, (_
 const TRACOS = ['', '9 4', '', '2 4', '9 3 2 3', ''];
 
 function linhaDaTemporada(quadro, temporada) {
-  const { ate, x, y, valorEm } = quadro;
+  const { de, x, y, valorEm } = quadro;
+  const fim = ultimaRodada(temporada, quadro.ate);
+  if (fim < de) return '';
   const cor = corDaTemporada[temporada];
-  const caminho = rodadasDoTrecho(quadro).map(
+  const caminho = rodadasDoTrecho({ de, ate: fim }).map(
     (n, i) => `${i ? 'L' : 'M'}${x(n).toFixed(1)} ${y(valorEm(temporada, n)).toFixed(1)}`,
   );
   const daltonismo = document.documentElement.classList.contains('dal');
@@ -171,15 +179,19 @@ function linhaDaTemporada(quadro, temporada) {
     `<g${emFoco && temporada != emFoco ? ' class="apg"' : ''}><path d="${caminho.join('')}" fill="none" `,
     `stroke="var(--s${cor})" stroke-width="${temporada == emFoco ? 3.5 : 2}" `,
     daltonismo ? `stroke-dasharray="${TRACOS[cor - 1]}"` : '',
-    ` stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(ate)}" cy="${y(valorEm(temporada, ate))}" `,
+    ` stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(fim)}" cy="${y(valorEm(temporada, fim))}" `,
     `r="4.5" fill="var(--s${cor})" stroke="var(--card)" stroke-width="2"/></g>`,
   ].join('');
 }
 
 /** Nome de cada temporada no fim da linha, sem um cobrir o outro: { temporada, y }, de cima para baixo. */
-function nomesDasTemporadas({ temporadas, ate, altura, y, valorEm }) {
+function nomesDasTemporadas({ temporadas, de, ate, altura, y, valorEm }) {
   const ENTRE_NOMES = 14;
-  const nomes = temporadas.map(temporada => ({ temporada, y: y(valorEm(temporada, ate)) })).sort((a, b) => a.y - b.y);
+  const nomes = temporadas
+    .map(temporada => ({ temporada, fim: ultimaRodada(temporada, ate) }))
+    .filter(({ fim }) => fim >= de)
+    .map(({ temporada, fim }) => ({ temporada, y: y(valorEm(temporada, fim)) }))
+    .sort((a, b) => a.y - b.y);
   nomes.forEach((nome, i) => {
     if (i) nome.y = Math.max(nome.y, nomes[i - 1].y + ENTRE_NOMES);
   });
@@ -214,6 +226,7 @@ function mostrarDica(lugar, { porPosicao, temporadas, de, ate, largura, passo, x
   cursor.setAttribute('visibility', 'visible');
   const linhas = temporadas
     .map(temporada => ({ temporada, ...naRodada(temporada, n) }))
+    .filter(({ pos }) => pos)
     .sort((a, b) => (porPosicao ? a.pos - b.pos : b.pts - a.pts))
     .map(({ temporada, pos, pts }) => {
       const cor = corDaTemporada[temporada];
@@ -356,6 +369,7 @@ function temporadaTocada(lugar, { temporadas, de, ate, largura, passo, y, valorE
       return { temporada, distancia: Math.abs(naLinha - toqueY) / inclinacao };
     });
   }
-  const [perto] = distancias.sort((a, b) => a.distancia - b.distancia);
-  return perto.distancia < (evento.pointerType == 'mouse' ? 9 : 16) ? perto.temporada : null;
+  // a temporada em andamento não tem linha em todas as rodadas
+  const [perto] = distancias.filter(({ distancia }) => distancia >= 0).sort((a, b) => a.distancia - b.distancia);
+  return perto?.distancia < (evento.pointerType == 'mouse' ? 9 : 16) ? perto.temporada : null;
 }
