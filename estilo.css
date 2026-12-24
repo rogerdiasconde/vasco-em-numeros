@@ -2061,3 +2061,19 @@ header { border-bottom: 1px solid #2a2a2a; }
 .dal .yg.D, .dal #ano .lg i.D { background: #f26a2e; }
 .qd b .prv, .cinf .prv { font-style: italic; color: #969696; }
 .qd em .prv { font-style: italic; }
+#falta { max-width: 1160px; margin: 16px auto 0; padding: 0 16px; font-weight: 600; }
+
+/* Área de toque de 24 px ou mais. O espaço a mais entra por dentro e sai por fora: o desenho não muda */
+.hb b > a { position: relative; z-index: 1; padding-top: 4px; }
+#m[data-g="p"] .gm .m,
+#m[data-g="p"] .gm .m > *,
+#m[data-g="p"] .gm .ho,
+#m[data-g="p"] .gm .aw { padding-block: 5px; margin-block: -5px; }
+#m[data-g="p"] .gm .m a, #m[data-g="p"] .gm a.n { padding-block: 5px; }
+#m[data-g="p"] .gm .m > a.n { margin-block: -2px; }
+/* nos tabus, os dois links ficam perto: um cresce para cima, e o outro, para baixo */
+.ln2 a.k { padding-top: 10px !important; }
+.ln2 span a { position: relative; z-index: 1; padding-bottom: 10px !important; }
+/* quadradinhos de um jogo: a altura da linha toda */
+.mj a { position: relative; }
+.mj a::before { content: ""; position: absolute; inset: -12px -1px; }

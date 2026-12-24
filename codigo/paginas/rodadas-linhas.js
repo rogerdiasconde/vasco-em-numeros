@@ -2,7 +2,7 @@
 //   dedo ou mouse: mostra os valores da rodada; toque em uma linha: destaca a temporada;
 //   dois dedos, + e −, Ctrl com a roda: aproxima; arrastar com o gráfico aproximado: anda pelas rodadas.
 
-import { mediaDeVaga, naRodada } from '../calculos/campanha.js';
+import { mediaDeVaga, naRodada, temVagas } from '../calculos/campanha.js';
 import { $ } from '../nucleo/textos.js';
 import { corDaTemporada, medida, mostraFaixas, rodada, temporadasNoGrafico } from './rodadas-escolhas.js';
 import { posicionarAoLado } from '../pecas/graficos.js';
@@ -103,7 +103,7 @@ export function desenharLinhas() {
     `<svg viewBox="0 0 ${largura} ${altura}" height="${altura}" role="img" `,
     `aria-label="${porPosicao ? 'Posição' : 'Pontos'} do Vasco da ${de}ª à ${ate}ª rodada: ${temporadas.join(', ')}. `,
     `Os valores da rodada escolhida estão na tabela abaixo.">`,
-    porPosicao && mostraFaixas ? faixas(quadro) : '',
+    porPosicao && mostraFaixas && temVagas() ? faixas(quadro) : '',
     eixos(quadro),
     `<line class="rm" id="cur" y1="${TOPO - 6}" y2="${altura - BASE + 4}" visibility="hidden"/>`,
     emOrdem.map(temporada => linhaDaTemporada(quadro, temporada)).join(''),

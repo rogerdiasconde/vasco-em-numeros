@@ -54,6 +54,9 @@ jobs:
       - name: Funções
         if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
         run: python3 testes/funcoes.py
+      - name: Arquivo que não carrega
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: python3 testes/falhas.py
       - name: Largura das telas
         if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
         run: python3 testes/largura.py

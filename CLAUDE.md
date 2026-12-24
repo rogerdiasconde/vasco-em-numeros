@@ -47,6 +47,7 @@ python3 ferramentas/conferir.py   # dados: precisa terminar em "Tudo certo". Mos
 python3 testes/conferidor.py      # se mexeu no conferidor
 python3 testes/funcoes.py         # precisa passar em todos
 python3 testes/regras.py          # precisa terminar em "Tudo certo"
+python3 testes/falhas.py          # precisa terminar em "Tudo certo"
 python3 testes/largura.py         # precisa mostrar só "fim"
 python3 testes/seguranca.py       # se mexeu em busca, endereço ou armazenamento
 python3 testes/acessibilidade.py  # se mexeu em cor ou tamanho

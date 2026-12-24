@@ -1,7 +1,7 @@
 // Página de um filtro ou de vários juntos: adversário, técnico, estádio, temporada etc.
 
 import { aguardaResultado, jogosPorVir } from '../calculos/agenda.js';
-import { ehPontosCorridos } from '../calculos/campanha.js';
+import { ehPontosCorridos, temPosicoes } from '../calculos/campanha.js';
 import { agrupar, somar } from '../calculos/retrospecto.js';
 import { jogos, lugarPorExtenso, marcados, previstos, realizados } from '../nucleo/dados.js';
 import { dataCompleta, hoje } from '../nucleo/datas.js';
@@ -93,7 +93,7 @@ function blocosDoCampeonato(futuros) {
   const temporada = jogos.at(-1).t;
   const emDisputa = futuros.length && jogos.some(jogo => jogo.c == campeonato && jogo.t == temporada);
   return [
-    ehPontosCorridos(campeonato)
+    ehPontosCorridos(campeonato) && temPosicoes(campeonato)
       ? `<section class="card"><div class="ctl"><h2>Posição final por ano</h2>${rodadaARodada}</div>` +
         '<p class="mut">Faixa cinza: zona de rebaixamento</p><div class="gf" id="g5"></div></section>'
       : '',

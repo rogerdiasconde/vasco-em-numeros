@@ -51,7 +51,7 @@ function blocoDoCampeonato(campeonato) {
     `<div class="nn"><span><b>${anos.length}</b>edições</span>${numero(soma.J, 'jogos')}`,
     numero(soma.gp, 'gols feitos', { g: 'Gols pró' }) + numero(soma.gc, 'gols sofridos', { g: 'Gols contra' }),
     `<span><b>${soma.ap}</b>aproveit.</span></div><div>${barraComLegenda(soma, base)}</div><div class="cinf">`,
-    `<div><span>Melhor campanha</span><b>${melhor.texto} em ${melhor.anos}</b></div>`,
+    melhor ? `<div><span>Melhor campanha</span><b>${melhor.texto} em ${melhor.anos}</b></div>` : '',
     confrontos
       ? `<div><span>Mata-mata</span><b>${confrontos.vencidos} de ` +
         `${confrontos.vencidos + confrontos.perdidos} vencidos</b></div>`

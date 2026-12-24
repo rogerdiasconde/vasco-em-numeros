@@ -1,6 +1,14 @@
 // Página "Rodada a rodada" do Brasileirão. Os desenhos ficam em rodadas-linhas.js e rodadas-graficos.js.
 
-import { mediaDeVaga, naRodada, somarAteRodada, temporadasNaSerieA, ULTIMA_RODADA } from '../calculos/campanha.js';
+import {
+  mediaDeVaga,
+  naRodada,
+  somarAteRodada,
+  temporadasNaSerieA,
+  temPosicoes,
+  temVagas,
+  ULTIMA_RODADA,
+} from '../calculos/campanha.js';
 import { classificacao, vagas } from '../nucleo/dados.js';
 import { endereco } from '../nucleo/endereco.js';
 import {
@@ -17,10 +25,13 @@ import { tabela } from '../pecas/linhas.js';
 
 export function paginaRodadas() {
   const temporadas = temporadasNaSerieA();
+  const titulo = '<div><h1>Rodada a rodada</h1><p class="mut">Brasileirão Série A</p></div>';
+  if (!temPosicoes('Brasileirão'))
+    return `${titulo}<section class="card"><p>Sem as posições, não há o que mostrar.</p></section>`;
   escolherPadrao(temporadas);
   temporadas.reverse();
   return [
-    '<div><h1>Rodada a rodada</h1><p class="mut">Brasileirão Série A</p></div>',
+    titulo,
     escolhaDaRodada(),
     comparacaoDeTemporadas(temporadas),
     `<div class="g2 two">${posicoesMaisComuns()}`,
@@ -82,10 +93,10 @@ function comparacaoDeTemporadas(temporadas) {
     `${escolhidas.join('')}${adicionar}</div><div class="zmb"><span class="mut" id="zmt"></span>`,
     '<button data-zm="0" id="zm0">Ver tudo</button><button data-zm="-1" aria-label="Afastar o gráfico">−</button>',
     '<button data-zm="1" aria-label="Aproximar o gráfico">+</button></div><div class="gf" id="g1"></div>',
-    medida == 'pos'
+    medida == 'pos' && temVagas()
       ? `<div class="fxb"><button class="tg" id="fxm" aria-pressed="${mostraFaixas}">Faixas de média</button></div>`
       : '',
-    medida == 'pos' && mostraFaixas ? explicacaoDasFaixas() : '',
+    medida == 'pos' && mostraFaixas && temVagas() ? explicacaoDasFaixas() : '',
     '</section>',
   ].join('');
 }
