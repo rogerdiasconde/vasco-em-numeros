@@ -172,6 +172,50 @@ def conferir_desfecho(j, onde, erro):
         erro(f"{onde}, k: {nome}, mas os pênaltis foram {penaltis}")
 
 
+def conferir_penaltis(jogos, erro):
+    """Pênaltis só depois de igualdade na fase, no último jogo dela. Vale também para a Taça Guanabara e a Taça Rio."""
+    por_fase = defaultdict(list)
+    for j in jogos:
+        por_fase[j["t"], j["c"], j["f"]].append(j)
+    for (_, _, fase), da_fase in por_fase.items():
+        ultimo = max(da_fase, key=lambda j: j["d"])
+        for j in da_fase:
+            if "p" not in j or rodada(fase):
+                continue
+            onde = f"jogos.json, {j['id']}, p"
+            saldo = sum(o["gp"] - o["gc"] for o in da_fase if "gp" in o)
+            if j is not ultimo:
+                erro(f"{onde}: pênaltis fora do último jogo da fase")
+            elif saldo:
+                erro(f"{onde}: pênaltis sem igualdade. O saldo da fase é {saldo:+}")
+
+
+def conferir_titulos(jogos, posicoes, serie_b, erro, avisar):
+    """Nos pontos corridos, campeão é quem termina em 1º."""
+    titulos = defaultdict(list)
+    for j in jogos:
+        if j["c"] in (SERIE_A, SERIE_B) and j.get("k") == "T":
+            titulos[j["t"], j["c"]].append(j)
+    na_tabela = {(p["t"], p["r"]): p["pos"] for p in posicoes if {"t", "r", "pos"} <= set(p)}
+    finais = {(t, SERIE_A): pos for (t, r), pos in na_tabela.items() if r == RODADAS}
+    finais |= {(t, SERIE_B): pos for t, pos in serie_b.items()}
+    for (temporada, campeonato), com_titulo in titulos.items():
+        onde = f"jogos.json, {com_titulo[0]['id']}, k"
+        if len(com_titulo) > 1:
+            erro(f"jogos.json, k: dois títulos na mesma edição: {', '.join(j['id'] for j in com_titulo)}")
+        final = finais.get((temporada, campeonato))
+        if final is None and campeonato == SERIE_A and com_titulo[0]["f"].isdigit():
+            # campeão antes da última rodada: já é o 1º na rodada do título
+            final = na_tabela.get((temporada, int(com_titulo[0]["f"])))
+        if final is None:
+            avisar(f"{onde}: campeão, mas falta a posição para confirmar")
+        elif final != 1:
+            erro(f"{onde}: campeão, mas a posição registrada é {final}º")
+    for (temporada, campeonato), final in finais.items():
+        if final == 1 and not titulos[temporada, campeonato]:
+            erro(f"jogos.json, {temporada}, k: 1º na classificação final, mas nenhum jogo tem o título")
+
+
 def conferir_conjunto(jogos, erro, avisar):
     """O que só aparece comparando um jogo com os outros."""
     por_data, por_rodada, por_fase, por_edicao = (defaultdict(list) for _ in range(4))
@@ -241,7 +285,19 @@ def conferir_classificacao(posicoes, jogos, erro, avisar):
         certos = sum(valor for r, valor in pontos[p["t"]].items() if r <= p["r"])
         if p["pts"] != certos or type(p["pts"]) is not int:
             erro(f"{onde}, pts: {p['pts']} pontos, mas os jogos somam {certos}")
+    com_placar = {temporada: set(feitas) for temporada, feitas in pontos.items()}
     for temporada, rodadas in registradas.items():
+        feitas = com_placar.get(temporada, set())
+        futuras = sorted({r for r in rodadas if r > max(feitas, default=0)})
+        if not feitas:
+            erro(f"posicoes.json, {temporada}: classificação sem nenhum jogo do Vasco com placar na Série A")
+        elif futuras:
+            quais = ", ".join(map(str, futuras))
+            erro(f"posicoes.json, {temporada}, rodada {quais}: ainda não chegou. O último jogo com placar é da rodada {max(feitas)}")
+        # jogo adiado: a posição daquela rodada é parcial e muda quando ele for disputado
+        adiadas = sorted(set(range(1, min(max(rodadas), max(feitas, default=0)) + 1)) - feitas)
+        if adiadas:
+            avisar(f"posicoes.json, {temporada}: posições parciais desde a rodada {adiadas[0]}. Sem placar: {', '.join(map(str, adiadas))}")
         for r, vezes in Counter(rodadas).items():
             if vezes > 1:
                 erro(f"posicoes.json, {temporada}, rodada {r}: repetida")
@@ -330,6 +386,10 @@ def conferir_calendario(datas, temporadas, meta, jogos, hoje, erro, avisar):
             if lista == "pausas" and p["tipo"] not in ("fifa", "copa", "parada"):
                 erro(f"datas.json, {lista}: tipo de pausa desconhecido: {p['tipo']}")
     disputadas = {j["t"] for j in jogos if "gp" in j}
+    terminadas = Counter(j["t"] for j in jogos if j["c"] == SERIE_B and "gp" in j)
+    for t in temporadas["serieB"]:
+        if t in disputadas and terminadas[t] < RODADAS:
+            erro(f"temporadas.json, serieB, {t}: posição final com {terminadas[t]} de {RODADAS} jogos com placar")
     for lista in ("vagas", "serieB"):
         for t in set(temporadas[lista]) - disputadas:
             erro(f"temporadas.json, {lista}: ano sem jogos do Vasco: {t}")
@@ -407,6 +467,8 @@ def conferir(dados, antes, hoje):
     # placar impossível já virou erro acima. Aqui só entram jogos que dão para somar
     somaveis = [j for j in completos if ("gp" in j) == ("gc" in j) and all(type(j.get(c, 0)) is int for c in ("gp", "gc"))]
     conferir_conjunto(somaveis, erro, avisar)
+    conferir_penaltis(somaveis, erro)
+    conferir_titulos(somaveis, dados["posicoes"], dados["temporadas"]["serieB"], erro, avisar)
     conferir_classificacao(dados["posicoes"], somaveis, erro, avisar)
     conferir_previstos(dados["previstos"], completos, dados["cadastro"], hoje, erro, avisar)
     conferir_cadastro(dados["cadastro"], erro)

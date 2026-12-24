@@ -20,7 +20,7 @@ Trabalhar em um ramo em dia com a `main`. Sem indicação do mantenedor, é o jo
 | Dado | Cuidado |
 |---|---|
 | Placar | Vasco primeiro, também fora de casa. Gol de pênalti da disputa não entra no placar |
-| Data e horário | Horário de Brasília em que o jogo estava marcado |
+| Data e horário | Horário de Brasília em que o jogo estava marcado. Se a data estava a confirmar, o dia certo é obrigatório no comando: nunca supor pelo dia do lançamento |
 | Estádio | Nome do cadastro. Conferir se o jogo mudou de lugar |
 | Técnico | O titular do cargo, mesmo suspenso ou doente. Interino só entre a saída de um e a chegada do outro |
 | Pênaltis e desfecho | Só no jogo que decidiu a fase, inclusive queda na fase de grupos ou na primeira fase do Carioca |

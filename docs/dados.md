@@ -31,7 +31,7 @@ python3 ferramentas/atualizar.py CÓDIGO placar=2x1 tecnico="Nome"             #
 python3 ferramentas/atualizar.py CÓDIGO placar=2x1 tecnico="Nome" --gravar    # grava, depois da aprovação
 ```
 
-Ele muda `jogos.json`, `posicoes.json`, `previstos.json`, `meta.json` e a versão do site, e lista o que preencher em cada coluna da planilha. Não acessa a planilha. Se o conferidor achar erro, nada é gravado. Serve também para confirmar data, horário e estádio de jogo marcado. Todos os campos estão no começo do arquivo.
+Ele muda `jogos.json`, `posicoes.json`, `previstos.json`, `meta.json` e a versão do site, e lista o que preencher em cada coluna da planilha. Não acessa a planilha. Se o conferidor achar erro, nada é gravado. A gravação é de tudo ou nada: se falhar no meio, os arquivos voltam ao que eram. Placar de jogo com data a confirmar exige a `data`. Serve também para confirmar data, horário e estádio de jogo marcado. Todos os campos estão no começo do arquivo.
 
 Na planilha, dia, resultado, pontos, tipo e status são fórmulas: não preencher. Jogo novo, time, estádio ou técnico novo: seguir `identificadores.md`.
 
@@ -47,6 +47,8 @@ Se o Vasco cair na fase de grupos ou na primeira fase do Carioca, marcar "Elimin
 | Gol negativo, data que não existe, horário fora de 00:00 a 23:59 | Dez gols ou mais de um time |
 | Pontos que não batem com os jogos, posição impossível, rodada repetida ou faltando | Rodada do Brasileirão jogada e ainda sem classificação |
 | Pênaltis empatados ou fora do mata-mata, e desfecho que não combina com a fase, o placar ou os pênaltis | Fase de mata-mata encerrada sem desfecho |
+| Classificação de rodada que o Vasco ainda não alcançou | Jogo adiado: posições parciais desde aquela rodada |
+| Campeão nos pontos corridos sem terminar em 1º, e 1º sem título. Pênaltis sem igualdade na fase ou fora do último jogo | Título sem posição registrada para confirmar |
 | Dois jogos no mesmo dia, jogo com placar em data que ainda não chegou | Jogo que passou sem placar |
 | Data prevista com campeonato, estádio ou data errada | Data prevista que já pode sair de `previstos.json` |
 
