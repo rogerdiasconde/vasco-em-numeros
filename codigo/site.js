@@ -10,7 +10,7 @@ import { abrirEndereco, desenhar } from './navegacao/tela.js';
 import { guardarNoHistorico, rolagemGuardada } from './navegacao/voltar.js';
 import { buscarDados } from './nucleo/arquivos.js';
 import { guardarMeta, jogos, montarDados } from './nucleo/dados.js';
-import { $ } from './nucleo/textos.js';
+import { $, juntarComE } from './nucleo/textos.js';
 import { desenharGraficosDasRodadas } from './paginas/rodadas-graficos.js';
 import { marcarBotoesDeCores } from './pecas/cores.js';
 import { desenharGraficosDoRecorte } from './pecas/graficos-do-recorte.js';
@@ -18,6 +18,30 @@ import { ajustarMedidas } from './pecas/medidas.js';
 
 /** Na ordem que montarDados recebe. */
 const ARQUIVOS = ['jogos.json', 'posicoes.json', 'previstos.json', 'cadastro.json', 'datas.json', 'temporadas.json'];
+
+/** O site abre sem estes arquivos: nome para o aviso e o que usar no lugar. Sem jogos ou cadastro, não abre. */
+const SECUNDARIOS = {
+  'posicoes.json': ['as posições do Brasileirão', []],
+  'previstos.json': ['as datas previstas', []],
+  'datas.json': ['as pausas e janelas do calendário', { pausas: [], janelas: [], trocasNoBrasil: [] }],
+  'temporadas.json': ['as vagas e as posições na Série B', { vagas: {}, serieB: {} }],
+};
+const faltaram = [];
+
+function buscarOuSeguirSem(arquivo) {
+  return buscarDados(arquivo).catch(erro => {
+    if (!SECUNDARIOS[arquivo]) throw erro;
+    const [nome, vazio] = SECUNDARIOS[arquivo];
+    faltaram.push(nome);
+    return vazio;
+  });
+}
+
+function avisarFalta() {
+  if (!faltaram.length) return;
+  const aviso = `Não consegui carregar ${juntarComE(faltaram)}. Recarregue a página.`;
+  $('#m').insertAdjacentHTML('beforebegin', `<p id="falta" role="status">${aviso}</p>`);
+}
 
 marcarBotoesDeCores();
 
@@ -29,10 +53,11 @@ buscarDados('meta.json')
   })
   .catch(() => {});
 
-Promise.all(ARQUIVOS.map(buscarDados))
+Promise.all(ARQUIVOS.map(buscarOuSeguirSem))
   .then(partes => {
     montarDados(...partes);
     guardarNoHistorico();
+    avisarFalta();
     abrirEndereco();
     if (rolagemGuardada()) scrollTo(0, rolagemGuardada());
   })

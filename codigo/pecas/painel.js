@@ -62,10 +62,10 @@ function caixaDaSequencia(lista) {
 
 function caixasDoCampeonato(lista) {
   if (!filtros.c || Object.keys(filtros).length > 1) return [];
-  const { texto, anos } = melhorCampanha(filtros.c);
+  const melhor = melhorCampanha(filtros.c);
   const confrontos = mataMata(lista);
   return [
-    caixa('Melhor campanha', `<b>${texto}</b>`, 'em ' + anos),
+    melhor && caixa('Melhor campanha', `<b>${melhor.texto}</b>`, 'em ' + melhor.anos),
     confrontos &&
       caixa(
         'Mata-mata',

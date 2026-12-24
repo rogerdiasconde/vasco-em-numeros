@@ -17,9 +17,10 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 | `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `103 de 103` |
 | `python3 testes/conferidor.py` | O conferidor recusa cada valor errado e avisa cada pendência. Não usa navegador | `Tudo certo` |
 | `python3 testes/regras.py` | Confrontos anteriores iguais à lista que abrem, próximo jogo igual em todas as páginas, previsões que saem quando o jogo entra | `Tudo certo` |
+| `python3 testes/falhas.py` | Sem um arquivo secundário, o site abre e avisa. Sem jogos ou cadastro, mostra o erro | `Tudo certo` |
 | `python3 testes/largura.py` | Tela que passa da largura e nome cortado, de 320 a 1366 px | Só `fim` |
 | `python3 testes/seguranca.py` | Código malicioso no endereço, na busca e no armazenamento | `Tudo certo` |
-| `python3 testes/acessibilidade.py` | Contraste e tamanho dos botões | `Tudo certo`. Os 9 avisos conhecidos, links e quadradinhos com menos de 24 px, estão listados no próprio teste |
+| `python3 testes/acessibilidade.py` | Contraste e tamanho dos botões | `Tudo certo`. Os 3 avisos conhecidos, dos quadradinhos do "Mês a mês", estão explicados no próprio teste |
 | `python3 testes/telas.py` | Mudança no código sem mudança na tela: compara mais de 4 mil telas e 200 fotos com a versão da `main` | `Nenhuma diferença` |
 
 Todos encerram com falha quando acham problema.

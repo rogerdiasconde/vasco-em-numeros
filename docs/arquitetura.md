@@ -58,7 +58,7 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | `pecas/` | O que várias páginas usam |
 | `paginas/` | Uma parte para cada página |
 | `navegacao/` | Desenho da tela, menu, botão Voltar e resposta aos toques |
-| `site.js` | Começo: busca os dados e abre a primeira tela |
+| `site.js` | Começo: busca os dados e abre a primeira tela. Sem `jogos.json` ou `cadastro.json`, mostra o erro. Sem outro arquivo, abre e avisa o que faltou |
 
 ### Núcleo
 

@@ -1,6 +1,6 @@
 // Bloco "Comparar temporadas" e a frase "Na mesma data" da página inicial.
 
-import { ehPontosCorridos, posicaoFinal } from '../calculos/campanha.js';
+import { campanha, ehPontosCorridos } from '../calculos/campanha.js';
 import { cortarPeriodo, diaNaTemporada, emAndamento } from '../calculos/periodos.js';
 import { pontos, somar } from '../calculos/retrospecto.js';
 import { CAMPEONATOS, realizados } from '../nucleo/dados.js';
@@ -150,7 +150,7 @@ const linhaDePontos = ([a, b]) =>
 
 const linhaDePosicao = (campeonato, lados) =>
   `<div class="t ct"><b>Posição final</b>` +
-  `${lados.map(lado => `<span>${posicaoFinal(campeonato, lado.ano)}º</span>`).join('')}<span></span></div>`;
+  `${lados.map(lado => `<span>${campanha(campeonato, lado.ano).sigla}</span>`).join('')}<span></span></div>`;
 
 const CONTAS = [
   ['Jogos', 'J', {}],

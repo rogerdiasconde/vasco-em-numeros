@@ -40,6 +40,12 @@ export const ehPontosCorridos = campeonato => campeonato == 'Brasileirão' || ca
 export const posicaoFinal = (campeonato, temporada) =>
   campeonato == 'Série B' ? posicaoNaSerieB[temporada] : naRodada(temporada, ULTIMA_RODADA)?.pos;
 
+/** Os arquivos de posições podem não ter carregado. */
+export const temPosicoes = campeonato =>
+  campeonato == 'Série B' ? Object.keys(posicaoNaSerieB).length > 0 : classificacao.length > 0;
+
+export const temVagas = () => Object.keys(vagas).length > 0;
+
 /** Média da última posição com vaga. O torneio é "libertadores" ou "sulAmericana". */
 export function mediaDeVaga(torneio) {
   const posicoes = Object.values(vagas)
@@ -58,8 +64,10 @@ export function campanha(campeonato, temporada) {
   return campeonato == 'Carioca' ? campanhaNoCarioca(jogos) : campanhaEmCopa(jogos);
 }
 
+const SEM_POSICAO = 99;
+
 function campanhaPorPontos(posicao) {
-  if (!posicao) return { ordem: 99, texto: '–', sigla: '–' };
+  if (!posicao) return { ordem: SEM_POSICAO, texto: '–', sigla: '–' };
   const campeao = posicao == 1;
   return { ordem: posicao, texto: campeao ? 'Campeão' : posicao + 'º lugar', sigla: posicao + 'º', campeao };
 }
@@ -104,10 +112,11 @@ const faseDaCopa = jogo => (/^\d+$/.test(jogo.f) ? 'Fase de grupos' : nomeDaRoda
 export const anosDisputados = campeonato =>
   [...new Set(realizados.filter(jogo => jogo.c == campeonato).map(jogo => jogo.t))].sort((a, b) => b - a);
 
-/** { texto: 'Vice-campeão', anos: '2011 e 2025' } */
+/** { texto: 'Vice-campeão', anos: '2011 e 2025' }. Nada, se o arquivo de posições não carregou. */
 export function melhorCampanha(campeonato) {
   const todas = anosDisputados(campeonato).map(ano => ({ ano, ...campanha(campeonato, ano) }));
   const melhor = Math.min(...todas.map(c => c.ordem));
+  if (melhor == SEM_POSICAO) return null;
   const iguais = todas.filter(c => c.ordem == melhor);
   return { texto: iguais[0].texto, anos: juntarComE(iguais.map(c => c.ano).reverse()) };
 }

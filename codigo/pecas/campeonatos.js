@@ -45,6 +45,7 @@ const faixaDaPosicao = posicao => (posicao <= 4 ? 'g4' : posicao >= 17 ? 'z4' : 
 /** Posição do Vasco em uma rodada do Brasileirão, em cada ano. */
 export function posicoesNaRodada(rodada) {
   const posicoes = classificacao.filter(p => p.r == rodada).sort((a, b) => b.t - a.t);
+  if (!posicoes.length) return '';
   const melhor = posicoes.reduce((a, b) => (b.pos < a.pos ? b : a));
   const titulo = rodada == ULTIMA_RODADA ? 'Posição final' : `Posição na ${rodada}ª rodada`;
   const anos = posicoes.map(({ t, pos, pts }) => {

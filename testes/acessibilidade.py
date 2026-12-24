@@ -16,9 +16,9 @@ with S() as p:
       g.goto('about:blank');g.goto(U+h);g.wait_for_selector('#m h1');g.wait_for_timeout(120);g.evaluate(AX)
       for v in g.evaluate("axe.run(document,{runOnly:{type:'rule',values:['color-contrast','target-size']}}).then(r=>r.violations.flatMap(v=>v.nodes.map(n=>{const e=document.querySelector(n.target[0]),q=e.closest('[class]');return [v.id,(e.parentElement.closest('[id]')||{}).id+' '+e.parentElement.className+'>'+e.tagName+'.'+e.className,e.outerHTML.slice(0,90),((n.any[0]||{}).message||'').slice(0,130)]})))"):
         k=(v[0],v[1]);V.setdefault(k,[0,h,w,dk,dal,v[2],v[3]]);V[k][0]+=1
-# links dentro de texto e quadradinhos com menos de 24 px, já avaliados. Tirar daqui o que for corrigido
-CONHECIDOS={('target-size',lugar) for lugar in (
-  'm >A.','m mj>A.V','m mj>A.D','m mj>A.E','s-Jogos >A.','s-Jogos ho>A.n','s-Tabus >A.k','s-Tabus >A.','m ho>A.n')}
+# Quadradinhos do "Mês a mês": têm 17 px para caber um mês inteiro na linha. A área de toque tem a altura da linha,
+# mas o axe mede só o desenho. Tirar daqui se mudar.
+CONHECIDOS={('target-size',lugar) for lugar in ('m mj>A.V','m mj>A.D','m mj>A.E')}
 novos={k:v for k,v in V.items() if k not in CONHECIDOS}
 for k,v in sorted(novos.items(),key=lambda x:-x[1][0])[:40]:print(' X',k,v)
 print(len(V)-len(novos),'aviso(s) conhecido(s)')
