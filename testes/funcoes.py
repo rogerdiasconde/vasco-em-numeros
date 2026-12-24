@@ -59,6 +59,14 @@ with S() as p:
     T(P('calendário: opções ficam salvas'),lambda:(g.reload(),g.wait_for_selector('.cal'),W(),g.get_attribute('#jan','aria-pressed')=='true')[-1]);g.evaluate('localStorage.clear()')
     T(P('calendário: filtro por adversário'),lambda:(go('calendario-mes-2027-03-01'),abre(),g.select_option('[data-f=a]','Flamengo'),W(),g.locator('.cal a.d').count()==1)[-1])
     T(P('calendário: lista'),lambda:(go('calendario-mes-2026-04-01'),g.locator('.seg a',has_text='Lista').click(),W(),g.locator('#m .gm:not(.h)').count()==9)[-1])
+    def lista_no_mesmo_mes():
+        lista=lambda:(g.locator('.seg a',has_text='Lista').click(),W())
+        go('a-fluminense--t-2026');g.evaluate("location.hash='calendario-mes-2027-02-01'");W();lista()
+        ficou=H()=='calendario-lista-2027-02-01';g.click('text=Ver só Fluminense, 2026');W()
+        aplicou=H()=='calendario-lista-2026-09-05--a-fluminense--t-2026' and not g.locator('text=Ver só').count()
+        g.locator('.seg a',has_text='Mês').click();W();mes=H()=='calendario-mes-2026-09-05';lista()
+        return ficou and aplicou and mes and H()=='calendario-lista-2026-09-05--a-fluminense--t-2026'
+    T(P('calendário: a lista fica no mês e oferece o filtro'),lista_no_mesmo_mes)
     go('calendario-mes-2026-04-01')
     T(P('calendário: tocar no dia'),lambda:(g.locator('.cal a.d').first.click(),W(),H().startswith('jogos--d-') if pc else 'Coritiba' in tx('#dj'))[-1])
     # listas

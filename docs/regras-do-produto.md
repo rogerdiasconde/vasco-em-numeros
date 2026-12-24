@@ -67,6 +67,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 ## Calendário
 
 - Abre no mês do próximo jogo, sem filtro, de domingo a sábado. Há também a lista. Não há semana.
+- **Lista:** abre no mesmo mês. Usa os filtros da página de onde a pessoa veio se houver jogo no mês. Se não houver, mostra o mês inteiro e um botão, como "Ver só Fluminense, 2026".
 - Dia mostra adversário, mando, placar ou horário, campeonato e rodada. Dias de outros meses mostram só o número.
 - No celular, tocar no dia mostra o jogo embaixo. No computador, abre a aba Jogos.
 - Arrastar para o lado troca o mês. As setas continuam.
