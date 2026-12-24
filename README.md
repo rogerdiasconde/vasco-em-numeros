@@ -17,17 +17,22 @@ Depois, abra `http://localhost:8000`. Abrir o `index.html` direto pelo arquivo n
 | Arquivo | Conteúdo |
 |---|---|
 | `index.html` | Site inteiro: estrutura, visual e funções |
-| `jogos.json` | Jogos disputados e marcados |
+| `jogos.json` | Jogos disputados e marcados, só com códigos |
+| `cadastro.json` | Nome de cada campeonato, time, estádio e técnico, pelo código |
+| `links-antigos.json` | Liga os links do formato antigo aos códigos atuais |
 | `posicoes.json` | Posição e pontos por rodada do Brasileirão |
 | `previstos.json` | Datas previstas das fases que o Vasco ainda pode disputar |
-| `times.json` | Estado ou país de cada adversário |
 | `meta.json` | Data da última atualização dos dados |
 | `archivo.woff2` | Fonte Archivo |
+| `ferramentas/conferir.py` | Confere os dados antes de cada envio |
+| `docs/identificadores.md` | Como funcionam os códigos e os endereços |
 
 ## Regras
 
 - A coluna PRESENÇA da planilha nunca entra neste repositório.
 - Os dados vêm da planilha "Jogos Vasco". Mudança nela precisa ser levada para os arquivos `.json`.
+- Um código nunca muda e nunca é reaproveitado. Veja `docs/identificadores.md`.
+- Antes de cada envio, rodar `python3 ferramentas/conferir.py`.
 
 ## Versões guardadas
 
