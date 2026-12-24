@@ -66,11 +66,13 @@ Quatro listas: `campeonatos`, `times`, `estadios` e `tecnicos`. Cada código tem
 
 ## Como fazer
 
-**Corrigir um jogo:** achar pelo código e mudar só o campo errado.
+**Ligação com a planilha:** a coluna `ID` (X) da aba BASE, na planilha "Jogos Vasco", tem o código de cada jogo. É por ela que se acha o jogo, e não pelo ano e pelo número. O código é digitado, nunca calculado por fórmula: se fosse, mudaria junto com a data.
+
+**Corrigir um jogo:** achar pelo código e mudar só o campo errado, na planilha e no `jogos.json`.
 
 **Mudar um nome:** trocar `nome` no cadastro e pôr o nome anterior em `antes`.
 
-**Incluir um jogo:** criar `CRVG-` + a data prevista naquele momento, sem traços + `-` + o próximo número livre da temporada. Não renumerar os outros, mesmo que o jogo novo seja mais antigo.
+**Incluir um jogo:** criar `CRVG-` + a data prevista naquele momento, sem traços + `-` + o próximo número livre da temporada. Não renumerar os outros, mesmo que o jogo novo seja mais antigo. Escrever o mesmo código na coluna `ID` da planilha.
 
 **Incluir um time, estádio ou técnico:** usar o número seguinte ao maior que já existe na V7 e no cadastro do site, somados. O último da V7 é `CL0232`, `ES0197` e `TE0107`. Registrar o código novo neste documento.
 
