@@ -135,6 +135,8 @@ ERROS = [
     (lambda d: d["links-antigos"].popitem(), "mudado ou apagado"),
     (lambda d: d["links-antigos"].update({"2030-1": d["jogos"][0]["id"]}), "a lista está fechada"),
     (lambda d: d["cadastro"]["tecnicos"].popitem(), "sumiu"),
+    (lambda d: d["cadastro"]["estadios"]["ES0115"].update(fechado="2013-02-30"), "data errada"),
+    (lambda d: d["cadastro"]["estadios"]["ES0115"].update(fechado="2012-08-28"), "depois de fechado"),
 ]
 # (o que muda, trecho esperado no aviso, dia da conferência)
 AVISOS = [

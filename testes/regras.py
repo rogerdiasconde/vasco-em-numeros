@@ -219,6 +219,25 @@ def inicio_depois_da_estreia(navegador):
     pagina.context.close()
 
 
+def estadio_fechado(navegador):
+    """O Olímpico fechou em 17/02/2013: sai dos tabus do Grêmio, mas fica nas partidas de antes."""
+    cadastro = dados_fixos('cadastro.json')
+    cadastro['estadios']['ES0115']['fechado'] = '2013-02-17'
+    gremio = next(codigo for codigo, time in cadastro['times'].items() if time['nome'] == 'Grêmio')
+    jogos = sorted((j for j in JOGOS if j['a'] == gremio and 'gp' in j), key=lambda j: j['d'])
+    antes = [j for j in jogos if j['d'] < '2013-02-17'][-1]
+    depois = [j for j in jogos if j['d'] > '2013-02-17'][0]
+    pagina = nova(navegador, '2026-12-24')
+    pagina.route('**/cadastro.json*', lambda rota: rota.fulfill(json=cadastro))
+    for tela, aparece in (('a-gremio', False), ('jogo-x-' + depois['id'][5:], False), ('jogo-x-' + antes['id'][5:], True)):
+        abrir_tela(pagina, tela)
+        tabus = pagina.locator('section:has(> h2:text-matches("^Tabus"))').inner_text()
+        conferir(('Olímpico' in tabus) == aparece, f'{tela}: Olímpico nos tabus deveria ser {aparece}')
+    abrir_tela(pagina, 'e-olimpico-monumental')
+    conferir('Retrospecto, 6 jogos' in pagina.inner_text('.pn'), 'a página do Olímpico continua com os 6 jogos')
+    pagina.context.close()
+
+
 def textos_claros(navegador):
     """Taça não é título do Carioca, e as contagens batem com a página que abrem."""
     pagina = nova(navegador, '2026-12-24')
@@ -281,6 +300,7 @@ with S() as p:
     dia_de_brasilia(navegador)
     contagem_dos_futuros(navegador)
     textos_claros(navegador)
+    estadio_fechado(navegador)
     inicio_depois_da_estreia(navegador)
 
 for erro in erros:

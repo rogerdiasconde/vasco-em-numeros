@@ -70,6 +70,7 @@ Quatro listas: `campeonatos`, `times`, `estadios` e `tecnicos`. Cada código tem
 | `curto` | Nome curto, para quando o nome não cabe |
 | `busca` | Nomes que a busca também reconhece. `antigo` marca os que já foram o nome oficial. Não abre link: para isso existe `antes` |
 | `reconstruidoComo` | Código do estádio construído depois no mesmo lugar |
+| `fechado` | Data do último jogo oficial do estádio que fechou. Exige fonte. Depois dela, o estádio sai dos tabus |
 
 ## Como fazer
 
