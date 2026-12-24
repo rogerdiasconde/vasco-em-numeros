@@ -25,6 +25,28 @@ O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, 
 
 O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 
+## Arquivos
+
+| Arquivo | Conteúdo |
+|---|---|
+| `index.html` | Estrutura da página, versão e lista de arquivos do código |
+| `codigo/` | Funções, descritas abaixo |
+| `estilo.css` | Visual: cores, tamanhos e posições |
+| `jogos.json` | Jogos disputados e marcados, só com códigos |
+| `cadastro.json` | Nome de cada campeonato, time, estádio e técnico, pelo código |
+| `links-antigos.json` | Liga os links do formato antigo aos códigos atuais |
+| `posicoes.json` | Posição e pontos por rodada do Brasileirão |
+| `previstos.json` | Datas previstas das fases que o Vasco ainda pode disputar |
+| `datas.json` | Pausas, janelas de contratação e período de trocas no Brasil |
+| `temporadas.json` | Cortes de vaga do Brasileirão e posição final na Série B, por ano |
+| `meta.json` | Data da última atualização dos dados |
+| `archivo.woff2` | Fonte Archivo |
+| `ferramentas/conferir.py` | Confere os dados antes de cada envio |
+| `ferramentas/versao.py` | Atualiza a versão dos arquivos no `index.html` |
+| `testes/` | Testes do site no navegador |
+| `docs/` | Documentação. `docs/imagens/` tem as imagens do README |
+| `CLAUDE.md` | Regras de trabalho para o Claude Code |
+
 ## Pasta `codigo/`
 
 | Pasta | O que tem |
@@ -130,6 +152,10 @@ Mudou código, estilo ou dados, criou ou apagou arquivo? Rodar `python3 ferramen
 ## Guardado no aparelho
 
 `dal` (cores para daltonismo), `faixas`, `inteiro`, `janela` e `pausas`. São só preferências. O site funciona quando o navegador bloqueia esse recurso.
+
+## Versões guardadas
+
+- Modo claro: a primeira versão do histórico (`8f7f4c8`) tem o modo claro e o botão de troca. Hoje o site é só escuro.
 
 ## Melhorias sugeridas, nesta ordem
 
