@@ -26,7 +26,7 @@ Trabalhar em um ramo em dia com a `main`. Sem indicação do mantenedor, é o jo
 | Pênaltis e desfecho | Só no jogo que decidiu a fase, inclusive queda na fase de grupos ou na primeira fase do Carioca |
 | Posição | Só no Brasileirão, com todos os jogos da rodada encerrados. Se ainda faltam jogos, deixar para depois e avisar |
 
-- A NetVasco não conta: é a origem da planilha. Duas páginas que copiam a mesma notícia são uma fonte só.
+- NetVasco e SuperVasco republicam notícias: vale a fonte original citada na página, e ela precisa ser anotada. Sem fonte original, a página não conta. Duas páginas com a mesma notícia original são uma fonte só.
 - As fontes boas para cada dado estão em `docs/dados.md`.
 - **Fontes que discordam, ou só uma fonte:** não preencher esse dado. Dizer o que cada uma traz e perguntar.
 - Nunca deduzir nem completar de memória.

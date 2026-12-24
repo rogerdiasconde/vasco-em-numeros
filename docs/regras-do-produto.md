@@ -45,7 +45,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 **Páginas de estatística** (adversário, técnico, estádio, campeonato, temporada, rodada), nesta ordem: números gerais, últimos jogos, próximos, tabus e "Fique sabendo", gráficos, tabelas, comparação. Com atalhos fixos no alto.
 
-**Partida:** quadrinhos de data, campeonato, estádio, técnico, mata-mata e pênaltis. Tabus do confronto. Jogo anterior e próximo. Os números de "Confrontos anteriores" e os tabus abrem só os jogos até a véspera, com o filtro "Antes de". "Ver todo o confronto" abre o histórico completo.
+**Partida:** quadrinhos de data, campeonato, estádio, técnico, mata-mata, pênaltis e placar somado. O placar somado só aparece no mata-mata de dois jogos já disputados, com o Vasco primeiro, o link para o outro jogo e, se houve igualdade, o desempate: pênaltis, gols fora de casa ou melhor campanha. "Melhor campanha" só entra com fonte. Tabus do confronto. Jogo anterior e próximo. Os números de "Confrontos anteriores" e os tabus abrem só os jogos até a véspera, com o filtro "Antes de". "Ver todo o confronto" abre o histórico completo.
 
 **Jogos:** realizados ou futuros, com filtros sempre à mão. Marca de mata-mata só no jogo que decidiu: tique, xis (também para vice) ou troféu no jogo que garantiu o título. Taça Guanabara e Taça Rio não têm marca.
 

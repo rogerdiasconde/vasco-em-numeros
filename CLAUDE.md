@@ -15,7 +15,7 @@ Site estático com os jogos oficiais do time principal do Vasco desde 2006. Ende
 
 ## Regras que não podem ser quebradas
 
-1. **Não pode haver erro nos dados.** Nenhum dado entra sem fonte. Correção exige fonte independente da planilha (a NetVasco é a origem dela e não conta). Se as fontes discordam, nada muda e o mantenedor é avisado.
+1. **Não pode haver erro nos dados.** Nenhum dado entra sem fonte. Correção exige fonte independente da planilha (a NetVasco é a origem dela e, sozinha, não conta. Em notícia republicada por ela ou pelo SuperVasco, vale a fonte original citada). Se as fontes discordam, nada muda e o mantenedor é avisado.
 2. **Mudança na planilha "Jogos Vasco" só com aprovação do mantenedor.** Apresentar antes a lista do que vai mudar.
 3. **A coluna PRESENÇA é pessoal.** Nunca ler para o site, preencher, copiar para este repositório nem citar em commit.
 4. **O código de um jogo, time, estádio, técnico ou campeonato nunca muda e nunca é reaproveitado.**

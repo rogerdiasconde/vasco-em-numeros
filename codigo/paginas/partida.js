@@ -1,6 +1,7 @@
 // Página de um jogo.
 
 import { aguardaResultado } from '../calculos/agenda.js';
+import { idaEVolta } from '../calculos/campanha.js';
 import { somar } from '../calculos/retrospecto.js';
 import { jogos, lugarPorExtenso, realizados } from '../nucleo/dados.js';
 import { dataCompleta, diaDaSemana } from '../nucleo/datas.js';
@@ -50,6 +51,8 @@ function dadosDoJogo(jogo) {
   if (jogo.j) hora = provisorio(true, 'dia e horário a confirmar');
   if (aguardaResultado(jogo)) hora = provisorio(true, 'aguardando resultado');
   const data = `<a href="#calendario-mes-${d.slice(0, 7)}-01">${provisorio(jogo.j, dataCompleta(d))}</a>`;
+  const dupla = idaEVolta(jogo);
+  const outro = dupla && (dupla.ida == jogo ? dupla.volta : dupla.ida);
   const caixas = [
     ['Data', data, `${diaDaSemana(d)}, ${hora}`],
     ['Campeonato', link('c', c), linkDaRodada(jogo, SEM_FILTROS), 'cp c-' + slug(c)],
@@ -58,6 +61,12 @@ function dadosDoJogo(jogo) {
     n && ['Técnico', link('n', n)],
     k && [k == 'T' ? 'Título' : 'Mata-mata', `${marcaDoDesfecho(jogo)} ${textoDoDesfecho(jogo)}`],
     p && ['Pênaltis', p.replace('x', ' × '), 'gols do Vasco primeiro'],
+    dupla && [
+      'Placar somado',
+      `Vasco ${dupla.gp} × ${dupla.gc}`,
+      (dupla.desempate && `Desempate: ${dupla.desempate}<br>`) +
+        `${outro == dupla.ida ? 'Ida' : 'Volta'}: <a href="#${enderecoDoJogo(outro)}">${confronto(outro)}</a>`,
+    ],
   ];
   return caixas
     .filter(Boolean)

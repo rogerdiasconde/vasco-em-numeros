@@ -276,6 +276,55 @@ def fases_conhecidas(navegador):
     pagina.context.close()
 
 
+# Placar somado escrito em cada partida de mata-mata de dois jogos, e para onde o quadrinho leva
+SOMADOS = """async () => {
+  const { jogos } = await import('./codigo/nucleo/dados.js');
+  const E = await import('./codigo/nucleo/endereco.js');
+  const { paginaDaPartida } = await import('./codigo/paginas/partida.js');
+  return Object.fromEntries(jogos.map(jogo => {
+    const tela = document.createElement('div');
+    tela.innerHTML = paginaDaPartida(E.enderecoDoJogo(jogo));
+    const quadro = [...tela.querySelectorAll('.hb')].find(q => q.textContent.startsWith('Placar somado'));
+    if (!quadro) return [jogo.id, null];
+    const destino = E.jogoDoEndereco(quadro.querySelector('a').getAttribute('href').slice(1)).id;
+    const [, motivo = ''] = /Desempate: ([^<]+)/.exec(quadro.innerHTML) || [];
+    return [jogo.id, [quadro.querySelector('b').textContent, motivo, quadro.querySelector('em').textContent.match(/Ida|Volta/)[0], destino]];
+  }));
+}"""
+
+
+def placar_somado(navegador):
+    """Só no mata-mata de dois jogos, com a soma certa e o link para o outro jogo. Todo empate diz como foi resolvido."""
+    duplas = {}
+    for j in JOGOS:
+        if 'gp' in j:
+            duplas.setdefault((j['t'], j['c'], j['f'], j['a']), []).append(j)
+    esperado = dict.fromkeys(j['id'] for j in JOGOS)
+    motivos = {'gols fora de casa': 0, 'pênaltis': 0, 'melhor campanha': 0}
+    for dupla in duplas.values():
+        if len(dupla) != 2:
+            continue
+        ida, volta = dupla
+        vasco, adversario = (sum(j[lado] for j in dupla) for lado in ('gp', 'gc'))
+        motivo = ''
+        if vasco == adversario:
+            motivo = 'pênaltis' if 'p' in volta else 'melhor campanha' if volta['id'] in ('CRVG-20140413-20', 'CRVG-20210508-15') else 'gols fora de casa'
+            motivos[motivo] += 1
+        if motivo == 'gols fora de casa':
+            fora, sofridos = (volta['gp'], ida['gc']) if ida['m'] == 'Casa' else (ida['gp'], volta['gc'])
+            conferir((fora > sofridos) == (volta['k'] in 'CT') and fora != sofridos, f"{volta['id']}: os gols fora não explicam o desfecho")
+        esperado[ida['id']] = [f'Vasco {vasco} × {adversario}', motivo, 'Volta', volta['id']]
+        esperado[volta['id']] = [f'Vasco {vasco} × {adversario}', motivo, 'Ida', ida['id']]
+    pagina = nova(navegador, '2026-12-24')
+    abrir_tela(pagina, 'inicio')
+    na_tela = pagina.evaluate(SOMADOS)
+    errados = [codigo for codigo in esperado if na_tela[codigo] != esperado[codigo]]
+    print(sum(v is not None for v in na_tela.values()), 'partidas com placar somado, desempates:', motivos)
+    conferir(not errados, f'placar somado: {len(errados)} errados, como {errados[:3]}')
+    conferir(sum(v is not None for v in na_tela.values()) == 194, 'placar somado: deveriam ser 97 confrontos')
+    pagina.context.close()
+
+
 def textos_claros(navegador):
     """Taça não é título do Carioca, e as contagens batem com a página que abrem."""
     pagina = nova(navegador, '2026-12-24')
@@ -338,6 +387,7 @@ with S() as p:
     dia_de_brasilia(navegador)
     contagem_dos_futuros(navegador)
     textos_claros(navegador)
+    placar_somado(navegador)
     estadio_fechado(navegador)
     so_empates(navegador)
     fases_conhecidas(navegador)

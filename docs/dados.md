@@ -72,26 +72,34 @@ Aviso não é erro: mostrar ao mantenedor, que decide. Para comparar com outra v
 
 O nome só muda quando o titular sai do cargo. Suspensão, doença ou expulsão não contam. O interino aparece só entre a saída de um técnico e a chegada do outro.
 
-## Situação da conferência (23/12/2026)
+## Situação da conferência (24/12/2026)
 
 São 1.326 jogos disputados e 44 marcados.
 
 | Dado | Com segunda fonte |
 |---|---|
 | Placar | 1.326 |
-| Mando | 1.324 |
+| Mando | 1.326 |
 | Estádio | 1.326 |
-| Passagens de técnico | 65 de 71 |
+| Passagens de técnico | 66 de 72 |
 | Pênaltis | As 22 disputas têm placar |
 
 **Em aberto. Não mudar sem fonte nova:**
 
-- Mando de Boavista (02/03/2008) e Macaé (13/03/2008), pela Taça Rio.
 - Horário de Vasco × Ipatinga, 28/11/2009: 17:00 ou 17:10.
 - Horário de alguns jogos fora do Brasileirão antes de 2013, com pequena diferença entre fontes (até 15 minutos).
 - Técnico, sem segunda fonte em 11 jogos: Valdir Bigode (19/03/2017), Diogo Siston (03 e 06/03/2021), Fábio Cortez (15 a 28/11/2021), Emílio Faro (14 e 19/01/2023) e Ramon Cardoso (11 a 19/01/2025).
 
 **Não "corrigir" de volta:** a data de Vasco × Puerto Cabello é 08/04/2025; o técnico de CSA × Vasco, 21/07/2021, é Alexandre Gomes; Vasco × Gama, 04/04/2007, foi no Maracanã. Jogos do Carioca em São Januário com mando "Fora" estão certos: o adversário tinha o mando.
+
+| Jogo | Certo | Motivo | Fontes |
+|---|---|---|---|
+| Remo × Vasco, 11/04/2026 | 16:30 | Vale o horário marcado. A chuva atrasou o início em 30 minutos | [Lance, depois](https://www.lance.com.br/futebol-nacional/vasco-sai-na-frente-mas-remo-busca-o-empate-pelo-brasileirao.html), [Lance, antes](https://www.lance.com.br/onde-assistir/remo-x-vasco-onde-assistir-horario-e-provaveis-escalacoes-do-jogo-pelo-brasileirao.html), [ge, na NetVasco](https://www.netvasco.com.br/n/382651/remo-x-vasco-tem-inicio-apos-30-minutos-de-atraso) |
+| Macaé × Vasco, 31/03/2009 | 21:45 | A Ferj mudou o horário a pedido da TV | [Boletim da Ferj nº 7653](https://static.fferj.com.br/media/upload/transparencia/2009/3/24/606801c6-3b0e-4b0c-acc4-1fd46dcfcd34.pdf), [ficha da Ferj](https://fferj.com.br/noticias/ja-classificado--vasco-vence-o-macae-esporte--1-a-0) |
+| Os 5 primeiros de 2008, de 20/01 a 02/02 | Técnico Romário | Estava suspenso, e Alfredo Sampaio ficou no banco. Sampaio assumiu em 06/02 | [Lancenet, na NetVasco](https://www.netvasco.com.br/news/noticias14/50478.shtml), [Terra](https://www.terra.com.br/esportes/lance/amor-e-odio-lembre-idas-e-vindas-entre-eurico-e-tecnicos-do-vasco,d204a71135f706258ec7d4e786e9f21ccgwt29kh.html), [Lance](https://www.lance.com.br/vasco/ex-vasco-revela-quem-teria-provocado-saida-de-romario-do-comando-tecnico-do-clube-em-2008.html). Contra: [SuperVasco](https://www.supervasco.com/noticias/confira-aqui-o-balanco-do-vasco-em-2008-36768.html), que não o considera técnico oficial. O mantenedor decidiu pela regra do técnico |
+| Boavista, 02/03/2008, e Macaé, 13/03/2008 | Mando "Fora" | Os pequenos só recebiam os grandes no Maracanã, no Engenhão ou em São Januário, sem perder o mando | [Tabela, na NetVasco](https://www.netvasco.com.br/news/noticias14/46954.shtml), [UOL, na NetVasco](https://www.netvasco.com.br/news/noticias14/46961.shtml), [Lancenet, no SuperVasco](https://www.supervasco.com/noticias/confira-os-publicos-em-sao-januario-em-2008-34709.html) |
+
+**Desempate pela melhor campanha:** final do Carioca de 2014 ([Lance](https://www.lance.com.br/flamengo/gol-titulo-fim-lamentacao-vasco-roubado-mais-gostoso-polemica-final-completa-seis-anos.html), [WSCOM](https://wscom.com.br/esporte/2014/04/06/vasco-sai-na-frente-mas-fla-empata/)) e semifinal da Taça Rio de 2021 ([Madureira](https://madureiraec.com.br/noticias/madureira-se-despede-da-taa-rio-com-derrota-para-o-vasco)).
 
 ## Fontes de conferência
 
@@ -102,7 +110,7 @@ São 1.326 jogos disputados e 44 marcados.
 | ESPN | Placar, data, horário | Horário com uma hora de erro em 2008, 2010 e no horário de verão de 2009. Costuma pôr o estádio do mandante |
 | RSSSF | Carioca e torneios continentais | Mando pode seguir só o local |
 | Jornal de Brasília, Lance, Gazeta Esportiva | Ficha do jogo | Horário anunciado antes pode ter mudado |
-| NetVasco | Não serve para conferir | É a origem da planilha |
+| NetVasco e SuperVasco | Achar notícias da época | Republicam notícias. Vale a fonte original citada na página, e ela precisa ser anotada. Sem fonte original, não conta: a NetVasco é a origem da planilha. Duas páginas com a mesma notícia original são uma fonte só |
 
 Não copiar dados do brasileirao.io.
 
