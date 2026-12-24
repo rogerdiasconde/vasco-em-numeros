@@ -12,7 +12,10 @@ export const paraIso = dia =>
   [dia.getFullYear(), dia.getMonth() + 1, dia.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 /** Existe no calendário? 2026-02-31 não existe. */
 export const ehData = texto => /^\d{4}-\d\d-\d\d$/.test(texto) && paraIso(aoMeioDia(texto)) == texto;
-export const hoje = () => paraIso(new Date());
+// o formato sueco é "AAAA-MM-DD"
+const diaEmBrasilia = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' });
+/** O dia em Brasília, como nos horários dos jogos, em qualquer lugar do mundo. */
+export const hoje = () => diaEmBrasilia.format(new Date());
 export const diasEntre = (inicio, fim) => Math.round((aoMeioDia(fim) - aoMeioDia(inicio)) / 864e5);
 
 export function somarDias(data, dias) {

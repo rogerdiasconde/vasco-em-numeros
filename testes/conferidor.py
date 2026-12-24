@@ -93,6 +93,8 @@ ERROS = [
     (na_lista("posicoes", 0, r=2), "rodada 2: repetida"),
     (lambda d: d["posicoes"].pop(5), "sem a rodada 6"),
     (na_lista("previstos", 0, d="2027-02-30"), "data impossível para a temporada"),
+    (na_lista("previstos", 0, jg=2), "precisa de 1 na ida e 2 na volta"),
+    (lambda d: d["previstos"][1].pop("jg"), "precisa de 1 na ida e 2 na volta"),
     (na_lista("previstos", 0, c="CP999"), "campeonato desconhecido"),
     (na_lista("previstos", 0, e="ES9999"), "estádio desconhecido"),
     (lambda d: d["meta"].update(atualizado="2026-13-01"), "meta.json, atualizado: data impossível"),

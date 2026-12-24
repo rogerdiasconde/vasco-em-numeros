@@ -25,7 +25,7 @@ export function paginaDaPartida(texto) {
   const daqui = { a: jogo.a };
   const todos = realizados.filter(outro => outro.a == jogo.a);
   const anteriores = todos.filter(outro => outro.d < jogo.d);
-  // a lista aberta pelos números para na véspera deste jogo
+  // as listas abertas pelos números e pelos tabus param na véspera deste jogo
   const ateAqui = anteriores.length < todos.length ? { ...daqui, l: jogo.d } : daqui;
   const outrosJogos = jogos.filter(outro => outro.a == jogo.a).length > 1;
   return [
@@ -39,7 +39,7 @@ export function paginaDaPartida(texto) {
     outrosJogos
       ? `<p style="padding-top:10px"><a href="${endereco('', daqui)}" class="go">Ver todo o confronto</a></p>`
       : '',
-    `</section></div><div class="par">${tabus(anteriores, daqui, true)}${fatos(anteriores)}</div>`,
+    `</section></div><div class="par">${tabus(anteriores, ateAqui, true)}${fatos(anteriores)}</div>`,
   ].join('');
 }
 

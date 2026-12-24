@@ -6,7 +6,7 @@ pelos outros testes. Se um campo dos arquivos mudar de formato, trocar VERSAO, H
 import functools, json, subprocess, sys
 from pathlib import Path
 
-VERSAO = "f8120ecef57fc4c77b8822e9199fc9e9b41bd0cd"
+VERSAO = "f444ce3b8e09c67487aa3c91592a7f7197ce9e12"
 
 
 @functools.cache

@@ -44,7 +44,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 **Páginas de estatística** (adversário, técnico, estádio, campeonato, temporada, rodada), nesta ordem: números gerais, últimos jogos, próximos, tabus e "Fique sabendo", gráficos, tabelas, comparação. Com atalhos fixos no alto.
 
-**Partida:** quadrinhos de data, campeonato, estádio, técnico, mata-mata e pênaltis. Tabus do confronto. Jogo anterior e próximo. Os números de "Confrontos anteriores" abrem só os jogos até a véspera, com o filtro "Antes de". "Ver todo o confronto" abre o histórico completo.
+**Partida:** quadrinhos de data, campeonato, estádio, técnico, mata-mata e pênaltis. Tabus do confronto. Jogo anterior e próximo. Os números de "Confrontos anteriores" e os tabus abrem só os jogos até a véspera, com o filtro "Antes de". "Ver todo o confronto" abre o histórico completo.
 
 **Jogos:** realizados ou futuros, com filtros sempre à mão. Marca de mata-mata só no jogo que decidiu: tique, xis (também para vice) ou troféu no jogo que garantiu o título. Taça Guanabara e Taça Rio não têm marca.
 
@@ -54,7 +54,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 **Competições:** em destaque só as que o Vasco disputa na temporada atual. O resto em "Outras competições". Carioca avisa que o formato mudou.
 
-**Rodadas:** a rodada escolhida vale para todos os quadros. Até seis temporadas no gráfico. Faixas de vaga pela média das temporadas. Série B fica fora.
+**Rodadas:** a rodada escolhida vale para todos os quadros. Melhor e pior posição citam todos os anos empatados. Até seis temporadas no gráfico. Faixas de vaga pela média das temporadas. Série B fica fora.
 
 **Comparar temporadas:** com a temporada em andamento, começa em "até a mesma data". Pontos e posição só em pontos corridos.
 
@@ -65,8 +65,8 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - No celular, tocar no dia mostra o jogo embaixo. No computador, abre a aba Jogos.
 - Arrastar para o lado troca o mês. As setas continuam.
 - **Data não confirmada:** mostrar uma só, quarta ou domingo, com "a confirmar". Data prevista não tem mando nem adversário: "a definir".
-- **Próximo jogo:** é o mesmo em todas as páginas. Com data a confirmar, vale até o último dia possível. Depois disso, sem placar, o jogo aparece como "aguardando resultado".
-- **"Campeonato inteiro":** mostra datas previstas até a final, com borda pontilhada. Somem quando o Vasco é eliminado ou quando os jogos reais entram. No mata-mata, um jogo marcado ocupa a data prevista mais perto dele. Copa do Brasil: só as duas primeiras datas de cada fase.
+- **Próximo jogo:** é o mesmo em todas as páginas. Com data a confirmar, vale até o último dia possível. Depois disso, sem placar, o jogo aparece como "aguardando resultado" e sai da contagem dos futuros. O dia de hoje é sempre o de Brasília.
+- **"Campeonato inteiro":** mostra datas previstas até a final, com borda pontilhada. Somem quando o Vasco é eliminado ou quando os jogos reais entram. No mata-mata, um jogo marcado ocupa a data prevista mais perto dele, e a do outro jogo continua até ele ser marcado. Copa do Brasil: só as duas primeiras datas de cada fase.
 - **Pausas e janela de contratação:** marcar só o dia em que começa e o dia em que termina. No dia 1º, mostrar o que já vinha do mês anterior.
 - **Semana livre:** joga no meio de semana (terça a quinta) e só volta no outro meio, ou joga no fim de semana (sexta a segunda) e só volta no outro. **Sequência:** jogos seguidos sem semana livre.
 - Resumo do ano embaixo: campeonatos, linha do tempo, técnicos e ritmo de jogos.

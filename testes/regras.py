@@ -1,12 +1,16 @@
-"""Regras que dependem de contas e de datas: confrontos anteriores, próximo jogo e datas previstas.
+"""Regras que dependem de contas e de datas: confrontos anteriores, tabus, próximo jogo e datas previstas.
 
 Rodar: python3 testes/regras.py
 Precisa de: pip install playwright && playwright install chromium
 """
-from comum import S, abrir, U, usar_dados_fixos
+from comum import RAIZ, S, abrir, U, usar_dados_fixos
 from dados_fixos import dados_fixos
 import datetime
 import sys
+
+sys.path.insert(0, str(RAIZ / 'ferramentas'))
+from atualizar import aplicar
+from conferir import ARQUIVOS, conferir as conferir_dados
 
 JOGOS = dados_fixos('jogos.json')
 MARCADOS = sorted((j for j in JOGOS if 'gp' not in j), key=lambda j: j['d'])
@@ -27,6 +31,7 @@ CONFRONTOS = """async () => {
   const abrir = texto => { history.replaceState(null, '', texto); E.lerEndereco(() => {}); };
   const erros = [];
   let links = 0;
+  let tabus = 0;
   for (const jogo of realizados) {
     const pagina = E.enderecoDoJogo(jogo);
     abrir('#' + pagina);
@@ -38,8 +43,18 @@ CONFRONTOS = """async () => {
       links++;
       if (naLista != +link.querySelector('b').textContent) erros.push(link.getAttribute('href'));
     }
+    // e a sequência de cada tabu tem de ser a mesma na lista que ele abre
+    for (const linha of tela.querySelectorAll('.ln2:has(.k)')) {
+      const [, quantos, verbo] = /(\\d+) jogos sem (vencer|perder)/.exec(linha.textContent) || [];
+      if (!quantos) continue;
+      abrir(linha.querySelector('.k').getAttribute('href'));
+      const lista = realizados.filter(outro => E.atende(outro, E.filtros));
+      const seguidos = lista.length - 1 - lista.findLastIndex(outro => outro.s == (verbo == 'vencer' ? 'V' : 'D'));
+      tabus++;
+      if (seguidos != +quantos) erros.push(`${pagina}, tabu: ${quantos} aqui, ${seguidos} em ${location.hash}`);
+    }
   }
-  return { links, erros };
+  return { links, tabus, erros };
 }"""
 
 
@@ -106,29 +121,65 @@ def proximo_jogo(navegador):
 
 
 def datas_previstas(navegador):
-    """Cada jogo real da 5ª fase da Copa do Brasil tira só a data prevista dele."""
+    """Ida e volta: cada jogo real tira só a data prevista dele, no arquivo que o atualizador grava e na tela."""
     ida, volta = '2027-02-24', '2027-03-03'
+    dados = {nome: dados_fixos(f'{nome}.json') for nome in ARQUIVOS}
+    # (dia em que o jogo foi marcado, dia novo se foi remarcado)
     casos = [
         ([], [ida, volta]),
-        ([ida], [volta]),
-        (['2027-02-23'], [volta]),
-        (['2027-02-25'], [volta]),
-        ([volta], [ida]),
-        ([ida, volta], []),
+        ([(ida, '')], [volta]),
+        ([('2027-02-19', '')], [volta]),
+        ([('2027-02-25', '')], [volta]),
+        ([(ida, '2027-03-02')], [volta]),
+        ([(volta, '')], [ida]),
+        ([(ida, ''), (volta, '')], []),
+        ([(ida, '2027-02-28'), ('2027-03-10', '')], []),
     ]
-    for dias, esperadas in casos:
-        novos = [
-            {**{c: MODELO[c] for c in 'caefm'}, 't': '2027', 'id': f'CRVG-{d.replace("-", "")}-9{i}', 'd': d}
-            for i, d in enumerate(dias)
-        ]
-        pagina = nova(navegador, '2026-12-23', JOGOS + novos)
-        abrir_tela(pagina, 'inicio')
-        restam = pagina.evaluate("""async () => {
-          const { previstosDeHojeEmDiante } = await import('./codigo/calculos/agenda.js');
-          return previstosDeHojeEmDiante().filter(p => p.c == 'Copa do Brasil' && p.f == '5ª fase').map(p => p.d);
-        }""")
-        conferir(restam == esperadas, f'5ª fase com jogo em {dias}: restam {restam}, esperado {esperadas}')
-        pagina.context.close()
+    for partidas, esperadas in casos:
+        novos = dados
+        for i, (dia, outro_dia) in enumerate(partidas):
+            jogo = {**{c: MODELO[c] for c in 'caefm'}, 't': '2027', 'id': f'CRVG-20270224-9{i}', 'd': dia, 'h': ''}
+            novos = {**novos, 'jogos': [*novos['jogos'], jogo]}
+            for pedido in [{'hora': '21:30'}] + ([{'data': outro_dia}] if outro_dia else []):
+                novos = aplicar(novos, jogo['id'], pedido, '2026-12-24')
+        no_arquivo = [p['d'] for p in novos['previstos'] if (p['c'], p['f']) == ('CP021', '5ª Fase')]
+        conferir(no_arquivo == esperadas, f'5ª fase com {partidas}: no arquivo {no_arquivo}, esperado {esperadas}')
+        _, avisos = conferir_dados(novos, dados, '2026-12-24')
+        conferir(not any('5ª Fase' in aviso for aviso in avisos), f'5ª fase com {partidas}: {avisos}')
+        # a tela acerta com o arquivo gravado e também com um arquivo ainda sem a limpeza
+        for previstos in (novos['previstos'], dados['previstos']):
+            if previstos is dados['previstos'] and any(outro for _, outro in partidas):
+                continue
+            pagina = nova(navegador, '2026-12-23', novos['jogos'])
+            pagina.route('**/previstos.json*', lambda rota: rota.fulfill(json=previstos))
+            abrir_tela(pagina, 'inicio')
+            restam = pagina.evaluate("""async () => {
+              const { previstosDeHojeEmDiante } = await import('./codigo/calculos/agenda.js');
+              return previstosDeHojeEmDiante().filter(p => p.c == 'Copa do Brasil' && p.f == '5ª fase').map(p => p.d);
+            }""")
+            conferir(restam == esperadas, f'5ª fase com {partidas}: na tela {restam}, esperado {esperadas}')
+            pagina.context.close()
+
+
+def dia_de_brasilia(navegador):
+    """Às 20h UTC do dia do jogo já é o dia seguinte no Japão. O próximo jogo e o "hoje" seguem Brasília."""
+    data = '/'.join(reversed(MARCADOS[0]['d'][5:].split('-')))
+    for fuso in ('America/Sao_Paulo', 'Asia/Tokyo', 'Pacific/Honolulu'):
+        for hora, texto in (('T20:00', 'hoje'), ('T02:00', 'amanhã')):
+            contexto = navegador.new_context(timezone_id=fuso)
+            contexto.clock.set_fixed_time(datetime.datetime.fromisoformat(MARCADOS[0]['d'] + hora + '+00:00'))
+            inicio = abrir_tela(contexto.new_page(), 'inicio')[:200]
+            conferir(data in inicio and texto in inicio, f'{fuso}, {hora} UTC: {inicio[:120]!r}')
+            contexto.close()
+
+
+def contagem_dos_futuros(navegador):
+    """Jogo que espera o placar não entra na contagem dos futuros."""
+    pagina = nova(navegador, '2027-01-29')
+    futuros = abrir_tela(pagina, 'futuros')
+    for texto in ('39 jogos marcados e 5 aguardando', 'Futuros (39)', 'Todos (39)', 'Carioca (2)', 'Brasileirão (37)', 'Aguardando resultado (5)'):
+        conferir(texto in futuros, f'Jogos futuros em 29/01/2027: falta "{texto}"')
+    pagina.context.close()
 
 
 def temporada_em_andamento(navegador):
@@ -162,13 +213,15 @@ with S() as p:
     pagina = nova(navegador, str(datetime.date.today()), None)
     abrir_tela(pagina, 'inicio')
     resultado = pagina.evaluate(CONFRONTOS)
-    print(resultado['links'], 'links de confrontos anteriores,', len(resultado['erros']), 'errados')
-    conferir(resultado['links'] > 3000 and not resultado['erros'], f"confrontos: {resultado['erros'][:3]}")
+    print(resultado['links'], 'links de confrontos anteriores e', resultado['tabus'], 'de tabus,', len(resultado['erros']), 'errados')
+    conferir(resultado['links'] > 3000 and resultado['tabus'] > 2900 and not resultado['erros'], f"confrontos: {resultado['erros'][:3]}")
     # daqui para baixo, com dados fixos
     usar_dados_fixos()
     proximo_jogo(navegador)
     temporada_em_andamento(navegador)
     datas_previstas(navegador)
+    dia_de_brasilia(navegador)
+    contagem_dos_futuros(navegador)
 
 for erro in erros:
     print(' X', erro)

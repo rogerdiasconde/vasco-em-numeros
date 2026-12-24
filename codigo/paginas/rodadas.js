@@ -11,6 +11,7 @@ import {
 } from '../calculos/campanha.js';
 import { classificacao, vagas } from '../nucleo/dados.js';
 import { endereco } from '../nucleo/endereco.js';
+import { juntarComE } from '../nucleo/textos.js';
 import {
   corDaTemporada,
   escolherPadrao,
@@ -153,8 +154,12 @@ const CABECALHO_DA_RODADA =
 function tabelaDaRodada(temporadas) {
   // a temporada em andamento só entra nas rodadas que já tem
   const anos = temporadas.map(temporada => naRodada(temporada, rodada)).filter(Boolean);
-  const melhor = anos.reduce((a, b) => (b.pos < a.pos ? b : a));
-  const pior = anos.reduce((a, b) => (b.pos > a.pos ? b : a));
+  const posicoes = anos.map(ano => ano.pos);
+  /** 2012 e 2020 (1º) */
+  const quemFicou = posicao => {
+    const iguais = anos.filter(ano => ano.pos == posicao).map(ano => ano.t);
+    return `${juntarComE(iguais.sort())} (${posicao}º)`;
+  };
   const linhas = anos.map(({ t, pos, pts }) => {
     const { V, E, D, gp, gc } = somarAteRodada(t, rodada);
     return [
@@ -164,7 +169,7 @@ function tabelaDaRodada(temporadas) {
       '</div>',
     ].join('');
   });
-  const extremos = `melhor em ${melhor.t} (${melhor.pos}º), pior em ${pior.t} (${pior.pos}º)`;
+  const extremos = `melhor em ${quemFicou(Math.min(...posicoes))}, pior em ${quemFicou(Math.max(...posicoes))}`;
   return [
     `<section class="card"><h2>Na ${rodada}ª rodada: ${extremos}</h2>`,
     tabela(CABECALHO_DA_RODADA, linhas.join('')),

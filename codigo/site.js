@@ -29,13 +29,19 @@ const SECUNDARIOS = {
 };
 const faltaram = [];
 
-function buscarOuSeguirSem(arquivo) {
-  return buscarDados(arquivo).catch(erro => {
-    if (!SECUNDARIOS[arquivo]) throw erro;
-    const [nome, vazio] = SECUNDARIOS[arquivo];
-    faltaram.push(nome);
-    return vazio;
-  });
+/** Lista onde se espera lista, e os mesmos campos nos outros. */
+const mesmoFormato = (dados, modelo) =>
+  Array.isArray(modelo)
+    ? Array.isArray(dados)
+    : Object.keys(modelo).every(campo => dados?.[campo] && mesmoFormato(dados[campo], modelo[campo]));
+
+async function buscarOuSeguirSem(arquivo) {
+  if (!SECUNDARIOS[arquivo]) return buscarDados(arquivo);
+  const [nome, vazio] = SECUNDARIOS[arquivo];
+  const dados = await buscarDados(arquivo).catch(() => null);
+  if (mesmoFormato(dados, vazio)) return dados;
+  faltaram.push(nome);
+  return vazio;
 }
 
 function avisarFalta() {

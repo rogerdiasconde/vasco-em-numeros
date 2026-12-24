@@ -9,10 +9,13 @@ import { esc, plural } from '../nucleo/textos.js';
 import { barraDeFiltros, botaoCampeonatoInteiro } from '../pecas/filtros.js';
 import { pontoDoCampeonato, tabela, tabelaDeJogos } from '../pecas/linhas.js';
 
+const porVir = jogos => jogos.filter(jogo => !aguardaResultado(jogo));
+
 export function paginaJogos() {
   // jogo futuro não tem resultado, gols nem técnico
   const filtrosDosFuturos = semFiltros(filtros, 's', 'g', 'n');
   const feitos = realizados.filter(jogo => atende(jogo, filtros));
+  // sem placar: os que vêm e os que já passaram e aguardam resultado
   const futuros = marcados.filter(jogo => atende(jogo, filtrosDosFuturos));
   const previstos = previstosNoFiltro();
   const soFuturos = pagina == 'futuros' || (!feitos.length && futuros.length > 0);
@@ -20,7 +23,7 @@ export function paginaJogos() {
     '<div class="seg" role="group" aria-label="Quais jogos">',
     `<a href="${endereco('jogos', filtros)}" ${soFuturos ? '' : 'aria-current="true"'}>Realizados (${feitos.length})</a>`,
     `<a href="${endereco('futuros', filtrosDosFuturos)}" ${soFuturos ? 'aria-current="true"' : ''}>`,
-    `Futuros (${futuros.length})</a></div>`,
+    `Futuros (${porVir(futuros).length})</a></div>`,
   ].join('');
   return soFuturos || (filtros.d && previstos.length)
     ? jogosFuturos(botoes, futuros, previstos, filtrosDosFuturos)
@@ -32,18 +35,18 @@ export function paginaJogos() {
 function jogosFuturos(botoes, futuros, previstos, filtrosDosFuturos) {
   const outrosFiltros = Object.keys(filtros).some(filtro => filtro != 'c');
   const aguardando = futuros.filter(aguardaResultado);
-  const porVir = futuros.filter(jogo => !aguardaResultado(jogo));
+  const marcadosAdiante = porVir(futuros);
   const contagem =
-    plural(porVir.length, 'jogo marcado', 'jogos marcados') +
+    plural(marcadosAdiante.length, 'jogo marcado', 'jogos marcados') +
     (aguardando.length ? ` e ${aguardando.length} aguardando resultado` : '');
   return [
     `<div><h1>Jogos futuros</h1><p class="mut">${contagem}</p></div>`,
     `<div class="ctl">${botoes}${botaoCampeonatoInteiro()}</div>${outrosFiltros ? barraDeFiltros() : ''}`,
     escolhaDoCampeonato(filtrosDosFuturos),
     aguardando.length
-      ? `<section class="card"><h2>Aguardando resultado</h2>${tabelaDeJogos(aguardando)}</section>`
+      ? `<section class="card"><h2>Aguardando resultado (${aguardando.length})</h2>${tabelaDeJogos(aguardando)}</section>`
       : '',
-    porMes([...porVir, ...previstos].sort((a, b) => a.d.localeCompare(b.d))),
+    porMes([...marcadosAdiante, ...previstos].sort((a, b) => a.d.localeCompare(b.d))),
   ].join('');
 }
 
@@ -53,10 +56,10 @@ function escolhaDoCampeonato(filtrosDosFuturos) {
   const campeonatos = [...separar(lista, jogo => jogo.c)].sort(([, a], [, b]) => b.length - a.length);
   const links = campeonatos.map(([nome, jogos]) => {
     const atual = filtros.c == nome ? 'aria-current="true"' : '';
-    const texto = `${pontoDoCampeonato(nome)}${esc(nome)} (${jogos.length})`;
+    const texto = `${pontoDoCampeonato(nome)}${esc(nome)} (${porVir(jogos).length})`;
     return `<a href="${endereco('futuros', { ...base, c: nome })}" ${atual}>${texto}</a>`;
   });
-  const todos = `<a href="${endereco('futuros', base)}" ${filtros.c ? '' : 'aria-current="true"'}>Todos (${lista.length})</a>`;
+  const todos = `<a href="${endereco('futuros', base)}" ${filtros.c ? '' : 'aria-current="true"'}>Todos (${porVir(lista).length})</a>`;
   return `<div class="fc">${todos}${links.join('')}</div>`;
 }
 

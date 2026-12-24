@@ -28,11 +28,15 @@ function aindaPodeAcontecer(data) {
   if (doCampeonato.some(jogo => /[XWT]/.test(jogo.k || ''))) return false;
   const daFase = doCampeonato.filter(jogo => jogo.rd == data.rd);
   if (!daFase.length) return true;
-  if (/rodada/.test(data.rd) || daFase.length > 1 || daFase[0].k) return false;
-  // mata-mata tem ida e volta: um jogo só marcado ocupa a data mais perto dele, e a outra ainda vale
-  const distancia = outra => Math.abs(diasEntre(outra.d, daFase[0].d));
+  // "jg" existe só em ida e volta. A mesma regra está em motivo_para_sair, em ferramentas/conferir.py
+  if (!data.jg || daFase.length > 1 || daFase[0].k) return false;
   const datasDaFase = previstos.filter(outra => outra.c == data.c && outra.t == data.t && outra.rd == data.rd);
-  return datasDaFase.some(outra => distancia(outra) < distancia(data));
+  // a data do jogo marcado já saiu do arquivo: a que sobrou é a do outro jogo
+  if (datasDaFase.length == 1) return true;
+  // o jogo marcado ocupa a data mais perto dele. Se der empate, a da ida
+  const distancia = outra => Math.abs(diasEntre(outra.d, daFase[0].d));
+  const ocupada = datasDaFase.reduce((a, b) => (distancia(b) < distancia(a) ? b : a));
+  return data != ocupada;
 }
 
 export const previstosDeHojeEmDiante = () => {
