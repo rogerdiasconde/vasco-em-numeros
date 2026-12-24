@@ -1,0 +1,155 @@
+// A tabela das listas: adversários, técnicos, estádios, temporadas.
+// Ordenar, buscar e mostrar mais ficam em lista-na-tela.js.
+
+import { campanha } from '../calculos/campanha.js';
+import { separar } from '../calculos/retrospecto.js';
+import { ESTADOS, jogos, lugarDe, lugarPorExtenso, marcados, realizados } from '../nucleo/dados.js';
+import { atende, endereco, filtros, pagina, rotulo, semFiltros } from '../nucleo/endereco.js';
+import { TROFEU } from '../nucleo/jogo.js';
+import { esc } from '../nucleo/textos.js';
+import { nomeComCurto, numeroComLink, tabela } from './linhas.js';
+
+// ---- campanhas ao lado de cada ano, na página de temporadas
+
+const CAMPANHAS_DO_ANO = [
+  ['Brasileirão', 'Bras.'],
+  ['Copa do Brasil', 'C. Br.'],
+  ['Sul-Americana', 'Sul-A.'],
+  ['Carioca', 'Car.'],
+];
+const mostraCampanhas = filtro => filtro == 't' && !Object.keys(filtros).length;
+
+const campanhaCurta = ({ texto, campeao }) =>
+  campeao
+    ? `<span class="tf">${TROFEU}</span>`
+    : texto
+        .replace(' lugar', '')
+        .replace(/ de final$/, '')
+        .replace(/^(Semifinal|Final) da Taça /, 'T. ')
+        .replace('Semifinal', 'Semi')
+        .replace('Vice-campeão', 'Vice')
+        .replace('Primeira fase', '1ª fase')
+        .replace('Fase de grupos', 'Grupos')
+        .replace('Guanabara', 'Guan<span class="gl">abara</span><span class="gs">.</span>');
+
+function campanhasDoAno(ano) {
+  const celulas = CAMPANHAS_DO_ANO.map(([campeonato, curto]) => {
+    const daEdicao = jogo => jogo.t == ano && jogo.c == campeonato;
+    if (!realizados.some(daEdicao)) return '<span class="cp4 nd">–</span>';
+    const emDisputa = marcados.some(daEdicao);
+    const resultado = campanha(campeonato, ano);
+    const dica = `${esc(campeonato)} de ${ano}: ${emDisputa ? 'em disputa' : resultado.texto}`;
+    return [
+      `<a class="cp4" href="${endereco('', { t: ano, c: campeonato })}" title="${dica}">`,
+      `<small>${curto}</small><span class="g">${emDisputa ? '–' : campanhaCurta(resultado)}</span></a>`,
+    ].join('');
+  });
+  return celulas.join('');
+}
+
+// ---- tabela
+
+function nomeNaLista(filtro, valor) {
+  if (filtro != 'a' || pagina != 'adversarios') return nomeComCurto(rotulo(filtro, valor));
+  const lugar = `<small class="og" title="${esc(lugarPorExtenso(valor))}">${esc(lugarDe(valor))}</small>`;
+  return `<span class="nmo">${nomeComCurto(valor)}</span>${lugar}`;
+}
+
+function linhaDaLista(filtro, soma) {
+  const { valor } = soma;
+  const base = filtro == 'a' ? semFiltros(filtros, 'u') : filtros;
+  const daLinha = { ...base, [filtro]: valor };
+  const semResultado = semFiltros(daLinha, 's');
+  const comCampanhas = mostraCampanhas(filtro) && pagina == 'temporadas';
+  return [
+    `<div class="t gr${comCampanhas ? ' g9' : ''}">`,
+    `<a class="k" href="${endereco('', daLinha)}" title="${esc(rotulo(filtro, valor))}">${nomeNaLista(filtro, valor)}</a>`,
+    numeroComLink(soma.J, daLinha),
+    ...['V', 'E', 'D'].map(resultado => numeroComLink(soma[resultado], { ...semResultado, s: resultado })),
+    `<span>${soma.ap}</span>${comCampanhas ? campanhasDoAno(valor) : ''}</div>`,
+  ].join('');
+}
+
+const CABECALHO =
+  '<div class="t gr h"><span></span><span title="Jogos">J</span><span title="Vitórias">V</span>' +
+  '<span title="Empates">E</span><span title="Derrotas">D</span><span title="Aproveitamento">Aprov.</span></div>';
+
+/** Parte de uma lista, dentro de outra página. */
+export const tabelaDaLista = (filtro, somas) =>
+  tabela(CABECALHO, somas.map(soma => linhaDaLista(filtro, soma)).join(''));
+
+/** A lista inteira, com botões para ordenar. */
+export const listaCompleta = (filtro, somas) =>
+  tabela(
+    cabecalhoComOrdem(filtro),
+    somas.map(soma => linhaDaLista(filtro, soma)).join('') + (filtro == 'a' ? '<div class="t gr h tot"></div>' : ''),
+    'full',
+  );
+
+// ---- ordem: guardada para cada lista enquanto o site estiver aberto. Coluna 0 é o nome. Sentido 1 é a seta para cima, -1 para baixo
+
+const ordens = {};
+export const ordemDaLista = filtro => ordens[filtro];
+const ordemAtual = filtro => ordens[filtro] || { coluna: filtro == 't' ? 0 : 1, sentido: -1 };
+
+/** Tocar na mesma coluna inverte. */
+export function ordenarPor(filtro, coluna) {
+  const atual = ordemAtual(filtro);
+  const inicial = coluna ? -1 : 1;
+  ordens[filtro] = { coluna, sentido: atual.coluna == coluna ? -atual.sentido : inicial };
+}
+
+const COLUNAS = [
+  ['Nome', 'nome'],
+  ['J', 'jogos'],
+  ['V', 'vitórias'],
+  ['E', 'empates'],
+  ['D', 'derrotas'],
+  ['Aprov.', 'aproveitamento'],
+];
+
+function cabecalhoComOrdem(filtro) {
+  const { coluna, sentido } = ordemAtual(filtro);
+  const comCampanhas = mostraCampanhas(filtro);
+  const botoes = COLUNAS.map(([titulo, nome], i) => {
+    const atual = coluna == i;
+    const texto = i == 0 && filtro == 't' ? 'Ano' : titulo;
+    const seta = atual ? `<i>${sentido < 0 ? '▾' : '▴'}</i>` : '';
+    return [
+      `<button class="so" data-so="${i}" data-sk="${filtro}" title="Ordenar por ${nome}" `,
+      `aria-label="Ordenar por ${nome}" ${atual ? 'aria-current="true"' : ''}>${texto}${seta}</button>`,
+    ].join('');
+  });
+  const campanhas = comCampanhas ? CAMPANHAS_DO_ANO.map(([nome]) => `<span class="cp4">${nome}</span>`) : [];
+  return `<div class="t gr h${comCampanhas ? ' g9' : ''}">${[...botoes, ...campanhas].join('')}</div>`;
+}
+
+// ---- escolha do estado ou país, na lista de adversários
+
+export function escolhaDeLugar() {
+  const outros = semFiltros(filtros, 'u');
+  const porLugar = separar(
+    jogos.filter(jogo => jogo.s && atende(jogo, outros)),
+    jogo => jogo.u,
+  );
+  const lugares = [...porLugar.keys()].sort((a, b) => rotulo('u', a).localeCompare(rotulo('u', b), 'pt'));
+  const opcao = lugar => {
+    const nome = ESTADOS[lugar] ? `${esc(ESTADOS[lugar])}, ${lugar}` : esc(lugar);
+    const times = new Set(porLugar.get(lugar).map(jogo => jogo.a)).size;
+    return `<option value="${esc(lugar)}" ${filtros.u == lugar ? 'selected' : ''}>${nome} (${times})</option>`;
+  };
+  const grupo = (titulo, itens) =>
+    itens.length ? `<optgroup label="${titulo}">${itens.map(opcao).join('')}</optgroup>` : '';
+  return [
+    '<select id="su" aria-label="Estado ou país"><option value="">Estado ou país</option>',
+    grupo(
+      'Estados',
+      lugares.filter(lugar => ESTADOS[lugar]),
+    ),
+    grupo(
+      'Países',
+      lugares.filter(lugar => !ESTADOS[lugar]),
+    ),
+    '</select>',
+  ].join('');
+}

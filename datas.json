@@ -1,0 +1,17 @@
+{
+"pausas": [
+  {"inicio": "2027-03-22", "fim": "2027-03-30", "nome": "Data FIFA", "curto": "FIFA", "tipo": "fifa"},
+  {"inicio": "2027-06-07", "fim": "2027-06-15", "nome": "Data FIFA", "curto": "FIFA", "tipo": "fifa"},
+  {"inicio": "2027-06-24", "fim": "2027-07-25", "nome": "Copa do Mundo Feminina", "curto": "Copa Fem.", "tipo": "copa"},
+  {"inicio": "2027-09-20", "fim": "2027-10-05", "nome": "Data FIFA", "curto": "FIFA", "tipo": "fifa"},
+  {"inicio": "2027-11-08", "fim": "2027-11-16", "nome": "Data FIFA", "curto": "FIFA", "tipo": "fifa"},
+  {"inicio": "2027-06-17", "fim": "2027-07-27", "nome": "Brasileirão parado", "curto": "Bras. parado", "tipo": "parada"}
+],
+"janelas": [
+  {"inicio": "2027-01-04", "fim": "2027-03-02"},
+  {"inicio": "2027-07-19", "fim": "2027-09-10"}
+],
+"trocasNoBrasil": [
+  {"inicio": "2027-03-03", "fim": "2027-04-02"}
+]
+}

@@ -8,7 +8,9 @@ A planilha "Jogos Vasco", aba BASE, é a fonte principal. O site não lê a plan
 |---|---|
 | `jogos.json` | Planilha. Campos descritos em `identificadores.md` |
 | `posicoes.json` | Brasileirao_Dataset. `t` temporada, `r` rodada, `pos` posição, `pts` pontos |
-| `previstos.json` | Calendários da CBF e da Conmebol. `se` = 1 quando depende de o Vasco avançar |
+| `previstos.json` | Calendários da CBF e da Conmebol. `se` = 1 quando depende de o Vasco avançar. `eCurto` é o nome curto do local, para o celular |
+| `datas.json` | Calendários da FIFA e da CBF. `pausas` tem `tipo`: `fifa`, `copa` ou `parada` (do Brasileirão). `janelas` são as de contratação. `trocasNoBrasil` é o período em que quem jogou um estadual ainda pode trocar de clube no país |
+| `temporadas.json` | `vagas`: última posição do Brasileirão com vaga na Libertadores e na Sul-Americana. `serieB`: posição final do Vasco na Série B |
 | `meta.json` | Data da última atualização, mostrada no site |
 
 **Posição por rodada:** a classificação "na rodada N" conta todos os jogos das rodadas 1 a N, mesmo os disputados depois. Vale só para a Série A.
@@ -26,9 +28,19 @@ A temporada, B número, C jogo, D campeonato, E rodada, F data, G dia, H hora, I
 5. No Brasileirão, acrescentar a rodada em `posicoes.json`.
 6. Tirar de `previstos.json` as datas que viraram jogo ou deixaram de valer.
 7. Mudar a data em `meta.json`.
-8. Rodar o conferidor e os testes. Alguns testes têm números esperados que mudam com jogos novos.
+8. Rodar `python3 ferramentas/versao.py`, o conferidor e os testes. Alguns testes têm números esperados que mudam com jogos novos.
 
 Se o Vasco cair na fase de grupos ou na primeira fase do Carioca, marcar "Eliminado" no último jogo da fase.
+
+## O que rever de tempos em tempos
+
+| Dado | Onde | Quando |
+|---|---|---|
+| Datas FIFA, Copa Feminina e parada do Brasileirão | `datas.json`, `pausas` | Todo ano |
+| Janelas de contratação e período de trocas no Brasil | `datas.json`, `janelas` e `trocasNoBrasil` | Todo ano |
+| Última posição com vaga. Sem número na Sul-Americana quando a vaga dependia também da Copa do Brasil | `temporadas.json`, `vagas` | Fim de cada Brasileirão |
+| Posição final na Série B | `temporadas.json`, `serieB` | Se o Vasco disputar |
+| Sigla, nome curto e nomes para a busca | `cadastro.json` | Time, estádio ou nome novo |
 
 ## Regra do técnico
 

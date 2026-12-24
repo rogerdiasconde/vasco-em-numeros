@@ -6,6 +6,8 @@ Compara com a última versão enviada ao GitHub: nenhum código pode sumir.
 import json, re, subprocess, sys
 from pathlib import Path
 
+from versao import INDEX, index_certo
+
 RAIZ = Path(__file__).resolve().parent.parent
 erros = []
 
@@ -24,6 +26,7 @@ def anterior(nome):
 
 
 jogos, cad, links, previstos = (ler(n) for n in ("jogos.json", "cadastro.json", "links-antigos.json", "previstos.json"))
+datas, temporadas = ler("datas.json"), ler("temporadas.json")
 CAMPOS = {"id", "t", "c", "f", "d", "h", "m", "a", "e", "n", "gp", "gc", "p", "k", "j"}
 TIPOS = {"c": ("campeonatos", "CP"), "a": ("times", "CL"), "e": ("estadios", "ES"), "n": ("tecnicos", "TE")}
 
@@ -70,6 +73,27 @@ for p in previstos:
     if p["c"] not in cad["campeonatos"]:
         erro(f"data prevista com campeonato desconhecido: {p['c']}")
 
+# siglas, estádios no mesmo lugar, pausas, janelas e vagas
+siglas = [o.get("sigla", "") for o in cad["times"].values()]
+for i, o in cad["times"].items():
+    if not re.fullmatch(r"[A-Z]{3}", o.get("sigla", "")):
+        erro(f"{i}: time sem sigla de três letras")
+    elif siglas.count(o["sigla"]) > 1:
+        erro(f"{i}: sigla repetida: {o['sigla']}")
+for i, o in cad["estadios"].items():
+    if o.get("reconstruidoComo", i) not in cad["estadios"]:
+        erro(f"{i}: foi reconstruído como um estádio que não está no cadastro")
+for lista, periodos in datas.items():
+    for p in periodos:
+        if not all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", p[x]) for x in ("inicio", "fim")) or p["inicio"] > p["fim"]:
+            erro(f"datas.json: período errado em {lista}: {p['inicio']} a {p['fim']}")
+        if lista == "pausas" and p["tipo"] not in ("fifa", "copa", "parada"):
+            erro(f"datas.json: tipo de pausa desconhecido: {p['tipo']}")
+disputadas = {j["t"] for j in jogos if "gp" in j}
+for lista in ("vagas", "serieB"):
+    for t in set(temporadas[lista]) - disputadas:
+        erro(f"temporadas.json: {lista} tem um ano sem jogos do Vasco: {t}")
+
 # links antigos
 for antigo, novo in links.items():
     if novo not in set(ids):
@@ -94,6 +118,10 @@ if velho:
     for a, n in velho.items():
         if links.get(a) != n:
             erro(f"o link antigo {a} foi mudado ou apagado")
+
+# versão no endereço dos arquivos
+if index_certo() != INDEX.read_text(encoding="utf-8"):
+    erro("a versão do site está atrasada: rode python3 ferramentas/versao.py")
 
 feitos = [j for j in jogos if "gp" in j and "gc" in j]
 v, e = sum(j["gp"] > j["gc"] for j in feitos), sum(j["gp"] == j["gc"] for j in feitos)

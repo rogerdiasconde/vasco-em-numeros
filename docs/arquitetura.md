@@ -2,14 +2,12 @@
 
 ## Visão geral
 
-O site é o `index.html`, com visual e funções, mais arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json` e `previstos.json`, troca os códigos por nomes e calcula tudo no navegador.
-
-O código nasceu como protótipo: linhas longas e nomes curtos. Funciona e está testado, mas é difícil de ler. Separar em arquivos menores é a principal melhoria pendente.
+O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json`, `previstos.json`, `datas.json` e `temporadas.json`, troca os códigos por nomes e calcula tudo no navegador.
 
 ## Caminho de uma tela
 
-1. O endereço muda (ex.: `#a-flamengo--c-carioca`) e `go()` lê a página e os filtros.
-2. `draw()` chama a função da página, que devolve o HTML, e coloca em `#m`.
+1. O endereço muda (ex.: `#a-flamengo--c-carioca`) e `abrirEndereco()` lê a página e os filtros.
+2. `desenhar()` chama a função da página, que devolve o HTML, e coloca em `#m`.
 3. As funções de página usam os mesmos blocos: painel, tabus, fatos, gráficos e linhas de jogo.
 
 ## Endereço
@@ -27,37 +25,107 @@ O código nasceu como protótipo: linhas longas e nomes curtos. Funciona e está
 
 O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 
-## Funções do `index.html`
+## Pasta `codigo/`
 
-Para achar, buscar pelo nome.
-
-| Função | O que faz |
+| Pasta | O que tem |
 |---|---|
-| `cadastro`, `nomeia` | Trocam códigos por nomes ao carregar |
-| `slug`, `hash`, `match`, `sum` | Texto de endereço, montagem do endereço, filtro e soma de resultados |
-| `esc` | Protege texto antes de ir para a tela. Usar sempre com texto digitado ou vindo do endereço |
-| `row`, `rows` | Linhas de jogo, iguais em todas as páginas |
-| `tabus`, `fatos`, `painel` | Blocos das páginas de estatística |
-| `inicio`, `recorte`, `jogos`, `lista`, `jogo` | Início; página de adversário, técnico, estádio ou temporada; aba Jogos; listas; partida |
-| `calendario`, `choques`, `ritmo` | Calendário, jogos muito próximos e semanas livres |
-| `retro` | Retrospectiva da temporada |
-| `rodadas`, `linha` | Aba Rodadas e o gráfico de posição ou pontos |
-| `busca`, `mostra` | Busca nas listas e busca geral |
-| `go`, `draw` | Leitura do endereço e desenho da tela |
-| `VT`, `cur` | Histórico próprio do botão Voltar: guarda rolagem, filtros e lista |
+| `nucleo/` | Leitura dos dados, endereços, textos, datas e preferências |
+| `calculos/` | Retrospecto, sequências, campanhas, semana livre e comparação de períodos. Não mexe na tela |
+| `pecas/` | O que várias páginas usam |
+| `paginas/` | Uma parte para cada página |
+| `navegacao/` | Desenho da tela, menu, botão Voltar e resposta aos toques |
+| `site.js` | Começo: busca os dados e abre a primeira tela |
 
-## Dados escritos dentro do código
+### Núcleo
 
-Estes não estão nos `.json` e precisam de revisão:
+| Arquivo | O que faz |
+|---|---|
+| `arquivos.js` | Busca de arquivos de dados |
+| `dados.js` | Dados do site: leitura dos arquivos .json e troca dos códigos por nomes |
+| `datas.js` | Datas. Dentro do código, a data é sempre um texto "AAAA-MM-DD" |
+| `endereco.js` | Endereço das telas: #página--filtro-valor--filtro-valor |
+| `jogo.js` | Textos de um jogo: placar, rodada e desfecho |
+| `preferencias.js` | Preferências guardadas no aparelho. O site funciona mesmo quando o navegador bloqueia esse recurso |
+| `textos.js` | Ajudas para texto e para achar elementos na tela |
 
-| Nome | Conteúdo | Quando rever |
-|---|---|---|
-| `PAU` | Datas FIFA, Copa Feminina e parada do Brasileirão | Todo ano |
-| `JAN` | Janelas de contratação | Todo ano |
-| `CORTE` | Última posição com vaga na Libertadores e na Sul-Americana | Fim de cada Brasileirão |
-| `SG` | Sigla de três letras de cada adversário, sem repetir | Adversário novo |
-| `SN` | Nomes curtos de times, estádios e campeonatos | Nome novo que não couber |
-| `AL` | Nomes antigos e apelidos para a busca | Nome trocado |
+### Cálculos
+
+| Arquivo | O que faz |
+|---|---|
+| `agenda.js` | Datas previstas e ritmo de jogos |
+| `campanha.js` | Até onde o Vasco foi em cada campeonato |
+| `periodos.js` | Pedaços de temporada, para comparar um ano com outro na mesma altura |
+| `retrospecto.js` | Contas com uma lista de jogos realizados |
+
+### Peças
+
+| Arquivo | O que faz |
+|---|---|
+| `blocos.js` | Blocos que várias páginas usam |
+| `busca.js` | Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Flamengo 2025) |
+| `campeonatos.js` | Campanhas, edições e posições |
+| `cores.js` | Botão "Cores para daltonismo". A escolha vale antes de a tela aparecer: ver o script do index.html |
+| `filtros.js` | Botões de filtro no alto das páginas |
+| `graficos.js` | Desenho dos gráficos de colunas e a caixinha que aparece ao apontar |
+| `graficos-do-recorte.js` | Gráficos das páginas com filtro: jogo a jogo, por temporada e posição final por ano |
+| `jogo-a-jogo.js` | Quadradinhos: cada coluna é um ano (ou um mês) e cada quadradinho é um jogo |
+| `linhas.js` | Linhas e tabelas, principalmente a linha de jogo |
+| `lista-na-tela.js` | O que acontece com a lista depois de aparecer: ordenar, buscar, mostrar mais e somar |
+| `listas.js` | A tabela das listas: adversários, técnicos, estádios, temporadas |
+| `medidas.js` | Medidas que o estilo sozinho não resolve: larguras das colunas de jogos, quadradinhos e linha do ano |
+| `painel.js` | O painel do alto das páginas com filtro: retrospecto, gols, aproveitamento e próximo jogo |
+| `tabus-e-fatos.js` | Os blocos "Tabus" e "Fique sabendo" |
+
+### Páginas
+
+| Arquivo | O que faz |
+|---|---|
+| `calendario.js` | Página do calendário, em mês ou em lista |
+| `calendario-dia.js` | Um dia do calendário: jogo, data prevista ou dia vazio, com os avisos de pausa e de janela |
+| `calendario-endereco.js` | Endereço do calendário: #calendario-mes-2026-05-01 ou #calendario-lista-2026-05-01, com os filtros depois |
+| `calendario-pausas.js` | Pausas do calendário e janela de contratação. As datas estão em datas.json |
+| `calendario-proximos.js` | "Jogos muito próximos": datas de campeonatos diferentes que caem juntas ou quase |
+| `calendario-toque.js` | Gestos do calendário: arrastar para o lado troca o mês; no celular, tocar no dia mostra o jogo embaixo |
+| `comparar-temporadas.js` | Bloco "Comparar temporadas" e a frase "Na mesma data" da página inicial |
+| `competicoes.js` | Página de competições, com um bloco para cada campeonato |
+| `inicio.js` | Página inicial: próximo jogo, últimos, futuros, neste dia, temporada e técnico |
+| `jogos.js` | Páginas de jogos realizados e de jogos futuros |
+| `lista.js` | Páginas de lista: adversários, técnicos, estádios, temporadas e competições (com filtro) |
+| `partida.js` | Página de um jogo |
+| `recordes.js` | Página de recordes |
+| `recorte.js` | Página de um filtro ou de vários juntos: adversário, técnico, estádio, temporada etc |
+| `resumo-do-ano.js` | Resumo do ano, embaixo do calendário: campeonatos, linha do tempo, técnicos e ritmo de jogos |
+| `resumo-do-ano-dica.js` | Caixinha da linha do tempo do Resumo do ano: o jogo ou o técnico mais perto do dedo ou do mouse |
+| `rodadas.js` | Página "Rodada a rodada" do Brasileirão. Os desenhos ficam em rodadas-linhas.js e rodadas-graficos.js |
+| `rodadas-escolhas.js` | O que a pessoa escolheu em "Rodada a rodada". Vale enquanto o site estiver aberto |
+| `rodadas-graficos.js` | Gráficos de barras da página "Rodada a rodada": posições mais comuns e pontos por temporada |
+| `rodadas-linhas.js` | Gráfico de linhas das rodadas: uma linha para cada temporada, com aproximação e destaque |
+| `temporada.js` | Retrospectiva: campanhas, mês a mês e sequências de um ano |
+
+### Navegação
+
+| Arquivo | O que faz |
+|---|---|
+| `atualizado.js` | Data da última atualização: no alto da página inicial e, nas outras telas, no rodapé |
+| `botoes.js` | O que cada botão faz. Um botão é achado pelo id ou pelo atributo data-... que ele tem |
+| `busca-e-teclado.js` | Campos de busca (o geral, #bgi, e o das listas, #bs) e uso do teclado |
+| `campos.js` | O que cada campo de escolha faz |
+| `menu.js` | Menu do alto (computador) e barra de baixo com o botão "Mais" (celular) |
+| `tela.js` | Desenha a tela pedida no endereço. Toda mudança passa por "desenhar", que refaz a página inteira |
+| `voltar.js` | Botão Voltar: guarda por onde a pessoa passou, com a rolagem e as listas abertas |
+
+### Como o código é escrito
+
+- Nomes em português, por extenso. Comentário só onde a regra não é óbvia.
+- Nos jogos, os campos têm uma letra (`a` adversário, `c` campeonato). São os mesmos do `jogos.json`, descritos em `identificadores.md`.
+- Quem guarda uma escolha é o único que a muda. Os outros arquivos leem o valor e chamam a função que o altera.
+- Um botão é ligado à sua função em `navegacao/botoes.js`, e um campo, em `navegacao/campos.js`, pelo `id` ou pelo atributo `data-...`.
+
+## Versão dos arquivos
+
+O navegador guarda os arquivos por alguns minutos. Para ele nunca misturar arquivo novo com antigo, o endereço de cada um leva a versão do site (`?v=...`). O `index.html` tem a versão e a lista de arquivos do código, e pede todos eles de uma vez. Pedir também os dados antes da hora deixou a abertura mais lenta.
+
+Mudou código, estilo ou dados, criou ou apagou arquivo? Rodar `python3 ferramentas/versao.py`, que preenche os dois. O conferidor avisa se faltar.
 
 ## Guardado no aparelho
 
@@ -65,7 +133,5 @@ Estes não estão nos `.json` e precisam de revisão:
 
 ## Melhorias sugeridas, nesta ordem
 
-1. Separar `index.html` em estilo, dados, cálculos e páginas, sem mudar a tela. Módulos do próprio navegador bastam.
-2. Levar `PAU`, `JAN`, `CORTE`, `SG`, `SN` e `AL` para arquivos de dados.
-3. Testar os cálculos (tabus, sequências, semana livre) sem abrir o navegador.
-4. Rodar conferidor e testes sozinhos a cada envio, no GitHub Actions.
+1. Testar os cálculos (tabus, sequências, semana livre) sem abrir o navegador.
+2. Rodar conferidor e testes sozinhos a cada envio, no GitHub Actions.

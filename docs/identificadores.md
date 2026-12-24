@@ -62,7 +62,14 @@ O endereço do jogo tem uma parte para as pessoas e uma para o site:
 
 ### `cadastro.json`
 
-Quatro listas: `campeonatos`, `times`, `estadios` e `tecnicos`. Cada código tem `nome` e, quando existe, `antes` (nomes anteriores). Os times têm também `lugar` (estado ou país).
+Quatro listas: `campeonatos`, `times`, `estadios` e `tecnicos`. Cada código tem `nome` e, quando existe, `antes` (nomes anteriores). Os times têm também `lugar` (estado ou país). Outros campos:
+
+| Campo | Conteúdo |
+|---|---|
+| `sigla` | Três letras, só nos times, sem repetir. Aparece no calendário do celular |
+| `curto` | Nome curto, para quando o nome não cabe |
+| `busca` | Nomes que a busca também reconhece. `antigo` marca os que já foram o nome oficial. Não abre link: para isso existe `antes` |
+| `reconstruidoComo` | Código do estádio construído depois no mesmo lugar |
 
 ## Como fazer
 
@@ -74,7 +81,7 @@ Quatro listas: `campeonatos`, `times`, `estadios` e `tecnicos`. Cada código tem
 
 **Incluir um jogo:** criar `CRVG-` + a data prevista naquele momento, sem traços + `-` + o próximo número livre da temporada. Não renumerar os outros, mesmo que o jogo novo seja mais antigo. Escrever o mesmo código na coluna `ID` da planilha.
 
-**Incluir um time, estádio ou técnico:** usar o número seguinte ao maior que já existe na V7 e no cadastro do site, somados. O último da V7 é `CL0232`, `ES0197` e `TE0107`. Registrar o código novo neste documento.
+**Incluir um time, estádio ou técnico:** usar o número seguinte ao maior que já existe na V7 e no cadastro do site, somados. O último da V7 é `CL0232`, `ES0197` e `TE0107`. Registrar o código novo neste documento. Time novo precisa de `sigla`.
 
 **Antes de enviar:** rodar o conferidor. Ele barra código repetido, sumido ou desconhecido, nome trocado sem o anterior guardado, jogo repetido e placar pela metade.
 

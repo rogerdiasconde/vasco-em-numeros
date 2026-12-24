@@ -1,0 +1,61 @@
+// Página de um jogo.
+
+import { somar } from '../calculos/retrospecto.js';
+import { jogos, lugarPorExtenso, realizados } from '../nucleo/dados.js';
+import { dataCompleta, diaDaSemana } from '../nucleo/datas.js';
+import { ehLinkAntigo, endereco, enderecoDoJogo, jogoDoEndereco } from '../nucleo/endereco.js';
+import { confronto, emCasa, textoDoDesfecho } from '../nucleo/jogo.js';
+import { esc, slug } from '../nucleo/textos.js';
+import { paginaInicio } from './inicio.js';
+import { barraComLegenda, caixa } from '../pecas/blocos.js';
+import { linkDaRodada, linkDoFiltro, marcaDoDesfecho, provisorio, tabelaDeJogos } from '../pecas/linhas.js';
+import { fatos, tabus } from '../pecas/tabus-e-fatos.js';
+
+// os links desta página não somam filtros
+const SEM_FILTROS = {};
+
+export function paginaDaPartida(texto) {
+  const jogo = jogoDoEndereco(texto);
+  // link antigo: a lista com o jogo certo ainda está chegando
+  if (!jogo) return ehLinkAntigo(texto) ? '<p>Abrindo o jogo…</p>' : paginaInicio();
+  const i = jogos.indexOf(jogo);
+  const vizinho = (outro, nome) =>
+    outro ? `<a href="#${enderecoDoJogo(outro)}" title="${confronto(outro)}">${nome}</a>` : '';
+  const daqui = { a: jogo.a };
+  const anteriores = realizados.filter(outro => outro.a == jogo.a && outro.d < jogo.d);
+  const outrosJogos = jogos.filter(outro => outro.a == jogo.a).length > 1;
+  return [
+    `<div><nav class="mg">${vizinho(jogos[i - 1], '‹ Jogo anterior')}${vizinho(jogos[i + 1], 'Próximo jogo ›')}</nav>`,
+    `<h1>${confronto(jogo)}</h1></div>`,
+    `<section class="card pn"><div class="hq hqc">${dadosDoJogo(jogo)}</div></section>`,
+    '<div class="g2"><section class="card w"><h2>Confrontos anteriores</h2>',
+    anteriores.length
+      ? barraComLegenda(somar(anteriores), daqui) + tabelaDeJogos(anteriores.slice(-5).reverse(), SEM_FILTROS)
+      : '<p class="mut">Primeiro jogo entre os dois desde 2006.</p>',
+    outrosJogos
+      ? `<p style="padding-top:10px"><a href="${endereco('', daqui)}" class="go">Ver todo o confronto</a></p>`
+      : '',
+    `</section></div><div class="par">${tabus(anteriores, daqui, true)}${fatos(anteriores)}</div>`,
+  ].join('');
+}
+
+function dadosDoJogo(jogo) {
+  const { d, c, a, e, n, k, p } = jogo;
+  const link = (filtro, valor) => linkDoFiltro(filtro, valor, SEM_FILTROS);
+  let hora = jogo.h || provisorio(true, 'horário a confirmar');
+  if (jogo.j) hora = provisorio(true, 'dia e horário a confirmar');
+  const data = `<a href="#calendario-mes-${d.slice(0, 7)}-01">${provisorio(jogo.j, dataCompleta(d))}</a>`;
+  const caixas = [
+    ['Data', data, `${diaDaSemana(d)}, ${hora}`],
+    ['Campeonato', link('c', c), linkDaRodada(jogo, SEM_FILTROS), 'cp c-' + slug(c)],
+    ['Adversário', link('a', a), esc(lugarPorExtenso(a))],
+    ['Estádio', e ? link('e', e) : '<i class="nd">a definir</i>', `mando do ${emCasa(jogo) ? 'Vasco' : 'adversário'}`],
+    n && ['Técnico', link('n', n)],
+    k && [k == 'T' ? 'Título' : 'Mata-mata', `${marcaDoDesfecho(jogo)} ${textoDoDesfecho(jogo)}`],
+    p && ['Pênaltis', p.replace('x', ' × '), 'gols do Vasco primeiro'],
+  ];
+  return caixas
+    .filter(Boolean)
+    .map(([titulo, valor, detalhe, classe]) => caixa(titulo, `<b>${valor}</b>`, detalhe, classe))
+    .join('');
+}

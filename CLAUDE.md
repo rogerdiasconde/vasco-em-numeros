@@ -1,6 +1,6 @@
 # Vasco em Números
 
-Site estático com os jogos oficiais do time principal do Vasco desde 2006. Endereço previsto: https://rogerdiasconde.github.io/vasco-em-numeros/ (o Roger liga o GitHub Pages nas configurações). O dono do projeto é o Roger. Responda sempre em português do Brasil, com frases curtas e sem termos técnicos desnecessários.
+Site estático com os jogos oficiais do time principal do Vasco desde 2006. Endereço: https://rogerdiasconde.github.io/vasco-em-numeros/, no ar pelo GitHub Pages. O dono do projeto é o Roger. Responda sempre em português do Brasil, com frases curtas e sem termos técnicos desnecessários.
 
 ## Ler antes de mexer
 
@@ -18,7 +18,7 @@ Site estático com os jogos oficiais do time principal do Vasco desde 2006. Ende
 4. **O código de um jogo, time, estádio, técnico ou campeonato nunca muda e nunca é reaproveitado.**
 5. **Nenhum link antigo pode quebrar.** `links-antigos.json` está fechado.
 6. **Nada privado no repositório:** endereço da planilha, senha, chave, e-mail ou link de documento. Isso fica em `CLAUDE.local.md`, que o git ignora.
-7. **Tudo o que entra na `main` vai para o ar.** Vale desde que o GitHub Pages for ligado, usando a `main`. Tratar o repositório como público. Trabalhar em outro ramo e só juntar com o sim do Roger.
+7. **Tudo o que entra na `main` vai para o ar.** O GitHub Pages publica a `main`. O repositório é público. Trabalhar em outro ramo e só juntar com o sim do Roger.
 
 ## Jeito de trabalhar
 
@@ -38,11 +38,13 @@ python3 -m http.server 8000     # abrir http://localhost:8000
 ## Antes de cada envio
 
 ```bash
+python3 ferramentas/versao.py     # se mudou código, estilo ou dados: atualiza a versão no index.html
 python3 ferramentas/conferir.py   # dados: precisa terminar em "Tudo certo"
 python3 testes/funcoes.py         # precisa passar em todos
 python3 testes/largura.py         # precisa mostrar só "fim"
 python3 testes/seguranca.py       # se mexeu em busca, endereço ou armazenamento
 python3 testes/acessibilidade.py  # se mexeu em cor ou tamanho
+python3 testes/telas.py           # se mexeu no código sem querer mudar a tela: precisa dar "Nenhuma diferença"
 ```
 
 Preparação e detalhes em `testes/README.md`. Mudou uma regra, um campo ou uma função? Atualizar o documento no mesmo envio. Mensagem de commit em português, dizendo o que mudou.

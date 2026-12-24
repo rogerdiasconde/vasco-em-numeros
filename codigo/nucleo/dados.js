@@ -1,0 +1,125 @@
+// Dados do site: leitura dos arquivos .json e troca dos códigos por nomes.
+//
+// Cada jogo usa os mesmos campos do jogos.json (ver docs/identificadores.md):
+//   t temporada, c campeonato, f fase, d data, h horário, m mando, a adversário, e estádio, n técnico,
+//   gp e gc gols feitos e sofridos, p pênaltis, k desfecho do mata-mata, j datas possíveis.
+// Ao carregar, ele ganha mais alguns:
+//   s resultado (V, E ou D), só em jogo realizado; rd nome da rodada; u estado ou país do adversário.
+// As datas previstas têm os mesmos campos e pj, que as diferencia de um jogo; se, quando depende de o Vasco avançar.
+
+import { valorDe } from './endereco.js';
+import { nomeDaRodada } from './jogo.js';
+import { slug } from './textos.js';
+
+export let jogos = [];
+export let realizados = [];
+export let marcados = [];
+export let previstos = [];
+/** Posição e pontos em cada rodada do Brasileirão. */
+export let classificacao = [];
+
+export let pausas = [];
+export let janelas = [];
+export let trocasNoBrasil = [];
+/** Última posição com vaga pelo Brasileirão, por ano. */
+export let vagas = {};
+export let posicaoNaSerieB = {};
+/** Data da última atualização. */
+export let meta = {};
+
+// Tabelas por nome: nomeCurto['Sul-Americana'] é 'Sul-Am.'
+export const nomeCurto = {};
+export const nomesDeBusca = { a: {}, c: {}, e: {}, n: {} };
+let lugarDoTime = {};
+let siglaDoTime = {};
+
+// Tabelas por filtro e texto do endereço: nomePorEndereco.a['sao-paulo'] é 'São Paulo'
+export const nomePorEndereco = { g: { 'gols-pro': 'Gols pró', 'gols-contra': 'Gols contra' } };
+export const nomeAntigo = {};
+
+/** Pares [antigo, atual] de estádios no mesmo lugar, e os mesmos pares pelo nome "antigo e atual". */
+export let estadiosNoMesmoLugar = [];
+export let estadiosJuntos = {};
+
+/** Do mais ao menos importante. É a ordem em todas as listas do site. */
+export const CAMPEONATOS = ['Brasileirão', 'Libertadores', 'Copa do Brasil', 'Sul-Americana', 'Carioca', 'Série B'];
+
+// prettier-ignore
+export const ESTADOS = {
+  AC: 'Acre', AL: 'Alagoas', AM: 'Amazonas', AP: 'Amapá', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal',
+  ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MG: 'Minas Gerais', MS: 'Mato Grosso do Sul', MT: 'Mato Grosso',
+  PA: 'Pará', PB: 'Paraíba', PE: 'Pernambuco', PI: 'Piauí', PR: 'Paraná', RJ: 'Rio de Janeiro',
+  RN: 'Rio Grande do Norte', RO: 'Rondônia', RR: 'Roraima', RS: 'Rio Grande do Sul', SC: 'Santa Catarina',
+  SE: 'Sergipe', SP: 'São Paulo', TO: 'Tocantins',
+};
+
+/** "RJ" ou "Chile", como está no cadastro. */
+export const lugarDe = time => lugarDoTime[time] || '';
+/** "Rio de Janeiro" ou "Chile". */
+export const lugarPorExtenso = time => ESTADOS[lugarDe(time)] || lugarDe(time);
+export const sigla = time => siglaDoTime[time];
+
+const LISTAS_DO_CADASTRO = { c: 'campeonatos', a: 'times', e: 'estadios', n: 'tecnicos' };
+
+function lerCadastro(cadastro) {
+  for (const [campo, lista] of Object.entries(LISTAS_DO_CADASTRO)) {
+    nomeAntigo[campo] = {};
+    for (const item of Object.values(cadastro[lista])) {
+      for (const antigo of item.antes || []) nomeAntigo[campo][slug(antigo)] = item.nome;
+      if (item.curto) nomeCurto[item.nome] = item.curto;
+      if (item.busca) nomesDeBusca[campo][item.nome] = item.busca;
+    }
+  }
+  const times = Object.values(cadastro.times);
+  lugarDoTime = Object.fromEntries(times.map(time => [time.nome, time.lugar]));
+  siglaDoTime = Object.fromEntries(times.map(time => [time.nome, time.sigla]));
+  estadiosNoMesmoLugar = Object.values(cadastro.estadios)
+    .filter(estadio => estadio.reconstruidoComo)
+    .map(estadio => [estadio.nome, cadastro.estadios[estadio.reconstruidoComo].nome]);
+  estadiosJuntos = Object.fromEntries(estadiosNoMesmoLugar.map(par => [par.join(' e '), par]));
+}
+
+/** Troca os códigos de um jogo por nomes: CL0069 vira Corinthians. */
+function trocarCodigos(jogo, cadastro) {
+  for (const [campo, lista] of Object.entries(LISTAS_DO_CADASTRO))
+    if (jogo[campo]) jogo[campo] = cadastro[lista][jogo[campo]]?.nome || jogo[campo];
+  return jogo;
+}
+
+function completarJogo(jogo) {
+  jogo.u = lugarDoTime[jogo.a];
+  jogo.rd = nomeDaRodada(jogo.f);
+  if ('gp' in jogo) jogo.s = jogo.gp > jogo.gc ? 'V' : jogo.gp < jogo.gc ? 'D' : 'E';
+}
+
+/** Recebe o conteúdo dos arquivos, na ordem de ARQUIVOS, em site.js. */
+export function montarDados(listaDeJogos, posicoes, datasPrevistas, cadastro, datas, temporadas) {
+  lerCadastro(cadastro);
+  ({ pausas, janelas, trocasNoBrasil } = datas);
+  vagas = temporadas.vagas;
+  posicaoNaSerieB = temporadas.serieB;
+  classificacao = posicoes;
+
+  jogos = listaDeJogos.map(jogo => trocarCodigos(jogo, cadastro)).sort((a, b) => a.d.localeCompare(b.d));
+  jogos.forEach(completarJogo);
+  realizados = jogos.filter(jogo => jogo.s);
+  marcados = jogos.filter(jogo => !jogo.s);
+  previstos = datasPrevistas.map(data => {
+    const fase = nomeDaRodada(data.f);
+    if (data.eCurto) nomeCurto[data.e] = data.eCurto;
+    return { ...trocarCodigos(data, cadastro), f: fase, rd: fase, pj: 1 };
+  });
+
+  for (const campo of 'acnetmsfdu') {
+    nomePorEndereco[campo] = {};
+    for (const jogo of jogos) {
+      const valor = valorDe(jogo, campo);
+      if (valor) nomePorEndereco[campo][slug(valor)] = valor;
+    }
+  }
+  for (const data of previstos) nomePorEndereco.d[slug(data.d)] = data.d;
+}
+
+export function guardarMeta(conteudo) {
+  meta = conteudo;
+}

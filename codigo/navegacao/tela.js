@@ -1,0 +1,106 @@
+// Desenha a tela pedida no endereço. Toda mudança passa por "desenhar", que refaz a página inteira.
+
+import { mostrarAtualizacao } from './atualizado.js';
+import { desenharMenu } from './menu.js';
+import { atualizarVoltar } from './voltar.js';
+import { lerEndereco, LISTAS, pagina } from '../nucleo/endereco.js';
+import { $ } from '../nucleo/textos.js';
+import { lembrarFiltros, paginaCalendario } from '../paginas/calendario.js';
+import { desenharComparacao } from '../paginas/comparar-temporadas.js';
+import { paginaInicio } from '../paginas/inicio.js';
+import { paginaJogos } from '../paginas/jogos.js';
+import { paginaDeLista } from '../paginas/lista.js';
+import { paginaDaPartida } from '../paginas/partida.js';
+import { paginaRecordes } from '../paginas/recordes.js';
+import { paginaDoRecorte } from '../paginas/recorte.js';
+import { desenharGraficosDasRodadas } from '../paginas/rodadas-graficos.js';
+import { paginaRodadas } from '../paginas/rodadas.js';
+import { montarAtalhos } from '../pecas/blocos.js';
+import { marcarBotoesDeCores } from '../pecas/cores.js';
+import { desenharGraficosDoRecorte } from '../pecas/graficos-do-recorte.js';
+import { filtrarLista, ordenarLista } from '../pecas/lista-na-tela.js';
+import { ajustarMedidas } from '../pecas/medidas.js';
+
+const PAGINAS = {
+  inicio: paginaInicio,
+  jogos: paginaJogos,
+  futuros: paginaJogos,
+  rodadas: paginaRodadas,
+  recordes: paginaRecordes,
+};
+
+function conteudoDaPagina() {
+  if (Object.hasOwn(PAGINAS, pagina)) return PAGINAS[pagina]();
+  if (pagina.startsWith('calendario')) return paginaCalendario();
+  if (pagina.startsWith('jogo-')) return paginaDaPartida(pagina);
+  if (Object.hasOwn(LISTAS, pagina)) return paginaDeLista(LISTAS[pagina]);
+  return paginaDoRecorte();
+}
+
+export function abrirEndereco() {
+  lerEndereco(abrirEndereco);
+  desenhar();
+}
+
+export function desenhar() {
+  $('#m').innerHTML = conteudoDaPagina();
+  lembrarFiltros();
+  desenharMenu();
+  marcarBotoesDeCores();
+  // daqui para baixo, o que depende da página já estar na tela
+  desenharGraficosDasRodadas();
+  desenharGraficosDoRecorte();
+  desenharComparacao();
+  mostrarAtualizacao();
+  ordenarLista();
+  montarAtalhos();
+  ajustarMedidas();
+  atualizarVoltar();
+  const buscaGuardada = history.state?.q;
+  if ($('#bs') && buscaGuardada) {
+    $('#bs').value = buscaGuardada;
+    filtrarLista();
+  }
+}
+
+// ---- desenhar sem a página pular
+
+/** Refaz a tela na mesma rolagem. "foco" é o que continua selecionado para quem usa o teclado. */
+export function redesenhar(foco) {
+  const altura = scrollY;
+  desenhar();
+  scrollTo({ top: altura, behavior: 'instant' });
+  focar(foco);
+}
+
+export const focar = seletor => seletor && $(seletor)?.focus({ preventScroll: true });
+
+// Trocar um filtro muda o endereço, mas a pessoa continua no mesmo lugar: o alto da página não volta a aparecer.
+let mantemFiltrosNoLugar = false;
+export function manterFiltrosNoLugar(manter) {
+  mantemFiltrosNoLugar = manter;
+}
+
+/** O que não pode sair do lugar: a troca de mês, no calendário, ou os filtros. */
+const pontoFixo = () => $('#cm') || (mantemFiltrosNoLugar ? $('.chips') : null);
+
+/** Como achar de novo, na tela refeita, o botão ou campo selecionado. */
+function seletorDe(elemento) {
+  if (elemento?.id) return '#' + elemento.id;
+  if (elemento?.dataset?.ch) return `[data-ch="${elemento.dataset.ch}"]`;
+  if (elemento?.dataset?.f) return `[data-f="${elemento.dataset.f}"]`;
+  const nome = elemento?.getAttribute?.('aria-label');
+  return nome ? `[aria-label="${nome}"]` : '';
+}
+
+/** Chama "mudar" e devolve o ponto fixo à mesma altura. Responde se havia ponto fixo antes e depois. */
+export function semPular(mudar) {
+  const antes = pontoFixo()?.getBoundingClientRect().top;
+  const selecionado = seletorDe(document.activeElement);
+  mudar();
+  const depois = pontoFixo();
+  if (antes === undefined || !depois) return false;
+  scrollBy({ top: depois.getBoundingClientRect().top - antes, behavior: 'instant' });
+  if (selecionado) focar('#m ' + selecionado);
+  return true;
+}
