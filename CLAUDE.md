@@ -1,0 +1,48 @@
+# Vasco em Números
+
+Site estático com os jogos oficiais do time principal do Vasco desde 2006. O dono do projeto é o Roger. Responda sempre em português do Brasil, com frases curtas e sem termos técnicos desnecessários.
+
+## Ler antes de mexer
+
+| Vai mexer em | Ler |
+|---|---|
+| Tela, texto, navegação ou cor | `docs/regras-do-produto.md` |
+| Código | `docs/arquitetura.md` |
+| Qualquer arquivo `.json` | `docs/identificadores.md` e `docs/dados.md` |
+
+## Regras que não podem ser quebradas
+
+1. **Não pode haver erro nos dados.** Nenhum dado entra sem fonte. Correção exige fonte independente da planilha (a NetVasco é a origem dela e não conta). Se as fontes discordam, nada muda e o Roger é avisado.
+2. **Mudança na planilha "Jogos Vasco" só com o sim do Roger.** Mostrar antes a lista do que vai mudar.
+3. **A coluna PRESENÇA é pessoal.** Nunca ler para o site, preencher, copiar para este repositório nem citar em commit.
+4. **O código de um jogo, time, estádio, técnico ou campeonato nunca muda e nunca é reaproveitado.**
+5. **Nenhum link antigo pode quebrar.** `links-antigos.json` está fechado.
+6. **Nada privado no repositório:** endereço da planilha, senha, chave, e-mail ou link de documento. Isso fica em `CLAUDE.local.md`, que o git ignora.
+7. **Não tornar o repositório público nem ligar o GitHub Pages sem o sim do Roger.**
+
+## Jeito de trabalhar
+
+- Eficiência primeiro: tocar e já ver o resultado. Pouco texto, nada de animação decorativa, tudo o que aparece é clicável.
+- Celular e computador têm a mesma importância. Testar os dois.
+- O site é só escuro, sem escudos e sem a faixa transversal do Vasco.
+- Manter sem etapa de montagem e sem biblioteca externa no site, a não ser que o Roger aprove.
+- Mudança grande de visual ou de comportamento: explicar em poucas linhas e esperar o sim.
+- Melhoria interna do código não pode mudar o que aparece na tela.
+
+## Rodar
+
+```bash
+python3 -m http.server 8000     # abrir http://localhost:8000
+```
+
+## Antes de cada envio
+
+```bash
+python3 ferramentas/conferir.py   # dados: precisa terminar em "Tudo certo"
+python3 testes/funcoes.py         # precisa passar em todos
+python3 testes/largura.py         # precisa mostrar só "fim"
+python3 testes/seguranca.py       # se mexeu em busca, endereço ou armazenamento
+python3 testes/acessibilidade.py  # se mexeu em cor ou tamanho
+```
+
+Preparação e detalhes em `testes/README.md`. Mudou uma regra, um campo ou uma função? Atualizar o documento no mesmo envio. Mensagem de commit em português, dizendo o que mudou.

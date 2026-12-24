@@ -1,0 +1,21 @@
+"""Contraste e tamanho dos botões, com o axe, em várias telas.
+Antes, uma vez: npm install --prefix testes axe-core
+
+Rodar: python3 testes/acessibilidade.py
+Precisa de: pip install playwright && playwright install chromium
+"""
+from comum import S, abrir, U
+import collections
+from pathlib import Path
+AX=(Path(__file__).parent/'node_modules/axe-core/axe.min.js').read_text();V={}
+with S() as p:
+  b=abrir(p)
+  for w,dk,dal in((1366,'light',0),(1366,'dark',0),(390,'light',0),(390,'dark',1),(1366,'light',1)):
+    c=b.new_context(viewport={'width':w,'height':850},color_scheme=dk);c.add_init_script(f"try{{localStorage.setItem('dal','{dal}')}}catch(e){{}}");g=c.new_page()
+    for h in('inicio','jogos','calendario-mes-2027-07-01','calendario-mes-2026-10-01','calendario-lista-2026-10-01','adversarios--u-sp','competicoes','tecnicos','estadios','temporadas','rodadas','recordes','a-flamengo','t-2024','c-carioca','jogo-2018-11'):
+      g.goto('about:blank');g.goto(U+h);g.wait_for_selector('#m h1');g.wait_for_timeout(120);g.evaluate(AX)
+      for v in g.evaluate("axe.run(document,{runOnly:{type:'rule',values:['color-contrast','target-size']}}).then(r=>r.violations.flatMap(v=>v.nodes.map(n=>{const e=document.querySelector(n.target[0]),q=e.closest('[class]');return [v.id,(e.parentElement.closest('[id]')||{}).id+' '+e.parentElement.className+'>'+e.tagName+'.'+e.className,e.outerHTML.slice(0,90),((n.any[0]||{}).message||'').slice(0,130)]})))"):
+        k=(v[0],v[1]);V.setdefault(k,[0,h,w,dk,dal,v[2],v[3]]);V[k][0]+=1
+for k,v in sorted(V.items(),key=lambda x:-x[1][0])[:40]:print('>',k,v)
+
+print(len(V),'problema(s)')

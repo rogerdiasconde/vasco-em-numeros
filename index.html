@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Portal do Vasco</title>
-<meta name="claude:search" content="Protótipo navegável de um portal de estatísticas do Vasco da Gama desde 2006. Todo nome é clicável e vira filtro: adversário, competição, técnico, estádio, temporada, rodada. Mostra próximo jogo, retrospectos, tabus por adversário e por estádio, pênaltis e a posição no Brasileirão em cada rodada. Visual minimalista em preto, branco e vermelho, parecido com um site de placares.">
+<title>Vasco em Números</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Resultados, retrospectos, tabus, recordes e classificação do Vasco desde 2006.">
+<meta name="claude:search" content="Vasco em Números: site com resultados, retrospectos, tabus, recordes, calendário e classificação do Vasco desde 2006.">
 <style>
 @font-face{font-family:Archivo;src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{--bg:#0d0e11;--card:#181a1f;--ink:#f2f3f5;--mut:#a5abb7;--line:#2b2e36;--red:#ff6b7d;--v:#7fdcaa;--vb:#163626;--db:#42191f;--eb:#2a2d34}
@@ -325,7 +327,7 @@ header,#tab,#sub{background:#000}header{border-bottom:1px solid #000}.logo,.logo
 <dialog id="bg" aria-label="Busca"><div class="bgt"><input id="bgi" type="search" autocomplete="off" enterkeyhint="go" placeholder="Flamengo 2025, São Januário, 3 x 0" aria-label="Buscar no portal"><button id="bgx">Fechar</button></div><div id="bgr" role="status"></div></dialog>
 <nav id="tab" aria-label="Áreas"></nav>
 <main id="m"><p>Carregando os jogos…</p></main>
-<footer><b id="atu"></b> Protótipo. Jogos oficiais desde 2006. Classificação: <a href="https://github.com/adaoduque/Brasileirao_Dataset">Dataset do Campeonato Brasileiro, de Adão Duque</a> (CC BY 4.0).<p><button class="tg" data-dal aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Cores para daltonismo</button></p></footer>
+<footer><b id="atu"></b> Jogos oficiais desde 2006. Classificação: <a href="https://github.com/adaoduque/Brasileirao_Dataset">Dataset do Campeonato Brasileiro, de Adão Duque</a> (CC BY 4.0).<p><button class="tg" data-dal aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Cores para daltonismo</button></p></footer>
 <script>{
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');

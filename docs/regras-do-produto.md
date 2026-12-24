@@ -1,0 +1,84 @@
+# Regras do produto
+
+Decisões já tomadas pelo Roger. Mudar qualquer uma depende dele.
+
+## Escopo
+
+- Só estatísticas do Vasco, sem login. Jogos oficiais do time principal desde 2006, sem amistosos.
+- Fora desta versão: presença, contas, páginas de outros clubes, placar ao vivo, autores dos gols, escudos e compartilhar no WhatsApp.
+- Custo zero. O site é público só para ser grátis, e pede ao Google para não aparecer na busca (`noindex`).
+- Todo tabu ou recorde vale desde 2006, e isso precisa estar claro.
+
+## Princípios
+
+- **Eficiência:** tocar e já ver. Sem animação decorativa.
+- **Pouco texto:** não escrever o que título, cor ou legenda já dizem. Bloco sem conteúdo não aparece. Nada repetido na mesma página.
+- **Tudo clicável:** todo nome leva à sua página, e todo número abre a lista do que ele conta. Zero não é clicável.
+- **O recorte se mantém:** clicar dentro de Vasco × Botafogo soma filtro, não troca.
+- **A tela não pula:** trocar mês, filtro ou botão não muda a rolagem.
+- **Ordem dos campeonatos:** Brasileirão, Libertadores, Copa do Brasil, Sul-Americana e Carioca. A Série B conta em todos os totais e recordes.
+
+## Visual
+
+- Só escuro, com um fundo único. Fonte Archivo. Minimalista, sem caixas arredondadas, sombras ou faixa transversal. Links sem sublinhado vermelho.
+- Verde, amarelo e vermelho são vitória, empate e derrota. Exceção: início e fim de pausa e de janela.
+- Cada campeonato tem a sua cor, diferente das de resultado. Casa em tom forte, fora em tom suave.
+- Técnicos: cor pela ordem de chegada no ano. Só no resumo do ano.
+- **Provisório em itálico e cinza:** data, horário, adversário, mando ou estádio ainda não definido.
+- "Cores para daltonismo" é opcional. Cor nova precisa funcionar nos dois conjuntos.
+- Tabelas de jogos com a mesma largura de coluna em todas as páginas. Nada cortado: se não couber, usar o nome curto. No celular, cada jogo ocupa três linhas.
+- Todo gráfico tem eixo, unidade e legenda. Gols feitos em branco e sofridos em cinza.
+- Termos: "gols feitos", "gols sofridos", "Campeonato", "fase" com minúscula.
+
+## Navegação
+
+- Barra no topo e, no celular, também embaixo: Início, Jogos, Calendário, Adversários e Mais.
+- Botão Voltar ao lado do nome: volta à tela anterior, no mesmo ponto e com os mesmos filtros. Trocar de mês não conta como outra tela.
+- Busca geral aceita time, técnico, estádio, campeonato, ano, rodada, data e placar, combinados. Reconhece nomes antigos.
+- Filtros no topo: tocar no nome troca, tocar no × tira.
+
+## Páginas
+
+**Início:** sempre a temporada atual, mesmo zerada. Próximo jogo em quadrinhos. "Neste dia" só aparece quando há jogo na data. Tabus não ficam aqui.
+
+**Páginas de estatística** (adversário, técnico, estádio, campeonato, temporada, rodada), nesta ordem: números gerais, últimos jogos, próximos, tabus e "Fique sabendo", gráficos, tabelas, comparação. Com atalhos fixos no alto.
+
+**Partida:** quadrinhos de data, campeonato, estádio, técnico, mata-mata e pênaltis. Tabus do confronto. Jogo anterior e próximo.
+
+**Jogos:** realizados ou futuros, com filtros sempre à mão. Marca de mata-mata só no jogo que decidiu: tique, xis (também para vice) ou troféu no jogo que garantiu o título. Taça Guanabara e Taça Rio não têm marca.
+
+**Adversários:** estado ou país ao lado do nome, filtro por lugar e linha de total.
+
+**Temporadas:** ano, jogos, vitórias, empates, derrotas, aproveitamento e até onde foi no Brasileirão, Copa do Brasil, Sul-Americana e Carioca, em poucas letras.
+
+**Competições:** em destaque só as que o Vasco disputa na temporada atual. O resto em "Outras competições". Carioca avisa que o formato mudou.
+
+**Rodadas:** a rodada escolhida vale para todos os quadros. Até seis temporadas no gráfico. Faixas de vaga pela média das temporadas. Série B fica fora.
+
+**Comparar temporadas:** com a temporada em andamento, começa em "até a mesma data". Pontos e posição só em pontos corridos.
+
+## Calendário
+
+- Abre no mês do próximo jogo, sem filtro, de domingo a sábado. Há também a lista. Não há semana.
+- Dia mostra adversário, mando, placar ou horário, campeonato e rodada. Dias de outros meses mostram só o número.
+- No celular, tocar no dia mostra o jogo embaixo. No computador, abre a aba Jogos.
+- Arrastar para o lado troca o mês. As setas continuam.
+- **Data não confirmada:** mostrar uma só, quarta ou domingo, com "a confirmar". Data prevista não tem mando nem adversário: "a definir".
+- **"Campeonato inteiro":** mostra datas previstas até a final, com borda pontilhada. Somem quando o Vasco é eliminado ou quando os jogos reais entram. Copa do Brasil: só as duas primeiras datas de cada fase.
+- **Pausas e janela de contratação:** marcar só o dia em que começa e o dia em que termina. No dia 1º, mostrar o que já vinha do mês anterior.
+- **Semana livre:** joga no meio de semana (terça a quinta) e só volta no outro meio, ou joga no fim de semana (sexta a segunda) e só volta no outro. **Sequência:** jogos seguidos sem semana livre.
+- Resumo do ano embaixo: campeonatos, linha do tempo, técnicos e ritmo de jogos.
+
+## Nomes
+
+- Mudança de nome não cria time ou estádio novo. Estádio reconstruído no mesmo lugar conta como outro.
+- Nome de patrocinador só entra quando substitui o antigo (Nubank Parque). Quando só acrescenta, fica sem (Arena Fonte Nova).
+- Mantidos: Vila Belmiro, Azteca, Nicolás Leoz e Ipatinga.
+
+## Ideias futuras, só quando o Roger pedir
+
+Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), resumo da temporada anterior antes da estreia, ícone na tela inicial do celular, atualização automática dos resultados com aprovação dele e história completa (versão 2.0).
+
+## Já testado e descartado
+
+Modo claro, escudos, sigla em círculo, faixa contínua nas pausas, "data reservada", jogo fora com fundo branco, calendário por semana, técnicos em tons de cinza e 16 botões de ano no gráfico.

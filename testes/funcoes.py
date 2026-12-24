@@ -1,0 +1,87 @@
+"""Funções do site, no computador e no celular: menu, busca, filtros, calendário, comparações e partida.
+
+A data fica parada em 23/12/2026, para o próximo jogo ser sempre o mesmo. Alguns números esperados
+(ex.: 17 vitórias sobre o Madureira) mudam quando entram jogos novos: nesse caso, corrigir o número aqui.
+
+Rodar: python3 testes/funcoes.py
+Precisa de: pip install playwright && playwright install chromium
+"""
+from comum import S, abrir, U, HOJE
+import json
+from pathlib import Path
+G=json.loads((Path(__file__).resolve().parent.parent/'jogos.json').read_text(encoding='utf-8'))
+FEITOS=sum('gp' in j for j in G);MARCADOS=len(G)-FEITOS
+R=[]
+def T(n,f):
+  try:
+    x=f();R.append((bool(x),n,'' if x else 'falhou'))
+  except Exception as e:R.append((False,n,str(e).split('\n')[0][:140]))
+with S() as p:
+  b=abrir(p)
+  for nome,op in(('PC',dict(viewport={'width':1280,'height':850})),('celular',dict(viewport={'width':390,'height':800},has_touch=True,is_mobile=True))):
+    pc=nome=='PC';c=b.new_context(**op);c.clock.set_fixed_time(HOJE);g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(g.url+' '+str(e)));g.set_default_timeout(4000)
+    def abre():
+        if g.locator('#cfi').is_visible() and g.get_attribute('#cfi','aria-expanded')!='true':g.click('#cfi');g.wait_for_timeout(100)
+    def go(h):g.goto('about:blank');g.goto(U+h);g.wait_for_selector('#m h1');g.wait_for_timeout(250)
+    W=lambda:g.wait_for_timeout(180);H=lambda:g.url.split('#')[1] if '#' in g.url else '';tx=lambda s='#m':g.inner_text(s)
+    P=lambda n:nome+': '+n
+    go('inicio')
+    T(P('início: próximo jogo com painel'),lambda:g.locator('.hero .hb').count()==6)
+    T(P('início: 17 vitórias abre a lista'),lambda:(g.locator('.hero .hr3 a').first.click(),W(),H()=='jogos--a-madureira--s-v' and '17 jogos' in tx())[-1])
+    go('inicio');T(P('início: linha de jogo abre a partida'),lambda:(g.locator('#m .gm:not(.h) .k').first.click(),W(),H().startswith('jogo-') or 'a-' in H())[-1])
+    go('inicio')
+    T(P('neste dia: some sem jogo na data'),lambda:g.locator('h2',has_text='Neste dia').count()==0)
+    # menu
+    menu=g.locator('#nav a') if pc else g.locator('#tab > a')
+    for i in range(menu.count()):
+      go('inicio');n=menu.nth(i).inner_text();T(P('menu '+n.strip()),lambda:(menu.nth(i).click(),W(),g.locator('#m h1').count()==1)[-1])
+    if not pc:
+      go('inicio');T(P('menu Mais abre e leva a Recordes'),lambda:(g.click('#mn'),W(),g.locator('#sub a',has_text='Recordes').click(),W(),H()=='recordes')[-1])
+    # busca
+    go('inicio')
+    for q,e in(('flamengo 2025','a-flamengo--t-2025'),('allianz parque','e-nubank-parque'),('21/12','jogo-vasco-x-corinthians-20251221-71'),('diniz','n-fernando-diniz'),('copa do brasil 2011','c-copa-do-brasil--t-2011')):
+      T(P('busca "'+q+'"'),lambda:(g.click('#lupa'),g.fill('#bgi',q),W(),g.keyboard.press('Enter'),W(),H()==e)[-1])
+    T(P('busca sem resultado avisa e fecha'),lambda:(g.click('#lupa'),g.fill('#bgi','zzzz'),W(),'Nada encontrado' in tx('#bgr') and (g.click('#bgx'),W(),not g.evaluate("document.querySelector('#bg').open"))[-1])[-1])
+    # filtros
+    go('jogos');T(P('jogos: escolher temporada, resultado e mando'),lambda:(g.select_option('[data-ch=t]','2025'),W(),g.select_option('[data-ch=s]','V'),W(),g.select_option('[data-ch=m]','Casa'),W(),'15 jogos' in tx())[-1])
+    T(P('jogos: trocar vitória por derrota'),lambda:(g.select_option('[data-ch=s]','D'),W(),tx('h1')=='Derrotas' and '10 jogos' in tx())[-1])
+    T(P('jogos: × tira só um filtro'),lambda:(g.click('[data-rm=s]'),W(),H()=='jogos--t-2025--m-casa')[-1])
+    T(P('jogos: limpar tudo'),lambda:(g.click('[data-rm="*"]'),W(),str(FEITOS) in tx())[-1])
+    T(P('jogos: mostrar mais 20'),lambda:(g.click('#mais'),W(),g.locator('#m .gm:not(.h)').count()==40)[-1])
+    T(P('jogos: futuros'),lambda:(g.locator('.seg a',has_text='Futuros').click(),W(),f'{MARCADOS} jogos marcados' in tx())[-1])
+    T(P('futuros: só Carioca'),lambda:(g.locator('.fc a',has_text='Carioca').click(),W(),g.locator('#m .gm:not(.h)').count()==6)[-1])
+    T(P('voltar do navegador'),lambda:(g.go_back(),W(),H()=='futuros')[-1])
+    # calendário
+    go('calendario');T(P('calendário abre em janeiro de 2027'),lambda:'Janeiro de 2027' in tx())
+    y=g.evaluate("document.querySelector('.cal').getBoundingClientRect().top")
+    T(P('calendário: próximo mês sem mexer a tela'),lambda:(g.click('[aria-label="Próximo mês"]'),W(),'Fevereiro de 2027' in tx() and abs(g.evaluate("document.querySelector('.cal').getBoundingClientRect().top")-y)<2)[-1])
+    T(P('calendário: trocar ano muda o resumo'),lambda:(g.select_option('#ca','2024'),W(),tx('#ano h2')=='Resumo de 2024')[-1])
+    T(P('calendário: janela, pausas e campeonato inteiro'),lambda:(g.select_option('#ca','2027'),W(),abre(),g.click('#jan'),g.click('#pau'),g.click('#int'),W(),'Janela de contratação, 04/01 a 02/03' in tx() and g.locator('.cal .pv').count()>0)[-1])
+    T(P('calendário: opções ficam salvas'),lambda:(g.reload(),g.wait_for_selector('.cal'),W(),g.get_attribute('#jan','aria-pressed')=='true')[-1]);g.evaluate('localStorage.clear()')
+    T(P('calendário: filtro por adversário'),lambda:(go('calendario-mes-2027-03-01'),abre(),g.select_option('[data-f=a]','Flamengo'),W(),g.locator('.cal a.d').count()==1)[-1])
+    T(P('calendário: lista'),lambda:(go('calendario-mes-2026-04-01'),g.locator('.seg a',has_text='Lista').click(),W(),g.locator('#m .gm:not(.h)').count()==9)[-1])
+    go('calendario-mes-2026-04-01')
+    T(P('calendário: tocar no dia'),lambda:(g.locator('.cal a.d').first.click(),W(),H().startswith('jogos--d-') if pc else 'Coritiba' in tx('#dj'))[-1])
+    # listas
+    go('adversarios');T(P('adversários: buscar'),lambda:(g.fill('#bs','sao'),W(),1<g.locator('.full .gr:not(.h):visible').count()<9)[-1])
+    go('adversarios');T(P('adversários: ordenar por aproveitamento'),lambda:(g.click('[data-so="5"]'),W(),'100%' in tx('.full .gr:not(.h) >> nth=0'))[-1])
+    T(P('adversários: mostrar todos'),lambda:(g.click('#td button'),W(),g.locator('.full .gr:not(.h):visible').count()==134)[-1])
+    go('estadios');T(P('estádios: nome antigo'),lambda:(g.fill('#bs','allianz'),W(),'Nubank Parque' in tx('#ba'))[-1])
+    # recortes
+    go('a-flamengo');T(P('adversário: atalho Gráficos'),lambda:(g.locator('.ir button',has_text='Gráficos').click(),g.wait_for_timeout(900),0<g.evaluate("document.querySelector('#s-Gráficos').getBoundingClientRect().top")<200)[-1])
+    T(P('adversário: quadradinho abre a partida'),lambda:(g.locator('.cj a.V').first.click(),W(),H().startswith('jogo-') or 't-' in H())[-1])
+    go('a-flamengo');T(P('adversário: comparar com outro'),lambda:(g.select_option('#cmp','Botafogo'),W(),'25' in tx('section:has(#cmp)'))[-1])
+    go('a-flamengo--c-carioca');T(P('adversário: trocar campeonato no filtro'),lambda:(g.select_option('[data-ch=c]','Brasileirão'),W(),H()=='a-flamengo--c-brasileirao')[-1])
+    go('c-brasileirao');T(P('Brasileirão: abas Gols e Aproveitamento'),lambda:(g.click('[data-gm=g]'),W(),'Gols sofridos' in tx() and (g.click('[data-gm=a]'),W(),'%' in tx('#g4'))[-1])[-1])
+    go('rodadas');T(P('rodadas: escolher a 10ª'),lambda:(g.select_option('#rsel','10'),W(),'Pontos até a 10ª rodada' in tx())[-1])
+    T(P('rodadas: pontos e mais uma temporada'),lambda:(g.click('[data-met=pts]') if g.locator('[data-met=pts]').count() else g.locator('.seg button',has_text='Pontos').click(),g.select_option('#tmais','2011'),W(),g.locator('#g1 path').count()==3)[-1])
+    go('temporadas');T(P('comparar temporadas: Brasileirão, até maio'),lambda:(g.select_option('#ctc','Brasileirão'),W(),g.select_option('#ctp','m05'),W(),'pontos' in tx('.cmpr'))[-1])
+    go('recordes');T(P('recordes: filtrar por Flamengo'),lambda:(g.select_option('[data-ch=a]','Flamengo'),W(),'Flamengo' in tx() and H()=='recordes--a-flamengo')[-1])
+    go('competicoes');T(P('competições: outras competições'),lambda:(g.click('#oc'),W(),'Libertadores' in tx() and 'Série B' in tx())[-1])
+    go('jogo-vasco-x-corinthians-20251221-71');T(P('partida: anterior e próxima'),lambda:(g.locator('.mg a').first.click(),W(),H()!='jogo-vasco-x-corinthians-20251221-71',g.locator('.mg a').last.click(),W(),H()=='jogo-vasco-x-corinthians-20251221-71')[-1])
+    go('t-2026');T(P('temporada: ano anterior'),lambda:(g.locator('.mg a',has_text='2025').click(),W(),tx('h1')=='2025')[-1])
+    go('nada-existe');T(P('endereço errado não quebra'),lambda:g.locator('#m h1').count()==1)
+    T(P('sem erro de programa'),lambda:not er);er and print(er[:3])
+ok=sum(r[0] for r in R);print(ok,'de',len(R));[print(' X',n,m) for a,n,m in R if not a]
+
+import sys;sys.exit(ok!=len(R))

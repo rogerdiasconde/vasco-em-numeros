@@ -1,4 +1,4 @@
-# Estatísticas do Vasco
+# Vasco em Números
 
 Site com os jogos oficiais do time principal do Vasco da Gama desde 2006: resultados, tabus, calendário, rodadas, técnicos, estádios e recordes.
 
@@ -25,6 +25,11 @@ Depois, abra `http://localhost:8000`. Abrir o `index.html` direto pelo arquivo n
 | `meta.json` | Data da última atualização dos dados |
 | `archivo.woff2` | Fonte Archivo |
 | `ferramentas/conferir.py` | Confere os dados antes de cada envio |
+| `testes/` | Testes do site no navegador |
+| `CLAUDE.md` | Regras de trabalho para o Claude Code |
+| `docs/regras-do-produto.md` | O que o site faz e as decisões tomadas |
+| `docs/arquitetura.md` | Como o código está organizado |
+| `docs/dados.md` | Origem, conferência e atualização dos dados |
 | `docs/identificadores.md` | Como funcionam os códigos e os endereços |
 
 ## Regras
@@ -32,7 +37,7 @@ Depois, abra `http://localhost:8000`. Abrir o `index.html` direto pelo arquivo n
 - A coluna PRESENÇA da planilha nunca entra neste repositório.
 - Os dados vêm da planilha "Jogos Vasco". Mudança nela precisa ser levada para os arquivos `.json`.
 - Um código nunca muda e nunca é reaproveitado. Veja `docs/identificadores.md`.
-- Antes de cada envio, rodar `python3 ferramentas/conferir.py`.
+- Antes de cada envio, rodar `python3 ferramentas/conferir.py` e os testes de `testes/`.
 
 ## Versões guardadas
 
