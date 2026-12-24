@@ -40,6 +40,8 @@ export const nomeAntigo = {};
 /** Pares [antigo, atual] de estádios no mesmo lugar, e os mesmos pares pelo nome "antigo e atual". */
 export let estadiosNoMesmoLugar = [];
 export let estadiosJuntos = {};
+/** Data do último jogo oficial dos estádios fechados, por nome. */
+export const estadioFechadoEm = {};
 
 /** Do mais ao menos importante. É a ordem em todas as listas do site. */
 export const CAMPEONATOS = ['Brasileirão', 'Libertadores', 'Copa do Brasil', 'Sul-Americana', 'Carioca', 'Série B'];
@@ -73,6 +75,7 @@ function lerCadastro(cadastro) {
   const times = Object.values(cadastro.times);
   lugarDoTime = Object.fromEntries(times.map(time => [time.nome, time.lugar]));
   siglaDoTime = Object.fromEntries(times.map(time => [time.nome, time.sigla]));
+  for (const { nome, fechado } of Object.values(cadastro.estadios)) if (fechado) estadioFechadoEm[nome] = fechado;
   estadiosNoMesmoLugar = Object.values(cadastro.estadios)
     .filter(estadio => estadio.reconstruidoComo)
     .map(estadio => [estadio.nome, cadastro.estadios[estadio.reconstruidoComo].nome]);

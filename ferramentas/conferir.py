@@ -364,7 +364,7 @@ def conferir_previstos(previstos, jogos, cadastro, hoje, erro, avisar):
             avisar(f"{onde}: {nome} já passou")
 
 
-def conferir_cadastro(cadastro, erro):
+def conferir_cadastro(cadastro, jogos, erro):
     siglas = Counter(o.get("sigla", "") for o in cadastro["times"].values())
     for i, o in cadastro["times"].items():
         if not re.fullmatch(r"[A-Z]{3}", o.get("sigla", "")):
@@ -376,6 +376,14 @@ def conferir_cadastro(cadastro, erro):
     for i, o in cadastro["estadios"].items():
         if o.get("reconstruidoComo", i) not in cadastro["estadios"]:
             erro(f"cadastro.json, {i}, reconstruidoComo: estádio que não está no cadastro")
+        if "fechado" not in o:
+            continue
+        if not eh_data(o["fechado"]):
+            erro(f"cadastro.json, {i}, fechado: data errada: {o['fechado']}")
+            continue
+        for j in jogos:
+            if j.get("e") == i and str(j.get("d")) > o["fechado"]:
+                erro(f"jogos.json, {j.get('id')}, e: jogo no {o['nome']} depois de fechado, em {o['fechado']}")
 
 
 def conferir_calendario(datas, temporadas, meta, jogos, hoje, erro, avisar):
@@ -471,7 +479,7 @@ def conferir(dados, antes, hoje):
     conferir_titulos(somaveis, dados["posicoes"], dados["temporadas"]["serieB"], erro, avisar)
     conferir_classificacao(dados["posicoes"], somaveis, erro, avisar)
     conferir_previstos(dados["previstos"], completos, dados["cadastro"], hoje, erro, avisar)
-    conferir_cadastro(dados["cadastro"], erro)
+    conferir_cadastro(dados["cadastro"], dados["jogos"], erro)
     conferir_calendario(dados["datas"], dados["temporadas"], dados["meta"], completos, hoje, erro, avisar)
     ids = {j.get("id") for j in dados["jogos"]}
     for antigo, novo in dados["links-antigos"].items():

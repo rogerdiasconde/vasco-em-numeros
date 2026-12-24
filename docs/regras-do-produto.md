@@ -7,7 +7,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Só estatísticas do Vasco, sem login. Jogos oficiais do time principal desde 2006, sem amistosos.
 - Fora desta versão: presença, contas, páginas de outros clubes, placar ao vivo, autores dos gols, escudos e compartilhar no WhatsApp.
 - Custo zero, com hospedagem gratuita no GitHub Pages. O site pede aos buscadores para não aparecer nos resultados (`noindex`).
-- Todo tabu ou recorde vale desde 2006, e isso precisa estar claro. Estádio que deu lugar a outro não tem tabu depois da troca.
+- Todo tabu ou recorde vale desde 2006, e isso precisa estar claro. Estádio que fechou ou deu lugar a outro não tem tabu depois disso.
 
 ## Princípios
 
