@@ -65,6 +65,8 @@ header { color: #fff; position: sticky; top: 0; z-index: 5; }
 #nav a { flex: none; font-size: 15px; font-weight: 500; border-bottom: 3px solid transparent; }
 #nav a[aria-current] { border-color: #d2203a; }
 main { max-width: 1160px; margin: auto; display: grid; }
+/* enquanto os jogos não chegam, o rodapé fica fora da tela, para não pular quando a página aparece */
+#m:not(:has(h1)) { min-height: 100vh; }
 .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
 .hero h2 { font-size: clamp(28px, 6vw, 42px); line-height: 1.1; margin: 6px 0 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }

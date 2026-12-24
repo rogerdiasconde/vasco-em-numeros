@@ -2,17 +2,17 @@
 
 O GitHub Pages publica a pasta raiz da `main`. Não há etapa de montagem: o que entra na `main` vai para o ar em alguns minutos.
 
-## Situação: suspenso
+## Situação: no ar
 
-Desde dezembro de 2026, o repositório está privado e o Pages, desligado, por escolha do mantenedor. O endereço do site não abre. Não é defeito. Só o mantenedor muda isso.
+No ar desde 24/12/2026. Só o mantenedor suspende ou reabre: deixar o repositório privado tira o site do ar.
 
-## Reabrir
+## Reabrir, se um dia for suspenso
 
 1. Conferir que nada privado está no repositório. **Ao ficar público, todo o histórico fica visível**, não só a versão atual.
 2. No GitHub, em Settings, General, "Danger Zone": mudar a visibilidade para público.
 3. Em Settings, Pages: "Deploy from a branch", ramo `main`, pasta `/ (root)`.
 4. Esperar uns minutos e conferir, como abaixo.
-5. Apagar deste documento a parte "Situação: suspenso".
+5. Atualizar a parte "Situação" deste documento.
 
 ## Conferir depois de publicar
 

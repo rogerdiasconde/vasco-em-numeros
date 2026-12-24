@@ -55,6 +55,18 @@ with S() as p:
             if SECUNDARIOS.get(arquivo, '') not in aviso:
                 erros.append(f'{arquivo} com {status} e {corpo}: aviso "{aviso}"')
         pagina.close()
+    for largura, altura in [(1280, 900), (390, 800)]:
+        presas = []
+        pagina = navegador.new_page(viewport={'width': largura, 'height': altura})
+        pagina.route(re.compile('/jogos.json'), presas.append)
+        pagina.goto(U + 'inicio', wait_until='commit')
+        pagina.wait_for_selector('footer', state='attached')
+        pagina.wait_for_function('document.styleSheets.length > 0')
+        if pagina.evaluate("document.querySelector('footer').getBoundingClientRect().top < innerHeight"):
+            erros.append(f'{largura} px: o rodapé aparece antes de os jogos chegarem')
+        for rota in presas:
+            rota.abort()
+        pagina.close()
     for arquivo in [None, *SECUNDARIOS, 'todos', 'jogos.json', 'cadastro.json']:
         faltam = list(SECUNDARIOS) if arquivo == 'todos' else [arquivo] if arquivo else []
         contexto = navegador.new_context(viewport={'width': 1280, 'height': 900})
