@@ -71,6 +71,149 @@ def eh_taca(jogo):
     return bool(re.search(r" (TG|TR|Taça Rio)$", jogo["f"]))
 
 
+# ---- fases que o site conhece. A ordem delas, para achar a melhor campanha, está em codigo/calculos/campanha.js
+
+MATA_MATA = {"Oitavas de final", "Quartas de final", "Semifinal", "Final"}
+
+
+def numeradas(ultima, modelo="{}"):
+    return {modelo.format(n) for n in range(1, ultima + 1)}
+
+
+# em previstos.json, a rodada da fase de grupos vem como "1ª rodada"
+FASES = {
+    "CP005": MATA_MATA - {"Oitavas de final"}
+    | {f"{fase} {taca}" for fase in ("Semifinal", "Final") for taca in ("TG", "TR", "Taça Rio")}
+    | set().union(*(numeradas(15, prefixo + "{}") for prefixo in ("", "TG ", "TR ", "1ª Fase "))),
+    SERIE_A: numeradas(RODADAS),
+    "CP018": MATA_MATA | numeradas(3, "{}ª Fase") | numeradas(6),
+    "CP021": MATA_MATA | numeradas(5, "{}ª Fase"),
+    "CP033": MATA_MATA | {"Playoffs"} | numeradas(3, "{}ª Fase") | numeradas(6),
+    SERIE_B: numeradas(RODADAS),
+}
+
+
+def conferir_fase(onde, item, cadastro, erro, prevista=False):
+    campeonato, fase = item["c"], item["f"]
+    if campeonato not in cadastro["campeonatos"] or not fase:
+        return
+    nome = cadastro["campeonatos"][campeonato]["nome"]
+    if campeonato not in FASES:
+        erro(f"{onde}, c: {nome} não tem a lista de fases em ferramentas/conferir.py")
+        return
+    if campeonato in (SERIE_A, SERIE_B) and not prevista:
+        return  # a rodada é conferida em conferir_conjunto
+    if fase in FASES[campeonato] or prevista and fase.removesuffix("ª rodada") in FASES[campeonato] & numeradas(RODADAS):
+        return
+    parecida = next((f for f in FASES[campeonato] if f.lower() == fase.lower()), None)
+    erro(f"{onde}, f: fase desconhecida em {nome}: {fase}" + (f". Escreva {parecida}" if parecida else ""))
+
+
+# ---- estrutura: campos obrigatórios, opcionais e o tipo de cada um
+
+
+def eh_texto(valor):
+    return isinstance(valor, str) and bool(valor.strip())
+
+
+def eh_texto_ou_vazio(valor):
+    return isinstance(valor, str)
+
+
+def eh_posicao(valor):
+    return type(valor) is int
+
+
+def um_de(*valores):
+    return lambda valor: type(valor) is int and valor in valores
+
+
+def lista_de_textos(valor):
+    return isinstance(valor, list) and all(map(eh_texto, valor))
+
+
+def nomes_de_busca(valor):
+    """[{"nome": "Ituiutaba", "antigo": true}]. "antigo" só aparece quando é verdadeiro."""
+    return isinstance(valor, list) and all(
+        isinstance(o, dict) and eh_texto(o.get("nome")) and set(o) <= {"nome", "antigo"} and o.get("antigo", True) is True
+        for o in valor
+    )
+
+
+PERIODO = {"inicio": eh_texto, "fim": eh_texto}
+NOME = {"nome": eh_texto}, {"curto": eh_texto, "antes": lista_de_textos, "busca": nomes_de_busca}
+# por arquivo e lista: (obrigatórios, opcionais)
+CADASTRO = {
+    "campeonatos": NOME,
+    "times": ({**NOME[0], "lugar": eh_texto, "sigla": eh_texto}, NOME[1]),
+    "estadios": (NOME[0], {**NOME[1], "fechado": eh_texto, "reconstruidoComo": eh_texto}),
+    "tecnicos": NOME,
+}
+DATAS = {
+    "pausas": ({**PERIODO, "nome": eh_texto, "curto": eh_texto, "tipo": eh_texto}, {}),
+    "janelas": (PERIODO, {}),
+    "trocasNoBrasil": (PERIODO, {}),
+}
+PREVISTO = (
+    {**dict.fromkeys("tcfd", eh_texto), "e": eh_texto_ou_vazio, "n": eh_texto_ou_vazio, "se": um_de(0, 1)},
+    {"jg": um_de(1, 2), "eCurto": eh_texto},
+)
+VAGA = {"libertadores": eh_posicao}, {"sulAmericana": eh_posicao}
+
+
+def conferir_campos(onde, item, campos, erro):
+    obrigatorios, opcionais = campos
+    if not isinstance(item, dict):
+        erro(f"{onde}: deveria ter os campos {', '.join(obrigatorios)}")
+        return
+    for campo in obrigatorios:
+        if campo not in item:
+            erro(f"{onde}: falta o campo {campo}")
+    for campo, valor in item.items():
+        serve = obrigatorios.get(campo) or opcionais.get(campo)
+        if not serve:
+            erro(f"{onde}: campo que não pode existir: {campo}")
+        elif not serve(valor):
+            erro(f"{onde}, {campo}: valor vazio ou do tipo errado: {json.dumps(valor, ensure_ascii=False)}")
+
+
+def conferir_listas(arquivo, conteudo, listas, tipo, erro):
+    """O arquivo tem exatamente estas listas, cada uma do tipo esperado? Devolve as que dá para percorrer."""
+    if not isinstance(conteudo, dict):
+        erro(f"{arquivo}: deveria ter {', '.join(listas)}")
+        return []
+    for nome in sorted(set(conteudo) - set(listas)):
+        erro(f"{arquivo}: parte que não pode existir: {nome}")
+    for nome in listas:
+        if not isinstance(conteudo.get(nome), tipo):
+            erro(f"{arquivo}: falta {nome}, ou está no formato errado")
+    return [nome for nome in listas if isinstance(conteudo.get(nome), tipo)]
+
+
+def conferir_estrutura(dados, erro):
+    for arquivo in ("jogos", "posicoes", "previstos"):
+        if not isinstance(dados[arquivo], list) or not all(isinstance(item, dict) for item in dados[arquivo]):
+            erro(f"{arquivo}.json: deveria ser uma lista, com os campos de cada item")
+        elif arquivo == "previstos":
+            for i, p in enumerate(dados[arquivo], 1):
+                conferir_campos(f"previstos.json, {p.get('d') or f'item {i}'}", p, PREVISTO, erro)
+    for lista in conferir_listas("cadastro.json", dados["cadastro"], CADASTRO, dict, erro):
+        for i, item in dados["cadastro"][lista].items():
+            conferir_campos(f"cadastro.json, {i}", item, CADASTRO[lista], erro)
+    for lista in conferir_listas("datas.json", dados["datas"], DATAS, list, erro):
+        for i, item in enumerate(dados["datas"][lista], 1):
+            conferir_campos(f"datas.json, {lista}, item {i}", item, DATAS[lista], erro)
+    for lista in conferir_listas("temporadas.json", dados["temporadas"], ("vagas", "serieB"), dict, erro):
+        for ano, valor in dados["temporadas"][lista].items():
+            if lista == "vagas":
+                conferir_campos(f"temporadas.json, vagas, {ano}", valor, VAGA, erro)
+            elif not eh_posicao(valor):
+                erro(f"temporadas.json, serieB, {ano}: a posição deveria ser um número")
+    conferir_campos("meta.json", dados["meta"], ({"atualizado": eh_texto}, {}), erro)
+    if not isinstance(dados["links-antigos"], dict):
+        erro("links-antigos.json: deveria ligar cada endereço antigo a um jogo")
+
+
 # ---- conferências. Cada uma recebe os dados e as funções que anotam erro e aviso
 
 
@@ -103,6 +246,7 @@ def conferir_jogo(j, cadastro, hoje, erro, avisar):
         erro(f"{onde}, m: mando desconhecido: {j['m']}")
     if not j["f"]:
         erro(f"{onde}, f: sem rodada ou fase")
+    conferir_fase(onde, j, cadastro, erro)
     if j["h"] and not eh_horario(j["h"]):
         erro(f"{onde}, h: horário impossível: {j['h']}")
     if not eh_data(j["d"]):
@@ -333,9 +477,8 @@ def motivo_para_sair(previsto, jogos, previstos):
 
 
 def conferir_previstos(previstos, jogos, cadastro, hoje, erro, avisar):
-    completos = [p for p in previstos if {"t", "c", "f", "d"} <= set(p)]
     da_fase = defaultdict(list)
-    for p in completos:
+    for p in previstos:
         da_fase[p["t"], p["c"], p["f"]].append(p)
     for (_, _, fase), datas in da_fase.items():
         # em ordem de data: ida, volta. Uma data só pode não ter "jg" (jogo único) ou ser a que sobrou
@@ -344,12 +487,10 @@ def conferir_previstos(previstos, jogos, cadastro, hoje, erro, avisar):
             erro(f"previstos.json, {datas[0]['d']}, jg: {fase} precisa de 1 na ida e 2 na volta")
     for p in previstos:
         onde = f"previstos.json, {p.get('d')}"
-        if p not in completos:
-            erro(f"{onde}: falta temporada, campeonato, fase ou data")
-            continue
         if p["c"] not in cadastro["campeonatos"]:
             erro(f"{onde}, c: campeonato desconhecido: {p['c']}")
             continue
+        conferir_fase(onde, p, cadastro, erro, prevista=True)
         # sem estádio definido, "e" pode ser só o nome da cidade
         if re.fullmatch(r"ES\d+", p.get("e", "")) and p["e"] not in cadastro["estadios"]:
             erro(f"{onde}, e: estádio desconhecido: {p['e']}")
@@ -357,7 +498,7 @@ def conferir_previstos(previstos, jogos, cadastro, hoje, erro, avisar):
             erro(f"{onde}, d: data impossível para a temporada {p['t']}")
             continue
         nome = f"{cadastro['campeonatos'][p['c']]['nome']}, {p['f']}"
-        motivo = motivo_para_sair(p, jogos, completos)
+        motivo = motivo_para_sair(p, jogos, previstos)
         if motivo:
             avisar(f"{onde}: {nome} já pode sair. {motivo}")
         elif p["d"] < hoje:
@@ -439,6 +580,19 @@ def comparar(dados, antes, erro, avisar):
             for campo in ("pos", "pts"):
                 if velho[campo] != novo.get(campo):
                     avisar(f"{onde}, {campo}: mudou: era {velho[campo]}, ficou {novo.get(campo)}")
+    if antes["temporadas"]:
+        for lista in ("vagas", "serieB"):
+            for ano, era in antes["temporadas"][lista].items():
+                ficou = dados["temporadas"][lista].get(ano)
+                if ficou is None:
+                    erro(f"temporadas.json, {lista}: {ano} sumiu")
+                elif ficou != era:
+                    avisar(f"temporadas.json, {lista}, {ano}: mudou: era {era}, ficou {ficou}")
+    if antes["datas"]:
+        for lista, periodos in antes["datas"].items():
+            for p in periodos:
+                if p not in dados["datas"][lista]:
+                    avisar(f"datas.json, {lista}: saiu ou mudou o período de {p['inicio']} a {p['fim']}")
     if antes["cadastro"]:
         for tipo, lista in dados["cadastro"].items():
             for i in set(antes["cadastro"][tipo]) - set(lista):
@@ -459,6 +613,9 @@ def conferir(dados, antes, hoje):
     """Devolve (erros, avisos). "antes" é a versão anterior, com None no arquivo que não existia."""
     erros, avisos = [], []
     erro, avisar = erros.append, avisos.append
+    conferir_estrutura(dados, erro)
+    if erros:
+        return erros, avisos  # sem os campos certos, as outras contas não valem
     conferir_codigos(dados, erro)
     completos = []
     for j in dados["jogos"]:

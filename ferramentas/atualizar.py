@@ -89,11 +89,15 @@ def mudar_posicoes(dados, jogo, texto):
     if jogo["c"] != SERIE_A or "gp" not in jogo:
         raise Engano("posicao só vale para jogo do Brasileirão com placar")
     try:
-        novas = {int(r): int(pos) for r, pos in (parte.split(":") for parte in texto.split(","))} if ":" in texto else {
-            int(jogo["f"]): int(texto)
-        }
+        partes = [parte.split(":") for parte in texto.split(",")] if ":" in texto else [(jogo["f"], texto)]
+        pares = [(int(r), int(pos)) for r, pos in partes]
     except ValueError:
         raise Engano(f"posicao={texto}: escreva como 9 ou 12:9,13:8")
+    novas = {}
+    for r, pos in pares:
+        if r in novas:
+            raise Engano(f"posicao={texto}: a rodada {r} apareceu duas vezes, com {novas[r]} e {pos}")
+        novas[r] = pos
     pontos = {
         int(j["f"]): 3 if j["gp"] > j["gc"] else int(j["gp"] == j["gc"])
         for j in dados["jogos"]
@@ -247,6 +251,8 @@ def ler_pedido(textos):
         campo, igual, valor = texto.partition("=")
         if not igual or campo not in CAMPOS or not valor:
             raise Engano(f"Não entendi {texto}. Campos: {', '.join(CAMPOS)}")
+        if campo in pedido:
+            raise Engano(f"{campo} apareceu duas vezes: {pedido[campo]} e {valor}. Escreva uma vez só")
         pedido[campo] = valor
     if not pedido:
         raise Engano(f"Falta dizer o que mudar. Campos: {', '.join(CAMPOS)}")

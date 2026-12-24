@@ -43,6 +43,13 @@ export let estadiosJuntos = {};
 /** Data do último jogo oficial dos estádios fechados, por nome. */
 export const estadioFechadoEm = {};
 
+/** O estádio já tinha fechado ou dado lugar a outro na data? Lá, um tabu não pode mais ser quebrado. */
+export function estadioForaDeUso(estadio, data = '9999') {
+  if (estadioFechadoEm[estadio] < data) return true;
+  const novo = estadiosNoMesmoLugar.find(([antigo]) => antigo == estadio)?.[1];
+  return !!novo && realizados.some(jogo => jogo.e == novo && jogo.d < data);
+}
+
 /** Do mais ao menos importante. É a ordem em todas as listas do site. */
 export const CAMPEONATOS = ['Brasileirão', 'Libertadores', 'Copa do Brasil', 'Sul-Americana', 'Carioca', 'Série B'];
 

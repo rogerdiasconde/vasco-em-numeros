@@ -137,6 +137,34 @@ ERROS = [
     (lambda d: d["cadastro"]["tecnicos"].popitem(), "sumiu"),
     (lambda d: d["cadastro"]["estadios"]["ES0115"].update(fechado="2013-02-30"), "data errada"),
     (lambda d: d["cadastro"]["estadios"]["ES0115"].update(fechado="2012-08-28"), "depois de fechado"),
+    # fases
+    (mudar(COPA, f="6ª fase eliminatória"), "fase desconhecida em Copa do Brasil: 6ª fase eliminatória"),
+    (mudar(COPA, f="5ª fase"), "Escreva 5ª Fase"),
+    (mudar(COPA, f="1ª rodada"), "fase desconhecida"),
+    (mudar(SEMI_TG_2007, f="Semifinal Taça Guanabara"), "fase desconhecida em Carioca"),
+    (na_lista("previstos", 0, f="Repescagem"), "fase desconhecida em Copa do Brasil: Repescagem"),
+    (lambda d: (d["cadastro"]["campeonatos"].update(CP099={"nome": "Supercopa"}), jogo(d, COPA).update(c="CP099")), "não tem a lista de fases"),
+    # estrutura: o que falta, o que sobra e o tipo errado
+    *((lambda d, lista=lista: d["datas"].pop(lista), f"datas.json: falta {lista}") for lista in ("pausas", "janelas", "trocasNoBrasil")),
+    *((lambda d, lista=lista: d["temporadas"].pop(lista), f"temporadas.json: falta {lista}") for lista in ("vagas", "serieB")),
+    *((lambda d, lista=lista: d["cadastro"].pop(lista), f"cadastro.json: falta {lista}") for lista in ("campeonatos", "times", "estadios", "tecnicos")),
+    *((lambda d, campo=campo: d["previstos"][0].pop(campo), f"falta o campo {campo}") for campo in "tcfden"),
+    *((lambda d, campo=campo: d["datas"]["pausas"][0].pop(campo), f"falta o campo {campo}") for campo in ("inicio", "fim", "nome", "curto", "tipo")),
+    (lambda d: d["previstos"][0].pop("se"), "falta o campo se"),
+    (lambda d: d["temporadas"].update(vagas={}), "vagas: 2006 sumiu"),
+    (lambda d: d["temporadas"]["serieB"].pop("2009"), "serieB: 2009 sumiu"),
+    (lambda d: d["temporadas"]["vagas"]["2006"].pop("libertadores"), "falta o campo libertadores"),
+    (lambda d: d["temporadas"]["vagas"]["2006"].update(libertadores="5"), "libertadores: valor vazio ou do tipo errado"),
+    (lambda d: d["temporadas"]["serieB"].update({"2009": True}), "a posição deveria ser um número"),
+    (na_lista("previstos", 0, f=""), "f: valor vazio"),
+    (na_lista("previstos", 0, se=2), "se: valor vazio ou do tipo errado: 2"),
+    (na_lista("previstos", 0, se=True), "se: valor vazio ou do tipo errado: true"),
+    (na_lista("previstos", 0, jg=True), "jg: valor vazio ou do tipo errado: true"),
+    (na_lista("previstos", 0, hora="20:00"), "campo que não pode existir: hora"),
+    (lambda d: d.update(previstos={}), "previstos.json: deveria ser uma lista"),
+    (lambda d: d["meta"].clear(), "falta o campo atualizado"),
+    (lambda d: d["cadastro"]["times"]["CL0069"].pop("nome"), "CL0069: falta o campo nome"),
+    (lambda d: d["cadastro"]["estadios"]["ES0108"]["busca"][0].update(fechado="2025-04-20"), "ES0108, busca: valor vazio ou do tipo errado"),
 ]
 # (o que muda, trecho esperado no aviso, dia da conferência)
 AVISOS = [
@@ -149,6 +177,8 @@ AVISOS = [
     (lambda d: None, f"CRVG-{MARCADO}: passou de", "2027-12-31"),
     (lambda d: None, "já passou", "2027-02-25"),
     (copa_de_2027, "2027-02-24: Copa do Brasil, 5ª Fase já pode sair. O jogo real entrou", HOJE),
+    (lambda d: d["temporadas"]["vagas"]["2006"].update(libertadores=4), "vagas, 2006: mudou", HOJE),
+    (lambda d: d["datas"]["pausas"].pop(0), "saiu ou mudou o período de 2027-03-22", HOJE),
     (lambda d: d["meta"].update(atualizado="2026-01-01"), "é antes do último resultado", HOJE),
 ]
 

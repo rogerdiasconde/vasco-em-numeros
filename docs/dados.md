@@ -31,7 +31,7 @@ python3 ferramentas/atualizar.py CÓDIGO placar=2x1 tecnico="Nome"             #
 python3 ferramentas/atualizar.py CÓDIGO placar=2x1 tecnico="Nome" --gravar    # grava, depois da aprovação
 ```
 
-Ele muda `jogos.json`, `posicoes.json`, `previstos.json`, `meta.json` e a versão do site, e lista o que preencher em cada coluna da planilha. Não acessa a planilha. Se o conferidor achar erro, nada é gravado. A gravação é de tudo ou nada: se falhar no meio, os arquivos voltam ao que eram. Placar de jogo com data a confirmar exige a `data`. Serve também para confirmar data, horário e estádio de jogo marcado. Todos os campos estão no começo do arquivo.
+Ele muda `jogos.json`, `posicoes.json`, `previstos.json`, `meta.json` e a versão do site, e lista o que preencher em cada coluna da planilha. Não acessa a planilha. Campo ou rodada repetidos no mesmo pedido são recusados. Se o conferidor achar erro, nada é gravado. A gravação é de tudo ou nada: se falhar no meio, os arquivos voltam ao que eram. Placar de jogo com data a confirmar exige a `data`. Serve também para confirmar data, horário e estádio de jogo marcado. Todos os campos estão no começo do arquivo.
 
 Na planilha, dia, resultado, pontos, tipo e status são fórmulas: não preencher. Jogo novo, time, estádio ou técnico novo: seguir `identificadores.md`.
 
@@ -50,7 +50,11 @@ Se o Vasco cair na fase de grupos ou na primeira fase do Carioca, marcar "Elimin
 | Classificação de rodada que o Vasco ainda não alcançou | Jogo adiado: posições parciais desde aquela rodada |
 | Campeão nos pontos corridos sem terminar em 1º, e 1º sem título. Pênaltis sem igualdade na fase ou fora do último jogo | Título sem posição registrada para confirmar |
 | Dois jogos no mesmo dia, jogo com placar em data que ainda não chegou | Jogo que passou sem placar |
+| Fase que o site não conhece naquele campeonato, ou escrita de outro jeito | Vaga, posição na Série B ou período do calendário diferente da `main` |
+| Campo ou lista que falta, sobra, está vazio ou é do tipo errado. Ano que some de `temporadas.json` | |
 | Data prevista com campeonato, estádio ou data errada | Data prevista que já pode sair de `previstos.json` |
+
+Fase nova de um campeonato: acrescentar em `FASES`, no conferidor, e em `ORDEM_DAS_FASES`, em `codigo/calculos/campanha.js`.
 
 Aviso não é erro: mostrar ao mantenedor, que decide. Para comparar com outra versão: `python3 ferramentas/conferir.py código-do-commit`.
 

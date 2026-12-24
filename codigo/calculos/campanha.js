@@ -116,7 +116,7 @@ function campanhaNoCarioca(jogos) {
 }
 
 function campanhaEmCopa(jogos) {
-  let melhor = 99;
+  let melhor = SEM_POSICAO;
   let decisivo;
   for (const jogo of jogos) {
     const ordem = ORDEM_DAS_FASES.indexOf(faseDaCopa(jogo));
@@ -124,6 +124,8 @@ function campanhaEmCopa(jogos) {
     melhor = ordem;
     decisivo = jogo;
   }
+  // o conferidor recusa fase fora da lista. Se uma passar, o resto da página continua de pé
+  if (!decisivo) return { ordem: SEM_POSICAO, texto: 'Fase não identificada', sigla: '–' };
   return campanhaNaFase(decisivo, melhor, ORDEM_DAS_FASES[melhor]);
 }
 // fase só com número é rodada da fase de grupos
@@ -133,7 +135,7 @@ const faseDaCopa = jogo => (/^\d+$/.test(jogo.f) ? 'Fase de grupos' : nomeDaRoda
 export const anosDisputados = campeonato =>
   [...new Set(realizados.filter(jogo => jogo.c == campeonato).map(jogo => jogo.t))].sort((a, b) => b - a);
 
-/** { texto: 'Vice-campeão', anos: '2011 e 2025' }. Nada, se o arquivo de posições não carregou. */
+/** { texto: 'Vice-campeão', anos: '2011 e 2025' }. Nada, se faltam as posições ou as fases. */
 export function melhorCampanha(campeonato) {
   const todas = anosDisputados(campeonato).map(ano => ({ ano, ...campanha(campeonato, ano) }));
   const melhor = Math.min(...todas.map(c => c.ordem));

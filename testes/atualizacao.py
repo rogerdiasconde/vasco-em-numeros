@@ -106,6 +106,20 @@ for textos in (["--gravar"], [CARIOCA], [CARIOCA, "placar"], [CARIOCA, "cor=azul
     except Engano:
         pass
 
+# o mesmo campo ou a mesma rodada duas vezes: nenhum valor é escolhido em silêncio
+for campo, um, outro in (("hora", "20:00", "23:00"), ("placar", "1x0", "2x0"), ("data", "2027-01-13", "2027-01-14"),
+                         ("tecnico", "Pedro Emanuel", "Fernando Diniz"), ("posicao", "1:4", "2:5"), ("hora", "20:00", "20:00")):
+    for gravar_junto in ([], ["--gravar"]):
+        try:
+            atualizar.main([CARIOCA, f"{campo}={um}", f"{campo}={outro}", *gravar_junto])
+            falhas.append(f"aceitou {campo} duas vezes")
+        except Engano as engano:
+            ver(f"{campo} apareceu duas vezes: {um} e {outro}" in str(engano), f"{campo} repetido: {engano}")
+completo = {"placar": "1x0", "data": "2027-01-28", "hora": "20:00", "estadio": "São Januário", **TECNICO}
+recusa("a rodada 1 apareceu duas vezes, com 4 e 9", BRASILEIRAO, **{**completo, "posicao": "1:4,1:9"})
+novos = aplicar(DADOS, ultimo, {"placar": "0x0", "posicao": "37:9,38:10"}, "2026-12-24")
+ver([p["pos"] for p in novos["posicoes"][-2:]] == [9, 10], "duas rodadas diferentes continuam valendo")
+
 # gravação: tudo ou nada
 novos = aplicar(DADOS, CARIOCA, {"placar": "2x1", **TECNICO}, "2027-01-14")
 trocar = os.replace

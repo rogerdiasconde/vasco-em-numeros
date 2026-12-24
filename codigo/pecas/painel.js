@@ -1,7 +1,8 @@
 // O painel do alto das páginas com filtro: retrospecto, gols, aproveitamento e próximo jogo.
 
 import { melhorCampanha } from '../calculos/campanha.js';
-import { jogosSem, maiorSequencia, mataMata, somar } from '../calculos/retrospecto.js';
+import { maiorSequencia, mataMata, sequenciaAtual, somar } from '../calculos/retrospecto.js';
+import { estadioForaDeUso } from '../nucleo/dados.js';
 import { dataCompleta, diaMes } from '../nucleo/datas.js';
 import { endereco, enderecoDoJogo, filtros, semFiltros } from '../nucleo/endereco.js';
 import { confronto } from '../nucleo/jogo.js';
@@ -39,7 +40,7 @@ function caixasDaSoma(soma) {
   ];
 }
 
-/** No técnico, a maior invencibilidade. Nos outros filtros, a sequência atual. Na temporada, nada. */
+/** No técnico, a maior invencibilidade. Nos outros filtros, a sequência atual. Na temporada e em estádio que fechou, nada. */
 function caixaDaSequencia(lista) {
   if (filtros.t) return '';
   if (filtros.n) {
@@ -47,14 +48,11 @@ function caixaDaSequencia(lista) {
     if (tamanho < 2) return '';
     return caixa('Maior invencibilidade', `<b>${tamanho} jogos</b>`, `${linkDaData(primeiro)} a ${linkDaData(ultimo)}`);
   }
-  const semVencer = jogosSem(lista, 'V');
-  const semPerder = jogosSem(lista, 'D');
-  const quantos = Math.max(semVencer, semPerder);
+  if (estadioForaDeUso(filtros.e, filtros.l)) return '';
+  const { quantos, sem, ultimo } = sequenciaAtual(lista);
   if (quantos < 2) return '';
-  const jejum = semVencer >= semPerder;
-  const ultimo = lista.findLast(jogo => jogo.s == (jejum ? 'V' : 'D'));
   return caixa(
-    jejum ? 'Sem vencer' : 'Sem perder',
+    { V: 'Sem vencer', D: 'Sem perder' }[sem] || 'Empates seguidos',
     `<b>${quantos} jogos</b>`,
     ultimo ? `desde <a href="#${enderecoDoJogo(ultimo)}">${dataCompleta(ultimo.d)}</a>` : 'desde 2006',
   );
