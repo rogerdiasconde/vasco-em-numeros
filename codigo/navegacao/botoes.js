@@ -14,6 +14,7 @@ import {
   escolherMedida,
   escolherPeriodo,
   escolherRodada,
+  guardarRodadaNoEndereco,
   rodada,
   tirarTemporada,
 } from '../paginas/rodadas-escolhas.js';
@@ -28,6 +29,8 @@ const POR_ID = {
   lupa: abrirBusca,
   bgx: () => $('#bg').close(),
   mn: () => abrirMenuMais(!menuMaisAberto()),
+  // quando os jogos não carregam
+  rec: () => location.reload(),
   // listas
   mais() {
     tela.mostrados += 20;
@@ -166,6 +169,7 @@ function ordenarColuna(coluna, botao) {
 
 function mudarRodada(distancia, botao) {
   escolherRodada(rodada + distancia);
+  guardarRodadaNoEndereco();
   desenhar();
   $(botao)?.focus();
 }

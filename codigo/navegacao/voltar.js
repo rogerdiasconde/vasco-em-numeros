@@ -43,9 +43,10 @@ export const rolagemGuardada = () => visitadas[atual].y;
 
 // ---- botão
 
-/** Trocar de mês no calendário ou de estado nos adversários não conta como outra tela. */
+/** Trocar de mês no calendário, de rodada ou de estado nos adversários não conta como outra tela. */
 function nomeDaTela(hash) {
   if (/^#calendario/.test(hash || '')) return 'calendario';
+  if (/^#rodadas(-\d+)?$/.test(hash || '')) return 'rodadas';
   return (hash || '#inicio').replace(/^(#adversarios.*?)--u-[a-z-]+?(?=--|$)/, '$1');
 }
 

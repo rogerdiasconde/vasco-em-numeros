@@ -1,7 +1,7 @@
 """Funções do site, no computador e no celular: menu, busca, filtros, calendário, comparações e partida.
 
-A data fica parada em 23/12/2026, para o próximo jogo ser sempre o mesmo. Alguns números esperados
-(ex.: 17 vitórias sobre o Madureira) mudam quando entram jogos novos: nesse caso, corrigir o número aqui.
+A data fica parada em 23/12/2026, e os dados são os fixos de dados_fixos.py. Jogo novo não muda os números esperados
+(ex.: 17 vitórias sobre o Madureira): só corrigir aqui se mudar a base fixa ou uma regra de cálculo.
 
 Rodar: python3 testes/funcoes.py
 Precisa de: pip install playwright && playwright install chromium
@@ -59,6 +59,14 @@ with S() as p:
     T(P('calendário: opções ficam salvas'),lambda:(g.reload(),g.wait_for_selector('.cal'),W(),g.get_attribute('#jan','aria-pressed')=='true')[-1]);g.evaluate('localStorage.clear()')
     T(P('calendário: filtro por adversário'),lambda:(go('calendario-mes-2027-03-01'),abre(),g.select_option('[data-f=a]','Flamengo'),W(),g.locator('.cal a.d').count()==1)[-1])
     T(P('calendário: lista'),lambda:(go('calendario-mes-2026-04-01'),g.locator('.seg a',has_text='Lista').click(),W(),g.locator('#m .gm:not(.h)').count()==9)[-1])
+    def lista_no_mesmo_mes():
+        lista=lambda:(g.locator('.seg a',has_text='Lista').click(),W())
+        go('a-fluminense--t-2026');g.evaluate("location.hash='calendario-mes-2027-02-01'");W();lista()
+        ficou=H()=='calendario-lista-2027-02-01';g.click('text=Ver só Fluminense, 2026');W()
+        aplicou=H()=='calendario-lista-2026-09-05--a-fluminense--t-2026' and not g.locator('text=Ver só').count()
+        g.locator('.seg a',has_text='Mês').click();W();mes=H()=='calendario-mes-2026-09-05';lista()
+        return ficou and aplicou and mes and H()=='calendario-lista-2026-09-05--a-fluminense--t-2026'
+    T(P('calendário: a lista fica no mês e oferece o filtro'),lista_no_mesmo_mes)
     go('calendario-mes-2026-04-01')
     T(P('calendário: tocar no dia'),lambda:(g.locator('.cal a.d').first.click(),W(),H().startswith('jogos--d-') if pc else 'Coritiba' in tx('#dj'))[-1])
     # listas
@@ -78,6 +86,13 @@ with S() as p:
     go('rodadas');T(P('rodadas: escolher a 10ª'),lambda:(g.select_option('#rsel','10'),W(),'Pontos até a 10ª rodada' in tx())[-1])
     T(P('rodadas: anos empatados'),lambda:(g.select_option('#rsel','4'),W(),'melhor em 2012 e 2020 (1º), pior em 2019 e 2026 (20º)' in tx())[-1])
     T(P('rodadas: pontos e mais uma temporada'),lambda:(g.click('[data-met=pts]') if g.locator('[data-met=pts]').count() else g.locator('.seg button',has_text='Pontos').click(),g.select_option('#tmais','2011'),W(),g.locator('#g1 path').count()==3)[-1])
+    def rodada_no_endereco():
+        go('rodadas-10');abriu='Pontos até a 10ª rodada' in tx();g.click('#prox');W();mudou=H()=='rodadas-11'
+        g.click('text=Ver os jogos');W();g.click('#vol');W();voltou=H()=='rodadas-11' and '11ª rodada' in tx()
+        g.evaluate("location.hash='inicio'");W();g.evaluate("location.hash='rodadas'");W();lembrou=H()=='rodadas-11'
+        go('rodadas-99');return abriu and mudou and voltou and lembrou and H()=='rodadas-38' and '38ª rodada' in tx()
+    T(P('rodadas: a rodada fica no endereço'),rodada_no_endereco)
+    T(P('barra de resultados: plural certo'),lambda:(go('a-academia-puerto-cabello'),[t for t in g.locator('.vb').evaluate_all('l=>l.map(e=>e.getAttribute("aria-label"))') if __import__('re').search(r'\b1 (vitórias|empates|derrotas)',t)]==[] and g.locator('.vb').count()>0)[-1])
     go('temporadas');T(P('comparar temporadas: Brasileirão, até maio'),lambda:(g.select_option('#ctc','Brasileirão'),W(),g.select_option('#ctp','m05'),W(),'pontos' in tx('.cmpr'))[-1])
     go('recordes');T(P('recordes: filtrar por Flamengo'),lambda:(g.select_option('[data-ch=a]','Flamengo'),W(),'Flamengo' in tx() and H()=='recordes--a-flamengo')[-1])
     go('competicoes');T(P('competições: outras competições'),lambda:(g.click('#oc'),W(),'Libertadores' in tx() and 'Série B' in tx())[-1])

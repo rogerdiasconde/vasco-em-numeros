@@ -1,4 +1,4 @@
-"""Arquivo que não carrega: sem um secundário, o site abre e avisa. Sem jogos ou cadastro, mostra o erro.
+"""Arquivo que não carrega ou demora: sem um secundário, o site abre e avisa. Sem jogos ou cadastro, mostra o erro.
 
 Rodar: python3 testes/falhas.py
 Precisa de: pip install playwright && playwright install chromium
@@ -67,6 +67,22 @@ with S() as p:
         for rota in presas:
             rota.abort()
         pagina.close()
+    # secundário que não responde: o site espera o prazo e abre com o aviso
+    for arquivos in [['posicoes.json'], list(SECUNDARIOS)]:
+        presas = []
+        pagina = navegador.new_page()
+        for nome in arquivos:
+            pagina.route(re.compile('/' + re.escape(nome)), presas.append)
+        pagina.goto(U + 'inicio', wait_until='commit')
+        try:
+            pagina.wait_for_selector('#m h1', timeout=8000)
+            aviso = pagina.inner_text('#falta')
+            erros += [f'{nome} demora: aviso "{aviso}"' for nome in arquivos if SECUNDARIOS[nome] not in aviso]
+        except Exception:
+            erros.append(f'{arquivos} demoram: o site não abriu')
+        for rota in presas:
+            rota.abort()
+        pagina.close()
     for arquivo in [None, *SECUNDARIOS, 'todos', 'jogos.json', 'cadastro.json']:
         faltam = list(SECUNDARIOS) if arquivo == 'todos' else [arquivo] if arquivo else []
         contexto = navegador.new_context(viewport={'width': 1280, 'height': 900})
@@ -79,6 +95,9 @@ with S() as p:
             pagina.wait_for_timeout(500)
             if 'Não consegui carregar os jogos' not in pagina.inner_text('#m'):
                 erros.append(f'sem {arquivo}: não mostrou o erro')
+            pagina.unroute_all()
+            pagina.click('#rec')
+            pagina.wait_for_selector('#m h1')
             continue
         pagina.wait_for_selector('#m h1')
         aviso = pagina.inner_text('#falta') if pagina.locator('#falta').count() else ''

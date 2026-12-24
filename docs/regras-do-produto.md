@@ -32,8 +32,9 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 ## Navegação
 
+- **Arquivo que demora ou falha:** com os jogos e os nomes na mão, o site espera até 4 segundos pelos outros arquivos, abre sem eles e avisa. Sem os jogos ou os nomes, mostra o erro e o botão "Tentar de novo".
 - Barra no topo e, no celular, também embaixo: Início, Jogos, Calendário, Adversários e Mais.
-- Botão Voltar ao lado do nome: volta à tela anterior, no mesmo ponto e com os mesmos filtros. Trocar de mês não conta como outra tela.
+- Botão Voltar ao lado do nome: volta à tela anterior, no mesmo ponto e com os mesmos filtros. Trocar de mês ou de rodada não conta como outra tela.
 - O nome da aba do navegador é o título da página. No Início, só o nome do site.
 - Busca geral aceita time, técnico, estádio, campeonato, ano, rodada, data e placar, combinados. Reconhece nomes antigos.
 - Filtros no topo: tocar no nome troca, tocar no × tira. O número ao lado de cada opção, e na busca, conta só jogos realizados. Sem nenhum, a busca diz quantos estão por vir. Em Futuros, conta os futuros.
@@ -59,13 +60,14 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 **Competições:** em destaque só as que o Vasco disputa na temporada atual. O resto em "Outras competições". Carioca avisa que o formato mudou.
 
-**Rodadas:** a rodada escolhida vale para todos os quadros. Melhor e pior posição citam todos os anos empatados. Até seis temporadas no gráfico. Zonas da tabela (vagas) pela média das temporadas. Série B fica fora.
+**Rodadas:** a rodada escolhida vale para todos os quadros e fica no endereço (`#rodadas-10`). Melhor e pior posição citam todos os anos empatados. Até seis temporadas no gráfico. Zonas da tabela (vagas) pela média das temporadas. Série B fica fora.
 
 **Comparar temporadas:** com a temporada em andamento, começa em "até a mesma data". Pontos e posição só em pontos corridos.
 
 ## Calendário
 
 - Abre no mês do próximo jogo, sem filtro, de domingo a sábado. Há também a lista. Não há semana.
+- **Lista:** abre no mesmo mês. Usa os filtros da página de onde a pessoa veio se houver jogo no mês. Se não houver, mostra o mês inteiro e um botão, como "Ver só Fluminense, 2026".
 - Dia mostra adversário, mando, placar ou horário, campeonato e rodada. Dias de outros meses mostram só o número.
 - No celular, tocar no dia mostra o jogo embaixo. No computador, abre a aba Jogos.
 - Arrastar para o lado troca o mês. As setas continuam.

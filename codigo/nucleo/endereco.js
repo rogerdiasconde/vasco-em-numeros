@@ -101,16 +101,21 @@ function carregarLinksAntigos(aoChegar) {
     });
 }
 
-/** Troca o endereço, sem criar outra tela no histórico, quando o texto do jogo está errado ou é antigo. */
+/** Troca a página no endereço, sem criar outra tela no histórico. */
+export function trocarPagina(nova) {
+  pagina = nova;
+  try {
+    history.replaceState(history.state, '', '#' + pagina);
+  } catch (e) {}
+}
+
+/** Quando o texto do jogo está errado ou é antigo. */
 function corrigirEnderecoDoJogo() {
   let jogo;
   if (linksAntigos && ehLinkAntigo(pagina)) jogo = jogos.find(j => j.id == linksAntigos[pagina.slice(5)]);
   else if (pagina.startsWith('jogo-')) jogo = jogoDoEndereco(pagina);
   if (!jogo || pagina == enderecoDoJogo(jogo)) return;
-  pagina = enderecoDoJogo(jogo);
-  try {
-    history.replaceState(history.state, '', '#' + pagina);
-  } catch (e) {}
+  trocarPagina(enderecoDoJogo(jogo));
 }
 
 function nomeDoValor(filtro, texto) {

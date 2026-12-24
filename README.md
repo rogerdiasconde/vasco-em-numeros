@@ -21,15 +21,26 @@ Os filtros se combinam, e todo endereço pode ser salvo ou compartilhado.
 
 ## Rodar no computador
 
-É preciso ter o Python 3. Não há mais nada para instalar.
+É preciso ter o Python 3. Baixe o projeto pelo botão **Code**, **Download ZIP**, e extraia, ou use o Git:
 
 ```bash
 git clone https://github.com/rogerdiasconde/vasco-em-numeros.git
 cd vasco-em-numeros
+```
+
+Na pasta do projeto, no Linux ou no macOS:
+
+```bash
 python3 -m http.server 8000
 ```
 
-Depois, abra <http://localhost:8000>. Abrir o `index.html` direto pelo arquivo não funciona, porque o navegador bloqueia a leitura dos dados.
+No Windows:
+
+```bash
+py -m http.server 8000
+```
+
+Depois, abra <http://localhost:8000>. Abrir o `index.html` direto pelo arquivo não funciona, porque o navegador bloqueia a leitura dos dados. Para rodar os testes, veja o [guia](testes/README.md): eles precisam do histórico do Git, que o ZIP não traz.
 
 ## Como é feito
 
@@ -40,8 +51,8 @@ HTML, CSS e JavaScript puros: sem servidor próprio, sem etapa de montagem e sem
 | `index.html`, `estilo.css` | Estrutura e visual |
 | `codigo/` | Funções do site |
 | `*.json` | Jogos, nomes, classificação e datas |
-| `ferramentas/` | Conferência dos dados e versão dos arquivos |
-| `testes/` | Testes no navegador |
+| `ferramentas/` | Conferir os dados, atualizar um jogo e conferir a publicação |
+| `testes/` | Testes dos dados e do site |
 | `docs/` | Documentação |
 
 ## Documentação
@@ -59,7 +70,7 @@ Os jogos foram conferidos com fontes independentes, como súmulas da CBF e jorna
 
 ## Encontrou um erro?
 
-[Abra um aviso](https://github.com/rogerdiasconde/vasco-em-numeros/issues) com o jogo, o que está errado e a fonte da informação certa. Sem fonte, o dado não muda.
+[Relate um erro nos dados](https://github.com/rogerdiasconde/vasco-em-numeros/issues/new) com o jogo e a data, o que está errado e a fonte da informação certa. Sem fonte, o dado não muda.
 
 ## Licença
 

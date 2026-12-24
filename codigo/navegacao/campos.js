@@ -5,7 +5,7 @@ import { endereco, filtros, pagina, semFiltros, tela } from '../nucleo/endereco.
 import { $ } from '../nucleo/textos.js';
 import { enderecoDoCalendario, lerCalendario } from '../paginas/calendario-endereco.js';
 import { ehCampoDaComparacao, escolherComparacao } from '../paginas/comparar-temporadas.js';
-import { escolherRodada, trocarTemporada } from '../paginas/rodadas-escolhas.js';
+import { escolherRodada, guardarRodadaNoEndereco, trocarTemporada } from '../paginas/rodadas-escolhas.js';
 
 /** Filtros atuais com um trocado. Valor vazio tira o filtro. */
 const comEscolha = (filtro, valor) => (valor ? { ...filtros, [filtro]: valor } : semFiltros(filtros, filtro));
@@ -22,6 +22,7 @@ const POR_ID = {
   ca: mudarMes,
   rsel(numero) {
     escolherRodada(+numero);
+    guardarRodadaNoEndereco();
     desenhar();
     $('#rsel').focus();
   },

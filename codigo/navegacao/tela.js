@@ -13,6 +13,7 @@ import { paginaDeLista } from '../paginas/lista.js';
 import { paginaDaPartida } from '../paginas/partida.js';
 import { paginaRecordes } from '../paginas/recordes.js';
 import { paginaDoRecorte } from '../paginas/recorte.js';
+import { ehRodadas, lerRodadaDoEndereco } from '../paginas/rodadas-escolhas.js';
 import { desenharGraficosDasRodadas } from '../paginas/rodadas-graficos.js';
 import { paginaRodadas } from '../paginas/rodadas.js';
 import { montarAtalhos } from '../pecas/blocos.js';
@@ -25,13 +26,13 @@ const PAGINAS = {
   inicio: paginaInicio,
   jogos: paginaJogos,
   futuros: paginaJogos,
-  rodadas: paginaRodadas,
   recordes: paginaRecordes,
 };
 
 function conteudoDaPagina() {
   if (Object.hasOwn(PAGINAS, pagina)) return PAGINAS[pagina]();
   if (pagina.startsWith('calendario')) return paginaCalendario();
+  if (ehRodadas(pagina)) return paginaRodadas();
   if (pagina.startsWith('jogo-')) return paginaDaPartida(pagina);
   if (Object.hasOwn(LISTAS, pagina)) return paginaDeLista(LISTAS[pagina]);
   return paginaDoRecorte();
@@ -47,6 +48,7 @@ function nomearAba() {
 
 export function abrirEndereco() {
   lerEndereco(abrirEndereco);
+  if (ehRodadas(pagina)) lerRodadaDoEndereco(pagina);
   desenhar();
 }
 

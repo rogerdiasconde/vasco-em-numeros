@@ -29,6 +29,13 @@ const SECUNDARIOS = {
 };
 const faltaram = [];
 
+/** Espera pelos secundários, contada depois que jogos e cadastro chegam. Assim, conexão lenta não perde nada à toa. */
+const PRAZO = 4000;
+const pedidos = Object.fromEntries(ARQUIVOS.map(arquivo => [arquivo, buscarDados(arquivo)]));
+const fimDoPrazo = Promise.all(ARQUIVOS.filter(arquivo => !SECUNDARIOS[arquivo]).map(arquivo => pedidos[arquivo])).then(
+  () => new Promise(acabar => setTimeout(acabar, PRAZO)),
+);
+
 /** Lista onde se espera lista, e os mesmos campos nos outros. */
 const mesmoFormato = (dados, modelo) =>
   Array.isArray(modelo)
@@ -36,9 +43,9 @@ const mesmoFormato = (dados, modelo) =>
     : Object.keys(modelo).every(campo => dados?.[campo] && mesmoFormato(dados[campo], modelo[campo]));
 
 async function buscarOuSeguirSem(arquivo) {
-  if (!SECUNDARIOS[arquivo]) return buscarDados(arquivo);
+  if (!SECUNDARIOS[arquivo]) return pedidos[arquivo];
   const [nome, vazio] = SECUNDARIOS[arquivo];
-  const dados = await buscarDados(arquivo).catch(() => null);
+  const dados = await Promise.race([pedidos[arquivo], fimDoPrazo]).catch(() => null);
   if (mesmoFormato(dados, vazio)) return dados;
   faltaram.push(nome);
   return vazio;
@@ -71,7 +78,8 @@ Promise.all(ARQUIVOS.map(buscarOuSeguirSem))
     if (rolagemGuardada()) scrollTo(0, rolagemGuardada());
   })
   .catch(() => {
-    $('#m').innerHTML = '<p>Não consegui carregar os jogos. Recarregue a página.</p>';
+    $('#m').innerHTML =
+      '<div><p>Não consegui carregar os jogos. Confira a internet.</p><button class="go" id="rec">Tentar de novo</button></div>';
   });
 
 // a letra do site muda a largura dos textos: mede e desenha de novo quando ela chega

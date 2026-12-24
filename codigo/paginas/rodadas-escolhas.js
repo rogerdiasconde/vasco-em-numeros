@@ -1,11 +1,25 @@
-// O que a pessoa escolheu em "Rodada a rodada". Vale enquanto o site estiver aberto.
+// O que a pessoa escolheu em "Rodada a rodada". A rodada vai no endereço (#rodadas-10); o resto vale enquanto o site estiver aberto.
 
 import { ULTIMA_RODADA } from '../calculos/campanha.js';
+import { trocarPagina } from '../nucleo/endereco.js';
 import { guardarPreferencia, lerPreferencia } from '../nucleo/preferencias.js';
 
 export let rodada = ULTIMA_RODADA;
 export function escolherRodada(numero) {
   rodada = numero;
+}
+
+/** #rodadas, ou #rodadas-10 com a rodada escolhida. */
+export const ehRodadas = pagina => /^rodadas(-\d+)?$/.test(pagina);
+
+/** #rodadas-10. Trocar de rodada não cria outra tela no histórico. */
+export const guardarRodadaNoEndereco = () => trocarPagina('rodadas-' + rodada);
+
+/** Sem rodada no endereço, vale a última escolhida, e o endereço passa a dizer qual é. */
+export function lerRodadaDoEndereco(pagina) {
+  const numero = +/^rodadas-(\d+)$/.exec(pagina)?.[1];
+  if (numero >= 1 && numero <= ULTIMA_RODADA) rodada = numero;
+  else if (pagina != 'rodadas' || rodada != ULTIMA_RODADA) guardarRodadaNoEndereco();
 }
 
 /** 'pos' posição ou 'pts' pontos. */

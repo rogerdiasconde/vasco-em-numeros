@@ -35,17 +35,25 @@ export function alternarFiltros() {
   filtrosAbertos = !filtrosAbertos;
 }
 
-// Filtros da última página fora do calendário. A forma "Lista" usa esses filtros. A forma "Mês" mostra tudo.
+// Filtros da última página fora do calendário. A forma "Mês" mostra tudo. A "Lista" usa esses filtros se houver jogo no
+// mês. Se não houver, mostra o mês sem eles e oferece um botão para aplicar.
 let filtrosDeFora = {};
+let foraAplicados = false;
 export function lembrarFiltros() {
   if (!pagina.startsWith('calendario')) filtrosDeFora = semFiltros(filtros, 'd');
 }
 
+const ehDeFora = filtro => filtro in filtrosDeFora && filtros[filtro] == filtrosDeFora[filtro];
+
+/** Filtro tirado ou trocado na lista deixa de ser "de fora". Os que ainda não foram aplicados continuam. */
+function acertarFiltrosDeFora(forma) {
+  foraAplicados = forma == 'lista' && (foraAplicados || Object.keys(filtrosDeFora).some(ehDeFora));
+  if (foraAplicados) for (const filtro in filtrosDeFora) if (!ehDeFora(filtro)) delete filtrosDeFora[filtro];
+}
+
 export function paginaCalendario() {
   const { forma, dia } = lerCalendario();
-  // filtro tirado ou trocado na lista deixa de ser "de fora"
-  if (forma == 'lista')
-    for (const filtro in filtrosDeFora) if (filtros[filtro] != filtrosDeFora[filtro]) delete filtrosDeFora[filtro];
+  acertarFiltrosDeFora(forma);
 
   const mes = dia.slice(0, 7);
   const doMes = [...jogos.filter(jogo => atende(jogo, filtros)), ...previstosNoFiltro()]
@@ -57,6 +65,7 @@ export function paginaCalendario() {
     `<div><h1>Calendário</h1></div>${barraDoCalendario(forma, dia)}`,
     nomes ? `<p class="mut">Também filtrado por: ${nomes}</p>` : '',
     `<section class="card">${trocaDeMes(forma, dia)}${resumoDoMes(doMes)}`,
+    forma == 'lista' && !foraAplicados ? botaoFiltrosDeFora() : '',
     forma == 'lista' ? listaDoMes(doMes) : gradeDoMes(doMes, dia) + legenda(doMes, dia),
     `${folgasDoMes(mes)}${pausasDoMes(mes)}${janelasDoMes(mes)}</section>`,
     campeonatoInteiro ? jogosProximos(dia) : '',
@@ -66,18 +75,27 @@ export function paginaCalendario() {
 
 // ---- alto da página
 
-function filtrosDaForma(destino) {
-  if (destino == 'lista') return { ...filtrosDeFora, ...filtros };
-  return lerCalendario().forma == 'lista' ? semFiltros(filtros, ...Object.keys(filtrosDeFora)) : filtros;
+const comOsDeFora = () => ({ ...filtrosDeFora, ...filtros });
+const semOsDeFora = () => semFiltros(filtros, ...Object.keys(filtrosDeFora).filter(ehDeFora));
+
+/** A lista abre no mesmo mês. Se os filtros de fora não têm jogo nele, ficam para o botão. */
+function filtrosDaForma(forma, destino, dia) {
+  if (forma == destino) return filtros;
+  if (destino == 'mes') return semOsDeFora();
+  const pedidos = comOsDeFora();
+  return jogos.some(jogo => jogo.d.startsWith(dia.slice(0, 7)) && atende(jogo, pedidos)) ? pedidos : filtros;
 }
 
-/** Ao trocar para a lista com filtro, um mês sem jogos dá lugar ao do próximo jogo (ou do último). */
-function diaParaLista(dia) {
-  const pedidos = filtrosDaForma('lista');
+/** "Ver só Fluminense, 2026": abre no mês do próximo jogo com esses filtros, ou do último. */
+function botaoFiltrosDeFora() {
+  const pedidos = comOsDeFora();
   const lista = jogos.filter(jogo => atende(jogo, pedidos));
-  const temNoMes = lista.some(jogo => jogo.d.slice(0, 7) == dia.slice(0, 7));
-  if (!Object.keys(pedidos).length || !lista.length || temNoMes) return dia;
-  return (lista.find(jogo => !jogo.s && !aguardaResultado(jogo)) || lista.at(-1)).d;
+  const nomes = Object.entries(filtrosDeFora)
+    .filter(([filtro]) => !(filtro in filtros))
+    .map(([filtro, valor]) => esc(rotulo(filtro, valor)));
+  if (!nomes.length || !lista.length) return '';
+  const { d } = lista.find(jogo => !jogo.s && !aguardaResultado(jogo)) || lista.at(-1);
+  return `<p><a class="go" href="${enderecoDoCalendario('lista', d, pedidos)}">Ver só ${nomes.join(', ')}</a></p>`;
 }
 
 function barraDoCalendario(forma, dia) {
@@ -85,8 +103,7 @@ function barraDoCalendario(forma, dia) {
     ['mes', 'Mês'],
     ['lista', 'Lista'],
   ].map(([destino, nome]) => {
-    const diaDoLink = destino == 'lista' && forma != 'lista' ? diaParaLista(dia) : dia;
-    const link = enderecoDoCalendario(destino, diaDoLink, filtrosDaForma(destino));
+    const link = enderecoDoCalendario(destino, dia, filtrosDaForma(forma, destino, dia));
     return `<a href="${link}" ${destino == forma ? 'aria-current="true"' : ''}>${nome}</a>`;
   });
   const ligados = [filtros.c, filtros.a, filtros.m, campeonatoInteiro, mostraPausas, mostraJanela].filter(Boolean);

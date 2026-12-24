@@ -41,7 +41,7 @@ export function paginaRodadas() {
   ].join('');
 }
 
-/** Botões lado a lado. "acao" é o nome que eventos.js procura. */
+/** Botões lado a lado. "acao" é o atributo data- que navegacao/botoes.js procura. */
 function botoes(acao, atual, opcoes) {
   const itens = opcoes.map(
     ([valor, texto]) =>

@@ -1,9 +1,12 @@
-"""Simula iPhones no motor do Safari (WebKit): tela, toque, rolagem e botão Voltar. Guarda fotos das telas.
+"""Simula celulares e tablets: tela, toque, rolagem e botão Voltar. Guarda fotos das telas.
 
-Não é um iPhone de verdade: a barra do Safari, o teclado e a velocidade só aparecem no aparelho.
-A data fica parada em 23/12/2026, com os dados fixos.
+No motor do Safari (WebKit), iPhones e iPad. No Chrome, Android. Não são aparelhos de verdade: a barra do navegador,
+o teclado e a velocidade só aparecem no aparelho. A data fica parada em 23/12/2026, com os dados fixos.
 
-Rodar: python3 testes/iphone.py           as fotos vão para testes/fotos-iphone/
+Rodar: python3 testes/aparelhos.py                          iPhone e iPad
+       NAVEGADOR=chromium python3 testes/aparelhos.py       Android
+       python3 testes/aparelhos.py "iPhone 15"              só um
+As fotos vão para testes/fotos-aparelhos/
 Precisa de: pip install playwright && playwright install webkit
 """
 import os
@@ -11,15 +14,19 @@ import sys
 from pathlib import Path
 
 os.environ.setdefault('NAVEGADOR', 'webkit')
-from comum import HOJE, S, U, abrir, usar_dados_fixos
+from comum import HOJE, NAVEGADOR, S, U, abrir, usar_dados_fixos
 
-APARELHOS = ['iPhone SE (3rd gen)', 'iPhone 15', 'iPhone 15 Pro Max', 'iPhone 15 landscape']
+TODOS = {
+    'webkit': ['iPhone SE (3rd gen)', 'iPhone 15', 'iPhone 15 Pro Max', 'iPhone 15 landscape', 'iPad (gen 11)', 'iPad (gen 11) landscape'],
+    'chromium': ['Galaxy S24', 'Pixel 9 Pro XL', 'Galaxy Tab S9', 'Galaxy Tab S9 landscape'],
+}
+APARELHOS = sys.argv[1:] or TODOS[NAVEGADOR]
 TELAS = [
     'inicio', 'jogos', 'futuros', 'calendario-mes-2027-02-01', 'calendario-lista-2027-02-01', 'calendario-ano-2026',
     'adversarios', 'a-fluminense', 'competicoes', 'c-copa-do-brasil', 'temporadas', 't-2026', 'rodadas', 'recordes',
     'tecnicos', 'n-fernando-diniz', 'estadios', 'e-sao-januario', 'jogo-x-20260805-41', 'jogo-x-20270127-05',
 ]
-FOTOS = Path(__file__).parent / 'fotos-iphone'
+FOTOS = Path(__file__).parent / 'fotos-aparelhos'
 # campo com letra menor que 16 px: o iPhone aproxima a tela sozinho ao tocar
 LETRA_PEQUENA = """() => [...document.querySelectorAll('input, select, textarea')]
   .filter(campo => campo.offsetWidth && parseFloat(getComputedStyle(campo).fontSize) < 16)
@@ -122,7 +129,7 @@ with S() as p:
                 erros.append(f'{aparelho}, {etapa.__name__}, {pagina.url}: ' + str(erro).split('\n')[0])
         contexto.close()
 
-print(len(APARELHOS), 'iPhones e', len(TELAS), 'telas em cada um')
+print(len(APARELHOS), 'aparelhos e', len(TELAS), 'telas em cada um')
 for erro in erros:
     print(' X', erro)
 print(f'{len(erros)} erro(s)' if erros else 'Tudo certo')
