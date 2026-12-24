@@ -18,9 +18,19 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 | `python3 testes/conferidor.py` | O conferidor recusa cada valor errado e avisa cada pendência. Não usa navegador | `Tudo certo` |
 | `python3 testes/regras.py` | Confrontos anteriores iguais à lista que abrem, próximo jogo igual em todas as páginas, previsões que saem quando o jogo entra | `Tudo certo` |
 | `python3 testes/largura.py` | Tela que passa da largura e nome cortado, de 320 a 1366 px | Só `fim` |
-| `python3 testes/seguranca.py` | Código malicioso no endereço, na busca e no armazenamento | Nenhum `True` |
-| `python3 testes/acessibilidade.py` | Contraste e tamanho dos botões | Sem problema novo além dos 9 conhecidos, a maioria links em texto com menos de 24 px |
+| `python3 testes/seguranca.py` | Código malicioso no endereço, na busca e no armazenamento | `Tudo certo` |
+| `python3 testes/acessibilidade.py` | Contraste e tamanho dos botões | `Tudo certo`. Os 9 avisos conhecidos, links e quadradinhos com menos de 24 px, estão listados no próprio teste |
 | `python3 testes/telas.py` | Mudança no código sem mudança na tela: compara mais de 4 mil telas e 200 fotos com a versão da `main` | `Nenhuma diferença` |
+
+Todos encerram com falha quando acham problema.
+
+## No GitHub
+
+A cada pull request, o GitHub roda o conferidor e todos os testes, menos `telas.py`. O roteiro está em `.github/workflows/testes.yml`. Ele só lê o repositório: não junta, não publica e não altera nada. O resultado do conferidor, com os avisos, aparece no resumo da execução. Para rodar sem pull request: aba Actions, "Testes", "Run workflow".
+
+As versões do Playwright, do axe e das ações do GitHub são fixas no roteiro. Atualizar de tempos em tempos, em um pull request próprio.
+
+## Comparação de telas
 
 `telas.py` só serve para melhoria interna do código. Se a mudança é para aparecer, a diferença é esperada. A primeira comparação com uma versão demora uns 3 minutos. As seguintes, metade, porque as telas de referência ficam guardadas na pasta temporária do computador. Para comparar com outra versão: `python3 testes/telas.py código-do-commit`.
 

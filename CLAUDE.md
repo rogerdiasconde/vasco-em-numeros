@@ -53,4 +53,4 @@ python3 testes/acessibilidade.py  # se mexeu em cor ou tamanho
 python3 testes/telas.py           # se mexeu no código sem querer mudar a tela: precisa dar "Nenhuma diferença"
 ```
 
-Preparação e detalhes em `testes/README.md`. Mudou uma regra, um campo ou uma função? Atualizar o documento no mesmo envio. Mensagem de commit em português, dizendo o que mudou.
+O GitHub repete tudo, menos `telas.py`, a cada pull request. Só pedir aprovação para juntar depois que passar. Preparação e detalhes em `testes/README.md`. Mudou uma regra, um campo ou uma função? Atualizar o documento no mesmo envio. Mensagem de commit em português, dizendo o que mudou.
