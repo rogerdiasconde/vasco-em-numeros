@@ -4,12 +4,10 @@
 
 O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json`, `previstos.json`, `datas.json` e `temporadas.json`, troca os códigos por nomes e calcula tudo no navegador.
 
-O código nasceu como protótipo: linhas longas e nomes curtos. Funciona e está testado, mas é difícil de ler. Separar em arquivos menores é a principal melhoria pendente.
-
 ## Caminho de uma tela
 
-1. O endereço muda (ex.: `#a-flamengo--c-carioca`) e `go()` lê a página e os filtros.
-2. `draw()` chama a função da página, que devolve o HTML, e coloca em `#m`.
+1. O endereço muda (ex.: `#a-flamengo--c-carioca`) e `abrirEndereco()` lê a página e os filtros.
+2. `desenhar()` chama a função da página, que devolve o HTML, e coloca em `#m`.
 3. As funções de página usam os mesmos blocos: painel, tabus, fatos, gráficos e linhas de jogo.
 
 ## Endereço
@@ -27,24 +25,13 @@ O código nasceu como protótipo: linhas longas e nomes curtos. Funciona e está
 
 O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 
-## Funções de `codigo/site.js`
+## Pasta `codigo/`
 
-Para achar, buscar pelo nome.
-
-| Função | O que faz |
+| Parte | O que tem |
 |---|---|
-| `cadastro`, `nomeia` | Trocam códigos por nomes ao carregar |
-| `slug`, `hash`, `match`, `sum` | Texto de endereço, montagem do endereço, filtro e soma de resultados |
-| `esc` | Protege texto antes de ir para a tela. Usar sempre com texto digitado ou vindo do endereço |
-| `row`, `rows` | Linhas de jogo, iguais em todas as páginas |
-| `tabus`, `fatos`, `painel` | Blocos das páginas de estatística |
-| `inicio`, `recorte`, `jogos`, `lista`, `jogo` | Início; página de adversário, técnico, estádio ou temporada; aba Jogos; listas; partida |
-| `calendario`, `choques`, `ritmo` | Calendário, jogos muito próximos e semanas livres |
-| `retro` | Retrospectiva da temporada |
-| `rodadas`, `linha` | Aba Rodadas e o gráfico de posição ou pontos |
-| `busca`, `mostra` | Busca nas listas e busca geral |
-| `go`, `draw` | Leitura do endereço e desenho da tela |
-| `VT`, `cur` | Histórico próprio do botão Voltar: guarda rolagem, filtros e lista |
+| `nucleo/` | Leitura dos dados, endereços, textos, datas e preferências |
+| `calculos/` | Retrospecto, sequências, campanhas, semana livre e comparação de períodos. Não mexe na tela |
+| `site.js` | Páginas e o resto, ainda juntos |
 
 ## Guardado no aparelho
 
