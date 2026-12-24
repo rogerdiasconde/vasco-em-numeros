@@ -35,12 +35,12 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Barra no topo e, no celular, também embaixo: Início, Jogos, Calendário, Adversários e Mais.
 - Botão Voltar ao lado do nome: volta à tela anterior, no mesmo ponto e com os mesmos filtros. Trocar de mês não conta como outra tela.
 - Busca geral aceita time, técnico, estádio, campeonato, ano, rodada, data e placar, combinados. Reconhece nomes antigos.
-- Filtros no topo: tocar no nome troca, tocar no × tira.
+- Filtros no topo: tocar no nome troca, tocar no × tira. O número ao lado de cada opção, e na busca, conta só jogos realizados. Sem nenhum, a busca diz quantos estão por vir. Em Futuros, conta os futuros.
 - **Crédito no rodapé:** "Classificação adaptada de Adão Duque (CC BY 4.0)", com link para a base e para a licença. Fica em todas as páginas enquanto a classificação vier dessa base.
 
 ## Páginas
 
-**Início:** sempre a temporada atual, mesmo zerada. Próximo jogo em quadrinhos. "Neste dia" só aparece quando há jogo na data. Tabus não ficam aqui.
+**Início:** sempre a temporada atual, mesmo zerada. O bloco do técnico diz de que ano são os números. Próximo jogo em quadrinhos. "Neste dia" só aparece quando há jogo na data. Tabus não ficam aqui.
 
 **Páginas de estatística** (adversário, técnico, estádio, campeonato, temporada, rodada), nesta ordem: números gerais, últimos jogos, próximos, tabus e "Fique sabendo", gráficos, tabelas, comparação. Com atalhos fixos no alto.
 
@@ -50,11 +50,15 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 **Adversários:** estado ou país ao lado do nome, filtro por lugar e linha de total.
 
-**Temporadas:** ano, jogos, vitórias, empates, derrotas, aproveitamento e até onde foi no Brasileirão, Copa do Brasil, Sul-Americana e Carioca, em poucas letras.
+**Temporadas:** ano, jogos, vitórias, empates, derrotas, aproveitamento e até onde foi no Brasileirão, Copa do Brasil, Sul-Americana e Carioca, em poucas letras. A Série B é outro campeonato e não aparece aqui: nesses anos, o Brasileirão fica com traço.
+
+**Taça Guanabara e Taça Rio:** em Competições e na página do ano, dizer até onde foi (semifinal, vice ou campeão), sem troféu.
+
+**Técnicos:** as temporadas aparecem com os intervalos, como "2021 e 2025–26".
 
 **Competições:** em destaque só as que o Vasco disputa na temporada atual. O resto em "Outras competições". Carioca avisa que o formato mudou.
 
-**Rodadas:** a rodada escolhida vale para todos os quadros. Melhor e pior posição citam todos os anos empatados. Até seis temporadas no gráfico. Faixas de vaga pela média das temporadas. Série B fica fora.
+**Rodadas:** a rodada escolhida vale para todos os quadros. Melhor e pior posição citam todos os anos empatados. Até seis temporadas no gráfico. Zonas da tabela (vagas) pela média das temporadas. Série B fica fora.
 
 **Comparar temporadas:** com a temporada em andamento, começa em "até a mesma data". Pontos e posição só em pontos corridos.
 
