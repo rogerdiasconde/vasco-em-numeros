@@ -7,7 +7,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Só estatísticas do Vasco, sem login. Jogos oficiais do time principal desde 2006, sem amistosos.
 - Fora desta versão: presença, contas, páginas de outros clubes, placar ao vivo, autores dos gols, escudos e compartilhar no WhatsApp.
 - Custo zero, com hospedagem gratuita no GitHub Pages. O site pede aos buscadores para não aparecer nos resultados (`noindex`).
-- Todo tabu ou recorde vale desde 2006, e isso precisa estar claro.
+- Todo tabu ou recorde vale desde 2006, e isso precisa estar claro. Estádio que deu lugar a outro não tem tabu depois da troca.
 
 ## Princípios
 
@@ -34,13 +34,14 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 - Barra no topo e, no celular, também embaixo: Início, Jogos, Calendário, Adversários e Mais.
 - Botão Voltar ao lado do nome: volta à tela anterior, no mesmo ponto e com os mesmos filtros. Trocar de mês não conta como outra tela.
+- O nome da aba do navegador é o título da página. No Início, só o nome do site.
 - Busca geral aceita time, técnico, estádio, campeonato, ano, rodada, data e placar, combinados. Reconhece nomes antigos.
 - Filtros no topo: tocar no nome troca, tocar no × tira. O número ao lado de cada opção, e na busca, conta só jogos realizados. Sem nenhum, a busca diz quantos estão por vir. Em Futuros, conta os futuros.
 - **Crédito no rodapé:** "Classificação adaptada de Adão Duque (CC BY 4.0)", com link para a base e para a licença. Fica em todas as páginas enquanto a classificação vier dessa base.
 
 ## Páginas
 
-**Início:** sempre a temporada atual, mesmo zerada. O bloco do técnico diz de que ano são os números. Próximo jogo em quadrinhos. "Neste dia" só aparece quando há jogo na data. Tabus não ficam aqui.
+**Início:** sempre a temporada atual, mesmo zerada. O bloco do técnico diz de que ano são os números, e o dos últimos confrontos, contra quem. Próximo jogo em quadrinhos. "Neste dia" só aparece quando há jogo na data. Tabus não ficam aqui.
 
 **Páginas de estatística** (adversário, técnico, estádio, campeonato, temporada, rodada), nesta ordem: números gerais, últimos jogos, próximos, tabus e "Fique sabendo", gráficos, tabelas, comparação. Com atalhos fixos no alto.
 
@@ -68,7 +69,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Dia mostra adversário, mando, placar ou horário, campeonato e rodada. Dias de outros meses mostram só o número.
 - No celular, tocar no dia mostra o jogo embaixo. No computador, abre a aba Jogos.
 - Arrastar para o lado troca o mês. As setas continuam.
-- **Data não confirmada:** mostrar uma só, quarta ou domingo, com "a confirmar". Data prevista não tem mando nem adversário: "a definir".
+- **Data não confirmada:** mostrar uma só, quarta ou domingo, com "a confirmar", também no resumo do ano. Data prevista não tem mando nem adversário: "a definir".
 - **Próximo jogo:** é o mesmo em todas as páginas. Com data a confirmar, vale até o último dia possível. Depois disso, sem placar, o jogo aparece como "aguardando resultado" e sai da contagem dos futuros. O dia de hoje é sempre o de Brasília.
 - **"Campeonato inteiro":** mostra datas previstas até a final, com borda pontilhada. Somem quando o Vasco é eliminado ou quando os jogos reais entram. No mata-mata, um jogo marcado ocupa a data prevista mais perto dele, e a do outro jogo continua até ele ser marcado. Copa do Brasil: só as duas primeiras datas de cada fase.
 - **Pausas e janela de contratação:** marcar só o dia em que começa e o dia em que termina. No dia 1º, mostrar o que já vinha do mês anterior.

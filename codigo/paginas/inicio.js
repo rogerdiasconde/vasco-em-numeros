@@ -9,7 +9,7 @@ import { duelo, emCasa, intervaloDeDatas, placar } from '../nucleo/jogo.js';
 import { esc, plural, slug } from '../nucleo/textos.js';
 import { mesmaDataDoAnoAnterior } from './comparar-temporadas.js';
 import { barraDeResultados, caixa, numerosGerais } from '../pecas/blocos.js';
-import { linkDaRodada, linkDoFiltro, provisorio, tabelaDeJogos, verTodos } from '../pecas/linhas.js';
+import { linkDaRodada, linkDoFiltro, nomeComCurto, provisorio, tabelaDeJogos, verTodos } from '../pecas/linhas.js';
 
 // os links desta página não somam filtros
 const SEM_FILTROS = {};
@@ -112,7 +112,8 @@ function ultimosConfrontos(ultimos) {
       `<em>${jogo.gp} × ${jogo.gc}</em><em>${data.replace(/\/20(\d\d)$/, '/$1')}</em></a>`,
     ].join('');
   });
-  const titulo = ultimos.length > 1 ? `Últimos ${ultimos.length} jogos` : 'Último jogo';
+  const quais = ultimos.length > 1 ? `Últimos ${ultimos.length}` : 'Último jogo';
+  const titulo = `${quais} contra ${nomeComCurto(ultimos[0].a)}`;
   return caixa(titulo, `<div class="h5">${jogos.join('')}</div>`, '', 'w2');
 }
 

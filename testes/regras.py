@@ -222,6 +222,25 @@ def textos_claros(navegador):
     for tela, filtro, nome in (('a-fluminense', 'a', 'Fluminense (69)'), ('futuros--a-fluminense', 'a', 'Fluminense (3)')):
         abrir_tela(pagina, tela)
         conferir(nome in pagina.locator(f'[data-ch={filtro}] option').all_inner_texts(), f'{tela}: o filtro deveria ter "{nome}"')
+    abrir_tela(pagina, 'inicio')
+    conferir('Últimos 5 contra Madureira' in pagina.inner_text('.hero'), 'início: falta contra quem são os últimos 5')
+    abas = {'inicio': 'Vasco em Números', 'recordes': 'Recordes | Vasco em Números', 'a-palmeiras': 'Vasco × Palmeiras | Vasco em Números',
+            't-2011--c-copa-do-brasil': '2011, Copa do Brasil | Vasco em Números'}
+    for tela, nome in abas.items():
+        abrir_tela(pagina, tela)
+        conferir(pagina.title() == nome, f'{tela}: a aba diz "{pagina.title()}"')
+    bloco_de_tabus = pagina.locator('section:has(> h2:text-matches("^Tabus"))')
+    abrir_tela(pagina, 'a-palmeiras')
+    conferir('Palestra Itália' not in bloco_de_tabus.inner_text(), 'a-palmeiras: tabu em estádio que não existe mais')
+    # em uma partida da época, o estádio ainda existia
+    abrir_tela(pagina, 'jogo-vasco-x-palmeiras-20100516-28')
+    conferir('Palestra Itália' in bloco_de_tabus.inner_text(), 'partida de 2010: falta o tabu no Palestra Itália')
+    abrir_tela(pagina, 'recordes')
+    conferir('Desde 2006' in pagina.inner_text('#m'), 'recordes: falta "Desde 2006"')
+    abrir_tela(pagina, 'calendario-mes-2027-02-01')
+    resumo = pagina.inner_text('#ano .c-brasileirao')
+    conferir('a confirmar' in resumo and 'data prevista' not in resumo, 'resumo de 2027: a estreia do Brasileirão está marcada, só falta confirmar')
+    conferir('data prevista' in pagina.inner_text('#ano .c-copa-do-brasil'), 'resumo de 2027: a da Copa do Brasil é prevista')
     pagina.click('#lupa')
     for busca, texto in {'fluminense': '69 jogos', 'fluminense 2027': '3 jogos por vir'}.items():
         pagina.fill('#bgi', busca)

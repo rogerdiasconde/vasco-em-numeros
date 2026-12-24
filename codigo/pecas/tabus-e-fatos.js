@@ -1,6 +1,7 @@
 // Os blocos "Tabus" e "Fique sabendo".
 
 import { agrupar, jogosSem } from '../calculos/retrospecto.js';
+import { estadiosNoMesmoLugar, realizados } from '../nucleo/dados.js';
 import { dataCompleta } from '../nucleo/datas.js';
 import { endereco, enderecoDoJogo, valorDe } from '../nucleo/endereco.js';
 import { nomeDaRodada, placar } from '../nucleo/jogo.js';
@@ -26,10 +27,17 @@ function tabu(lista, minimo, titulo, filtrosDoLink) {
   return { quantos, linha };
 }
 
+/** O estádio já tinha dado lugar a outro na data da página? Lá, o tabu não pode mais ser quebrado. */
+function foiSubstituido(estadio, { l: limite = '9999' }) {
+  const novo = estadiosNoMesmoLugar.find(([antigo]) => antigo == estadio)?.[1];
+  return !!novo && realizados.some(jogo => jogo.e == novo && jogo.d < limite);
+}
+
 /** Os tabus mais longos entre os valores de um filtro (cada adversário, por exemplo). */
 function tabusPor(filtro, lista, base, tituloDe, maximo) {
   if (base[filtro]) return [];
   return agrupar(lista, filtro)
+    .filter(({ valor }) => filtro != 'e' || !foiSubstituido(valor, base))
     .map(({ valor }) => {
       const jogos = lista.filter(jogo => valorDe(jogo, filtro) == valor);
       return tabu(jogos, 3, tituloDe(valor), { ...base, [filtro]: valor });

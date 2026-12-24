@@ -9,7 +9,8 @@ import { tabela, tabelaDeJogos } from '../pecas/linhas.js';
 
 export function paginaRecordes() {
   const lista = realizados.filter(jogo => atende(jogo, filtros));
-  const alto = `<div><h1>Recordes</h1></div>${barraDeFiltros(['t', 'c', 'a', 'm', 'n'])}`;
+  const desde = filtros.t ? '' : '<p class="mut">Desde 2006</p>';
+  const alto = `<div><h1>Recordes</h1>${desde}</div>${barraDeFiltros(['t', 'c', 'a', 'm', 'n'])}`;
   if (!lista.length) return alto + '<p>Nenhuma partida neste recorte.</p>';
 
   const saldo = jogo => jogo.gp - jogo.gc;
