@@ -43,6 +43,7 @@ python3 testes/funcoes.py         # precisa passar em todos
 python3 testes/largura.py         # precisa mostrar só "fim"
 python3 testes/seguranca.py       # se mexeu em busca, endereço ou armazenamento
 python3 testes/acessibilidade.py  # se mexeu em cor ou tamanho
+python3 testes/telas.py           # se mexeu no código sem querer mudar a tela: precisa dar "Nenhuma diferença"
 ```
 
 Preparação e detalhes em `testes/README.md`. Mudou uma regra, um campo ou uma função? Atualizar o documento no mesmo envio. Mensagem de commit em português, dizendo o que mudou.
