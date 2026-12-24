@@ -31,6 +31,7 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 |---|---|
 | `nucleo/` | Leitura dos dados, endereços, textos, datas e preferências |
 | `calculos/` | Retrospecto, sequências, campanhas, semana livre e comparação de períodos. Não mexe na tela |
+| `pecas/` | O que várias páginas usam: linhas de jogo, blocos, filtros, listas, gráficos, busca e medidas |
 | `site.js` | Páginas e o resto, ainda juntos |
 
 ## Guardado no aparelho

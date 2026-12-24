@@ -12,36 +12,21 @@ import {
   mediaDeVaga,
   melhorCampanha,
   naRodada,
-  ORDEM_DAS_FASES,
   somarAteRodada,
   temporadasNaSerieA,
 } from './calculos/campanha.js';
 import { cortarPeriodo, diaNaTemporada, emAndamento } from './calculos/periodos.js';
-import {
-  agrupar,
-  jogosSem,
-  maiorSequencia,
-  mataMata,
-  pontos,
-  somar,
-  TIPOS_DE_SEQUENCIA,
-} from './calculos/retrospecto.js';
+import { agrupar, mataMata, pontos, somar } from './calculos/retrospecto.js';
 import {
   CAMPEONATOS,
   classificacao,
-  estadiosJuntos,
-  estadiosNoMesmoLugar,
-  ESTADOS,
   guardarMeta,
   janelas,
   jogos,
-  lugarDoTime,
   lugarPorExtenso,
   marcados,
   meta,
   montar,
-  nomeCurto,
-  nomesDeBusca,
   pausas,
   posicaoNaSerieB,
   previstos,
@@ -79,284 +64,62 @@ import {
   rotulo,
   tela,
   TELA_NOVA,
-  valorDe,
 } from './nucleo/endereco.js';
 import {
   confronto,
-  DESFECHOS,
   faseCompleta,
   faseCurta,
-  horario,
   intervaloDeDatas,
   nomeDaRodada,
   placar,
-  quando,
   textoDoDesfecho,
   trofeu,
 } from './nucleo/jogo.js';
 import { guardarPreferencia, lerPreferencia } from './nucleo/preferencias.js';
-import { $, esc, plural, porcento, simplificar, slug } from './nucleo/textos.js';
+import { $, esc, plural, slug } from './nucleo/textos.js';
+import {
+  avisoMesmoLugar,
+  barraDeResultados,
+  campanhaHtml,
+  fatos,
+  montarAtalhos,
+  numerosGerais,
+  painel,
+  posicoesNaRodada,
+  tabelaDeEdicoes,
+  tabelaDeSequencias,
+  tabus,
+  trilha,
+} from './pecas/blocos.js';
+import { abrirBusca, mostrarResultados } from './pecas/busca.js';
+import { marcarBotoesDeCores } from './pecas/cores.js';
+import { barraDeFiltros } from './pecas/filtros.js';
+import { desenharGraficosDoRecorte, escolherGrafico, graficosDoRecorte } from './pecas/graficos-do-recorte.js';
+import { eixoVertical, escala } from './pecas/graficos.js';
+import {
+  linkDaRodada,
+  linkDoFiltro,
+  marcaDoDesfecho,
+  nomeComCurto,
+  numeroComLink,
+  pontoDoCampeonato,
+  provisorio,
+  rodadaComCurta,
+  tabela,
+  tabelaDeJogos,
+  verTodos,
+} from './pecas/linhas.js';
+import {
+  abrirSugestoes,
+  escolhaDeLugar,
+  filtrarLista,
+  limitarLista,
+  ordenarLista,
+  ordenarPor,
+  tabelaDaLista,
+} from './pecas/listas.js';
+import { ajustarMedidas } from './pecas/medidas.js';
 
-const linkDoFiltro = (k, v, base, t) =>
-  v ? `<a href="${endereco('', { ...(base || filtros), [k]: v })}">${t || esc(v)}</a>` : '';
-const rodadaCurta = f => {
-  const x = f.replace(/^Taça Guanabara, (.*)$/, '$1 da Taça Guanabara'),
-    m = /^(.*?)(?: da Taça (Rio|Guanabara))?$/.exec(x),
-    b = m[1]
-      .replace(/ª rodada$/, 'ª')
-      .replace(/ de final$/, '')
-      .replace('Semifinal', 'Semi')
-      .replace('Primeira fase', '1ª fase')
-      .replace('Fase de grupos', 'Grupos');
-  return (
-    esc(b) +
-    (m[2] ? (m[2] == 'Rio' ? ', T. Rio' : ', T. <span class="ln">Guanabara</span><span class="sh">Guan.</span>') : '')
-  );
-};
-const linkDaRodada = (j, b, r) =>
-  `<a href="${endereco('', { ...(b || filtros), c: j.c, f: j.rd })}">${r ? rodadaCurta(faseCompleta(j)) : esc(faseCompleta(j))}</a>`;
-const pontoDoCampeonato = c => `<i class="dot c-${slug(c)}"></i>`;
-const nomeComCurto = x =>
-  nomeCurto[x] ? `<span class="ln">${esc(x)}</span><span class="sh">${nomeCurto[x]}</span>` : esc(x);
-const rodadaComCurta = f => {
-  const a = x =>
-    esc(x)
-      .replace(/ª rodada/, 'ª rod<span class="sh">.</span><span class="ln">ada</span>')
-      .replace(/ de final/, '<span class="ln"> de final</span>');
-  const m = /^(.*?)( da Taça (Rio|Guanabara))$/.exec(f);
-  return m
-    ? a(m[1]) + `<span class="ln">${m[2]}</span><span class="sh">, T. ${m[3] == 'Rio' ? 'Rio' : 'Guan.'}</span>`
-    : /^Taça Guanabara, /.test(f)
-      ? `<span class="ln">Taça Guanabara, </span>${a(f.slice(16))}<span class="sh">, T. Guan.</span>`
-      : a(f);
-};
-const diaDoJogo = j => diaDaSemana(j.d);
-const marcaDoDesfecho = j =>
-  j.k
-    ? `<span class="mk ${DESFECHOS[j.k][0]}" role="img" aria-label="${textoDoDesfecho(j)}" title="${textoDoDesfecho(j)}">${DESFECHOS[j.k][2]}</span>`
-    : '<span class="mk"></span>';
-const celula = (t, x, c) => `<span${c ? ` class="${c}"` : ''} title="${esc(t)}">${x}</span>`;
-const provisorio = (x, c) => (x ? `<i class="prv">${c}</i>` : c);
-const linkDoDia = j =>
-  `<a class="dt n${j.pj || j.j ? ' prv' : ''}" href="#calendario-${j.d.slice(0, 7)}"><span class="ln">${dataCompleta(j.d)}</span><span class="sh">${dataCompleta(j.d).replace(/\/20(\d\d)$/, '/$1')}</span></a>`;
-const linhaPrevista = p =>
-  `<div class="t gm pv"><span class="m"><span class="wd prv">${diaDaSemana(p.d)}</span>${linkDoDia(p)}<span class="hr prv" title="Dia e horário a confirmar">a confirmar</span></span><span class="ho prv" title="Mando a definir">a definir</span><span class="k prv">×</span><span class="aw prv" title="Mando a definir">a definir</span><span class="m">${celula(p.c, linkDoFiltro('c', p.c, {}, pontoDoCampeonato(p.c) + nomeComCurto(p.c)))}${celula(p.f, rodadaCurta(p.f) + (p.se ? '*' : ''))}${p.e ? celula(p.e, nomeComCurto(p.e)) : '<span class="prv">a definir</span>'}</span><span class="q"></span><span class="mk"></span></div>`;
-const linhaDeJogo = (j, b) => {
-  if (j.pj) return linhaPrevista(j);
-  const c = j.m == 'Casa',
-    P = j.p ? (c ? j.p.split('x') : j.p.split('x').reverse()) : 0,
-    g = j.s ? (c ? [j.gp, j.gc] : [j.gc, j.gp]).join(' × ') : '×',
-    v = '<span class="VG">Vasco</span>'.replace('VG', (c ? 'ho' : 'aw') + ' vg'),
-    o = celula(
-      j.a,
-      `<a class="n" href="${endereco('', { ...(b || filtros), a: j.a })}">${nomeComCurto(j.a)}</a>`,
-      c ? 'aw' : 'ho',
-    );
-  return `<div class="t gm"><span class="m"><span class="wd${j.j ? ' prv' : ''}">${diaDoJogo(j)}</span>${linkDoDia(j)}<span class="hr${j.j || (!j.s && !j.h) ? ' prv' : ''}" title="${j.j ? 'Dia e horário a confirmar' : j.h ? 'Horário' : 'Horário a definir'}">${j.j ? 'a confirmar' : horario(j)}</span></span>${c ? v : o}<a class="k" href="#${enderecoDoJogo(j)}" aria-label="${confronto(j)}, ver o jogo">${P ? `(${P[0]}) ${g} (${P[1]})` : g}</a>${c ? o : v}<span class="m">${celula(j.c, linkDoFiltro('c', j.c, b, pontoDoCampeonato(j.c) + nomeComCurto(j.c)))}${celula(faseCompleta(j), linkDaRodada(j, b, 1))}${j.e ? celula(j.e, linkDoFiltro('e', j.e, b, nomeComCurto(j.e))) : '<span class="prv">a definir</span>'}</span>${j.s ? `<span class="q ${j.s}" title="${RESULTADOS[j.s]}">${j.s}</span>` : '<span class="q"></span>'}${marcaDoDesfecho(j)}</div>`;
-};
-const tabela = (h, x, c = '') => `<div class="tb ${c}">${h}${x}</div>`;
-const tabelaDeJogos = (q, b) =>
-  q.length
-    ? tabela(
-        '<div class="t gm h"><span>Dia</span><span>Data</span><span>Hora</span><span class="jg">Jogo</span><span class="m"><span>Camp<span class="ln">eonato</span><span class="sh">.</span></span><span>Rodada</span><span>Estádio</span></span><span class="q"></span><span class="mk"></span></div>',
-        q.map(j => linhaDeJogo(j, b)).join('') +
-          (q.some(j => j.pj && j.se)
-            ? '<p class="mut" style="padding-top:8px">* Se o Vasco avançar até essa fase.</p>'
-            : ''),
-      )
-    : '<p class="mut">Nenhuma partida neste recorte.</p>';
-const linhaDupla = (a, b, c, d) => `<div class="t ln2"><b>${a}</b><b>${b}</b><span>${c}</span><span>${d}</span></div>`;
-function tabus(q, f, sg) {
-  const T = [],
-    at = (x, min, t, g) => {
-      const a = jogosSem(x, 'V'),
-        b = jogosSem(x, 'D'),
-        n = Math.max(a, b);
-      if (n < min) return;
-      const l = x.findLast(j => j.s == (a > b ? 'V' : 'D'));
-      T.push({
-        n,
-        h: linhaDupla(
-          `<a class="k" href="${endereco('', g)}">${t}</a>`,
-          `${n} jogos sem ${a > b ? 'vencer' : 'perder'}`,
-          l
-            ? `<span class="lbl">${a > b ? 'Última vitória' : 'Última derrota'}: </span><a href="#${enderecoDoJogo(l)}">${placar(l)}</a>`
-            : `Nenhuma ${a > b ? 'vitória' : 'derrota'}`,
-          l ? dataCompleta(l.d) : '',
-        ),
-      });
-    };
-  const by = (k, min, t, max) => {
-    if (f[k]) return;
-    const i = T.length;
-    agrupar(q, k).forEach(x =>
-      at(
-        q.filter(j => valorDe(j, k) == x.v),
-        min,
-        t(x.v),
-        { ...f, [k]: x.v },
-      ),
-    );
-    T.splice(
-      i,
-      1e3,
-      ...T.slice(i)
-        .sort((a, b) => b.n - a.n)
-        .slice(0, max),
-    );
-  };
-  if (!sg) at(q, 2, 'No geral', f);
-  if (f.a) {
-    by('m', 3, v => (v == 'Casa' ? 'Mando do Vasco' : 'Mando do adversário'), 2);
-    by('e', 3, v => esc(v), 6);
-  } else if (f.e) by('a', 3, v => 'Contra ' + esc(v), 8);
-  return T.length
-    ? `<section class="card w"><h2>Tabus <small>desde 2006</small></h2>${tabela('', T.map(x => x.h).join(''))}</section>`
-    : '';
-}
-function fatos(q) {
-  if (!q.length) return '';
-  const o = [],
-    g = j => j;
-  const best = (s, f) => q.filter(j => j.s == s).sort((x, y) => f(y) - f(x) || y.d.localeCompare(x.d))[0];
-  const w = best('V', j => (j.gp - j.gc) * 100 + j.gp),
-    l = best('D', j => (j.gc - j.gp) * 100 + j.gc);
-  if (w) o.push(['Maior vitória', g(w)]);
-  if (l) o.push(['Maior derrota', g(l)]);
-  const g4 = q.findLast(j => j.gp >= 4);
-  if (g4 && g4 != w) o.push(['Última vez com 4 gols ou mais', g(g4)]);
-  const p = q.filter(j => j.p);
-  if (p.length) {
-    const v = p.filter(j => {
-      const [a, b] = j.p.split('x');
-      return +a > +b;
-    }).length;
-    const u = p.at(-1);
-    o.push(['Pênaltis', u, plural(v, 'vencida', 'vencidas') + ', ' + plural(p.length - v, 'perdida', 'perdidas')]);
-  }
-  return `<section class="card w"><h2>Fique sabendo</h2>${tabela(
-    '',
-    o
-      .map(([a, j, x]) => {
-        const l = `<a href="#${enderecoDoJogo(j)}">${placar(j)}</a>`;
-        return linhaDupla(
-          a,
-          x || l,
-          x
-            ? `Última: <a href="#${enderecoDoJogo(j)}">${placar(j)}, ${j.p.replace('x', '\u00a0×\u00a0')} nos pênaltis</a>`
-            : `${esc(j.c)}, ${esc(nomeDaRodada(j.f))}`,
-          dataCompleta(j.d),
-        );
-      })
-      .join(''),
-  )}</section>`;
-}
-const numeroComLink = (n, f) => (n ? `<a class="n" href="${endereco('jogos', f)}">${n}</a>` : `<span>0</span>`);
-const campanhaCurta = x =>
-  x.k == 'T'
-    ? `<span class="tf">${trofeu()}</span>`
-    : x.l
-        .replace(' lugar', '')
-        .replace(/ de final$/, '')
-        .replace(/^(Semifinal|Final) da Taça /, 'T. ')
-        .replace('Semifinal', 'Semi')
-        .replace('Vice-campeão', 'Vice')
-        .replace('Primeira fase', '1ª fase')
-        .replace('Fase de grupos', 'Grupos')
-        .replace('Guanabara', 'Guan<span class="gl">abara</span><span class="gs">.</span>');
-const CAMPEONATOS_DO_ANO = ['Brasileirão', 'Copa do Brasil', 'Sul-Americana', 'Carioca'];
-const mostraCampanhas = k => k == 't' && !Object.keys(filtros).length;
-const campanhasDoAno = t =>
-  CAMPEONATOS_DO_ANO.map((c, i) => {
-    const x = realizados.some(j => j.t == t && j.c == c) && campanha(c, t),
-      a = marcados.some(j => j.t == t && j.c == c);
-    return x
-      ? `<a class="cp4" href="${endereco('', { t, c })}" title="${esc(c)} de ${t}: ${a ? 'em disputa' : x.l}"><small>${['Bras.', 'C. Br.', 'Sul-A.', 'Car.'][i]}</small><span class="g">${a ? '–' : campanhaCurta(x)}</span></a>`
-      : '<span class="cp4 nd">–</span>';
-  }).join('');
-const linhaDaLista = (k, x) => {
-  const B = { ...filtros };
-  if (k == 'a') delete B.u;
-  const f = { ...B, [k]: x.v },
-    z = { ...f };
-  delete z.s;
-  const X4 = mostraCampanhas(k) && pagina == 'temporadas';
-  return `<div class="t gr${X4 ? ' g9' : ''}"><a class="k" href="${endereco('', f)}" title="${esc(rotulo(k, x.v))}">${k == 'a' && pagina == 'adversarios' ? `<span class="nmo">${nomeComCurto(x.v)}</span><small class="og" title="${esc(lugarPorExtenso(x.v))}">${esc(lugarDoTime[x.v] || '')}</small>` : nomeComCurto(rotulo(k, x.v))}</a>${numeroComLink(x.J, f)}${['V', 'E', 'D'].map(q => numeroComLink(x[q], { ...z, s: q })).join('')}<span>${x.ap}</span>${X4 ? campanhasDoAno(x.v) : ''}</div>`;
-};
-const tabelaDaLista = (k, x, c) => {
-  return x.length
-    ? tabela(
-        '<div class="t gr h"><span></span><span title="Jogos">J</span><span title="Vitórias">V</span><span title="Empates">E</span><span title="Derrotas">D</span><span title="Aproveitamento">Aprov.</span></div>',
-        x.map(i => linhaDaLista(k, i)).join(''),
-        c,
-      ).replace(c ? /<div class="t gr h">.*?<\/div>/ : /^$/, c ? cabecalhoDaLista(k) : '')
-    : '';
-};
-const numerosGerais = (q, b) => {
-  const o = somar(q),
-    B = b || filtros,
-    c = (n, l, f) =>
-      n
-        ? `<a href="${endereco('jogos', { ...B, ...f })}"><b>${n}</b><span>${l}</span></a>`
-        : `<div><b>0</b><span>${l}</span></div>`,
-    z = { ...B };
-  delete z.s;
-  delete z.g;
-  const s = (k, l) =>
-    o[k]
-      ? `<a href="${endereco('jogos', { ...z, s: k })}"><b>${o[k]}</b><span>${l}</span></a>`
-      : `<div><b>0</b><span>${l}</span></div>`;
-  return `<div class="sw"><div class="st">${c(o.J, 'Jogos')}${s('V', 'Vitórias')}${s('E', 'Empates')}${s('D', 'Derrotas')}${c(o.gp, 'Gols feitos', { g: 'Gols pró' })}${c(o.gc, 'Gols sofridos', { g: 'Gols contra' })}<div><b>${o.ap}</b><span>Aproveit.</span></div></div></div>`;
-};
-let ordem = {};
-function ordenarPor(sk, i) {
-  const o = ordem[sk] || [sk == 't' ? 0 : 1, -1];
-  ordem[sk] = o[0] == i ? [i, -o[1]] : [i, i ? -1 : 1];
-}
-const cabecalhoDaLista = k => {
-  const o = ordem[k] || [k == 't' ? 0 : 1, -1];
-  return `<div class="t gr h${mostraCampanhas(k) ? ' g9' : ''}">${[
-    ['Nome', 'Nome'],
-    ['J', 'Jogos'],
-    ['V', 'Vitórias'],
-    ['E', 'Empates'],
-    ['D', 'Derrotas'],
-    ['Aprov.', 'Aproveitamento'],
-  ]
-    .map(
-      ([a, t], i) =>
-        `<button class="so" data-so="${i}" data-sk="${k}" title="Ordenar por ${t.toLowerCase()}" aria-label="Ordenar por ${t.toLowerCase()}" ${o[0] == i ? `aria-current="true"` : ''}>${i ? a : k == 't' ? 'Ano' : a}${o[0] == i ? `<i>${o[1] < 0 ? '▾' : '▴'}</i>` : ''}</button>`,
-    )
-    .join('')}${mostraCampanhas(k) ? CAMPEONATOS_DO_ANO.map(c => `<span class="cp4">${c}</span>`).join('') : ''}</div>`;
-};
-function ordenarLista() {
-  const t = $('#m .full');
-  if (!t) return;
-  const k = t.querySelector('.so')?.dataset.sk,
-    o = ordem[k];
-  if (o) {
-    const R = [...t.querySelectorAll('.gr:not(.h)')],
-      n = (r, i) => parseFloat(r.children[i].textContent.replace(',', '.')) || 0;
-    R.sort((a, b) =>
-      o[0]
-        ? (n(a, o[0]) - n(b, o[0])) * o[1] || n(b, 1) - n(a, 1)
-        : a.children[0].textContent.localeCompare(b.children[0].textContent, 'pt') * -o[1],
-    );
-    const p = R[0]?.parentNode;
-    R.forEach(r => p.append(r));
-  }
-  limitarLista();
-}
-function limitarLista() {
-  const R = [...document.querySelectorAll('#m .full .gr:not(.h)')],
-    c = R.length > 60 && !tela.listaInteira && !$('#bs')?.value;
-  R.forEach((r, i) => {
-    if (!$('#bs')?.value) r.hidden = c && i >= 40;
-  });
-  const b = $('#td');
-  if (b) b.hidden = !c;
-  somarLista();
-}
 let mantemTopo = 0;
 function manterTopo() {
   mantemTopo = 1;
@@ -364,64 +127,6 @@ function manterTopo() {
 function soltarTopo() {
   mantemTopo = 0;
 }
-const NOME_NO_BOTAO = {
-  n: 'Técnico',
-  t: 'Temporada',
-  c: 'Campeonato',
-  a: 'Adversário',
-  m: 'Mando',
-  s: 'Resultado',
-  u: 'Estado ou país',
-};
-const opcoesDoFiltro = k => {
-  if (k == 'd') return [];
-  if (k == 'g') return [['Gols pró'], ['Gols contra']];
-  const f = { ...filtros };
-  delete f[k];
-  const m = new Map();
-  (pagina == 'futuros'
-    ? marcados
-    : pagina == 'jogos' || pagina == 'recordes' || filtros.s || filtros.g
-      ? realizados
-      : jogos
-  ).forEach(j => {
-    if (atende(j, f)) {
-      const v = valorDe(j, k);
-      if (v) m.set(v, (m.get(v) || 0) + 1);
-    }
-  });
-  const r = v => {
-    const n = parseInt(v);
-    return /rodada/.test(v) ? n + (/Rio/.test(v) ? 100 : 0) : 900 - ORDEM_DAS_FASES.indexOf(v);
-  };
-  return [...m].sort(([a], [b]) =>
-    k == 't'
-      ? b - a
-      : k == 'c'
-        ? CAMPEONATOS.indexOf(a) - CAMPEONATOS.indexOf(b)
-        : k == 's'
-          ? 'VED'.indexOf(a) - 'VED'.indexOf(b)
-          : k == 'f'
-            ? r(a) - r(b) || a.localeCompare(b, 'pt')
-            : rotulo(k, a).localeCompare(rotulo(k, b), 'pt'),
-  );
-};
-const botaoDeFiltro = k => {
-  const v = filtros[k],
-    o = opcoesDoFiltro(k),
-    t = v ? rotulo(k, v) : NOME_NO_BOTAO[k],
-    tr = o.length > 1 || (!v && o.length);
-  if (!v && !tr) return '';
-  return `<span class="ch ${v ? 'on' : ''}"><span class="cs">${`<span class="cl">${esc(t)}${tr ? '<i></i>' : ''}</span>`}${tr ? `<select data-ch="${k}" aria-label="${v ? 'Trocar' : 'Filtrar por'} ${NOME_DO_FILTRO[k]}"${v ? ` title="Trocar ${NOME_DO_FILTRO[k]}"` : ''}>${v ? '' : `<option value="">${t}</option>`}${o.map(([x, n]) => `<option value="${esc(x)}" ${x == v ? 'selected' : ''}>${esc(rotulo(k, x))}${n ? ` (${n})` : ''}</option>`).join('')}</select>` : ''}</span>${v ? `<button data-rm="${k}" aria-label="Remover filtro ${esc(t)}" title="Tirar este filtro">×</button>` : ''}</span>`;
-};
-const barraDeFiltros = x => {
-  const K = Object.keys(filtros).filter(k => k != 'u' || pagina != 'adversarios'),
-    A = x ? ['t', 'c', 'a', 'm', ...(x == 'r' ? ['n'] : ['s'])].filter(k => !filtros[k]) : [],
-    h = [...K, ...A].map(botaoDeFiltro).join('');
-  return h
-    ? `<div class="chips">${h}${K.length > 1 ? '<button class="x" data-rm="*">Limpar tudo</button>' : ''}</div>`
-    : '';
-};
 function paginaInicio() {
   const hj = new Date(),
     h = [hj.getFullYear(), hj.getMonth() + 1, hj.getDate()].map(n => String(n).padStart(2, '0')).join('-');
@@ -463,105 +168,6 @@ function paginaInicio() {
   H += `<div class="g2 two"><section class="card w"><h2>Últimos 5 jogos</h2>${tabelaDeJogos(ul, N)}${verTodos(realizados.length, '#jogos', 'Ver todos os jogos')}</section><section class="card w"><h2>Próximos 5 jogos</h2>${tabelaDeJogos(fu.slice(0, 5), N)}<p style="padding-top:12px"><a class="go" href="#futuros">Ver todos os futuros</a></p></section>${nesteDia()}
  <section class="card"><p class="mut">Temporada</p><h2 class="big"><a href="${endereco('', { t: ano })}">${ano}</a></h2>${numerosGerais(qt, { t: ano })}${qt.length ? barraDeResultados(somar(qt), 0) : ''}${mesmaDataDoAnoAnterior(ano)}</section><section class="card"><p class="mut">Técnico</p><h2 class="big"><a href="${endereco('', { n: te })}">${esc(te)}</a></h2>${numerosGerais(qn, { n: te, t: ano })}${qn.length ? barraDeResultados(somar(qn), 0) : ''}</section></div>`;
   return H;
-}
-const verTodos = (n, h, t) => (n > 5 ? `<p style="padding-top:10px"><a class="go" href="${h}">${t}</a></p>` : '');
-const trilha = ks => {
-  if (ks.length != 1) return '';
-  const k = ks[0],
-    g = Object.keys(LISTAS).find(p => LISTAS[p] == k);
-  if (!g) return '';
-  let o = '';
-  if (k == 't') {
-    const a = [...new Set(jogos.map(j => j.t))],
-      i = a.indexOf(filtros.t);
-    o =
-      (i > 0 ? `<a href="${endereco('', { t: a[i - 1] })}">‹ ${a[i - 1]}</a>` : '') +
-      (a[i + 1] ? `<a href="${endereco('', { t: a[i + 1] })}">${a[i + 1]} ›</a>` : '');
-  }
-  return `<nav class="mg"><a href="#${g}">${k == 't' ? 'Todas as temporadas' : '‹ ' + NOME_DA_LISTA[k]}</a>${o}</nav>`;
-};
-const ATALHOS = [
-  [/^Retrospectiva/, 'Resumo'],
-  [/^Maiores (v|d)|^Jogos com/, 'Jogos'],
-  [/^Maiores s/, 'Sequências'],
-  [/^Temporadas/, 'Temporadas'],
-  [/^Último|^Edição de|^Próximos/, 'Jogos'],
-  [/^Edição por/, 'Edições'],
-  [/^Tabus/, 'Tabus'],
-  [/^Gráficos|^Jogo a jogo|^Posição/, 'Gráficos'],
-  [/^Por /, 'Detalhes'],
-  [/^Comparar/, 'Comparar'],
-];
-function montarAtalhos() {
-  const n = $('nav.ir');
-  if (!n) return;
-  const v = new Set(),
-    o = [];
-  document.querySelectorAll('#m section.card').forEach(c => {
-    const t = c.querySelector('h2')?.textContent || '',
-      x = ATALHOS.find(([r]) => r.test(t));
-    if (x && !v.has(x[1])) {
-      v.add(x[1]);
-      c.id = 's-' + x[1];
-      o.push(x[1]);
-    }
-  });
-  n.innerHTML = o.length > 2 ? o.map(x => `<button data-ir="s-${x}">${x}</button>`).join('') : '';
-  n.hidden = o.length < 3;
-}
-function painel(q, fu) {
-  const o = somar(q),
-    a = jogosSem(q, 'V'),
-    b = jogosSem(q, 'D'),
-    sv = a >= b,
-    n = Math.max(a, b),
-    u = q.findLast(j => j.s == (sv ? 'V' : 'D')),
-    p = fu[0],
-    mi = maiorSequencia(q, j => j.s != 'D'),
-    z = { ...filtros };
-  delete z.s;
-  delete z.g;
-  const lk = (k, v, t) =>
-      `<${v ? `a href="${endereco('jogos', { ...z, ...k })}"` : 'span'}><b>${v}</b>${t ? `<em>${t}</em>` : ''}</${v ? 'a' : 'span'}>`,
-    bx = (l, v, e = '', c = '') => `<div class="hb ${c}"><span>${l}</span>${v}${e ? `<em>${e}</em>` : ''}</div>`,
-    ks = Object.keys(filtros),
-    ys = [...new Set(q.map(j => j.t))],
-    mt = filtros.c && ks.length == 1 && mataMata(q),
-    mc = filtros.c && ks.length == 1 ? melhorCampanha(filtros.c) : '',
-    ex =
-      (mc ? bx('Melhor campanha', `<b>${mc.slice(0, mc.indexOf(' em '))}</b>`, mc.slice(mc.indexOf(' em ') + 1)) : '') +
-      (mt ? bx('Mata-mata', `<b>${mt.a} de ${mt.a + mt.b}</b>`, 'confrontos vencidos') : '') +
-      (filtros.n && !filtros.t
-        ? bx(
-            ys.length > 1 ? 'Temporadas' : 'Temporada',
-            `<b>${ys.length > 2 ? ys[0] + ' a ' + ys.at(-1) : ys.join(' e ')}</b>`,
-            ys.length > 2 ? ys.length + ' temporadas' : '',
-          )
-        : ''),
-    md = (m, t) => {
-      const x = somar(q.filter(j => j.m == m));
-      return x.J
-        ? `<a class="hb" href="${endereco('jogos', { ...z, m })}"><span>${t}, ${plural(x.J, 'jogo', 'jogos')}</span><b>${x.ap}</b>${barraDeResultados(x, 0)}<em>${x.V} V, ${x.E} E, ${x.D} D</em></a>`
-        : '';
-    };
-  return `<section class="card pn"><div class="hq hqc">${bx(
-    `<a href="${endereco('jogos', z)}">Retrospecto, ${plural(o.J, 'jogo', 'jogos')}</a>`,
-    `<div class="hr3">${[
-      ['V', 'vitória'],
-      ['E', 'empate'],
-      ['D', 'derrota'],
-    ]
-      .map(([k, t]) => lk({ s: k }, o[k], o[k] == 1 ? t : t + 's'))
-      .join('')}</div>${barraDeResultados(o, 0)}`,
-    '',
-    'lg2x',
-  )}${bx('Gols', `<div class="hr3 d2">${lk({ g: 'Gols pró' }, o.gp, o.gp == 1 ? 'feito' : 'feitos')}${lk({ g: 'Gols contra' }, o.gc, o.gc == 1 ? 'sofrido' : 'sofridos')}</div>`)}${bx('Aproveitamento', `<b class="xl">${o.ap}</b>`)}${filtros.t ? '' : filtros.n ? (mi.n > 1 ? bx('Maior invencibilidade', `<b>${mi.n} jogos</b>`, `${linkDaData(mi.a)} a ${linkDaData(mi.b)}`) : '') : n > 1 ? bx(sv ? 'Sem vencer' : 'Sem perder', `<b>${n} jogos</b>`, u ? `desde <a href="#${enderecoDoJogo(u)}">${dataCompleta(u.d)}</a>` : 'desde 2006') : ''}${ex}${filtros.m ? '' : md('Casa', 'Em casa') + md('Fora', 'Fora')}${p ? bx('Próximo jogo', `<b><a href="#${enderecoDoJogo(p)}">${provisorio(p.j, diaMes(p.d))}</a></b>`, (filtros.a ? `${esc(p.c)}, ${esc(p.rd)}` : `${confronto(p)}${filtros.c ? '' : ', ' + esc(p.c)}`) + (p.j ? '. ' + provisorio(1, 'Dia a confirmar') : ''), 'cp c-' + slug(p.c)) : ''}</div></section>`;
-}
-function avisoMesmoLugar() {
-  const p = filtros.e && (estadiosJuntos[filtros.e] || estadiosNoMesmoLugar.find(p => p.includes(filtros.e)));
-  if (!p) return '';
-  const l = x => `<a href="${comFiltro('e', x)}">${esc(x)}</a>`;
-  return `<p class="mut mesmoe">${estadiosJuntos[filtros.e] ? `Dois estádios no mesmo lugar: ${l(p[0])} e ${l(p[1])}.` : `No mesmo lugar: ${l(p.find(x => x != filtros.e))}. ${`<a href="${comFiltro('e', p.join(' e '))}">Ver os dois juntos</a>`}.`}</p>`;
 }
 function paginaDoRecorte() {
   const q = realizados.filter(j => atende(j, filtros)),
@@ -773,46 +379,6 @@ function paginaJogos() {
   } else if (q.length) H += lst;
   return H;
 }
-const escolhaDeLugar = () => {
-  const f = { ...filtros };
-  delete f.u;
-  const m = {};
-  jogos.forEach(j => {
-    if (j.s && atende(j, f)) (m[j.u] = m[j.u] || new Set()).add(j.a);
-  });
-  const o = (t, x) =>
-      x.length
-        ? `<optgroup label="${t}">${x
-            .sort((a, b) => rotulo('u', a).localeCompare(rotulo('u', b), 'pt'))
-            .map(
-              v =>
-                `<option value="${esc(v)}" ${filtros.u == v ? 'selected' : ''}>${ESTADOS[v] ? esc(ESTADOS[v]) + ', ' + v : esc(v)} (${m[v].size})</option>`,
-            )
-            .join('')}</optgroup>`
-        : '',
-    K = Object.keys(m);
-  return `<select id="su" aria-label="Estado ou país"><option value="">Estado ou país</option>${o(
-    'Estados',
-    K.filter(v => ESTADOS[v]),
-  )}${o(
-    'Países',
-    K.filter(v => !ESTADOS[v]),
-  )}</select>`;
-};
-// total do que está na lista: acompanha o estado escolhido e a busca
-function somarLista() {
-  const t = $('#m .full'),
-    p = t?.querySelector('.tot');
-  if (!p) return;
-  const q = $('#bs')?.value,
-    R = [...t.querySelectorAll('.gr:not(.h)')].filter(r => !q || !r.hidden),
-    s = [1, 2, 3, 4].map(i => R.reduce((a, r) => a + +r.children[i].textContent, 0)),
-    L = (v, f) =>
-      v && !q ? `<a class="n" href="${endereco('jogos', { ...filtros, ...f })}">${v}</a>` : `<span>${v}</span>`;
-  p.innerHTML = `<span class="tl">${q || !filtros.u ? 'Total' : `<a class="n" href="${endereco('', filtros)}">Total</a>`} <small>${plural(R.length, 'time', 'times')}</small></span>${L(s[0])}${L(s[1], { s: 'V' })}${L(s[2], { s: 'E' })}${L(s[3], { s: 'D' })}<span>${s[0] ? (((3 * s[1] + s[2]) / (3 * s[0])) * 100).toFixed(1).replace('.', ',') + '%' : '–'}</span>`;
-  p.hidden = !R.length;
-  p.parentNode.append(p);
-}
 function paginaDeLista(k) {
   if (k == 'c' && !Object.keys(filtros).length) return paginaCompeticoes();
   const x = agrupar(
@@ -823,46 +389,6 @@ function paginaDeLista(k) {
     `<div><h1>${NOME_DA_LISTA[k]}</h1>${k == 't' && x.length > 1 ? '<button class="go" data-ir="s-ct">Comparar temporadas</button>' : ''}</div>${barraDeFiltros()}<section class="card">${(x.length > 12 && k != 't') || k == 'a' ? `<div class="bs">${k == 'a' ? escolhaDeLugar() : ''}<input id="bs" type="search" autocomplete="off" enterkeyhint="search" placeholder="Buscar ${NOME_DO_FILTRO[k]}" aria-label="Buscar ${NOME_DO_FILTRO[k]}"${k == 'a' ? ' role="combobox" aria-expanded="false" aria-controls="bl" aria-autocomplete="list"' : ''}>${k == 'a' ? '<div id="bl" role="listbox" aria-label="Adversários" hidden></div>' : ''}<span class="mut" id="bn" role="status">${x.length} no total</span></div><p id="ba" role="status"></p>` : ''}${x.length ? tabelaDaLista(k, x, 'full').replace(/<\/div>$/, k == 'a' ? '<div class="t gr h tot"></div></div>' : '</div>') : '<p>Nenhuma partida neste recorte.</p>'}${x.length > 60 ? `<p id="td" style="padding-top:10px"><button class="go" data-td="1">Mostrar todos os ${x.length}</button></p>` : ''}</section>` +
     (k == 't' ? compararTemporadas() : '')
   );
-}
-function filtrarLista() {
-  const i = $('#bs');
-  if (!i) return;
-  const q = simplificar(i.value),
-    R = [...document.querySelectorAll('#m .full .gr:not(.h)')],
-    A = nomesDeBusca[LISTAS[pagina]] || {},
-    av = [];
-  let n = 0;
-  R.forEach(r => {
-    const e = r.querySelector('.k'),
-      v = e.title || e.textContent.trim(),
-      d =
-        (' ' + simplificar(v)).includes(' ' + q) ||
-        simplificar((e.querySelector('.nmo') || e).textContent).includes(q) ||
-        (LISTAS[pagina] == 'a' &&
-          q &&
-          (simplificar(lugarDoTime[v] || '') == q ||
-            (q.length > 2 && !ESTADOS[lugarDoTime[v]] && simplificar(lugarDoTime[v] || '').startsWith(q)))),
-      x =
-        q.length > 2 &&
-        !simplificar(v).includes(q) &&
-        (A[v] || []).find(z => (' ' + simplificar(z.nome)).includes(' ' + q));
-    if (x) av.push([x.nome, v, x.antigo]);
-    r.hidden = !(d || x);
-    n += !r.hidden;
-  });
-  $('#bn').innerHTML = q
-    ? n
-      ? plural(n, 'encontrado', 'encontrados')
-      : 'Nenhum encontrado. Confira o nome.'
-    : R.length + ' no total';
-  limitarLista();
-  $('#ba').innerHTML = av
-    .slice(0, 4)
-    .map(([o, v, t]) => `<b>${esc(o)}</b> ${t ? 'é o nome antigo de' : 'é outro nome de'} <b>${esc(v)}</b>.`)
-    .join('<br>');
-  try {
-    history.replaceState({ ...history.state, q: i.value }, '');
-  } catch (e) {}
 }
 function paginaDaPartida(h) {
   const j = jogoDoEndereco(h);
@@ -1624,17 +1150,6 @@ function nesteDia() {
     o = somar(q);
   return `<section class="card w"><div class="ctl ndh"><h2>Neste dia: ${diaPorExtenso(k)}</h2><button data-dz="" ${diaEscolhido && diaEscolhido != h ? '' : 'disabled'}>Hoje</button><button data-dz="${D[(i - 1 + D.length) % D.length]}" aria-label="Dia anterior com jogo">‹</button><button data-dz="${D[(i + 1) % D.length]}" aria-label="Próximo dia com jogo">›</button></div>${av}${tabelaDeJogos(q, {})}</section>`;
 }
-const linkDaData = j => `<a class="n" href="#${enderecoDoJogo(j)}" title="${confronto(j)}">${dataCompleta(j.d)}</a>`;
-const tabelaDeSequencias = (q, viva) =>
-  tabela(
-    '<div class="t rs3 h"><span></span><span>Jogos</span><span>Do primeiro ao último</span></div>',
-    TIPOS_DE_SEQUENCIA.map(([n, f]) => {
-      const m = maiorSequencia(q, f);
-      return m.n
-        ? `<div class="t rs3"><b>${n}</b><span>${m.n}</span><span>${m.n > 1 ? linkDaData(m.a) + ' a ' + linkDaData(m.b) : linkDaData(m.b)}${viva && m.b == q.at(-1) ? ' <em>em andamento</em>' : m.x > 1 ? ` <em>(última de ${m.x})</em>` : ''}</span></div>`
-        : '';
-    }).join(''),
-  );
 function paginaRecordes() {
   const q = realizados.filter(j => atende(j, filtros)),
     sd0 = j => j.gp - j.gc,
@@ -1770,496 +1285,7 @@ function retrospectiva(q) {
       : '')
   );
 }
-// ---- busca
-let indice = null;
-const PALAVRAS_IGNORADAS = new Set(
-  'x contra vs vasco no na em de do da dos das jogo jogos e o a os as pelo pela com'.split(' '),
-);
-function montarIndice() {
-  indice = [];
-  const K = ['a', 'c', 'n', 'e', 't', 'm', 's', 'f'],
-    R = { a: 0, c: 0, t: 0, n: 1, e: 1, m: 2, s: 2, f: 3 };
-  K.forEach(k => {
-    const m = new Map();
-    jogos.forEach(j => {
-      const v = valorDe(j, k);
-      if (v) m.set(v, (m.get(v) || 0) + 1);
-    });
-    m.forEach((n, v) => {
-      const al = ((nomesDeBusca[k] || {})[v] || []).map(x => x.nome),
-        sn = nomeCurto[v] ? [nomeCurto[v]] : [];
-      indice.push({
-        k,
-        v,
-        n,
-        r: R[k],
-        w: [
-          rotulo(k, v),
-          ...sn,
-          ...al,
-          ...(k == 's'
-            ? [{ V: 'vitória ganhou', E: 'empate empatou', D: 'derrota perdeu' }[v]]
-            : k == 'm'
-              ? [v == 'Casa' ? 'casa mandante' : 'fora visitante']
-              : k == 'f'
-                ? [v.replace(/(\d+)ª/, '$1')]
-                : k == 'a' && lugarDoTime[v] && !ESTADOS[lugarDoTime[v]]
-                  ? [lugarDoTime[v]]
-                  : []),
-        ].map(x => simplificar(x)),
-        al,
-      });
-    });
-  });
-}
-const procurarNoIndice = p =>
-  indice
-    .map(e => {
-      let b = 0,
-        via = '';
-      e.w.forEach((w, i) => {
-        const W = w.split(' ');
-        if (p.every(x => W.some(y => (/^\d+$/.test(x) && e.k != 't' ? y == x : y.startsWith(x))))) {
-          const s = w == p.join(' ') ? 3 : w.startsWith(p.join(' ')) ? 2 : 1;
-          if (s > b) {
-            b = s;
-            via = e.al.find(x => simplificar(x) == w) || '';
-          }
-        }
-      });
-      return b ? { ...e, p: b, via } : 0;
-    })
-    .filter(Boolean)
-    .sort((a, b) => b.p - a.p || a.r - b.r || b.n - a.n);
-function procurar(t) {
-  if (!indice) montarIndice();
-  const o = [],
-    D = /^\s*(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\s*$/.exec(t),
-    G = /^\s*(\d{1,2})\s*(?:x|×|a)\s*(\d{1,2})\s*$/i.exec(t);
-  const js = (x, n) =>
-    x
-      .slice(-(n || 8))
-      .reverse()
-      .map(j => ({ h: '#' + enderecoDoJogo(j), t: confronto(j), s: `${quando(j)}, ${j.c}` }));
-  if (D) {
-    const k = D[2].padStart(2, '0') + '-' + D[1].padStart(2, '0'),
-      y = D[3] && (D[3].length == 2 ? '20' + D[3] : D[3]);
-    return js(
-      jogos.filter(j => j.d.slice(5) == k && (!y || j.d.slice(0, 4) == y)),
-      20,
-    );
-  }
-  if (G) {
-    const [a, b] = [+G[1], +G[2]],
-      x = realizados.filter(j => (j.gp == a && j.gc == b) || (j.gp == b && j.gc == a));
-    return x.length
-      ? [
-          {
-            n: `${plural(x.length, 'jogo terminou', 'jogos terminaram')} ${a} × ${b}. ${x.length > 8 ? 'Os 8 mais recentes:' : ''}`,
-          },
-          ...js(x),
-        ]
-      : [];
-  }
-  const p = simplificar(t)
-    .split(' ')
-    .filter(x => x && !PALAVRAS_IGNORADAS.has(x));
-  if (!p.length) return o;
-  const um = procurarNoIndice(p),
-    url = f => endereco(f.s ? 'jogos' : '', f);
-  um.slice(0, p.length > 1 ? 4 : 8).forEach(e =>
-    o.push({
-      h: url({ [e.k]: e.v }),
-      t: e.k == 'a' ? 'Vasco × ' + e.v : rotulo(e.k, e.v),
-      s: `${e.via ? 'antes ou também ' + e.via + ', ' : ''}${NOME_DO_FILTRO[e.k]}, ${e.k == 'a' && lugarPorExtenso(e.v) ? lugarPorExtenso(e.v) + ', ' : ''}${plural(e.n, 'jogo', 'jogos')}`,
-    }),
-  );
-  if (p.length > 1) {
-    const Z = [];
-    const go2 = (i, f, sc) => {
-      if (i == p.length) {
-        const n = jogos.filter(j => atende(j, f)).length;
-        if (n && Object.keys(f).length > 1) Z.push({ f, n, sc });
-        return;
-      }
-      for (let k = p.length; k > i; k--)
-        procurarNoIndice(p.slice(i, k))
-          .slice(0, 4)
-          .forEach(e => {
-            if (!f[e.k] && (e.p > 1 || p.slice(i, k).join('').length > 2))
-              go2(k, { ...f, [e.k]: e.v }, sc + e.p * 2 - 3 - e.r * 0.3);
-          });
-    };
-    if (p.length < 8) go2(0, {}, 0);
-    const vi = new Set();
-    Z.sort((a, b) => b.sc - a.sc || b.n - a.n).forEach(z => {
-      const f = {};
-      ['a', 'c', 'f', 't', 'e', 'n', 'm', 's'].forEach(k => {
-        if (z.f[k]) f[k] = z.f[k];
-      });
-      const h = url(f);
-      if (vi.has(h) || vi.size > 5) return;
-      vi.add(h);
-      o.push({
-        h,
-        t: Object.entries(f)
-          .map(([k, v]) => (k == 'a' ? 'Vasco × ' + v : rotulo(k, v)))
-          .join(', '),
-        s: plural(z.n, 'jogo', 'jogos'),
-        z: 1,
-      });
-    });
-    if (um[0]?.p < 3) o.sort((a, b) => (b.z || 0) - (a.z || 0));
-  }
-  return o;
-}
-function mostrarResultados() {
-  const v = $('#bgi').value,
-    o = v.trim() ? procurar(v) : null;
-  $('#bgr').innerHTML = o
-    ? o.length
-      ? o
-          .map(x =>
-            x.n
-              ? `<p class="mut">${x.n}</p>`
-              : `<a href="${x.h}"><b>${esc(x.t).replace(/&amp;amp;/g, '&amp;')}</b><span>${esc(x.s)}</span></a>`,
-          )
-          .join('')
-      : '<p class="mut">Nada encontrado. Confira o nome ou tente só uma parte dele.</p>'
-    : `<p class="mut">Digite um time, técnico, estádio, campeonato, ano, data ou placar. Dá para juntar.</p><div class="exs">${['Flamengo 2025', 'São Januário', 'Copa do Brasil final', '3 x 0', '21/12'].map(x => `<button data-ex="${x}">${x}</button>`).join('')}</div>`;
-}
-const abrirBusca = () => {
-  const d = $('#bg');
-  if (d.open) return;
-  $('#bgi').value = '';
-  mostrarResultados();
-  d.showModal();
-  $('#bgi').focus();
-};
 let rodada = 38;
-const posicoesNaRodada = n => {
-  const x = classificacao.filter(p => p.r == n).sort((a, b) => b.t - a.t),
-    b = x.reduce((a, c) => (c.pos < a.pos ? c : a));
-  return `<section class="card"><h2>${n == 38 ? 'Posição final' : 'Posição na ' + n + 'ª rodada'}, ano a ano</h2><div class="pz">${x.map(p => `<a class="${p.pos <= 4 ? 'g4' : p.pos >= 17 ? 'z4' : ''}" href="${endereco('', { t: p.t, c: 'Brasileirão' })}"><span>${p.t}</span><b>${p.pos}º</b><em>${p.pts} pts</em></a>`).join('')}</div><p class="vl lgd"><span><i class="g4i"></i>G-4</span><span><i class="z4i"></i>Rebaixamento</span><span class="mut">Melhor: ${b.pos}º em ${b.t}</span></p></section>`;
-};
-const barraDeResultados = (o, b) =>
-  o.J
-    ? `<div class="vb" role="img" aria-label="${o.V} vitórias, ${o.E} empates e ${o.D} derrotas">${[
-        ['bv', o.V],
-        ['be', o.E],
-        ['bd', o.D],
-      ]
-        .filter(x => x[1])
-        .map(([k, v]) => `<i class="${k}" style="flex:${v}"></i>`)
-        .join('')}</div>${
-        b === 0
-          ? ''
-          : `<div class="vl">${[
-              ['V', 'bv', o.V == 1 ? 'vitória' : 'vitórias', o.V],
-              ['E', 'be', o.E == 1 ? 'empate' : 'empates', o.E],
-              ['D', 'bd', o.D == 1 ? 'derrota' : 'derrotas', o.D],
-            ]
-              .map(
-                ([k, c, n, v]) =>
-                  `<${v ? `a href="${endereco('jogos', { ...(b || filtros), s: k })}"` : 'span'}><i class="${c}"></i><b>${v}</b> ${n}, ${porcento(v, o.J)}</${v ? 'a' : 'span'}>`,
-              )
-              .join('')}</div>`
-      }`
-    : '';
-const fileirasDeJogos = q => {
-  const m = new Map();
-  q.forEach(j => (m.get(j.t) || m.set(j.t, []).get(j.t)).push(j));
-  const mx = Math.max(...[...m.values()].map(x => x.length));
-  return `<div class="jj${m.size > 1 && mx < 9 ? ' gd' : ' ln1'}" style="--n:${mx}">${[...m].map(([t, x]) => `<div><small>${t}</small>${x.map(j => `<a class="${j.s}" href="#${enderecoDoJogo(j)}" title="${placar(j)}, ${dataCompleta(j.d)}, ${esc(j.c)}" aria-label="${placar(j)}, ${dataCompleta(j.d)}">${j.s}</a>`).join('')}</div>`).join('')}</div>`;
-};
-let jogosDoGrafico = null;
-let tipoDeGrafico = 'r';
-function escolherGrafico(v) {
-  tipoDeGrafico = v;
-}
-// um gráfico só: cada coluna é um ano (ou um mês), cada quadradinho é um jogo
-function colunasDeJogos(q, mes) {
-  const m = new Map(),
-    k0 = j => (mes ? j.d.slice(0, 7) : j.t);
-  q.forEach(j => (m.get(k0(j)) || m.set(k0(j), []).get(k0(j))).push(j));
-  let K = [...m.keys()].sort();
-  if (!mes && K.length >= (+K.at(-1) - K[0] + 1) / 2) {
-    const a = [];
-    for (let y = +K[0]; y <= +K.at(-1); y++) a.push('' + y);
-    K = a;
-  }
-  return `<div class="cj" style="--n:${K.length}">${K.map(k => `<div class="${m.has(k) ? '' : 'vz'}"><small>${mes ? `<a href="#calendario-mes-${k}-01">${MESES[+k.slice(5) - 1].slice(0, 3)}</a>` : (x => (m.has(k) ? `<a href="${comFiltro('t', k)}">${x}</a>` : x))(`<span class="ln">${k}</span><span class="sh">'${k.slice(2)}</span>`)}</small><div>${(m.get(k) || []).map(j => `<a class="${j.s}" href="#${enderecoDoJogo(j)}" title="${placar(j)}, ${dataCompleta(j.d)}, ${esc(j.c)}">${j.gp}×${j.gc}</a>`).join('')}</div></div>`).join('')}</div>`;
-}
-const maiorGrupo = (q, f) => {
-  const m = {};
-  q.forEach(j => (m[f(j)] = (m[f(j)] || 0) + 1));
-  return Math.max(...Object.values(m));
-};
-const LEGENDA_DOS_JOGOS =
-  '<div class="vl lgd"><span><i class="bv"></i>Vitória</span><span><i class="be"></i>Empate</span><span><i class="bd"></i>Derrota</span><span class="mut">Gols do Vasco primeiro</span></div>';
-function graficosDoRecorte(q) {
-  if (q.length < 2) return '';
-  if (filtros.t) {
-    if (Object.keys(filtros).length == 1) return '';
-    return q.length > 4
-      ? `<section class="card"><h2>Jogo a jogo, por mês</h2>${LEGENDA_DOS_JOGOS}${colunasDeJogos(q, 1)}</section>`
-      : '';
-  }
-  {
-    const anos1 = new Set(q.map(j => j.t)).size;
-    if (anos1 == 1)
-      return q.length > 4
-        ? `<section class="card"><h2>Jogo a jogo, por mês</h2>${LEGENDA_DOS_JOGOS}${colunasDeJogos(q, 1)}</section>`
-        : '';
-    if (maiorGrupo(q, j => j.t) <= 14)
-      return `<section class="card"><h2>Jogo a jogo, por ano</h2>${LEGENDA_DOS_JOGOS}${colunasDeJogos(q)}</section>`;
-  }
-  const T = new Set(q.map(j => j.t)).size,
-    sq = q.length <= (filtros.a ? 200 : 80);
-  if (T < 2)
-    return sq
-      ? `<section class="card"><h2>Jogo a jogo</h2><p class="mut">Do primeiro ao último</p>${fileirasDeJogos(q)}</section>`
-      : '';
-  jogosDoGrafico = q;
-  return `<section class="card"><div class="ctl"><h2>Gráficos</h2>${
-    T > 1
-      ? `<div class="seg" role="group" aria-label="Gráfico">${[
-          ['r', 'Resultados'],
-          ['g', 'Gols'],
-          ['a', 'Aproveit.'],
-        ]
-          .map(([v, t]) => `<button data-gm="${v}" ${tipoDeGrafico == v ? 'aria-current="true"' : ''}>${t}</button>`)
-          .join('')}</div>`
-      : ''
-  }</div>${
-    T > 1
-      ? `<h3 class="sub">${tipoDeGrafico == 'r' ? 'Jogos por temporada' : tipoDeGrafico == 'g' ? 'Gols feitos e sofridos por temporada' : 'Aproveitamento por temporada'}</h3>${tipoDeGrafico == 'a' ? '<p class="mut">Parte dos pontos em disputa que o Vasco ganhou</p>' : ''}${
-          tipoDeGrafico == 'a'
-            ? ''
-            : `<div class="vl lgd">${(tipoDeGrafico == 'r'
-                ? [
-                    ['bv', 'Vitórias'],
-                    ['be', 'Empates'],
-                    ['bd', 'Derrotas'],
-                  ]
-                : [
-                    ['gn1', 'Gols feitos'],
-                    ['gn2', 'Gols sofridos'],
-                  ]
-              )
-                .map(([c, t]) => `<span><i class="${c}"></i>${t}</span>`)
-                .join('')}</div>`
-        }<div class="gf" id="g4"></div>`
-      : ''
-  }</section>`;
-}
-const escala = m => {
-  const p = [1, 2, 5, 10, 20, 25, 50, 100, 200].find(p => m / p <= 5) || 500;
-  return { p, m: Math.max(p, Math.ceil(m / p) * p) };
-};
-const eixoVertical = (E, W, l, y, u, s = '') =>
-  `<text x="0" y="10">${u}</text>` +
-  Array.from({ length: Math.round(E.m / E.p) + 1 }, (_, i) => i * E.p)
-    .map(
-      v =>
-        `<line class="gl" x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${l - 7}" y="${y(v) + 4}" text-anchor="end">${v}${s}</text>`,
-    )
-    .join('');
-function graficoDeColunas(el, D, K, o) {
-  const W = el.clientWidth,
-    H = o.H || 230,
-    l = o.s ? 42 : 30,
-    t = 34,
-    b = 24,
-    G = o.g,
-    tot = d => (G ? Math.max(...d.v) : d.v.reduce((a, c) => a + c, 0)),
-    E = o.mx ? { p: 25, m: o.mx } : escala(Math.max(1, ...D.map(tot))),
-    mx = E.m,
-    st = (W - l) / D.length,
-    w = Math.min(G ? 34 : 26, st - 3),
-    h = v => (v * (H - t - b)) / mx,
-    pr = st >= 30 ? 1 : Math.ceil(30 / st);
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="group" aria-label="${o.a}">${eixoVertical(E, W, l, v => H - b - h(v), o.u, o.s)}${D.map(
-    (d, i) => {
-      const X = l + st * i + (st - w) / 2;
-      let y = H - b,
-        g = '';
-      if (G) {
-        const w2 = (w - 2) / 2;
-        d.v.forEach((v, n) => {
-          const z = h(v),
-            k = Math.min(3, z);
-          if (w2 >= 11)
-            g += `<text class="fo" x="${X + n * (w2 + 2) + w2 / 2}" y="${H - b - z - 5}" text-anchor="middle">${v}</text>`;
-          if (v)
-            g += `<path class="${K[n]}" d="M${X + n * (w2 + 2)} ${y}v${-(z - k)}q0 ${-k} ${k} ${-k}h${w2 - 2 * k}q${k} 0 ${k} ${k}v${z - k}z"/>`;
-        });
-      } else
-        d.v.forEach((v, n) => {
-          if (!v) return;
-          const z = h(v),
-            top = n == d.v.length - 1 || d.v.slice(n + 1).every(q => !q),
-            k = top ? Math.min(4, z) : 0,
-            gp = top ? 0 : Math.min(2, z - 1);
-          g += `<path class="${K[n]}" d="M${X} ${y}v${-(z - k - gp)}q0 ${-k} ${k} ${-k}h${w - 2 * k}q${k} 0 ${k} ${k}v${z - k - gp}z"/>`;
-          y -= z;
-        });
-      const tt = G ? '' : o.f ? o.f(d) : tot(d),
-        ty = G ? 0 : H - b - h(tot(d)) - 5;
-      return `<g data-b="${i}" tabindex="0" role="link" aria-label="${d.a}"><rect x="${l + st * i}" y="0" width="${st}" height="${H}" fill="transparent"/>${g}${!G && st > 20 && (tot(d) || o.s) ? `<text class="fo" x="${l + st * (i + 0.5)}" y="${ty}" text-anchor="middle">${tt}</text>` : ''}${(D.length - 1 - i) % pr == 0 ? `<text x="${l + st * (i + 0.5)}" y="${H - 7}" text-anchor="middle">${d.l}</text>` : ''}</g>`;
-    },
-  ).join('')}</svg><div class="tp" hidden></div>`;
-  ligarDica(el, D, W, st, H, l);
-}
-function ligarDica(el, D, W, st, H, l = 0) {
-  const tp = el.querySelector('.tp');
-  let at = -1;
-  const sh = i => {
-      at = i;
-      if (i < 0) {
-        tp.hidden = true;
-        return;
-      }
-      tp.hidden = false;
-      tp.style.whiteSpace = 'normal';
-      tp.style.maxWidth = Math.min(270, W) + 'px';
-      tp.textContent = D[i].a;
-      tp.style.left = Math.max(0, Math.min(W - tp.offsetWidth, l + st * (i + 0.5) - tp.offsetWidth / 2)) + 'px';
-      tp.style.top = H + 2 + 'px';
-    },
-    ix = e => {
-      const g = e.target.closest('[data-b]');
-      return g ? +g.dataset.b : -1;
-    };
-  el.onpointermove = e => {
-    if (e.pointerType != 'touch') sh(ix(e));
-  };
-  el.onfocusin = e => {
-    if (e.target.matches(':focus-visible')) sh(ix(e));
-  };
-  el.onpointerleave = e => {
-    if (e.pointerType != 'touch') sh(-1);
-  };
-  el.onclick = e => {
-    const i = ix(e);
-    if (i < 0) return;
-    if (e.pointerType == 'touch' && at != i) {
-      sh(i);
-      return;
-    }
-    if (D[i].h) location.hash = D[i].h;
-  };
-  el.onkeydown = e => {
-    if (e.key == 'Enter') {
-      const i = ix(e);
-      if (i >= 0 && D[i].h) location.hash = D[i].h;
-    }
-  };
-}
-function desenharGraficosDoRecorte() {
-  const el = $('#g4');
-  if (el && jogosDoGrafico) {
-    const T = agrupar(jogosDoGrafico, 't').reverse(),
-      D = T.map(x => ({
-        l: "'" + x.v.slice(2),
-        h: endereco('jogos', { ...filtros, t: x.v }),
-        a: `${x.v}: ${plural(x.J, 'jogo', 'jogos')}, ${x.V} V, ${x.E} E, ${x.D} D, gols ${x.gp} a ${x.gc}, ${x.ap}`,
-        v:
-          tipoDeGrafico == 'r'
-            ? [x.D, x.E, x.V]
-            : tipoDeGrafico == 'g'
-              ? [x.gp, x.gc]
-              : [Math.round(((3 * x.V + x.E) / (3 * x.J)) * 100)],
-      }));
-    el.dataset.m = tipoDeGrafico;
-    graficoDeColunas(
-      el,
-      D,
-      tipoDeGrafico == 'r' ? ['sd', 'se', 'sv'] : tipoDeGrafico == 'g' ? ['gn1', 'gn2'] : ['s1'],
-      {
-        g: tipoDeGrafico == 'g',
-        mx: tipoDeGrafico == 'a' ? 100 : 0,
-        u: tipoDeGrafico == 'r' ? 'Jogos' : tipoDeGrafico == 'g' ? 'Gols' : 'Aproveitamento',
-        s: tipoDeGrafico == 'a' ? '%' : '',
-        a: 'Gráfico por temporada. Os números estão nas tabelas da página.',
-      },
-    );
-  }
-  const e5 = $('#g5');
-  if (e5) {
-    const c = filtros.c,
-      Y = [];
-    for (let y = 2006; y <= +realizados.at(-1).t; y++) Y.push('' + y);
-    const v = t => (c == 'Brasileirão' ? naRodada(t, 38)?.pos : posicaoNaSerieB[t]),
-      W = e5.clientWidth,
-      H = 260,
-      l = 30,
-      b = 24,
-      t0 = 24,
-      st = (W - l) / Y.length,
-      x = i => l + st * (i + 0.5),
-      y = p => t0 + ((p - 1) * (H - t0 - b - 8)) / 19;
-    let d = '',
-      pen = 0;
-    Y.forEach((t, i) => {
-      const p = v(t);
-      if (!p) {
-        pen = 0;
-        return;
-      }
-      d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p).toFixed(1);
-      pen = 1;
-    });
-    const D = Y.map((t, i) => ({
-      h: v(t) ? endereco('', { c, t }) : '',
-      a: v(t) ? `${t}: ${v(t)}º lugar` : `${t}: sem participação`,
-    }));
-    e5.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="group" aria-label="Posição final em cada temporada"><rect class="zr" x="${l}" y="${y(16.5)}" width="${W - l}" height="${y(20) - y(16.5) + 8}" rx="4"/>${[1, 5, 10, 15, 20].map(p => `<line class="gl" x1="${l}" x2="${W}" y1="${y(p)}" y2="${y(p)}"/><text x="${l - 6}" y="${y(p) + 4}" text-anchor="end">${p}º</text>`).join('')}<path d="${d}" fill="none" stroke="var(--n1)" stroke-width="2" stroke-linejoin="round"/>${Y.map(
-      (t, i) => {
-        const p = v(t);
-        return `<g data-b="${i}" tabindex="${p ? 0 : -1}" role="link" aria-label="${D[i].a}"><rect x="${l + st * i}" y="0" width="${st}" height="${H}" fill="transparent"/>${
-          p
-            ? `<circle cx="${x(i)}" cy="${y(p)}" r="5" fill="var(--n1)" stroke="var(--bg)" stroke-width="2"/><text class="fo" x="${x(i)}" y="${
-                y(p) +
-                (() => {
-                  const n = [v(Y[i - 1]), v(Y[i + 1])].filter(Boolean);
-                  return n.length && n.reduce((a, b) => a + b, 0) / n.length < p ? 20 : -10;
-                })()
-              }" text-anchor="middle" ${st > 24 ? '' : 'style="font-size:10.5px"'}>${p}º</text>`
-            : ''
-        }${st > 28 || (Y.length - 1 - i) % 2 == 0 ? `<text x="${x(i)}" y="${H - 5}" text-anchor="middle">'${t.slice(2)}</text>` : ''}</g>`;
-      },
-    ).join('')}</svg><div class="tp" hidden></div>`;
-    const g = (e => e)(e5);
-    ligarDica(g, D, W, st, H, l);
-  }
-}
-const campanhaHtml = (c, t) => {
-  const x = campanha(c, t);
-  return x.k == 'T'
-    ? `<span class="tf">${trofeu()}</span> ${x.l}`
-    : rodadaComCurta(x.l)
-        .replace('Primeira fase', '<span class="ln">Primeira fase</span><span class="sh">1ª fase</span>')
-        .replace('Vice-campeão', '<span class="ln">Vice-campeão</span><span class="sh">Vice</span>');
-};
-const tabelaDeEdicoes = c =>
-  tabela(
-    `<div class="t edt h"><span>Ano</span><span>Campanha</span><span>J</span><span>V</span><span>E</span><span>D</span><span class="gx">GP</span><span class="gx">GC</span><span>Aprov.</span></div>`,
-    anosDisputados(c)
-      .map(t => {
-        const o = somar(realizados.filter(j => j.c == c && j.t == t)),
-          f = { c, t };
-        return `<div class="t edt"><a class="k" href="${endereco('', f)}">${t}</a><span title="${campanha(c, t).l}">${campanhaHtml(c, t)}</span>${numeroComLink(o.J, f)}${['V', 'E', 'D'].map(q => numeroComLink(o[q], { ...f, s: q })).join('')}${[
-          ['Gols pró', o.gp],
-          ['Gols contra', o.gc],
-        ]
-          .map(([g, v]) =>
-            v ? `<a class="n gx" href="${endereco('jogos', { ...f, g })}">${v}</a>` : '<span class="gx">0</span>',
-          )
-          .join('')}<span>${o.ap}</span></div>`;
-      })
-      .join(''),
-  );
 function paginaCompeticoes() {
   const ORC = ['Brasileirão', 'Libertadores', 'Copa do Brasil', 'Sul-Americana', 'Carioca'],
     todas = agrupar(realizados, 'c')
@@ -2430,7 +1456,7 @@ const aproximar = (f, c) => {
   if (Math.round(n) == w) n = f < 1 ? w - 1 : w + 1;
   mudarIntervalo(c - ((c - a) * n) / w, c - ((c - a) * n) / w + n);
 };
-function desenharLinhas() {
+export function desenharLinhas() {
   const g1 = $('#g1');
   if (!g1) return;
   if (emFoco && !corDaTemporada[emFoco]) emFoco = null;
@@ -2700,199 +1726,6 @@ function abrirEndereco() {
   lerEndereco(abrirEndereco);
   desenhar();
 }
-const regua = document.createRange();
-// larguras fixas: medidas uma vez com os maiores textos de toda a base, para as colunas não andarem ao trocar de jogo
-let largurasGuardadas = {};
-let amostraPronta = null;
-const amostra = () =>
-  amostraPronta ||
-  (amostraPronta = (() => {
-    const A = [...jogos, ...previstos],
-      o = new Set(),
-      t = (f, n) => {
-        const v = new Map();
-        A.forEach(j => {
-          const x = f(j);
-          if (x && !v.has(x)) v.set(x, j);
-        });
-        [...v]
-          .sort((a, b) => String(b[0]).length - String(a[0]).length)
-          .slice(0, n)
-          .forEach(x => o.add(x[1]));
-      };
-    t(j => j.a, 14);
-    t(j => j.a && (nomeCurto[j.a] || j.a), 14);
-    t(j => j.e, 14);
-    t(j => j.e && (nomeCurto[j.e] || j.e), 14);
-    t(j => (j.pj ? '' : faseCompleta(j)), 12);
-    t(j => (j.pj ? j.f : ''), 6);
-    t(j => j.c, 6);
-    t(j => j.j, 8);
-    t(j => (j.p ? 'p' + j.p + j.gp + j.gc : ''), 4);
-    return tabelaDeJogos([...o], {});
-  })());
-function alinharLinhaDoAno() {
-  const a = $('#ano .ya');
-  if (!a) return;
-  a.style.marginTop = '';
-  const y = a.getBoundingClientRect().top + scrollY;
-  a.style.marginTop = 4 + Math.ceil(y) - y + 'px';
-  const w = a.querySelector('.yj .yt')?.clientWidth;
-  if (w)
-    a.querySelectorAll('.yg').forEach(g => {
-      const l = g.dataset.l || (g.dataset.l = parseFloat(g.style.left));
-      const d = devicePixelRatio || 1,
-        x = Math.round(((w * l) / 100) * d) / d,
-        p = g.previousElementSibling;
-      g.style.left = x + 'px';
-      g.classList.toggle('cola', !!p?.dataset.l && x - parseFloat(p.style.left) <= g.offsetWidth);
-    });
-}
-const ajustarAosPontosDaTela = () => {
-  const d = devicePixelRatio || 1,
-    r = document.documentElement.style;
-  for (const n of [2, 3, 4, 6, 17, 24, 26, 30, 32]) r.setProperty('--p' + n, Math.max(1, Math.round(n * d)) / d + 'px');
-  return d;
-};
-function igualarQuadradinhos() {
-  const d = ajustarAosPontosDaTela();
-  document.querySelectorAll('.mj').forEach(m => {
-    const n = m.children.length,
-      W = m.clientWidth,
-      g = Math.round(2 * d);
-    m.style.setProperty(
-      '--w',
-      Math.max(1, Math.min(Math.round(17 * d), Math.floor((W * d - (n - 1) * g) / n))) / d + 'px',
-    );
-  });
-  document.querySelectorAll('.cj').forEach(c => {
-    c.style.gridTemplateColumns = '';
-    if (innerWidth > 700) {
-      const n = c.children.length,
-        g = Math.round(4 * d);
-      c.style.gridTemplateColumns = `repeat(${n},${Math.min(Math.round(64 * d), Math.floor((c.clientWidth * d - (n - 1) * g) / n)) / d}px)`;
-    } else
-      c.querySelectorAll(':scope>div>div').forEach(r => {
-        const n = r.children.length,
-          g = Math.round(3 * d);
-        r.style.setProperty(
-          '--w',
-          Math.min(Math.round(42 * d), Math.floor((r.clientWidth * d - (n - 1) * g) / n)) / d + 'px',
-        );
-      });
-  });
-}
-function ajustarMedidas() {
-  igualarQuadradinhos();
-  alinharLinhaDoAno();
-  const M = $('#m'),
-    T = [...M.querySelectorAll('.tb')].filter(t => t.querySelector('.gm') && t.clientWidth);
-  if (!T.length) return;
-  const W = Math.min(...T.map(t => t.clientWidth)),
-    ck = W + '|' + (document.fonts?.check('16px Archivo') ? 1 : 0),
-    pr = () => {
-      const d = document.createElement('div');
-      d.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;height:0;overflow:hidden;width:' + W + 'px';
-      d.innerHTML = amostra();
-      M.append(d);
-      return d;
-    };
-  const usa = x => {
-    M.dataset.g = x.g;
-    for (const k in x.v) M.style.setProperty(k, x.v[k]);
-    if (x.g == 'l') {
-      const C = [...M.querySelectorAll('.gm:not(.h)>*,.gm:not(.h)>.m>*')].filter(
-        e => e.querySelector('.sh') && !e.classList.contains('m'),
-      );
-      C.forEach(e => e.classList.remove('cu'));
-      C.filter(e => {
-        regua.selectNodeContents(e);
-        return regua.getBoundingClientRect().width > e.clientWidth + 1;
-      }).forEach(e => e.classList.add('cu'));
-    }
-  };
-  if (largurasGuardadas[ck]) {
-    usa(largurasGuardadas[ck]);
-    return;
-  }
-  const D = pr(),
-    R = [...D.querySelectorAll('.gm')],
-    lar = e => {
-      regua.selectNodeContents(e);
-      return regua.getBoundingClientRect().width;
-    };
-  let r0;
-  const TT = {};
-  for (const [g, gap] of [
-    ['l', 14],
-    ['c', 9],
-  ]) {
-    M.dataset.g = g;
-    const w = Array(11).fill(0);
-    R.forEach(r => {
-      const h = r.classList.contains('h'),
-        c = [...r.children].flatMap(e => (e.classList.contains('m') ? [...e.children] : [e]));
-      if (h) {
-        const x = [c[0], c[1], c[2], , , , c[4], c[5], c[6]];
-        x.forEach((e, i) => {
-          if (e) w[i] = Math.max(w[i], lar(e));
-        });
-        return;
-      }
-      c.forEach((e, i) => {
-        if (i < 9) w[i] = Math.max(w[i], lar(e));
-      });
-    });
-    w[3] = w[5] = Math.max(w[3], w[5]);
-    w[9] = g == 'l' ? 28 : 24;
-    w[10] = 20;
-    const t = w.map(Math.ceil),
-      so = W - t.reduce((a, b) => a + b) - gap * 10;
-    TT[g] = t;
-    if ((so >= 0 && g == 'l') || g == 'c') {
-      const L = TT.l,
-        m = TT.c?.map(x => Math.ceil(x * 1.09) + 2),
-        ix = [3, 5, 7, 8];
-      if (g == 'c') {
-        const fx = [0, 1, 2, 4, 6, 9, 10].reduce((q, i) => q + L[i], 0),
-          av = W - 140 - fx,
-          mi = ix.reduce((q, i) => q + Math.min(m[i], L[i]), 0),
-          ma = ix.reduce((q, i) => q + L[i], 0),
-          f = (av - mi) / (ma - mi);
-        if (f >= 0.3) {
-          r0 = {
-            g: 'l',
-            v: {
-              '--gm': L.map(
-                (x, i) =>
-                  (ix.includes(i) ? Math.floor(Math.min(m[i], x) + (x - Math.min(m[i], x)) * Math.min(1, f)) : x) +
-                  'px',
-              ).join(' '),
-            },
-          };
-          break;
-        }
-        if (so < 0) continue;
-      }
-      const p = [0, 0, 0, 0.2, 0, 0.2, 0.2, 0.2, 0.2, 0, 0];
-      r0 = { g, v: { '--gm': t.map((x, i) => Math.floor(x + so * p[i]) + 'px').join(' ') } };
-      break;
-    }
-  }
-  if (!r0) {
-    M.dataset.g = 'p';
-    const K =
-      Math.ceil(Math.max(...R.filter(r => !r.classList.contains('h')).map(r => lar(r.querySelector('.k'))))) + 'px';
-    M.style.setProperty('--k', K);
-    M.style.setProperty('--nf', '15px');
-    const Q = [...D.querySelectorAll('.gm:not(.h) .ho,.gm:not(.h) .aw')],
-      z = Math.min(1, ...Q.map(e => (e.clientWidth - 1) / lar(e)));
-    r0 = { g: 'p', v: { '--k': K, '--nf': Math.max(12, Math.floor(15 * z * 4) / 4) + 'px' } };
-  }
-  D.remove();
-  largurasGuardadas[ck] = r0;
-  usa(r0);
-}
 let lw = 0;
 addEventListener('resize', () => {
   if (innerWidth != lw) {
@@ -3005,16 +1838,6 @@ try {
     atual = i;
   }
 } catch (e) {}
-const marcarBotoesDeCores = () =>
-  document
-    .querySelectorAll('[data-dal]')
-    .forEach(b => b.setAttribute('aria-pressed', document.documentElement.classList.contains('dal')));
-document.addEventListener('click', e => {
-  if (!e.target.closest('[data-dal]')) return;
-  guardarPreferencia('dal', document.documentElement.classList.toggle('dal'));
-  marcarBotoesDeCores();
-  desenharLinhas();
-});
 marcarBotoesDeCores();
 const marcarHistorico = () => {
   try {
@@ -3248,36 +2071,6 @@ document.addEventListener('click', e => {
     $('#' + b.id)?.focus();
   }
 });
-const abrirSugestoes = ab => {
-  const b = $('#bl'),
-    i = $('#bs');
-  if (!b) return;
-  if (ab) {
-    const R = [...document.querySelectorAll('#m .full .gr:not(.h,.tot)')]
-      .filter(r => !i.value || !r.hidden)
-      .map(r => {
-        const e = r.querySelector('.k'),
-          j = r.children[1];
-        return [
-          e.title || e.querySelector('.nmo')?.textContent.trim() || e.textContent.trim(),
-          e.getAttribute('href'),
-          j.textContent.trim(),
-        ];
-      })
-      .sort((x, y) => x[0].localeCompare(y[0], 'pt'));
-    b.innerHTML = R.map(
-      x =>
-        `<a role="option" aria-selected="false" tabindex="-1" href="${x[1]}"><span>${esc(x[0])}</span><em>${x[2]} ${x[2] == '1' ? 'jogo' : 'jogos'}</em></a>`,
-    ).join('');
-    b.style.left = i.offsetLeft + 'px';
-    b.style.width = (innerWidth < 701 ? i.parentElement.clientWidth : i.offsetWidth) + 'px';
-    b.scrollTop = 0;
-    ab = R.length > 0;
-  }
-  b.hidden = !ab;
-  i.setAttribute('aria-expanded', String(ab));
-  if (ab && innerWidth < 701) i.scrollIntoView({ block: 'start', behavior: 'instant' });
-};
 document.addEventListener('focusin', e => {
   if (e.target.id == 'bs') abrirSugestoes($('#bl')?.hidden);
   else if (!e.target.closest('#bl')) abrirSugestoes(false);
