@@ -1,0 +1,23 @@
+"""Dados de 24/12/2026, tirados do histórico do git, para os testes que esperam números e jogos certos.
+
+Sem isso, cada resultado novo quebraria os testes. Os dados atuais são conferidos por ferramentas/conferir.py e
+pelos outros testes. Se um campo dos arquivos mudar de formato, trocar VERSAO, HOJE (em comum.py) e os números esperados.
+"""
+import functools, json, subprocess, sys
+from pathlib import Path
+
+VERSAO = "f8120ecef57fc4c77b8822e9199fc9e9b41bd0cd"
+
+
+@functools.cache
+def ler_fixo(arquivo):
+    resposta = subprocess.run(
+        ["git", "show", f"{VERSAO}:{arquivo}"], cwd=Path(__file__).resolve().parent, capture_output=True
+    )
+    if resposta.returncode:
+        sys.exit(f"Não achei {arquivo} em {VERSAO[:7]}. O repositório precisa estar com o histórico completo.")
+    return resposta.stdout
+
+
+def dados_fixos(arquivo):
+    return json.loads(ler_fixo(arquivo))

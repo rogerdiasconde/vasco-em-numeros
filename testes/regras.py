@@ -3,12 +3,12 @@
 Rodar: python3 testes/regras.py
 Precisa de: pip install playwright && playwright install chromium
 """
-from comum import S, abrir, RAIZ, U
+from comum import S, abrir, U, usar_dados_fixos
+from dados_fixos import dados_fixos
 import datetime
-import json
 import sys
 
-JOGOS = json.loads((RAIZ / 'jogos.json').read_text(encoding='utf-8'))
+JOGOS = dados_fixos('jogos.json')
 MARCADOS = sorted((j for j in JOGOS if 'gp' not in j), key=lambda j: j['d'])
 MODELO = next(j for j in reversed(JOGOS) if j['f'] == '5ª Fase')
 erros = []
@@ -48,7 +48,8 @@ def nova(navegador, dia, jogos=JOGOS):
     contexto.clock.set_fixed_time(datetime.datetime.fromisoformat(dia + 'T12:00'))
     pagina = contexto.new_page()
     pagina.on('pageerror', lambda erro: erros.append(f'{dia}: {erro}'))
-    pagina.route('**/jogos.json*', lambda rota: rota.fulfill(json=jogos))
+    if jogos:
+        pagina.route('**/jogos.json*', lambda rota: rota.fulfill(json=jogos))
     return pagina
 
 
@@ -130,14 +131,43 @@ def datas_previstas(navegador):
         pagina.context.close()
 
 
+def temporada_em_andamento(navegador):
+    """Brasileirão com poucas rodadas: a página das rodadas abre, sem a temporada onde ela ainda não chegou."""
+    primeiro = next(j for j in MARCADOS if j['c'] == 'CP017')
+    feito = {**{c: v for c, v in primeiro.items() if c != 'j'}, 'h': '20:00', 'gp': 2, 'gc': 0}
+    feito.update(e='ES0146', n='TE0106')
+    pagina = nova(navegador, '2027-02-01', [feito if j is primeiro else j for j in JOGOS])
+    posicoes = dados_fixos('posicoes.json') + [{'t': '2027', 'r': 1, 'pos': 4, 'pts': 3}]
+    pagina.route('**/posicoes.json*', lambda rota: rota.fulfill(json=posicoes))
+    abrir_tela(pagina, 'rodadas')
+    na_tabela = lambda: pagina.locator('.t.re .k').all_inner_texts()
+    conferir('2027' not in na_tabela() and '2026' in na_tabela(), 'rodadas: 2027 não chegou à 38ª')
+    conferir(pagina.locator('#g1 path').count() == 2, 'rodadas: duas linhas no gráfico')
+    pagina.locator('#g1').hover()
+    conferir('2027' not in pagina.inner_text('#g1 .tp'), 'rodadas: a caixinha da rodada não tem 2027')
+    pagina.locator('#g1').click()
+    pagina.click('[data-met=pts]')
+    pagina.click('[data-zm="1"]')
+    pagina.select_option('#rsel', '1')
+    conferir('2027' in na_tabela(), 'rodadas: 2027 na 1ª')
+    abrir_tela(pagina, 'c-brasileirao')
+    conferir('2027: em disputa' in pagina.inner_html('#g5'), 'posição final: 2027 em disputa')
+    conferir('undefined' not in pagina.content() and 'NaN' not in pagina.inner_html('#m'), 'texto estranho na tela')
+    pagina.context.close()
+
+
 with S() as p:
     navegador = abrir(p)
-    pagina = nova(navegador, '2026-12-23')
+    # com os dados atuais
+    pagina = nova(navegador, str(datetime.date.today()), None)
     abrir_tela(pagina, 'inicio')
     resultado = pagina.evaluate(CONFRONTOS)
     print(resultado['links'], 'links de confrontos anteriores,', len(resultado['erros']), 'errados')
     conferir(resultado['links'] > 3000 and not resultado['erros'], f"confrontos: {resultado['erros'][:3]}")
+    # daqui para baixo, com dados fixos
+    usar_dados_fixos()
     proximo_jogo(navegador)
+    temporada_em_andamento(navegador)
     datas_previstas(navegador)
 
 for erro in erros:

@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # o conferidor compara com a main
+          fetch-depth: 0 # o conferidor compara com a main, e os testes usam dados do histórico
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -40,6 +40,9 @@ jobs:
       - name: Conferidor recusa valores errados
         if: ${{ !cancelled() }}
         run: python3 testes/conferidor.py
+      - name: Comando que atualiza um jogo
+        if: ${{ !cancelled() }}
+        run: python3 testes/atualizacao.py
 
       # o navegador é o Google Chrome que já vem na máquina do GitHub
       - name: Preparar os testes do site

@@ -41,12 +41,14 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | `temporadas.json` | Cortes de vaga do Brasileirão e posição final na Série B, por ano |
 | `meta.json` | Data da última atualização dos dados |
 | `archivo.woff2` | Fonte Archivo |
+| `ferramentas/atualizar.py` | Atualiza um jogo nos dados do site, depois de mostrar o que muda |
 | `ferramentas/conferir.py` | Confere os dados antes de cada envio |
 | `ferramentas/versao.py` | Atualiza a versão dos arquivos no `index.html` |
 | `testes/` | Testes do site no navegador |
 | `.github/workflows/testes.yml` | Testes automáticos do GitHub, a cada pull request |
 | `docs/` | Documentação. `docs/imagens/` tem as imagens do README |
 | `LICENSE` | Licença do código (MIT) |
+| `.claude/skills/atualizar-jogo/` | Roteiro da atualização depois de cada jogo, para o assistente de código |
 | `CLAUDE.md` | Regras de trabalho para o assistente de código (Claude Code) |
 
 ## Pasta `codigo/`

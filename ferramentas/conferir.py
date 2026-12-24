@@ -9,6 +9,7 @@ Compara com a main do GitHub. Para comparar com outra versão: python3 ferrament
 import datetime, json, re, subprocess, sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from versao import INDEX, index_certo
 
@@ -24,6 +25,11 @@ TIMES_NA_SERIE_A = 20
 # a temporada de 2020 terminou em 2021, por causa da pandemia
 TERMINOU_NO_ANO_SEGUINTE = {"2020"}
 DESFECHOS = {"C": "classificado", "X": "eliminado", "T": "campeão", "W": "vice"}
+
+
+def hoje_no_brasil():
+    """A data em Brasília. O computador pode estar em outro fuso, e depois de um jogo à noite já seria amanhã."""
+    return datetime.datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat()
 
 
 # ---- formatos
@@ -248,6 +254,19 @@ def conferir_classificacao(posicoes, jogos, erro, avisar):
             avisar(f"posicoes.json, {temporada}: há jogo até a rodada {max(feitas)}, e a classificação vai até a {ultima}")
 
 
+def motivo_para_sair(previsto, jogos):
+    """Por que uma data prevista não vale mais. Vazio se ainda vale."""
+    p = previsto
+    da_edicao = [j for j in jogos if (j["t"], j["c"]) == (p["t"], p["c"])]
+    mesma_fase = lambda j: (rodada(j["f"]) or j["f"].lower()) == (rodada(p["f"]) or p["f"].lower())
+    distancia = lambda j: abs((datetime.date.fromisoformat(j["d"]) - datetime.date.fromisoformat(p["d"])).days)
+    if any(j.get("k") in ("X", "T", "W") for j in da_edicao):
+        return "O Vasco terminou a participação"
+    if any(mesma_fase(j) and (rodada(p["f"]) or distancia(j) <= 3) for j in da_edicao if eh_data(j["d"])):
+        return "O jogo real entrou"
+    return ""
+
+
 def conferir_previstos(previstos, jogos, cadastro, hoje, erro, avisar):
     for p in previstos:
         onde = f"previstos.json, {p.get('d')}"
@@ -264,13 +283,9 @@ def conferir_previstos(previstos, jogos, cadastro, hoje, erro, avisar):
             erro(f"{onde}, d: data impossível para a temporada {p['t']}")
             continue
         nome = f"{cadastro['campeonatos'][p['c']]['nome']}, {p['f']}"
-        da_edicao = [j for j in jogos if (j["t"], j["c"]) == (p["t"], p["c"])]
-        mesma_fase = lambda j: (rodada(j["f"]) or j["f"].lower()) == (rodada(p["f"]) or p["f"].lower())
-        distancia = lambda j: abs((datetime.date.fromisoformat(j["d"]) - datetime.date.fromisoformat(p["d"])).days)
-        if any(j.get("k") in ("X", "T", "W") for j in da_edicao):
-            avisar(f"{onde}: {nome} já pode sair. O Vasco terminou a participação")
-        elif any(mesma_fase(j) and (rodada(p["f"]) or distancia(j) <= 3) for j in da_edicao if eh_data(j["d"])):
-            avisar(f"{onde}: {nome} já pode sair. O jogo real entrou")
+        motivo = motivo_para_sair(p, jogos)
+        if motivo:
+            avisar(f"{onde}: {nome} já pode sair. {motivo}")
         elif p["d"] < hoje:
             avisar(f"{onde}: {nome} já passou")
 
@@ -428,7 +443,7 @@ def main():
     if pedida and not versao:
         sys.exit(f"A versão {pedida} não existe.")
     dados = ler_dados()
-    erros, avisos = conferir(dados, ler_anterior(versao), datetime.date.today().isoformat())
+    erros, avisos = conferir(dados, ler_anterior(versao), hoje_no_brasil())
     if index_certo() != INDEX.read_text(encoding="utf-8"):
         erros.append("a versão do site está atrasada: rode python3 ferramentas/versao.py")
 

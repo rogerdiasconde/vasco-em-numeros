@@ -1,4 +1,4 @@
-"""O conferidor precisa recusar cada valor errado, avisar cada pendência e aceitar os dados atuais.
+"""O conferidor precisa recusar cada valor errado, avisar cada pendência e aceitar dados certos.
 
 Cada caso muda uma cópia dos dados na memória. Nenhum arquivo é alterado e não precisa de navegador.
 Rodar: python3 testes/conferidor.py
@@ -8,9 +8,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ferramentas"))
-from conferir import conferir, ler_dados
+from conferir import ARQUIVOS, conferir
+from dados_fixos import dados_fixos
 
-DADOS = ler_dados()
+DADOS = {nome: dados_fixos(f"{nome}.json") for nome in ARQUIVOS}
 HOJE = DADOS["meta"]["atualizado"]
 falhas = []
 

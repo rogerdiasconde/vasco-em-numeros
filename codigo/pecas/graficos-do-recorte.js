@@ -2,7 +2,7 @@
 
 import { posicaoFinal } from '../calculos/campanha.js';
 import { agrupar, pontos, separar } from '../calculos/retrospecto.js';
-import { realizados } from '../nucleo/dados.js';
+import { marcados, realizados } from '../nucleo/dados.js';
 import { endereco, filtros } from '../nucleo/endereco.js';
 import { $, plural } from '../nucleo/textos.js';
 import { graficoDeColunas, ligarDica } from './graficos.js';
@@ -109,6 +109,7 @@ function desenharPosicoes(lugar) {
   const anos = [];
   for (let ano = 2006; ano <= +realizados.at(-1).t; ano++) anos.push(String(ano));
   const posicaoEm = ano => posicaoFinal(campeonato, ano);
+  const emDisputa = ano => marcados.some(jogo => jogo.t == ano && jogo.c == campeonato);
 
   const largura = lugar.clientWidth;
   const altura = 260;
@@ -128,7 +129,7 @@ function desenharPosicoes(lugar) {
     const posicao = posicaoEm(ano);
     return posicao
       ? { link: endereco('', { c: campeonato, t: ano }), descricao: `${ano}: ${posicao}º lugar` }
-      : { link: '', descricao: `${ano}: sem participação` };
+      : { link: '', descricao: `${ano}: ${emDisputa(ano) ? 'em disputa' : 'sem participação'}` };
   });
 
   // o número vai para baixo do ponto quando os vizinhos estão acima, para não ficar sobre a linha
