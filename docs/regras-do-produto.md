@@ -36,6 +36,7 @@ Decisões já tomadas pelo Roger. Mudar qualquer uma depende dele.
 - Botão Voltar ao lado do nome: volta à tela anterior, no mesmo ponto e com os mesmos filtros. Trocar de mês não conta como outra tela.
 - Busca geral aceita time, técnico, estádio, campeonato, ano, rodada, data e placar, combinados. Reconhece nomes antigos.
 - Filtros no topo: tocar no nome troca, tocar no × tira.
+- **Crédito no rodapé:** "Classificação adaptada de Adão Duque (CC BY 4.0)", com link para a base e para a licença. Fica em todas as páginas enquanto a classificação vier dessa base.
 
 ## Páginas
 
