@@ -1,6 +1,6 @@
 // Página de competições, com um bloco para cada campeonato.
 
-import { previstosDeHojeEmDiante } from '../calculos/agenda.js';
+import { aguardaResultado, jogosPorVir, previstosDeHojeEmDiante } from '../calculos/agenda.js';
 import { anosDisputados, campanha, melhorCampanha } from '../calculos/campanha.js';
 import { mataMata, somar } from '../calculos/retrospecto.js';
 import { CAMPEONATOS, jogos, marcados, previstos, realizados } from '../nucleo/dados.js';
@@ -61,11 +61,14 @@ function blocoDoCampeonato(campeonato) {
 }
 
 function proximoOuUltimo(campeonato, ultimoAno) {
-  const proximo = marcados.find(jogo => jogo.c == campeonato);
+  const doCampeonato = jogo => jogo.c == campeonato;
+  // sem próximo marcado, mostra o que espera o placar
+  const proximo = jogosPorVir().find(doCampeonato) || marcados.findLast(doCampeonato);
   if (proximo) {
     const data = provisorio(proximo.j, diaMes(proximo.d) + (proximo.j ? ', a confirmar' : ''));
     const link = `<a href="#${enderecoDoJogo(proximo)}">${confronto(proximo)}</a>`;
-    return `<span>Próximo jogo</span><b>${link}, <span class="nw">${data}</span></b>`;
+    const titulo = aguardaResultado(proximo) ? 'Aguardando resultado' : 'Próximo jogo';
+    return `<span>${titulo}</span><b>${link}, <span class="nw">${data}</span></b>`;
   }
   const prevista = previstosDeHojeEmDiante().find(data => data.c == campeonato);
   if (prevista) return `<span>Começa em</span><b>${provisorio(true, dataCompleta(prevista.d) + ', data prevista')}</b>`;

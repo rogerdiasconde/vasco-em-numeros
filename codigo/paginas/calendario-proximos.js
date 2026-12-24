@@ -1,15 +1,14 @@
 // "Jogos muito próximos": datas de campeonatos diferentes que caem juntas ou quase.
 
-import { previstosDeHojeEmDiante } from '../calculos/agenda.js';
-import { marcados } from '../nucleo/dados.js';
-import { dataCurta, diasEntre, hoje } from '../nucleo/datas.js';
+import { jogosPorVir, previstosDeHojeEmDiante } from '../calculos/agenda.js';
+import { dataCurta, diasEntre } from '../nucleo/datas.js';
 import { confronto, faseCompleta, intervaloDeDatas } from '../nucleo/jogo.js';
 import { esc } from '../nucleo/textos.js';
 import { provisorio, tabela } from '../pecas/linhas.js';
 
 /** "dia" é qualquer dia do mês que está na tela. */
 export function jogosProximos(dia) {
-  const doPeriodo = [...marcados.filter(jogo => jogo.d >= hoje()), ...previstosDeHojeEmDiante()].filter(
+  const doPeriodo = [...jogosPorVir(), ...previstosDeHojeEmDiante()].filter(
     jogo => Math.abs(diasEntre(jogo.d, dia)) < 50,
   );
   const doMes = paresProximos(doPeriodo).filter(par => par.data.slice(0, 7) == dia.slice(0, 7));

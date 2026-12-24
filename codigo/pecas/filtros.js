@@ -39,7 +39,7 @@ const ORDEM = {
 
 /** Pares [valor, número de jogos] que combinam com os outros filtros. */
 function opcoesDoFiltro(filtro) {
-  if (filtro == 'd') return [];
+  if (filtro == 'd' || filtro == 'l') return [];
   if (filtro == 'g') return [['Gols pró'], ['Gols contra']];
   const outros = semFiltros(filtros, filtro);
   const combinam = jogosDaPagina().filter(jogo => atende(jogo, outros) && valorDe(jogo, filtro));

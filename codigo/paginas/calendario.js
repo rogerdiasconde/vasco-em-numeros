@@ -1,6 +1,7 @@
 // Página do calendário, em mês ou em lista.
 
 import {
+  aguardaResultado,
   campeonatoInteiro,
   diasDeJogo,
   previstosNoFiltro,
@@ -76,7 +77,7 @@ function diaParaLista(dia) {
   const lista = jogos.filter(jogo => atende(jogo, pedidos));
   const temNoMes = lista.some(jogo => jogo.d.slice(0, 7) == dia.slice(0, 7));
   if (!Object.keys(pedidos).length || !lista.length || temNoMes) return dia;
-  return (lista.find(jogo => jogo.d >= hoje()) || lista.at(-1)).d;
+  return (lista.find(jogo => !jogo.s && !aguardaResultado(jogo)) || lista.at(-1)).d;
 }
 
 function barraDoCalendario(forma, dia) {

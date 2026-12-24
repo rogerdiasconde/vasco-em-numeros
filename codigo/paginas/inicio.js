@@ -1,10 +1,11 @@
 // Página inicial: próximo jogo, últimos, futuros, neste dia, temporada e técnico.
 
+import { jogosPorVir } from '../calculos/agenda.js';
 import { separar, somar } from '../calculos/retrospecto.js';
-import { marcados, realizados } from '../nucleo/dados.js';
+import { realizados } from '../nucleo/dados.js';
 import { dataCompleta, diaDaSemana, diaMes, diaPorExtenso, diasEntre, hoje } from '../nucleo/datas.js';
 import { endereco, enderecoDoJogo } from '../nucleo/endereco.js';
-import { duelo, emCasa, placar } from '../nucleo/jogo.js';
+import { duelo, emCasa, intervaloDeDatas, placar } from '../nucleo/jogo.js';
 import { esc, plural, slug } from '../nucleo/textos.js';
 import { mesmaDataDoAnoAnterior } from './comparar-temporadas.js';
 import { barraDeResultados, caixa, numerosGerais } from '../pecas/blocos.js';
@@ -14,7 +15,7 @@ import { linkDaRodada, linkDoFiltro, provisorio, tabelaDeJogos, verTodos } from 
 const SEM_FILTROS = {};
 
 export function paginaInicio() {
-  const futuros = marcados.filter(jogo => jogo.d >= hoje());
+  const futuros = jogosPorVir();
   const proximo = futuros[0];
   const ultimo = realizados.at(-1);
   const temporada = (proximo || ultimo).t;
@@ -47,7 +48,9 @@ function resumo(titulo, nome, filtroDoNome, lista, filtrosDosNumeros, nota = '')
 
 function quantoFalta(jogo) {
   const dias = diasEntre(hoje(), jogo.d);
-  if (dias <= 0) return ', hoje';
+  // o primeiro dia possível passou, mas o jogo ainda pode acontecer
+  if (dias < 0) return ', até ' + diaMes(intervaloDeDatas(jogo)[1]);
+  if (!dias) return ', hoje';
   return dias == 1 ? ', amanhã' : `, faltam ${dias} dias`;
 }
 

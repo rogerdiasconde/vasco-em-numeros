@@ -15,6 +15,7 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 | Comando | Confere | Esperado |
 |---|---|---|
 | `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `103 de 103` |
+| `python3 testes/regras.py` | Confrontos anteriores iguais à lista que abrem, próximo jogo igual em todas as páginas, previsões que saem quando o jogo entra | `Tudo certo` |
 | `python3 testes/largura.py` | Tela que passa da largura e nome cortado, de 320 a 1366 px | Só `fim` |
 | `python3 testes/seguranca.py` | Código malicioso no endereço, na busca e no armazenamento | Nenhum `True` |
 | `python3 testes/acessibilidade.py` | Contraste e tamanho dos botões | Sem problema novo além dos 9 conhecidos, a maioria links em texto com menos de 24 px |

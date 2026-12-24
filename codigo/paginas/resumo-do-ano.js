@@ -1,6 +1,7 @@
 // Resumo do ano, embaixo do calendário: campeonatos, linha do tempo, técnicos e ritmo de jogos.
 
 import {
+  aguardaResultado,
   campeonatoInteiro,
   diasDeJogo,
   previstosDeHojeEmDiante,
@@ -162,11 +163,13 @@ function quadroDoCampeonato(campeonato) {
 
 function situacao(campeonato, ano) {
   const feitos = campeonato.jogos.filter(jogo => jogo.s);
-  const proximo = campeonato.jogos.find(jogo => !jogo.s);
-  if (!proximo && !campeonato.previstos.length)
+  const aguardando = campeonato.jogos.some(aguardaResultado);
+  const proximo = campeonato.jogos.find(jogo => !jogo.s && !aguardaResultado(jogo));
+  if (!proximo && !aguardando && !campeonato.previstos.length)
     return `<b>${campanhaHtml(campeonato.nome, ano)}</b><em>terminou em ${diaMes(feitos.at(-1).d)}</em>`;
-  if (feitos.length) {
-    const quando = proximo ? 'próximo em ' + provisorio(proximo.j, diaMes(proximo.d)) : 'em andamento';
+  if (feitos.length || aguardando) {
+    let quando = aguardando ? 'aguardando resultado' : 'em andamento';
+    if (proximo) quando = 'próximo em ' + provisorio(proximo.j, diaMes(proximo.d));
     return `<b>Em disputa</b><em>${quando}</em>`;
   }
   const estreia = proximo || campeonato.previstos[0];
