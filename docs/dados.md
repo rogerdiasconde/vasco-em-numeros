@@ -70,7 +70,7 @@ Aviso não é erro: mostrar ao mantenedor, que decide. Para comparar com outra v
 
 ## Regra do técnico
 
-O nome só muda quando o titular sai do cargo. Suspensão, doença ou expulsão não contam. O interino aparece só entre a saída de um técnico e a chegada do outro.
+O nome só muda quando o titular sai do cargo. Suspensão, doença ou expulsão não contam. O interino aparece só entre a saída de um técnico e a chegada do outro. Há nove jogos de exceção, listados na situação da conferência.
 
 ## Situação da conferência (24/12/2026)
 
@@ -84,9 +84,7 @@ São 1.326 jogos disputados e 44 marcados.
 | Passagens de técnico | 68 de 72 |
 | Pênaltis | As 22 disputas têm placar |
 
-**Em aberto. Não mudar sem fonte nova:**
-
-- Técnico de nove jogos comandados por outro treinador quando o titular já estava contratado. O mantenedor vai decidir:
+**Decidido pelo mantenedor em 24/12/2026:** nestes nove jogos, o titular já estava contratado, mas fica o nome de quem comandou o time. É uma exceção à regra do técnico. Não mudar.
 
 | Jogos | No site | Titular |
 |---|---|---|
