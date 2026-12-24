@@ -24,11 +24,8 @@ FOTOS = Path(__file__).parent / 'fotos-iphone'
 LETRA_PEQUENA = """() => [...document.querySelectorAll('input, select, textarea')]
   .filter(campo => campo.offsetWidth && parseFloat(getComputedStyle(campo).fontSize) < 16)
   .map(campo => campo.id || campo.getAttribute('aria-label') || campo.outerHTML.slice(0, 60))"""
-# mês e ano do calendário, com 15 px. Tirar daqui quando a letra mudar
-CONHECIDOS = {'cm', 'ca'}
 PASSA_DA_LARGURA = 'document.documentElement.scrollWidth - document.documentElement.clientWidth'
 erros = []
-aproximam = set()
 
 
 def conferir(certo, texto):
@@ -53,8 +50,6 @@ def percorrer(pagina, aparelho):
         sobra = pagina.evaluate(PASSA_DA_LARGURA)
         conferir(sobra <= 0, f'{aparelho}, {tela}: passa {sobra} px da largura')
         pequenos = pagina.evaluate(LETRA_PEQUENA)
-        aproximam.update(CONHECIDOS & set(pequenos))
-        pequenos = [campo for campo in pequenos if campo not in CONHECIDOS]
         conferir(not pequenos, f'{aparelho}, {tela}: o iPhone aproximaria a tela ao tocar em {pequenos}')
         pagina.screenshot(path=pasta / f'{tela}.png')
 
@@ -128,8 +123,6 @@ with S() as p:
         contexto.close()
 
 print(len(APARELHOS), 'iPhones e', len(TELAS), 'telas em cada um')
-if aproximam:
-    print('Aviso conhecido: o iPhone aproxima a tela ao tocar em', ', '.join(sorted(aproximam)))
 for erro in erros:
     print(' X', erro)
 print(f'{len(erros)} erro(s)' if erros else 'Tudo certo')
