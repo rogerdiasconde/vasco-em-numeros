@@ -1,55 +1,68 @@
 # Vasco em Números
 
-Site com os jogos oficiais do time principal do Vasco da Gama desde 2006: resultados, tabus, calendário, rodadas, técnicos, estádios e recordes.
+Resultados, retrospectos, tabus e recordes do Vasco da Gama em todos os jogos oficiais do time principal desde 2006.
 
-Endereço: https://rogerdiasconde.github.io/vasco-em-numeros/. O site está no ar pelo GitHub Pages, e cada envio para a `main` o atualiza em alguns minutos.
+**[Abrir o site](https://rogerdiasconde.github.io/vasco-em-numeros/)**
 
-É um site estático. Não há servidor, login nem instalação.
+![Retrospecto contra o Fluminense: vitórias, empates, derrotas, gols e aproveitamento](docs/imagens/adversario.png)
+
+![Página de um jogo: Fluminense 1 × 3 Vasco, nas oitavas de final da Copa do Brasil de 2026, com o Vasco classificado](docs/imagens/partida.png)
+
+## O que dá para ver
+
+- **Retrospecto** contra cada adversário, por campeonato, temporada, estádio e técnico
+- **Tabus, sequências e recordes**
+- **Calendário** com os próximos jogos, as pausas e as janelas de contratação
+- **Rodada a rodada** do Brasileirão, com a posição e os pontos do Vasco
+- **Comparação** entre temporadas e entre adversários
+- **Busca** por time, técnico, estádio, data ou placar, como `Fluminense 2025` ou `oitavas copa do brasil 2026`
+
+Os filtros se combinam, e todo endereço pode ser salvo ou compartilhado.
 
 ## Rodar no computador
 
+É preciso ter o Python 3. Não há mais nada para instalar.
+
 ```bash
+git clone https://github.com/rogerdiasconde/vasco-em-numeros.git
+cd vasco-em-numeros
 python3 -m http.server 8000
 ```
 
-Depois, abra `http://localhost:8000`. Abrir o `index.html` direto pelo arquivo não funciona, porque o navegador bloqueia a leitura dos dados.
+Depois, abra <http://localhost:8000>. Abrir o `index.html` direto pelo arquivo não funciona, porque o navegador bloqueia a leitura dos dados.
 
-## Arquivos
+## Como é feito
 
-| Arquivo | Conteúdo |
+HTML, CSS e JavaScript puros: sem servidor próprio, sem etapa de montagem e sem biblioteca externa. Os dados ficam em arquivos `.json`, e as contas são feitas no navegador.
+
+| Caminho | Conteúdo |
 |---|---|
-| `index.html` | Estrutura da página |
-| `codigo/` | Funções |
-| `estilo.css` | Visual: cores, tamanhos e posições |
-| `jogos.json` | Jogos disputados e marcados, só com códigos |
-| `cadastro.json` | Nome de cada campeonato, time, estádio e técnico, pelo código |
-| `links-antigos.json` | Liga os links do formato antigo aos códigos atuais |
-| `posicoes.json` | Posição e pontos por rodada do Brasileirão |
-| `previstos.json` | Datas previstas das fases que o Vasco ainda pode disputar |
-| `datas.json` | Pausas, janelas de contratação e período de trocas no Brasil |
-| `temporadas.json` | Cortes de vaga do Brasileirão e posição final na Série B, por ano |
-| `meta.json` | Data da última atualização dos dados |
-| `archivo.woff2` | Fonte Archivo |
-| `ferramentas/conferir.py` | Confere os dados antes de cada envio |
-| `ferramentas/versao.py` | Atualiza a versão dos arquivos no `index.html` |
-| `testes/` | Testes do site no navegador |
-| `CLAUDE.md` | Regras de trabalho para o Claude Code |
-| `docs/regras-do-produto.md` | O que o site faz e as decisões tomadas |
-| `docs/arquitetura.md` | Como o código está organizado |
-| `docs/dados.md` | Origem, conferência e atualização dos dados |
-| `docs/identificadores.md` | Como funcionam os códigos e os endereços |
+| `index.html`, `estilo.css` | Estrutura e visual |
+| `codigo/` | Funções do site |
+| `*.json` | Jogos, nomes, classificação e datas |
+| `ferramentas/` | Conferência dos dados e versão dos arquivos |
+| `testes/` | Testes no navegador |
+| `docs/` | Documentação |
 
-## Regras
+## Documentação
 
-- A coluna PRESENÇA da planilha nunca entra neste repositório.
-- Os dados vêm da planilha "Jogos Vasco". Mudança nela precisa ser levada para os arquivos `.json`.
-- Um código nunca muda e nunca é reaproveitado. Veja `docs/identificadores.md`.
-- Antes de cada envio, rodar `python3 ferramentas/versao.py`, `python3 ferramentas/conferir.py` e os testes de `testes/`.
+- [Regras do produto](docs/regras-do-produto.md): o que o site faz e por quê
+- [Arquitetura](docs/arquitetura.md): como o código está organizado
+- [Dados](docs/dados.md): origem, conferência e o que ainda está em aberto
+- [Identificadores](docs/identificadores.md): códigos dos jogos, times e estádios
+- [Testes](testes/README.md): como preparar e rodar
 
-## Versões guardadas
+## Dados
 
-- Modo claro: a primeira versão do histórico (`8f7f4c8`) tem o modo claro e o botão de troca. Hoje o site é só escuro.
+Os jogos foram conferidos com fontes independentes, como súmulas da CBF e jornais. Alguns detalhes ainda não têm uma segunda fonte, e a lista está em [docs/dados.md](docs/dados.md).
+
+## Encontrou um erro?
+
+[Abra um aviso](https://github.com/rogerdiasconde/vasco-em-numeros/issues) com o jogo, o que está errado e a fonte da informação certa. Sem fonte, o dado não muda.
 
 ## Créditos
 
-Classificação do Brasileirão: [Brasileirao_Dataset](https://github.com/adaoduque/Brasileirao_Dataset), de Adão Duque, licença CC BY 4.0.
+- Classificação do Brasileirão adaptada do [Brasileirao_Dataset](https://github.com/adaoduque/Brasileirao_Dataset), de Adão Duque, com licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
+- Fonte [Archivo](https://github.com/Omnibus-Type/Archivo), da Omnibus-Type, com licença SIL Open Font License 1.1.
+
+Projeto independente, sem vínculo com o Club de Regatas Vasco da Gama.

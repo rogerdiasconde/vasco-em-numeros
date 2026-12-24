@@ -35,6 +35,8 @@ Site estático com os jogos oficiais do time principal do Vasco desde 2006. Ende
 python3 -m http.server 8000     # abrir http://localhost:8000
 ```
 
+Abrir o `index.html` direto pelo arquivo não funciona: o navegador bloqueia a leitura dos dados.
+
 ## Antes de cada envio
 
 ```bash
