@@ -125,7 +125,7 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | `resumo-do-ano.js` | Resumo do ano, embaixo do calendário: campeonatos, linha do tempo, técnicos e ritmo de jogos |
 | `resumo-do-ano-dica.js` | Caixinha da linha do tempo do Resumo do ano: o jogo ou o técnico mais perto do dedo ou do mouse |
 | `rodadas.js` | Página "Rodada a rodada" do Brasileirão. Os desenhos ficam em rodadas-linhas.js e rodadas-graficos.js |
-| `rodadas-escolhas.js` | O que a pessoa escolheu em "Rodada a rodada". Vale enquanto o site estiver aberto |
+| `rodadas-escolhas.js` | O que a pessoa escolheu em "Rodada a rodada". A rodada vai no endereço (#rodadas-10); o resto vale enquanto o site estiver aberto |
 | `rodadas-graficos.js` | Gráficos de barras da página "Rodada a rodada": posições mais comuns e pontos por temporada |
 | `rodadas-linhas.js` | Gráfico de linhas das rodadas: uma linha para cada temporada, com aproximação e destaque |
 | `temporada.js` | Retrospectiva: campanhas, mês a mês e sequências de um ano |

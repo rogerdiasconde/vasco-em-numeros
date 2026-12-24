@@ -86,6 +86,13 @@ with S() as p:
     go('rodadas');T(P('rodadas: escolher a 10ª'),lambda:(g.select_option('#rsel','10'),W(),'Pontos até a 10ª rodada' in tx())[-1])
     T(P('rodadas: anos empatados'),lambda:(g.select_option('#rsel','4'),W(),'melhor em 2012 e 2020 (1º), pior em 2019 e 2026 (20º)' in tx())[-1])
     T(P('rodadas: pontos e mais uma temporada'),lambda:(g.click('[data-met=pts]') if g.locator('[data-met=pts]').count() else g.locator('.seg button',has_text='Pontos').click(),g.select_option('#tmais','2011'),W(),g.locator('#g1 path').count()==3)[-1])
+    def rodada_no_endereco():
+        go('rodadas-10');abriu='Pontos até a 10ª rodada' in tx();g.click('#prox');W();mudou=H()=='rodadas-11'
+        g.click('text=Ver os jogos');W();g.click('#vol');W();voltou=H()=='rodadas-11' and '11ª rodada' in tx()
+        g.evaluate("location.hash='inicio'");W();g.evaluate("location.hash='rodadas'");W();lembrou=H()=='rodadas-11'
+        go('rodadas-99');return abriu and mudou and voltou and lembrou and H()=='rodadas-38' and '38ª rodada' in tx()
+    T(P('rodadas: a rodada fica no endereço'),rodada_no_endereco)
+    T(P('barra de resultados: plural certo'),lambda:(go('a-academia-puerto-cabello'),[t for t in g.locator('.vb').evaluate_all('l=>l.map(e=>e.getAttribute("aria-label"))') if __import__('re').search(r'\b1 (vitórias|empates|derrotas)',t)]==[] and g.locator('.vb').count()>0)[-1])
     go('temporadas');T(P('comparar temporadas: Brasileirão, até maio'),lambda:(g.select_option('#ctc','Brasileirão'),W(),g.select_option('#ctp','m05'),W(),'pontos' in tx('.cmpr'))[-1])
     go('recordes');T(P('recordes: filtrar por Flamengo'),lambda:(g.select_option('[data-ch=a]','Flamengo'),W(),'Flamengo' in tx() and H()=='recordes--a-flamengo')[-1])
     go('competicoes');T(P('competições: outras competições'),lambda:(g.click('#oc'),W(),'Libertadores' in tx() and 'Série B' in tx())[-1])

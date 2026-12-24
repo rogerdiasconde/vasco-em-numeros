@@ -2,6 +2,7 @@
 
 import { endereco, filtros, listaDoFiltro, LISTAS, NOME_DA_LISTA, pagina } from '../nucleo/endereco.js';
 import { $ } from '../nucleo/textos.js';
+import { ehRodadas } from '../paginas/rodadas-escolhas.js';
 
 const desenho = tracos => `<svg viewBox="0 0 24 24" aria-hidden="true">${tracos}</svg>`;
 
@@ -25,7 +26,7 @@ const itensDoMenu = () => [
     link: endereco(lista, filtros),
     atual: pagina == lista || lista == listaDoRecorte(),
   })),
-  { nome: 'Rodadas', link: '#rodadas', atual: pagina == 'rodadas' },
+  { nome: 'Rodadas', link: '#rodadas', atual: ehRodadas(pagina) },
   { nome: 'Recordes', link: '#recordes', atual: pagina == 'recordes' },
 ];
 
