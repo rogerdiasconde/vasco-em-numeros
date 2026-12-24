@@ -29,6 +29,8 @@ const POR_ID = {
   bgx: () => $('#bg').close(),
   mn: () => abrirMenuMais(!menuMaisAberto()),
   // listas
+  // quando os jogos não carregam
+  rec: () => location.reload(),
   mais() {
     tela.mostrados += 20;
     desenhar();

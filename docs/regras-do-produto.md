@@ -32,6 +32,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 ## Navegação
 
+- **Arquivo que demora ou falha:** com os jogos e os nomes na mão, o site espera até 4 segundos pelos outros arquivos, abre sem eles e avisa. Sem os jogos ou os nomes, mostra o erro e o botão "Tentar de novo".
 - Barra no topo e, no celular, também embaixo: Início, Jogos, Calendário, Adversários e Mais.
 - Botão Voltar ao lado do nome: volta à tela anterior, no mesmo ponto e com os mesmos filtros. Trocar de mês não conta como outra tela.
 - O nome da aba do navegador é o título da página. No Início, só o nome do site.
