@@ -51,6 +51,7 @@ HTML, CSS e JavaScript puros: sem servidor próprio, sem etapa de montagem e sem
 - [Dados](docs/dados.md): origem, conferência e o que ainda está em aberto
 - [Identificadores](docs/identificadores.md): códigos dos jogos, times e estádios
 - [Testes](testes/README.md): como preparar e rodar
+- [Publicação](docs/publicacao.md): pôr no ar, conferir, voltar atrás e preparar o Windows
 
 ## Dados
 

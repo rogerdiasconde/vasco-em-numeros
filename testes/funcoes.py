@@ -6,7 +6,7 @@ A data fica parada em 23/12/2026, para o próximo jogo ser sempre o mesmo. Algun
 Rodar: python3 testes/funcoes.py
 Precisa de: pip install playwright && playwright install chromium
 """
-from comum import S, abrir, U, HOJE, usar_dados_fixos
+from comum import S, abrir, U, HOJE, NAVEGADOR, usar_dados_fixos
 from dados_fixos import dados_fixos
 usar_dados_fixos();G=dados_fixos('jogos.json')
 FEITOS=sum('gp' in j for j in G);MARCADOS=len(G)-FEITOS
@@ -17,7 +17,7 @@ def T(n,f):
   except Exception as e:R.append((False,n,str(e).split('\n')[0][:140]))
 with S() as p:
   b=abrir(p)
-  for nome,op in(('PC',dict(viewport={'width':1280,'height':850})),('celular',dict(viewport={'width':390,'height':800},has_touch=True,is_mobile=True))):
+  for nome,op in(('PC',dict(viewport={'width':1280,'height':850})),('celular',dict(viewport={'width':390,'height':800},has_touch=True,**({} if NAVEGADOR=='firefox' else {'is_mobile':True})))):
     pc=nome=='PC';c=b.new_context(**op);c.clock.set_fixed_time(HOJE);g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(g.url+' '+str(e)));g.set_default_timeout(4000)
     def abre():
         if g.locator('#cfi').is_visible() and g.get_attribute('#cfi','aria-expanded')!='true':g.click('#cfi');g.wait_for_timeout(100)

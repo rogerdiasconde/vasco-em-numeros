@@ -1510,15 +1510,21 @@ section.card:has(> .mvm) { overflow-x: clip; }
 }
 
 @media (max-width: 700px) {
-  .card .cnv select { min-width: 0 !important; padding: 0 2px 0 8px; font-size: 15px; letter-spacing: -0.01em; }
+  .card .cnv select { min-width: 0 !important; padding: 0 2px 0 8px; font-size: 16px; letter-spacing: -0.01em; }
   .card .cnv #ca { flex: 0 0 72px; width: 72px; }
   .cnv button { min-width: 40px; padding: 0 8px; }
 }
 
+@media (max-width: 380px) {
+  /* a letra não pode ter menos de 16 px, ou o iPhone aproxima a tela. Mais estreita, "Novembro" cabe */
+  .card .cnv select { padding-left: 6px; font-stretch: 85%; }
+  .cnv { gap: 5px; }
+}
+
 @media (max-width: 350px) {
-  .card .cnv select { padding-left: 4px; font-size: 14px; }
-  .card .cnv #ca { flex-basis: 62px; width: 62px; }
-  .cnv { gap: 4px; }
+  .card .cnv select { padding-left: 4px; }
+  .card .cnv #ca { flex-basis: 67px; width: 67px; }
+  .cnv { gap: 3px; }
   .cnv button { min-width: 34px; padding: 0 6px; font-size: 14px; }
 }
 

@@ -38,5 +38,5 @@ def index_certo(raiz=RAIZ, novos={}):
 if __name__ == "__main__":
     texto = index_certo()
     mudou = texto != INDEX.read_text(encoding="utf-8")
-    INDEX.write_text(texto, encoding="utf-8")
+    INDEX.write_text(texto, encoding="utf-8", newline="\n")
     print("Versão atualizada." if mudou else "A versão já estava em dia.")

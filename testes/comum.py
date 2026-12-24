@@ -1,10 +1,11 @@
 """Base dos testes: sobe um servidor na pasta do site e abre o navegador."""
-import datetime, functools, http.server, shutil, threading
+import datetime, functools, http.server, os, shutil, threading
 from dados_fixos import ler_fixo
 from pathlib import Path
 from playwright.sync_api import sync_playwright as S
 
 RAIZ = Path(__file__).resolve().parent.parent
+NAVEGADOR = os.environ.get("NAVEGADOR", "chromium")
 HOJE = datetime.datetime(2026, 12, 23, 20, 0)
 
 
@@ -39,6 +40,8 @@ U = f"http://127.0.0.1:{servidor.server_port}/index.html#"
 
 
 def abrir(p):
-    """Usa o Chrome do computador, se houver. Se não, o do Playwright."""
+    """Usa o Chrome do computador, se houver. Se não, o do Playwright. NAVEGADOR=firefox ou webkit troca o navegador."""
+    if NAVEGADOR != "chromium":
+        return getattr(p, NAVEGADOR).launch()
     chrome = shutil.which("google-chrome") or shutil.which("chromium")
     return p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()

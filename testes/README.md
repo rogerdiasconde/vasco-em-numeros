@@ -7,6 +7,7 @@ Abrem o site em um navegador de verdade, no tamanho de computador e de celular. 
 ```bash
 pip install playwright pillow
 playwright install chromium            # dispensável se o Google Chrome já for encontrado
+playwright install firefox webkit      # só para os testes no Firefox e no motor do Safari
 npm install --prefix testes axe-core   # só para o teste de acessibilidade
 ```
 
@@ -22,13 +23,18 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 | `python3 testes/largura.py` | Tela que passa da largura e nome cortado, de 320 a 1366 px | Só `fim` |
 | `python3 testes/seguranca.py` | Código malicioso no endereço, na busca e no armazenamento | `Tudo certo` |
 | `python3 testes/acessibilidade.py` | Contraste e tamanho dos botões | `Tudo certo`. Os 3 avisos conhecidos, dos quadradinhos do "Mês a mês", estão explicados no próprio teste |
+| `python3 testes/iphone.py` | iPhones simulados no motor do Safari: 20 telas em 4 tamanhos, menu, busca, filtro, calendário, Voltar e link antigo. Guarda fotos em `testes/fotos-iphone/` | `Tudo certo` |
 | `python3 testes/telas.py` | Mudança no código sem mudança na tela: compara mais de 4 mil telas e 200 fotos com a versão da `main` | `Nenhuma diferença` |
 
 Todos encerram com falha quando acham problema.
 
+`funcoes.py` e `largura.py` rodam também em outros navegadores: `NAVEGADOR=firefox python3 testes/funcoes.py`, ou `NAVEGADOR=webkit`, o motor do Safari.
+
+O iPhone simulado não mostra a barra do Safari, o teclado cobrindo a tela nem a velocidade de um aparelho.
+
 ## No GitHub
 
-A cada pull request, o GitHub roda o conferidor e todos os testes, menos `telas.py`. O roteiro está em `.github/workflows/testes.yml`. Ele só lê o repositório: não junta, não publica e não altera nada. O resultado do conferidor, com os avisos, aparece no resumo da execução. Para rodar sem pull request: aba Actions, "Testes", "Run workflow".
+A cada pull request, o GitHub roda o conferidor e todos os testes, menos `telas.py`, em três partes: dados e site, Firefox e Safari, e ferramentas no Windows. As fotos do iPhone simulado ficam 7 dias na página da execução, em "Artifacts". O roteiro está em `.github/workflows/testes.yml`. Ele só lê o repositório: não junta, não publica e não altera nada. O resultado do conferidor, com os avisos, aparece no resumo da execução. Para rodar sem pull request: aba Actions, "Testes", "Run workflow".
 
 As versões do Playwright, do axe e das ações do GitHub são fixas no roteiro. Atualizar de tempos em tempos, em um pull request próprio.
 

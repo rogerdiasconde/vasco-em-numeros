@@ -1,4 +1,5 @@
 node_modules/
+testes/fotos-iphone/
 __pycache__/
 .gravando-*/
 CLAUDE.local.md

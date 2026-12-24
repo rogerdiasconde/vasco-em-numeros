@@ -43,6 +43,8 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | `archivo.woff2` | Fonte Archivo |
 | `ferramentas/atualizar.py` | Atualiza um jogo nos dados do site, depois de mostrar o que muda |
 | `ferramentas/conferir.py` | Confere os dados antes de cada envio |
+| `ferramentas/publicado.py` | Compara o site no ar com esta cópia, arquivo por arquivo |
+| `ferramentas/requisitos.txt` | O que instalar no Windows |
 | `ferramentas/versao.py` | Atualiza a versão dos arquivos no `index.html` |
 | `testes/` | Testes do site no navegador |
 | `.github/workflows/testes.yml` | Testes automáticos do GitHub, a cada pull request |
@@ -161,7 +163,6 @@ Mudou código, estilo ou dados, criou ou apagou arquivo? Rodar `python3 ferramen
 
 - Modo claro: a primeira versão do histórico (`8f7f4c8`) tem o modo claro e o botão de troca. Hoje o site é só escuro.
 
-## Melhorias sugeridas, nesta ordem
+## Melhoria sugerida
 
-1. Testar os cálculos (tabus, sequências, semana livre) sem abrir o navegador.
-2. Rodar conferidor e testes sozinhos a cada envio, no GitHub Actions.
+- Testar os cálculos (tabus, sequências, semana livre) sem abrir o navegador.
