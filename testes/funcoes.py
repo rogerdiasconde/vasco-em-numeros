@@ -102,6 +102,12 @@ with S() as p:
         presas=[];h=c.new_page();h.route('**/jogos.json*',lambda r:presas.append(r));h.goto(U+'inicio');h.click('#lupa');h.fill('#bgi','fluminense')
         antes='ainda não carregaram' in h.inner_text('#bgr');presas[0].continue_();h.wait_for_selector('#bgr a');certo='Fluminense' in h.inner_text('#bgr');h.close();return antes and certo
     T(P('busca antes de os jogos carregarem'),busca_antes_dos_jogos)
+    def icones():
+        return g.evaluate('''async()=>{const l=document.querySelector('link[rel=manifest]').href,m=await(await fetch(l)).json();
+          const todos=[...m.icons.map(i=>[new URL(i.src,l).href,+i.sizes.split('x')[0]]),...[...document.querySelectorAll('link[rel*=icon]')].map(e=>[e.href,+/(\\d+)\\.png/.exec(e.href)[1]])];
+          const certos=await Promise.all(todos.map(async([u,lado])=>{const i=new Image();i.src=u;await i.decode();return i.naturalWidth==lado&&i.naturalHeight==lado}));
+          return certos.length==5&&certos.every(Boolean)&&new URL(m.start_url,l).pathname==new URL('./',location).pathname}''')
+    T(P('ícones da tela inicial e da aba'),icones)
     go('nada-existe');T(P('endereço errado não quebra'),lambda:g.locator('#m h1').count()==1)
     T(P('sem erro de programa'),lambda:not er);er and print(er[:3])
 ok=sum(r[0] for r in R);print(ok,'de',len(R));[print(' X',n,m) for a,n,m in R if not a]

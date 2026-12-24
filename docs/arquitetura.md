@@ -41,6 +41,7 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | `temporadas.json` | Cortes de vaga do Brasileirão e posição final na Série B, por ano |
 | `meta.json` | Data da última atualização dos dados |
 | `archivo.woff2` | Fonte Archivo |
+| `site.webmanifest`, `icones/` | Nome e ícones para a tela inicial do celular e a aba. O desenho sai de `ferramentas/icone.py` |
 | `ferramentas/atualizar.py` | Atualiza um jogo nos dados do site, depois de mostrar o que muda |
 | `ferramentas/conferir.py` | Confere os dados antes de cada envio |
 | `ferramentas/publicado.py` | Compara o site no ar com esta cópia, arquivo por arquivo |
