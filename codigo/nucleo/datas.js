@@ -10,6 +10,8 @@ const aoMeioDia = data => new Date(data + 'T12:00');
 
 export const paraIso = dia =>
   [dia.getFullYear(), dia.getMonth() + 1, dia.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+/** Existe no calendário? 2026-02-31 não existe. */
+export const ehData = texto => /^\d{4}-\d\d-\d\d$/.test(texto) && paraIso(aoMeioDia(texto)) == texto;
 export const hoje = () => paraIso(new Date());
 export const diasEntre = (inicio, fim) => Math.round((aoMeioDia(fim) - aoMeioDia(inicio)) / 864e5);
 

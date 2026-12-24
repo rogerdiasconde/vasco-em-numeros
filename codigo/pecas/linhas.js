@@ -1,5 +1,6 @@
 // Linhas e tabelas, principalmente a linha de jogo. "ln" e "sh" são o texto comprido e o curto: o estilo escolhe qual cabe.
 
+import { aguardaResultado } from '../calculos/agenda.js';
 import { nomeCurto } from '../nucleo/dados.js';
 import { dataCompleta, diaDaSemana } from '../nucleo/datas.js';
 import { endereco, enderecoDoJogo, filtros, RESULTADOS } from '../nucleo/endereco.js';
@@ -119,6 +120,7 @@ function placarDaLinha(jogo) {
 }
 
 function horarioDaLinha(jogo) {
+  if (aguardaResultado(jogo)) return '<span class="hr prv" title="Aguardando resultado">aguardando</span>';
   const dica = jogo.j ? 'Dia e horário a confirmar' : jogo.h ? 'Horário' : 'Horário a definir';
   const incerto = jogo.j || (!jogo.s && !jogo.h);
   return `<span class="hr${incerto ? ' prv' : ''}" title="${dica}">${jogo.j ? 'a confirmar' : horario(jogo)}</span>`;

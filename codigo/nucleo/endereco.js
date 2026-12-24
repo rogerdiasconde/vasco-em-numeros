@@ -2,7 +2,7 @@
 
 import { buscarDados } from './arquivos.js';
 import { estadiosJuntos, ESTADOS, jogos, nomeAntigo, nomePorEndereco } from './dados.js';
-import { dataCompleta, diaDaSemana } from './datas.js';
+import { dataCompleta, diaDaSemana, ehData } from './datas.js';
 import { slug } from './textos.js';
 
 /** Páginas que são listas, com o filtro de cada uma. */
@@ -21,6 +21,7 @@ export const NOME_DO_FILTRO = {
   g: 'gols',
   d: 'dia',
   u: 'estado ou país',
+  l: 'data limite',
 };
 export const RESULTADOS = { V: 'Vitórias', E: 'Empates', D: 'Derrotas' };
 
@@ -41,6 +42,7 @@ export function rotulo(filtro, valor) {
   if (filtro == 's') return RESULTADOS[valor];
   if (filtro == 'g') return valor == 'Gols pró' ? 'Gols feitos' : 'Gols sofridos';
   if (filtro == 'd') return diaDaSemana(valor) + ', ' + dataCompleta(valor);
+  if (filtro == 'l') return 'Antes de ' + dataCompleta(valor);
   if (filtro == 'u') return ESTADOS[valor] || valor;
   return valor;
 }
@@ -64,6 +66,7 @@ export function semFiltros(origem, ...tirar) {
 /** O jogo passa em todos os filtros? */
 export const atende = (jogo, pedidos) =>
   Object.entries(pedidos).every(([filtro, valor]) => {
+    if (filtro == 'l') return jogo.d < valor;
     if (filtro == 'g') return (valor == 'Gols pró' ? jogo.gp : jogo.gc) > 0;
     if (filtro == 'e' && estadiosJuntos[valor]) return estadiosJuntos[valor].includes(jogo.e);
     return valorDe(jogo, filtro) == valor;
@@ -111,6 +114,8 @@ function corrigirEnderecoDoJogo() {
 }
 
 function nomeDoValor(filtro, texto) {
+  // a data limite não precisa ser dia de jogo
+  if (filtro == 'l') return ehData(texto) && texto;
   const nome = nomePorEndereco[filtro]?.[texto] || nomeAntigo[filtro]?.[texto];
   if (nome || filtro != 'e') return nome;
   return Object.keys(estadiosJuntos).find(par => slug(par) == texto);
@@ -121,7 +126,7 @@ export function lerEndereco(aoChegar) {
   filtros = {};
   pagina = '';
   for (const parte of location.hash.slice(1).split('--')) {
-    const [, filtro, texto] = /^([acnetmsfgdu])-(.+)$/.exec(parte) || [];
+    const [, filtro, texto] = /^([acnetmsfgdul])-(.+)$/.exec(parte) || [];
     const valor = filtro && nomeDoValor(filtro, texto);
     if (valor) filtros[filtro] = valor;
     else pagina = pagina || parte;

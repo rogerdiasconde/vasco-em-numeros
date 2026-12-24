@@ -1,6 +1,6 @@
 // Páginas de jogos realizados e de jogos futuros.
 
-import { previstosNoFiltro } from '../calculos/agenda.js';
+import { aguardaResultado, previstosNoFiltro } from '../calculos/agenda.js';
 import { separar, somar } from '../calculos/retrospecto.js';
 import { marcados, realizados } from '../nucleo/dados.js';
 import { MESES } from '../nucleo/datas.js';
@@ -31,11 +31,19 @@ export function paginaJogos() {
 
 function jogosFuturos(botoes, futuros, previstos, filtrosDosFuturos) {
   const outrosFiltros = Object.keys(filtros).some(filtro => filtro != 'c');
+  const aguardando = futuros.filter(aguardaResultado);
+  const porVir = futuros.filter(jogo => !aguardaResultado(jogo));
+  const contagem =
+    plural(porVir.length, 'jogo marcado', 'jogos marcados') +
+    (aguardando.length ? ` e ${aguardando.length} aguardando resultado` : '');
   return [
-    `<div><h1>Jogos futuros</h1><p class="mut">${plural(futuros.length, 'jogo marcado', 'jogos marcados')}</p></div>`,
+    `<div><h1>Jogos futuros</h1><p class="mut">${contagem}</p></div>`,
     `<div class="ctl">${botoes}${botaoCampeonatoInteiro()}</div>${outrosFiltros ? barraDeFiltros() : ''}`,
     escolhaDoCampeonato(filtrosDosFuturos),
-    porMes([...futuros, ...previstos].sort((a, b) => a.d.localeCompare(b.d))),
+    aguardando.length
+      ? `<section class="card"><h2>Aguardando resultado</h2>${tabelaDeJogos(aguardando)}</section>`
+      : '',
+    porMes([...porVir, ...previstos].sort((a, b) => a.d.localeCompare(b.d))),
   ].join('');
 }
 

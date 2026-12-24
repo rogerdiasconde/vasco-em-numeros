@@ -21,7 +21,8 @@ export function intervaloDeDatas(jogo) {
   const partes = /^(\d\d)(?:\/(\d\d))?–(\d\d)\/(\d\d)$/.exec(jogo.j || '');
   if (!partes) return [jogo.d, jogo.d];
   const [, diaInicial, mesInicial, diaFinal, mesFinal] = partes;
-  return [`${jogo.t}-${mesInicial || mesFinal}-${diaInicial}`, `${jogo.t}-${mesFinal}-${diaFinal}`];
+  const ano = jogo.d.slice(0, 4);
+  return [`${ano}-${mesInicial || mesFinal}-${diaInicial}`, `${ano}-${mesFinal}-${diaFinal}`];
 }
 
 /** Nos dados, a rodada do Carioca vem como "TG 3" (Taça Guanabara) ou "TR 3" (Taça Rio). */

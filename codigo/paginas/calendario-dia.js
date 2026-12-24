@@ -1,6 +1,7 @@
 // Um dia do calendário: jogo, data prevista ou dia vazio, com os avisos de pausa e de janela.
 // "ln" é o texto do computador e "sg", o do celular.
 
+import { aguardaResultado } from '../calculos/agenda.js';
 import { janelas, pausas, sigla } from '../nucleo/dados.js';
 import { diaMes, hoje } from '../nucleo/datas.js';
 import { endereco, RESULTADOS } from '../nucleo/endereco.js';
@@ -44,6 +45,7 @@ function diaPrevisto(data, numero, classes, avisos, extras) {
 
 function placarOuHorario(jogo) {
   if (jogo.s) return `${jogo.gp} × ${jogo.gc}`;
+  if (aguardaResultado(jogo)) return '<small class="ln">aguardando</small><small class="dj">aguard.</small>';
   if (jogo.h) return jogo.h;
   return jogo.j ? '<small class="ln">a confirmar</small><small class="dj">a conf.</small>' : '×';
 }
@@ -52,7 +54,8 @@ function diaDeJogo(jogo, numero, classes, avisos, extras) {
   const casa = emCasa(jogo);
   const fase = faseCompleta(jogo);
   const estado = (jogo.s ? '' : ' P') + (jogo.j ? ' TB' : '') + (casa ? '' : ' fr');
-  const dica = `${confronto(jogo)}, ${esc(jogo.c)}, ${esc(fase)}${jogo.j ? ', dia a confirmar' : ''}`;
+  const situacao = aguardaResultado(jogo) ? ', aguardando resultado' : jogo.j ? ', dia a confirmar' : '';
+  const dica = `${confronto(jogo)}, ${esc(jogo.c)}, ${esc(fase)}${situacao}`;
   const link = endereco(jogo.s ? 'jogos' : 'futuros', { d: jogo.d });
   return [
     `<a class="d c-${slug(jogo.c)}${estado}${classes}" href="${link}" title="${dica}">`,

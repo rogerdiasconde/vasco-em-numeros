@@ -1,5 +1,6 @@
 // Página de um filtro ou de vários juntos: adversário, técnico, estádio, temporada etc.
 
+import { aguardaResultado, jogosPorVir } from '../calculos/agenda.js';
 import { ehPontosCorridos } from '../calculos/campanha.js';
 import { agrupar, somar } from '../calculos/retrospecto.js';
 import { jogos, lugarPorExtenso, marcados, previstos, realizados } from '../nucleo/dados.js';
@@ -28,9 +29,10 @@ import { fatos, tabus } from '../pecas/tabus-e-fatos.js';
 
 export function paginaDoRecorte() {
   const lista = realizados.filter(jogo => atende(jogo, filtros));
-  const futuros = marcados.filter(jogo => atende(jogo, filtros));
+  const futuros = jogosPorVir().filter(jogo => atende(jogo, filtros));
+  const aguardando = marcados.filter(jogo => aguardaResultado(jogo) && atende(jogo, filtros));
   const emUso = Object.keys(filtros);
-  if (!lista.length && !futuros.length) return cabecalho(emUso, lista) + semJogos();
+  if (!lista.length && !futuros.length && !aguardando.length) return cabecalho(emUso, lista) + semJogos();
 
   const soCampeonato = emUso.length == 1 && !!filtros.c;
   const soTemporada = emUso.length == 1 && !!filtros.t;
@@ -45,7 +47,7 @@ export function paginaDoRecorte() {
     soTemporada && temJogos ? retrospectiva(lista) : '',
     soCampeonato ? blocosDoCampeonato(futuros) : '',
     rodadaDoBrasileirao(emUso),
-    `<div class="g2">${ultimosEProximos(lista, futuros, soCampeonato)}</div>`,
+    `<div class="g2">${ultimosEProximos(lista, futuros, aguardando, soCampeonato)}</div>`,
     temJogos ? curiosidades(lista, emUso, soTemporada) : '',
     emUso.length ? graficosDoRecorte(lista) : '',
     detalhes(lista, emUso),
@@ -109,7 +111,7 @@ function rodadaDoBrasileirao(emUso) {
   return eRodada ? posicoesNaRodada(parseInt(filtros.f)) : '';
 }
 
-function ultimosEProximos(lista, futuros, soCampeonato) {
+function ultimosEProximos(lista, futuros, aguardando, soCampeonato) {
   const quantos = lista.length;
   const blocos = [];
   if (quantos) {
@@ -119,6 +121,8 @@ function ultimosEProximos(lista, futuros, soCampeonato) {
       `<section class="card w"><h2>${nome}</h2>${tabelaDeJogos(lista.slice(-5).reverse())}${todos}</section>`,
     );
   }
+  if (aguardando.length)
+    blocos.push(`<section class="card w"><h2>Aguardando resultado</h2>${tabelaDeJogos(aguardando)}</section>`);
   if (futuros.length && !soCampeonato) {
     // sem jogo realizado, a página é só dos próximos: mostra todos
     const todos = verTodos(futuros.length, endereco('futuros', filtros), `Ver todos os ${futuros.length} próximos`);

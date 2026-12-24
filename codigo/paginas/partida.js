@@ -1,5 +1,6 @@
 // Página de um jogo.
 
+import { aguardaResultado } from '../calculos/agenda.js';
 import { somar } from '../calculos/retrospecto.js';
 import { jogos, lugarPorExtenso, realizados } from '../nucleo/dados.js';
 import { dataCompleta, diaDaSemana } from '../nucleo/datas.js';
@@ -22,7 +23,10 @@ export function paginaDaPartida(texto) {
   const vizinho = (outro, nome) =>
     outro ? `<a href="#${enderecoDoJogo(outro)}" title="${confronto(outro)}">${nome}</a>` : '';
   const daqui = { a: jogo.a };
-  const anteriores = realizados.filter(outro => outro.a == jogo.a && outro.d < jogo.d);
+  const todos = realizados.filter(outro => outro.a == jogo.a);
+  const anteriores = todos.filter(outro => outro.d < jogo.d);
+  // a lista aberta pelos números para na véspera deste jogo
+  const ateAqui = anteriores.length < todos.length ? { ...daqui, l: jogo.d } : daqui;
   const outrosJogos = jogos.filter(outro => outro.a == jogo.a).length > 1;
   return [
     `<div><nav class="mg">${vizinho(jogos[i - 1], '‹ Jogo anterior')}${vizinho(jogos[i + 1], 'Próximo jogo ›')}</nav>`,
@@ -30,7 +34,7 @@ export function paginaDaPartida(texto) {
     `<section class="card pn"><div class="hq hqc">${dadosDoJogo(jogo)}</div></section>`,
     '<div class="g2"><section class="card w"><h2>Confrontos anteriores</h2>',
     anteriores.length
-      ? barraComLegenda(somar(anteriores), daqui) + tabelaDeJogos(anteriores.slice(-5).reverse(), SEM_FILTROS)
+      ? barraComLegenda(somar(anteriores), ateAqui) + tabelaDeJogos(anteriores.slice(-5).reverse(), SEM_FILTROS)
       : '<p class="mut">Primeiro jogo entre os dois desde 2006.</p>',
     outrosJogos
       ? `<p style="padding-top:10px"><a href="${endereco('', daqui)}" class="go">Ver todo o confronto</a></p>`
@@ -44,6 +48,7 @@ function dadosDoJogo(jogo) {
   const link = (filtro, valor) => linkDoFiltro(filtro, valor, SEM_FILTROS);
   let hora = jogo.h || provisorio(true, 'horário a confirmar');
   if (jogo.j) hora = provisorio(true, 'dia e horário a confirmar');
+  if (aguardaResultado(jogo)) hora = provisorio(true, 'aguardando resultado');
   const data = `<a href="#calendario-mes-${d.slice(0, 7)}-01">${provisorio(jogo.j, dataCompleta(d))}</a>`;
   const caixas = [
     ['Data', data, `${diaDaSemana(d)}, ${hora}`],

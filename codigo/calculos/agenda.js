@@ -1,9 +1,18 @@
-// Datas previstas e ritmo de jogos.
+// Próximos jogos, datas previstas e ritmo de jogos.
 
-import { jogos, previstos, realizados } from '../nucleo/dados.js';
+import { jogos, marcados, previstos, realizados } from '../nucleo/dados.js';
 import { diasEntre, hoje, somarDias } from '../nucleo/datas.js';
 import { filtros } from '../nucleo/endereco.js';
+import { intervaloDeDatas } from '../nucleo/jogo.js';
 import { guardarPreferencia, lerPreferencia } from '../nucleo/preferencias.js';
+
+// ---- situação dos jogos marcados
+
+/** O último dia possível já passou e o placar ainda não entrou. */
+export const aguardaResultado = jogo => !jogo.s && !jogo.pj && intervaloDeDatas(jogo)[1] < hoje();
+
+/** Jogos que ainda vão acontecer. O primeiro é o próximo jogo em todas as páginas. */
+export const jogosPorVir = () => marcados.filter(jogo => !aguardaResultado(jogo));
 
 // ---- datas previstas: aparecem com o botão "Campeonato inteiro"
 
@@ -13,17 +22,17 @@ export function alternarCampeonatoInteiro() {
   guardarPreferencia('inteiro', campeonatoInteiro);
 }
 
-const rodadaOuFase = fase => (/^\d+(ª rodada)?$/.test(fase) ? parseInt(fase) : fase);
-
 /** A data some quando o Vasco já saiu do campeonato ou quando os jogos reais daquela fase entraram. */
 function aindaPodeAcontecer(data) {
   const doCampeonato = jogos.filter(jogo => jogo.c == data.c && jogo.t == data.t);
   if (doCampeonato.some(jogo => /[XWT]/.test(jogo.k || ''))) return false;
-  const fase = rodadaOuFase(data.f);
-  const daFase = doCampeonato.filter(jogo => rodadaOuFase(jogo.f) === fase);
-  if (typeof fase == 'number') return !daFase.length;
-  // mata-mata tem ida e volta: com um jogo só marcado, a segunda data ainda vale
-  return daFase.length < 2 && !daFase.some(jogo => jogo.k || jogo.d >= data.d);
+  const daFase = doCampeonato.filter(jogo => jogo.rd == data.rd);
+  if (!daFase.length) return true;
+  if (/rodada/.test(data.rd) || daFase.length > 1 || daFase[0].k) return false;
+  // mata-mata tem ida e volta: um jogo só marcado ocupa a data mais perto dele, e a outra ainda vale
+  const distancia = outra => Math.abs(diasEntre(outra.d, daFase[0].d));
+  const datasDaFase = previstos.filter(outra => outra.c == data.c && outra.t == data.t && outra.rd == data.rd);
+  return datasDaFase.some(outra => distancia(outra) < distancia(data));
 }
 
 export const previstosDeHojeEmDiante = () => {

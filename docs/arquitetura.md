@@ -21,7 +21,7 @@ O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, 
 | `t` | temporada | `d` | data |
 | `e` | estádio | `u` | estado ou país |
 | `n` | técnico | `s` | resultado |
-| `g` | gols pró ou contra | | |
+| `g` | gols pró ou contra | `l` | data limite: só jogos antes dela |
 
 O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 
@@ -75,7 +75,7 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 
 | Arquivo | O que faz |
 |---|---|
-| `agenda.js` | Datas previstas e ritmo de jogos |
+| `agenda.js` | Próximos jogos, datas previstas e ritmo de jogos |
 | `campanha.js` | Até onde o Vasco foi em cada campeonato |
 | `periodos.js` | Pedaços de temporada, para comparar um ano com outro na mesma altura |
 | `retrospecto.js` | Contas com uma lista de jogos realizados |
