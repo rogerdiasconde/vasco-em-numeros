@@ -6,7 +6,29 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="Resultados, retrospectos, tabus, recordes e classificação do Vasco desde 2006.">
 <meta name="claude:search" content="Vasco em Números: site com resultados, retrospectos, tabus, recordes, calendário e classificação do Vasco desde 2006.">
-<link rel="stylesheet" href="estilo.css">
+<script>
+// A versão no endereço faz o navegador buscar tudo de novo quando algo muda. Quem preenche a versão e a lista é
+// ferramentas/versao.py. Aqui, os arquivos do código são pedidos todos de uma vez, sem esperar um chamar o outro.
+const VERSAO = '2bae4548';
+const CODIGO = {
+  'codigo': 'site',
+  'codigo/calculos': 'agenda campanha periodos retrospecto',
+  'codigo/navegacao': 'atualizado botoes busca-e-teclado campos menu tela voltar',
+  'codigo/nucleo': 'arquivos dados datas endereco jogo preferencias textos',
+  'codigo/paginas': 'calendario-dia calendario-endereco calendario-pausas calendario-proximos calendario-toque calendario comparar-temporadas competicoes inicio jogos lista partida recordes recorte resumo-do-ano-dica resumo-do-ano rodadas-escolhas rodadas-graficos rodadas-linhas rodadas temporada',
+  'codigo/pecas': 'blocos busca campeonatos cores filtros graficos-do-recorte graficos jogo-a-jogo linhas lista-na-tela listas medidas painel tabus-e-fatos',
+};
+// navegador antigo não entende este mapa: abre os mesmos arquivos, sem a versão
+if (window.HTMLScriptElement?.supports?.('importmap')) {
+  const novo = (tipo, campos) => document.head.append(Object.assign(document.createElement(tipo), campos));
+  const arquivos = Object.entries(CODIGO).flatMap(([pasta, nomes]) => nomes.split(' ').map(nome => `./${pasta}/${nome}.js`));
+  const comVersao = arquivo => `${arquivo}?v=${VERSAO}`;
+  const imports = Object.fromEntries(arquivos.map(arquivo => [arquivo, comVersao(arquivo)]));
+  novo('script', { type: 'importmap', textContent: JSON.stringify({ imports }) });
+  for (const arquivo of arquivos) novo('link', { rel: 'modulepreload', href: comVersao(arquivo) });
+}
+</script>
+<link rel="stylesheet" href="estilo.css?v=2bae4548">
 <script>
 // antes de a tela aparecer, para as cores não mudarem na frente da pessoa
 try {
@@ -14,7 +36,7 @@ try {
   if (localStorage.getItem('dal') == '1') document.documentElement.classList.add('dal');
 } catch (e) {}
 </script>
-<script type="module" src="codigo/site.js"></script>
+<script type="module">import './codigo/site.js';</script>
 </head><body>
 <header><div class="bar"><button id="vol" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg><span>Voltar</span></button><a class="logo" href="#inicio">VASCO</a><nav id="nav" aria-label="Principal"></nav><button id="lupa" aria-label="Buscar no portal" title="Buscar (tecla /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div></header>
 <dialog id="bg" aria-label="Busca"><div class="bgt"><input id="bgi" type="search" autocomplete="off" enterkeyhint="go" placeholder="Flamengo 2025, São Januário, 3 x 0" aria-label="Buscar no portal"><button id="bgx">Fechar</button></div><div id="bgr" role="status"></div></dialog>

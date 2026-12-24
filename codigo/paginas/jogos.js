@@ -1,82 +1,122 @@
+// Páginas de jogos realizados e de jogos futuros.
+
 import { previstosNoFiltro } from '../calculos/agenda.js';
-import { somar } from '../calculos/retrospecto.js';
+import { separar, somar } from '../calculos/retrospecto.js';
 import { marcados, realizados } from '../nucleo/dados.js';
 import { MESES } from '../nucleo/datas.js';
-import { atende, endereco, filtros, pagina, RESULTADOS, rotulo, tela } from '../nucleo/endereco.js';
+import { atende, endereco, filtros, pagina, RESULTADOS, rotulo, semFiltros, tela } from '../nucleo/endereco.js';
 import { esc, plural } from '../nucleo/textos.js';
-import { botaoInteiro } from './calendario-endereco.js';
-import { barraDeFiltros } from '../pecas/filtros.js';
+import { barraDeFiltros, botaoCampeonatoInteiro } from '../pecas/filtros.js';
 import { pontoDoCampeonato, tabela, tabelaDeJogos } from '../pecas/linhas.js';
 
-const jogosPorMes = q => {
-  const m = new Map();
-  q.forEach(j => {
-    const k = j.d.slice(0, 7);
-    (m.get(k) || m.set(k, []).get(k)).push(j);
-  });
-  return [...m]
-    .map(
-      ([k, x]) =>
-        `<section class="card"><div class="mh"><h2>${MESES[+k.slice(5) - 1]} de ${k.slice(0, 4)}</h2><span>${plural(x.filter(j => !j.pj).length, 'jogo marcado', 'jogos marcados')}${x.some(j => j.pj) ? ' e ' + plural(x.filter(j => j.pj).length, 'data prevista', 'datas previstas') : ''}</span></div>${tabelaDeJogos(x)}</section>`,
-    )
-    .join('');
-};
-const campeonatosFuturos = lv => {
-  const z = { ...lv };
-  delete z.c;
-  const S = filtros.c;
-  delete filtros.c;
-  const q = [...marcados.filter(j => atende(j, z)), ...previstosNoFiltro()];
-  if (S) filtros.c = S;
-  const n = new Map();
-  q.forEach(j => n.set(j.c, (n.get(j.c) || 0) + 1));
-  return `<div class="fc"><a href="${endereco('futuros', z)}" ${filtros.c ? '' : 'aria-current="true"'}>Todos (${q.length})</a>${[
-    ...n,
-  ]
-    .sort((a, b) => b[1] - a[1])
-    .map(
-      ([c, k]) =>
-        `<a href="${endereco('futuros', { ...z, c })}" ${filtros.c == c ? 'aria-current="true"' : ''}>${pontoDoCampeonato(c)}${esc(c)} (${k})</a>`,
-    )
-    .join('')}</div>`;
-};
 export function paginaJogos() {
-  const lv = { ...filtros };
-  delete lv.s;
-  delete lv.g;
-  delete lv.n;
-  const q = realizados.filter(j => atende(j, filtros)),
-    fa = marcados.filter(j => atende(j, lv)),
-    fut = pagina == 'futuros' || (!q.length && fa.length > 0),
-    pro = filtros.g == 'Gols pró',
-    n = j => (pro ? j.gp : j.gc),
-    o = somar(q);
-  const pv = previstosNoFiltro(),
-    tds = [...fa, ...pv].sort((a, b) => a.d.localeCompare(b.d)),
-    seg = `<div class="seg" role="group" aria-label="Quais jogos"><a href="${endereco('jogos', filtros)}" ${fut ? '' : 'aria-current="true"'}>Realizados (${q.length})</a><a href="${endereco('futuros', lv)}" ${fut ? 'aria-current="true"' : ''}>Futuros (${fa.length})</a></div>`;
-  if (fut || (filtros.d && pv.length))
-    return `<div><h1>Jogos futuros</h1><p class="mut">${plural(fa.length, 'jogo marcado', 'jogos marcados')}</p></div><div class="ctl">${seg}${botaoInteiro()}</div>${Object.keys(filtros).some(k => k != 'c') ? barraDeFiltros() : ''}${campeonatosFuturos(lv)}${jogosPorMes(tds)}`;
-  let H = `<div><h1>${filtros.g ? rotulo('g', filtros.g) : filtros.s ? RESULTADOS[filtros.s] : 'Jogos'}</h1><p class="mut">${q.length ? (filtros.g ? `${pro ? o.gp : o.gc} gols em ${plural(q.length, 'jogo', 'jogos')}` : plural(q.length, 'jogo', 'jogos')) : 'Nenhum jogo realizado com estes filtros'}</p></div>${seg}${barraDeFiltros(1)}`;
-  const lst = `<section class="card w"><h2>${filtros.g ? 'Jogos' : 'Do mais recente ao mais antigo'}</h2>${tabelaDeJogos(q.slice().reverse().slice(0, tela.mostrados))}${q.length > tela.mostrados ? '<p style="padding-top:12px"><button id="mais" class="go">Mostrar mais 20</button></p>' : ''}</section>`;
-  if (filtros.g && q.length && !filtros.a) {
-    const m = new Map();
-    q.forEach(j => {
-      const x = m.get(j.a) || { v: j.a, n: 0, J: 0 };
-      x.n += n(j);
-      x.J++;
-      m.set(j.a, x);
-    });
-    const t = [...m.values()].sort((a, b) => b.n - a.n || a.J - b.J);
-    H += `<div class="g2">${lst}<section class="card w"><h2>${pro ? 'Em quem o Vasco marcou' : 'Quem marcou no Vasco'}</h2>${tabela(
-      '<div class="t go2 h"><span>Adversário</span><span>Gols</span><span>Jogos</span></div>',
-      t
-        .slice(0, 20)
-        .map(
-          x =>
-            `<div class="t go2"><a class="k" href="${endereco('jogos', { ...filtros, a: x.v })}">${esc(x.v)}</a><span>${x.n}</span><span>${x.J}</span></div>`,
-        )
-        .join(''),
-    )}${t.length > 20 ? `<p class="mut" style="padding-top:10px">Os 20 primeiros de ${t.length} adversários.</p>` : ''}</section></div>`;
-  } else if (q.length) H += lst;
-  return H;
+  // jogo futuro não tem resultado, gols nem técnico
+  const filtrosDosFuturos = semFiltros(filtros, 's', 'g', 'n');
+  const feitos = realizados.filter(jogo => atende(jogo, filtros));
+  const futuros = marcados.filter(jogo => atende(jogo, filtrosDosFuturos));
+  const previstos = previstosNoFiltro();
+  const soFuturos = pagina == 'futuros' || (!feitos.length && futuros.length > 0);
+  const botoes = [
+    '<div class="seg" role="group" aria-label="Quais jogos">',
+    `<a href="${endereco('jogos', filtros)}" ${soFuturos ? '' : 'aria-current="true"'}>Realizados (${feitos.length})</a>`,
+    `<a href="${endereco('futuros', filtrosDosFuturos)}" ${soFuturos ? 'aria-current="true"' : ''}>`,
+    `Futuros (${futuros.length})</a></div>`,
+  ].join('');
+  return soFuturos || (filtros.d && previstos.length)
+    ? jogosFuturos(botoes, futuros, previstos, filtrosDosFuturos)
+    : jogosRealizados(botoes, feitos);
+}
+
+// ---- futuros
+
+function jogosFuturos(botoes, futuros, previstos, filtrosDosFuturos) {
+  const outrosFiltros = Object.keys(filtros).some(filtro => filtro != 'c');
+  return [
+    `<div><h1>Jogos futuros</h1><p class="mut">${plural(futuros.length, 'jogo marcado', 'jogos marcados')}</p></div>`,
+    `<div class="ctl">${botoes}${botaoCampeonatoInteiro()}</div>${outrosFiltros ? barraDeFiltros() : ''}`,
+    escolhaDoCampeonato(filtrosDosFuturos),
+    porMes([...futuros, ...previstos].sort((a, b) => a.d.localeCompare(b.d))),
+  ].join('');
+}
+
+function escolhaDoCampeonato(filtrosDosFuturos) {
+  const base = semFiltros(filtrosDosFuturos, 'c');
+  const lista = [...marcados.filter(jogo => atende(jogo, base)), ...previstosNoFiltro(semFiltros(filtros, 'c'))];
+  const campeonatos = [...separar(lista, jogo => jogo.c)].sort(([, a], [, b]) => b.length - a.length);
+  const links = campeonatos.map(([nome, jogos]) => {
+    const atual = filtros.c == nome ? 'aria-current="true"' : '';
+    const texto = `${pontoDoCampeonato(nome)}${esc(nome)} (${jogos.length})`;
+    return `<a href="${endereco('futuros', { ...base, c: nome })}" ${atual}>${texto}</a>`;
+  });
+  const todos = `<a href="${endereco('futuros', base)}" ${filtros.c ? '' : 'aria-current="true"'}>Todos (${lista.length})</a>`;
+  return `<div class="fc">${todos}${links.join('')}</div>`;
+}
+
+function porMes(lista) {
+  const blocos = [...separar(lista, jogo => jogo.d.slice(0, 7))].map(([mes, jogos]) => {
+    const datasPrevistas = jogos.filter(jogo => jogo.pj).length;
+    const contagem =
+      plural(jogos.length - datasPrevistas, 'jogo marcado', 'jogos marcados') +
+      (datasPrevistas ? ' e ' + plural(datasPrevistas, 'data prevista', 'datas previstas') : '');
+    return [
+      `<section class="card"><div class="mh"><h2>${MESES[+mes.slice(5) - 1]} de ${mes.slice(0, 4)}</h2>`,
+      `<span>${contagem}</span></div>${tabelaDeJogos(jogos)}</section>`,
+    ].join('');
+  });
+  return blocos.join('');
+}
+
+// ---- realizados
+
+function jogosRealizados(botoes, feitos) {
+  const quantos = plural(feitos.length, 'jogo', 'jogos');
+  const golsDoVasco = filtros.g == 'Gols pró';
+  let titulo = filtros.s ? RESULTADOS[filtros.s] : 'Jogos';
+  let contagem = quantos;
+  if (filtros.g) {
+    const soma = somar(feitos);
+    titulo = rotulo('g', filtros.g);
+    contagem = `${golsDoVasco ? soma.gp : soma.gc} gols em ${quantos}`;
+  }
+  if (!feitos.length) contagem = 'Nenhum jogo realizado com estes filtros';
+  const alto =
+    `<div><h1>${titulo}</h1><p class="mut">${contagem}</p></div>${botoes}` + barraDeFiltros(['t', 'c', 'a', 'm', 's']);
+  if (!feitos.length) return alto;
+  const lista = listaDeRealizados(feitos);
+  if (!filtros.g || filtros.a) return alto + lista;
+  return `${alto}<div class="g2">${lista}${golsPorAdversario(feitos, golsDoVasco)}</div>`;
+}
+
+function listaDeRealizados(feitos) {
+  const mostrarMais =
+    feitos.length > tela.mostrados
+      ? '<p style="padding-top:12px"><button id="mais" class="go">Mostrar mais 20</button></p>'
+      : '';
+  return [
+    `<section class="card w"><h2>${filtros.g ? 'Jogos' : 'Do mais recente ao mais antigo'}</h2>`,
+    `${tabelaDeJogos(feitos.slice().reverse().slice(0, tela.mostrados))}${mostrarMais}</section>`,
+  ].join('');
+}
+
+function golsPorAdversario(feitos, golsDoVasco) {
+  const times = [...separar(feitos, jogo => jogo.a)]
+    .map(([nome, jogos]) => ({
+      nome,
+      jogos: jogos.length,
+      gols: jogos.reduce((soma, jogo) => soma + (golsDoVasco ? jogo.gp : jogo.gc), 0),
+    }))
+    .sort((a, b) => b.gols - a.gols || a.jogos - b.jogos);
+  const linhas = times.slice(0, 20).map(({ nome, gols, jogos }) => {
+    const link = endereco('jogos', { ...filtros, a: nome });
+    return `<div class="t go2"><a class="k" href="${link}">${esc(nome)}</a><span>${gols}</span><span>${jogos}</span></div>`;
+  });
+  const cabecalho = '<div class="t go2 h"><span>Adversário</span><span>Gols</span><span>Jogos</span></div>';
+  const nota =
+    times.length > 20
+      ? `<p class="mut" style="padding-top:10px">Os 20 primeiros de ${times.length} adversários.</p>`
+      : '';
+  return [
+    `<section class="card w"><h2>${golsDoVasco ? 'Em quem o Vasco marcou' : 'Quem marcou no Vasco'}</h2>`,
+    `${tabela(cabecalho, linhas.join(''))}${nota}</section>`,
+  ].join('');
 }

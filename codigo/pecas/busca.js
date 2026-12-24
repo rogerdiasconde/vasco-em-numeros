@@ -1,171 +1,211 @@
-import { ESTADOS, jogos, lugarDoTime, lugarPorExtenso, nomeCurto, nomesDeBusca, realizados } from '../nucleo/dados.js';
+// Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Flamengo 2025).
+
+import { ESTADOS, jogos, lugarDe, lugarPorExtenso, nomeCurto, nomesDeBusca, realizados } from '../nucleo/dados.js';
 import { atende, endereco, enderecoDoJogo, NOME_DO_FILTRO, rotulo, valorDe } from '../nucleo/endereco.js';
 import { confronto, quando } from '../nucleo/jogo.js';
 import { $, esc, plural, simplificar } from '../nucleo/textos.js';
 
-// ---- busca
-let indice = null;
 const PALAVRAS_IGNORADAS = new Set(
   'x contra vs vasco no na em de do da dos das jogo jogos e o a os as pelo pela com'.split(' '),
 );
+
+/** Filtros que a busca encontra. Quanto menor o número, mais importante no desempate. */
+const IMPORTANCIA = { a: 0, c: 0, n: 1, e: 1, t: 0, m: 2, s: 2, f: 3 };
+
+const PALAVRAS_DO_RESULTADO = { V: 'vitória ganhou', E: 'empate empatou', D: 'derrota perdeu' };
+
+// ---- índice: tudo o que pode ser encontrado, com os nomes que levam até lá
+
+function palavrasExtras(filtro, valor) {
+  if (filtro == 's') return [PALAVRAS_DO_RESULTADO[valor]];
+  if (filtro == 'm') return [valor == 'Casa' ? 'casa mandante' : 'fora visitante'];
+  if (filtro == 'f') return [valor.replace(/(\d+)ª/, '$1')];
+  // time de fora: o país também encontra
+  if (filtro == 'a' && lugarDe(valor) && !ESTADOS[lugarDe(valor)]) return [lugarDe(valor)];
+  return [];
+}
+
 function montarIndice() {
-  indice = [];
-  const K = ['a', 'c', 'n', 'e', 't', 'm', 's', 'f'],
-    R = { a: 0, c: 0, t: 0, n: 1, e: 1, m: 2, s: 2, f: 3 };
-  K.forEach(k => {
-    const m = new Map();
-    jogos.forEach(j => {
-      const v = valorDe(j, k);
-      if (v) m.set(v, (m.get(v) || 0) + 1);
-    });
-    m.forEach((n, v) => {
-      const al = ((nomesDeBusca[k] || {})[v] || []).map(x => x.nome),
-        sn = nomeCurto[v] ? [nomeCurto[v]] : [];
-      indice.push({
-        k,
-        v,
-        n,
-        r: R[k],
-        w: [
-          rotulo(k, v),
-          ...sn,
-          ...al,
-          ...(k == 's'
-            ? [{ V: 'vitória ganhou', E: 'empate empatou', D: 'derrota perdeu' }[v]]
-            : k == 'm'
-              ? [v == 'Casa' ? 'casa mandante' : 'fora visitante']
-              : k == 'f'
-                ? [v.replace(/(\d+)ª/, '$1')]
-                : k == 'a' && lugarDoTime[v] && !ESTADOS[lugarDoTime[v]]
-                  ? [lugarDoTime[v]]
-                  : []),
-        ].map(x => simplificar(x)),
-        al,
-      });
-    });
-  });
+  const itens = [];
+  for (const filtro in IMPORTANCIA) {
+    const quantos = new Map();
+    for (const jogo of jogos) {
+      const valor = valorDe(jogo, filtro);
+      if (valor) quantos.set(valor, (quantos.get(valor) || 0) + 1);
+    }
+    for (const [valor, total] of quantos) {
+      const outrosNomes = (nomesDeBusca[filtro]?.[valor] || []).map(outro => outro.nome);
+      const curto = nomeCurto[valor] ? [nomeCurto[valor]] : [];
+      const nomes = [rotulo(filtro, valor), ...curto, ...outrosNomes, ...palavrasExtras(filtro, valor)];
+      itens.push({ filtro, valor, total, outrosNomes, nomes: nomes.map(simplificar) });
+    }
+  }
+  return itens;
 }
-const procurarNoIndice = p =>
-  indice
-    .map(e => {
-      let b = 0,
-        via = '';
-      e.w.forEach((w, i) => {
-        const W = w.split(' ');
-        if (p.every(x => W.some(y => (/^\d+$/.test(x) && e.k != 't' ? y == x : y.startsWith(x))))) {
-          const s = w == p.join(' ') ? 3 : w.startsWith(p.join(' ')) ? 2 : 1;
-          if (s > b) {
-            b = s;
-            via = e.al.find(x => simplificar(x) == w) || '';
-          }
-        }
-      });
-      return b ? { ...e, p: b, via } : 0;
-    })
-    .filter(Boolean)
-    .sort((a, b) => b.p - a.p || a.r - b.r || b.n - a.n);
-function procurar(t) {
-  if (!indice) montarIndice();
-  const o = [],
-    D = /^\s*(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\s*$/.exec(t),
-    G = /^\s*(\d{1,2})\s*(?:x|×|a)\s*(\d{1,2})\s*$/i.exec(t);
-  const js = (x, n) =>
-    x
-      .slice(-(n || 8))
-      .reverse()
-      .map(j => ({ h: '#' + enderecoDoJogo(j), t: confronto(j), s: `${quando(j)}, ${j.c}` }));
-  if (D) {
-    const k = D[2].padStart(2, '0') + '-' + D[1].padStart(2, '0'),
-      y = D[3] && (D[3].length == 2 ? '20' + D[3] : D[3]);
-    return js(
-      jogos.filter(j => j.d.slice(5) == k && (!y || j.d.slice(0, 4) == y)),
-      20,
-    );
-  }
-  if (G) {
-    const [a, b] = [+G[1], +G[2]],
-      x = realizados.filter(j => (j.gp == a && j.gc == b) || (j.gp == b && j.gc == a));
-    return x.length
-      ? [
-          {
-            n: `${plural(x.length, 'jogo terminou', 'jogos terminaram')} ${a} × ${b}. ${x.length > 8 ? 'Os 8 mais recentes:' : ''}`,
-          },
-          ...js(x),
-        ]
-      : [];
-  }
-  const p = simplificar(t)
-    .split(' ')
-    .filter(x => x && !PALAVRAS_IGNORADAS.has(x));
-  if (!p.length) return o;
-  const um = procurarNoIndice(p),
-    url = f => endereco(f.s ? 'jogos' : '', f);
-  um.slice(0, p.length > 1 ? 4 : 8).forEach(e =>
-    o.push({
-      h: url({ [e.k]: e.v }),
-      t: e.k == 'a' ? 'Vasco × ' + e.v : rotulo(e.k, e.v),
-      s: `${e.via ? 'antes ou também ' + e.via + ', ' : ''}${NOME_DO_FILTRO[e.k]}, ${e.k == 'a' && lugarPorExtenso(e.v) ? lugarPorExtenso(e.v) + ', ' : ''}${plural(e.n, 'jogo', 'jogos')}`,
-    }),
-  );
-  if (p.length > 1) {
-    const Z = [];
-    const go2 = (i, f, sc) => {
-      if (i == p.length) {
-        const n = jogos.filter(j => atende(j, f)).length;
-        if (n && Object.keys(f).length > 1) Z.push({ f, n, sc });
-        return;
+
+let indice = null;
+
+/** 3 nome igual, 2 começa igual, 1 tem todas as palavras, 0 não combina. */
+function semelhanca(item, nome, palavras) {
+  const doNome = nome.split(' ');
+  const combina = palavra => {
+    // número precisa ser igual, para "1" não achar a 10ª rodada. No ano, vale o começo
+    const inteiro = /^\d+$/.test(palavra) && item.filtro != 't';
+    return doNome.some(parte => (inteiro ? parte == palavra : parte.startsWith(palavra)));
+  };
+  if (!palavras.every(combina)) return 0;
+  const busca = palavras.join(' ');
+  return nome == busca ? 3 : nome.startsWith(busca) ? 2 : 1;
+}
+
+/** Itens que combinam, do melhor ao pior: { filtro, valor, total, nota, outroNome }. */
+function procurarNoIndice(palavras) {
+  indice ??= montarIndice();
+  const achados = [];
+  for (const item of indice) {
+    let nota = 0;
+    let achadoPor = '';
+    for (const nome of item.nomes) {
+      const desteNome = semelhanca(item, nome, palavras);
+      if (desteNome > nota) {
+        nota = desteNome;
+        achadoPor = nome;
       }
-      for (let k = p.length; k > i; k--)
-        procurarNoIndice(p.slice(i, k))
-          .slice(0, 4)
-          .forEach(e => {
-            if (!f[e.k] && (e.p > 1 || p.slice(i, k).join('').length > 2))
-              go2(k, { ...f, [e.k]: e.v }, sc + e.p * 2 - 3 - e.r * 0.3);
-          });
-    };
-    if (p.length < 8) go2(0, {}, 0);
-    const vi = new Set();
-    Z.sort((a, b) => b.sc - a.sc || b.n - a.n).forEach(z => {
-      const f = {};
-      ['a', 'c', 'f', 't', 'e', 'n', 'm', 's'].forEach(k => {
-        if (z.f[k]) f[k] = z.f[k];
-      });
-      const h = url(f);
-      if (vi.has(h) || vi.size > 5) return;
-      vi.add(h);
-      o.push({
-        h,
-        t: Object.entries(f)
-          .map(([k, v]) => (k == 'a' ? 'Vasco × ' + v : rotulo(k, v)))
-          .join(', '),
-        s: plural(z.n, 'jogo', 'jogos'),
-        z: 1,
-      });
-    });
-    if (um[0]?.p < 3) o.sort((a, b) => (b.z || 0) - (a.z || 0));
+    }
+    if (!nota) continue;
+    const outroNome = item.outrosNomes.find(outro => simplificar(outro) == achadoPor);
+    achados.push({ ...item, nota, outroNome });
   }
-  return o;
+  return achados.sort((a, b) => b.nota - a.nota || IMPORTANCIA[a.filtro] - IMPORTANCIA[b.filtro] || b.total - a.total);
 }
+
+// ---- resultados: { link, titulo, detalhe } ou { aviso }
+
+const resultadosDeJogos = (lista, maximo) =>
+  lista
+    .slice(-maximo)
+    .reverse()
+    .map(jogo => ({
+      link: '#' + enderecoDoJogo(jogo),
+      titulo: confronto(jogo),
+      detalhe: `${quando(jogo)}, ${jogo.c}`,
+    }));
+
+function procurarData([, dia, mes, ano]) {
+  const mesDia = mes.padStart(2, '0') + '-' + dia.padStart(2, '0');
+  if (ano?.length == 2) ano = '20' + ano;
+  const doDia = jogos.filter(jogo => jogo.d.slice(5) == mesDia && (!ano || jogo.d.slice(0, 4) == ano));
+  return resultadosDeJogos(doDia, 20);
+}
+
+function procurarPlacar([, um, outro]) {
+  const [a, b] = [+um, +outro];
+  const achados = realizados.filter(({ gp, gc }) => (gp == a && gc == b) || (gp == b && gc == a));
+  if (!achados.length) return [];
+  const quantos = plural(achados.length, 'jogo terminou', 'jogos terminaram');
+  const aviso = `${quantos} ${a} × ${b}. ${achados.length > 8 ? 'Os 8 mais recentes:' : ''}`;
+  return [{ aviso }, ...resultadosDeJogos(achados, 8)];
+}
+
+const linkDosFiltros = filtros => endereco(filtros.s ? 'jogos' : '', filtros);
+const tituloDoFiltro = (filtro, valor) => (filtro == 'a' ? 'Vasco × ' + valor : rotulo(filtro, valor));
+
+function resultadoSimples({ filtro, valor, total, outroNome }) {
+  const lugar = filtro == 'a' && lugarPorExtenso(valor);
+  return {
+    link: linkDosFiltros({ [filtro]: valor }),
+    titulo: tituloDoFiltro(filtro, valor),
+    detalhe: [
+      outroNome && 'antes ou também ' + outroNome,
+      NOME_DO_FILTRO[filtro],
+      lugar,
+      plural(total, 'jogo', 'jogos'),
+    ]
+      .filter(Boolean)
+      .join(', '),
+  };
+}
+
+const ORDEM_NO_TITULO = ['a', 'c', 'f', 't', 'e', 'n', 'm', 's'];
+const MAXIMO_DE_PALAVRAS = 7;
+
+/** "flamengo 2025": tenta todas as divisões das palavras em filtros diferentes e fica com as que têm jogo. */
+function procurarCombinacoes(palavras) {
+  if (palavras.length > MAXIMO_DE_PALAVRAS) return [];
+  const achadas = [];
+  const continuar = (inicio, filtros, nota) => {
+    if (inicio == palavras.length) {
+      const total = jogos.filter(jogo => atende(jogo, filtros)).length;
+      if (total && Object.keys(filtros).length > 1) achadas.push({ filtros, total, nota });
+      return;
+    }
+    for (let fim = palavras.length; fim > inicio; fim--) {
+      const trecho = palavras.slice(inicio, fim);
+      for (const item of procurarNoIndice(trecho).slice(0, 4)) {
+        const curtoDemais = item.nota == 1 && trecho.join('').length < 3;
+        if (filtros[item.filtro] || curtoDemais) continue;
+        const pontos = item.nota * 2 - 3 - IMPORTANCIA[item.filtro] * 0.3;
+        continuar(fim, { ...filtros, [item.filtro]: item.valor }, nota + pontos);
+      }
+    }
+  };
+  continuar(0, {}, 0);
+
+  const resultados = new Map();
+  for (const { filtros, total } of achadas.sort((a, b) => b.nota - a.nota || b.total - a.total)) {
+    const emOrdem = ORDEM_NO_TITULO.filter(filtro => filtros[filtro]).map(filtro => [filtro, filtros[filtro]]);
+    const link = linkDosFiltros(Object.fromEntries(emOrdem));
+    if (resultados.has(link)) continue;
+    const titulo = emOrdem.map(([filtro, valor]) => tituloDoFiltro(filtro, valor)).join(', ');
+    resultados.set(link, { link, titulo, detalhe: plural(total, 'jogo', 'jogos') });
+    if (resultados.size == 6) break;
+  }
+  return [...resultados.values()];
+}
+
+function procurar(texto) {
+  const data = /^\s*(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\s*$/.exec(texto);
+  if (data) return procurarData(data);
+  const placar = /^\s*(\d{1,2})\s*(?:x|×|a)\s*(\d{1,2})\s*$/i.exec(texto);
+  if (placar) return procurarPlacar(placar);
+
+  const palavras = simplificar(texto)
+    .split(' ')
+    .filter(palavra => palavra && !PALAVRAS_IGNORADAS.has(palavra));
+  if (!palavras.length) return [];
+  const achados = procurarNoIndice(palavras);
+  if (palavras.length == 1) return achados.slice(0, 8).map(resultadoSimples);
+  const simples = achados.slice(0, 4).map(resultadoSimples);
+  const combinacoes = procurarCombinacoes(palavras);
+  // sem nome exatamente igual, a combinação é a melhor resposta
+  return achados[0]?.nota < 3 ? [...combinacoes, ...simples] : [...simples, ...combinacoes];
+}
+
+// ---- tela
+
+const EXEMPLOS = ['Flamengo 2025', 'São Januário', 'Copa do Brasil final', '3 x 0', '21/12'];
+
 export function mostrarResultados() {
-  const v = $('#bgi').value,
-    o = v.trim() ? procurar(v) : null;
-  $('#bgr').innerHTML = o
-    ? o.length
-      ? o
-          .map(x =>
-            x.n
-              ? `<p class="mut">${x.n}</p>`
-              : `<a href="${x.h}"><b>${esc(x.t).replace(/&amp;amp;/g, '&amp;')}</b><span>${esc(x.s)}</span></a>`,
-          )
-          .join('')
-      : '<p class="mut">Nada encontrado. Confira o nome ou tente só uma parte dele.</p>'
-    : `<p class="mut">Digite um time, técnico, estádio, campeonato, ano, data ou placar. Dá para juntar.</p><div class="exs">${['Flamengo 2025', 'São Januário', 'Copa do Brasil final', '3 x 0', '21/12'].map(x => `<button data-ex="${x}">${x}</button>`).join('')}</div>`;
+  const texto = $('#bgi').value;
+  const lugar = $('#bgr');
+  if (!texto.trim()) {
+    const botoes = EXEMPLOS.map(exemplo => `<button data-ex="${exemplo}">${exemplo}</button>`).join('');
+    lugar.innerHTML =
+      '<p class="mut">Digite um time, técnico, estádio, campeonato, ano, data ou placar. Dá para juntar.</p>' +
+      `<div class="exs">${botoes}</div>`;
+    return;
+  }
+  const linhas = procurar(texto).map(({ aviso, link, titulo, detalhe }) =>
+    aviso ? `<p class="mut">${aviso}</p>` : `<a href="${link}"><b>${esc(titulo)}</b><span>${esc(detalhe)}</span></a>`,
+  );
+  lugar.innerHTML = linhas.join('') || '<p class="mut">Nada encontrado. Confira o nome ou tente só uma parte dele.</p>';
 }
-export const abrirBusca = () => {
-  const d = $('#bg');
-  if (d.open) return;
+
+export function abrirBusca() {
+  const janela = $('#bg');
+  if (janela.open) return;
   $('#bgi').value = '';
   mostrarResultados();
-  d.showModal();
+  janela.showModal();
   $('#bgi').focus();
-};
+}

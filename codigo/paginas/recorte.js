@@ -1,4 +1,7 @@
-import { agrupar, mataMata, somar } from '../calculos/retrospecto.js';
+// Página de um filtro ou de vários juntos: adversário, técnico, estádio, temporada etc.
+
+import { ehPontosCorridos } from '../calculos/campanha.js';
+import { agrupar, somar } from '../calculos/retrospecto.js';
 import { jogos, lugarPorExtenso, marcados, previstos, realizados } from '../nucleo/dados.js';
 import { dataCompleta, hoje } from '../nucleo/datas.js';
 import {
@@ -6,8 +9,7 @@ import {
   comFiltro,
   endereco,
   filtros,
-  LISTAS,
-  NOME_DA_LISTA,
+  listaDoFiltro,
   NOME_DO_FILTRO,
   rotulo,
   tela,
@@ -15,157 +17,189 @@ import {
 import { esc } from '../nucleo/textos.js';
 import { compararTemporadas } from './comparar-temporadas.js';
 import { retrospectiva } from './temporada.js';
-import {
-  avisoMesmoLugar,
-  barraDeResultados,
-  fatos,
-  numerosGerais,
-  painel,
-  posicoesNaRodada,
-  tabelaDeEdicoes,
-  tabus,
-  trilha,
-} from '../pecas/blocos.js';
+import { avisoMesmoLugar, barraDeResultados, numerosGerais, trilha } from '../pecas/blocos.js';
+import { posicoesNaRodada, tabelaDeEdicoes } from '../pecas/campeonatos.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { graficosDoRecorte } from '../pecas/graficos-do-recorte.js';
 import { provisorio, tabelaDeJogos, verTodos } from '../pecas/linhas.js';
 import { tabelaDaLista } from '../pecas/listas.js';
+import { painel } from '../pecas/painel.js';
+import { fatos, tabus } from '../pecas/tabus-e-fatos.js';
 
 export function paginaDoRecorte() {
-  const q = realizados.filter(j => atende(j, filtros)),
-    fu = marcados.filter(j => atende(j, filtros)),
-    ks = Object.keys(filtros),
-    H = [];
-  const tit = ks.length
-    ? ks
-        .map(k =>
-          k == 'a'
-            ? 'Vasco × ' + filtros.a
-            : k == 'u'
-              ? 'Adversários: ' + rotulo(k, filtros[k])
-              : rotulo(k, filtros[k]),
-        )
-        .join(', ')
-    : 'Todos os jogos';
-  H.push(
-    `<div>${trilha(ks)}<h1>${esc(tit)}</h1>${filtros.a && lugarPorExtenso(filtros.a) ? `<p class="mut">${esc(lugarPorExtenso(filtros.a))}</p>` : ''}</div>` +
-      barraDeFiltros() +
-      avisoMesmoLugar() +
-      (q.length ? '<nav class="ir" aria-label="Nesta página"></nav>' : ''),
-  );
-  if (!q.length && !fu.length)
-    return (
-      H.join('') +
-      `<section class="card">${(p => (p ? `<h2>Jogos ainda não marcados</h2><p>A primeira data prevista é ${provisorio(1, dataCompleta(p.d))}, ${esc(p.f)}.</p>` : '<h2>Nenhuma partida neste recorte</h2><p>Remova um dos filtros acima para ver mais jogos.</p>'))(filtros.t && filtros.c && previstos.find(p => p.t == filtros.t && p.c == filtros.c && p.d >= hoje()))}</section>`
+  const lista = realizados.filter(jogo => atende(jogo, filtros));
+  const futuros = marcados.filter(jogo => atende(jogo, filtros));
+  const emUso = Object.keys(filtros);
+  if (!lista.length && !futuros.length) return cabecalho(emUso, lista) + semJogos();
+
+  const soCampeonato = emUso.length == 1 && !!filtros.c;
+  const soTemporada = emUso.length == 1 && !!filtros.t;
+  const temJogos = lista.length > 0;
+  return [
+    cabecalho(emUso, lista),
+    filtros.c == 'Carioca' && filtros.f
+      ? '<p class="mut">O formato do Carioca mudou várias vezes desde 2006. ' +
+        'A mesma rodada pode ter peso diferente em cada ano.</p>'
+      : '',
+    temJogos ? (emUso.length ? painel(lista, futuros) : retrospectoGeral(lista)) : '',
+    soTemporada && temJogos ? retrospectiva(lista) : '',
+    soCampeonato ? blocosDoCampeonato(futuros) : '',
+    rodadaDoBrasileirao(emUso),
+    `<div class="g2">${ultimosEProximos(lista, futuros, soCampeonato)}</div>`,
+    temJogos ? curiosidades(lista, emUso, soTemporada) : '',
+    emUso.length ? graficosDoRecorte(lista) : '',
+    detalhes(lista, emUso),
+    filtros.t && temJogos ? compararTemporadas(filtros.t) : '',
+    temJogos ? comparar(lista, emUso) : '',
+  ].join('');
+}
+
+function titulo(emUso) {
+  if (!emUso.length) return 'Todos os jogos';
+  const partes = emUso.map(filtro => {
+    if (filtro == 'a') return 'Vasco × ' + filtros.a;
+    return (filtro == 'u' ? 'Adversários: ' : '') + rotulo(filtro, filtros[filtro]);
+  });
+  return partes.join(', ');
+}
+
+function cabecalho(emUso, lista) {
+  const lugar = filtros.a && lugarPorExtenso(filtros.a);
+  return [
+    `<div>${trilha()}<h1>${esc(titulo(emUso))}</h1>${lugar ? `<p class="mut">${esc(lugar)}</p>` : ''}</div>`,
+    barraDeFiltros() + avisoMesmoLugar(),
+    lista.length ? '<nav class="ir" aria-label="Nesta página"></nav>' : '',
+  ].join('');
+}
+
+function semJogos() {
+  const prevista = filtros.t && filtros.c && previstos.find(p => p.t == filtros.t && p.c == filtros.c && p.d >= hoje());
+  const texto = prevista
+    ? '<h2>Jogos ainda não marcados</h2><p>A primeira data prevista é ' +
+      `${provisorio(true, dataCompleta(prevista.d))}, ${esc(prevista.f)}.</p>`
+    : '<h2>Nenhuma partida neste recorte</h2><p>Remova um dos filtros acima para ver mais jogos.</p>';
+  return `<section class="card">${texto}</section>`;
+}
+
+const retrospectoGeral = lista =>
+  `<section class="card"><h2>Retrospecto</h2>${numerosGerais(lista)}` +
+  `${lista.length > 1 ? barraDeResultados(somar(lista)) : ''}</section>`;
+
+function blocosDoCampeonato(futuros) {
+  const campeonato = filtros.c;
+  const rodadaARodada = campeonato == 'Brasileirão' ? '<a class="go" href="#rodadas">Rodada a rodada</a>' : '';
+  const temporada = jogos.at(-1).t;
+  const emDisputa = futuros.length && jogos.some(jogo => jogo.c == campeonato && jogo.t == temporada);
+  return [
+    ehPontosCorridos(campeonato)
+      ? `<section class="card"><div class="ctl"><h2>Posição final por ano</h2>${rodadaARodada}</div>` +
+        '<p class="mut">Faixa cinza: zona de rebaixamento</p><div class="gf" id="g5"></div></section>'
+      : '',
+    `<section class="card"><h2>Edição por edição</h2>${tabelaDeEdicoes(campeonato)}</section>`,
+    emDisputa
+      ? `<section class="card"><h2>Edição de ${temporada}</h2>${tabelaDeJogos(futuros.slice(0, 3))}` +
+        `<p class="mut" style="padding-top:10px"><a href="${comFiltro('t', temporada)}" class="go">` +
+        'Ver a edição completa</a></p></section>'
+      : '',
+  ].join('');
+}
+
+function rodadaDoBrasileirao(emUso) {
+  const eRodada = emUso.length == 2 && filtros.c == 'Brasileirão' && /^\d+ª rodada$/.test(filtros.f || '');
+  return eRodada ? posicoesNaRodada(parseInt(filtros.f)) : '';
+}
+
+function ultimosEProximos(lista, futuros, soCampeonato) {
+  const quantos = lista.length;
+  const blocos = [];
+  if (quantos) {
+    const nome = quantos == 1 ? 'Último jogo' : `Últimos ${Math.min(5, quantos)} jogos`;
+    const todos = verTodos(quantos, endereco('jogos', filtros), `Ver todos os ${quantos} jogos`);
+    blocos.push(
+      `<section class="card w"><h2>${nome}</h2>${tabelaDeJogos(lista.slice(-5).reverse())}${todos}</section>`,
     );
-  if (filtros.c == 'Carioca' && filtros.f)
-    H.push(
-      '<p class="mut">O formato do Carioca mudou várias vezes desde 2006. A mesma rodada pode ter peso diferente em cada ano.</p>',
-    );
-  if (q.length && ks.length) H.push(painel(q, fu));
-  else if (q.length)
-    H.push(
-      `<section class="card"><h2>Retrospecto</h2>${numerosGerais(q)}${q.length > 1 ? barraDeResultados(somar(q), 0) : ''}</section>`,
-    );
-  if (ks.length == 1 && filtros.t && q.length) H.push(retrospectiva(q));
-  if (ks.length == 1 && filtros.c) {
-    const po = filtros.c == 'Brasileirão' || filtros.c == 'Série B',
-      me = mataMata(q);
-    if (po)
-      H.push(
-        `<section class="card"><div class="ctl"><h2>Posição final por ano</h2>${filtros.c == 'Brasileirão' ? '<a class="go" href="#rodadas">Rodada a rodada</a>' : ''}</div><p class="mut">Faixa cinza: zona de rebaixamento</p><div class="gf" id="g5"></div></section>`,
-      );
-    H.push(`<section class="card"><h2>Edição por edição</h2>${tabelaDeEdicoes(filtros.c)}</section>`);
-    const y = jogos.filter(j => j.c == filtros.c).at(-1).t,
-      at = jogos.at(-1).t,
-      u = realizados.filter(j => j.c == filtros.c).at(-1).t;
-    if (y == at && fu.length)
-      H.push(
-        `<section class="card"><h2>${y == at ? 'Edição de ' + y : 'Última participação: ' + u}</h2>${
-          y == at && fu.length
-            ? tabelaDeJogos(fu.slice(0, 3))
-            : tabelaDeJogos(
-                q
-                  .filter(j => j.t == u)
-                  .slice(-3)
-                  .reverse(),
-              )
-        }<p class="mut" style="padding-top:10px"><a href="${comFiltro('t', y == at ? y : u)}" class="go">Ver a edição completa</a></p></section>`,
-      );
   }
-  if (ks.length == 2 && filtros.c == 'Brasileirão' && /^\d+ª rodada$/.test(filtros.f || ''))
-    H.push(posicoesNaRodada(parseInt(filtros.f)));
-  const cx = [];
-  if (q.length)
-    cx.push(
-      `<section class="card w"><h2>${q.length == 1 ? 'Último jogo' : 'Últimos ' + Math.min(5, q.length) + ' jogos'}</h2>${tabelaDeJogos(q.slice(-5).reverse())}${verTodos(q.length, endereco('jogos', filtros), `Ver todos os ${q.length} jogos`)}</section>`,
-    );
-  if (fu.length && !(ks.length == 1 && filtros.c))
-    cx.push(
-      `<section class="card w"><h2>Próximos</h2>${tabelaDeJogos(q.length ? fu.slice(0, 5) : fu)}${q.length ? verTodos(fu.length, endereco('futuros', filtros), `Ver todos os ${fu.length} próximos`) : ''}</section>`,
-    );
-  H.push(`<div class="g2">${cx.join('')}</div>`);
-  cx.length = 0;
-  if (q.length) {
-    const x =
-      (filtros.t ? '' : tabus(q, filtros, ks.length)) + (ks.length == 1 && filtros.t && q.length > 4 ? '' : fatos(q));
-    if (x) H.push(`<div class="par">${x}</div>`);
+  if (futuros.length && !soCampeonato) {
+    // sem jogo realizado, a página é só dos próximos: mostra todos
+    const todos = verTodos(futuros.length, endereco('futuros', filtros), `Ver todos os ${futuros.length} próximos`);
+    const tabela = quantos ? tabelaDeJogos(futuros.slice(0, 5)) + todos : tabelaDeJogos(futuros);
+    blocos.push(`<section class="card w"><h2>Próximos</h2>${tabela}</section>`);
   }
-  if (q.length > 1 && ks.length) H.push(graficosDoRecorte(q));
-  const qb = ['c', 'a', 'n', 'e', 't', 'm']
-    .filter(
-      k =>
-        !filtros[k] &&
-        !(k == 'm' && ks.length) &&
-        !(k == 't' && ks.length == 1 && filtros.c) &&
-        !(k == 'c' && ks.length == 1 && filtros.t),
-    )
-    .map(k => {
-      const x = agrupar(q, k);
-      if (k == 'm') x.sort((a, b) => (a.v == 'Casa' ? -1 : 1));
-      return x.length > 1 || (x.length == 1 && k == 'c')
-        ? `<section class="card"><h2>Por ${NOME_DO_FILTRO[k]}</h2>${tabelaDaLista(k, x.slice(0, 6))}${
-            x.length > 6
-              ? `<p style="padding-top:10px"><a href="${endereco(
-                  Object.keys(LISTAS).find(p => LISTAS[p] == k),
-                  filtros,
-                )}" class="go">Ver todos os ${x.length}</a></p>`
-              : ''
-          }</section>`
-        : '';
+  return blocos.join('');
+}
+
+function curiosidades(lista, emUso, soTemporada) {
+  // na página da temporada, o "Fique sabendo" já veio na retrospectiva
+  const semFatos = soTemporada && lista.length > 4;
+  const blocos = (filtros.t ? '' : tabus(lista, filtros, !emUso.length)) + (semFatos ? '' : fatos(lista));
+  return blocos ? `<div class="par">${blocos}</div>` : '';
+}
+
+/** Blocos "Por competição", "Por técnico" etc., com os 6 primeiros de cada lista. */
+function detalhes(lista, emUso) {
+  const jaApareceu = filtro => {
+    if (filtros[filtro]) return true;
+    if (filtro == 'm') return emUso.length > 0;
+    return emUso.length == 1 && ((filtro == 't' && !!filtros.c) || (filtro == 'c' && !!filtros.t));
+  };
+  const blocos = ['c', 'a', 'n', 'e', 't', 'm']
+    .filter(filtro => !jaApareceu(filtro))
+    .map(filtro => {
+      const somas = agrupar(lista, filtro);
+      if (filtro == 'm') somas.sort(a => (a.valor == 'Casa' ? -1 : 1));
+      if (!somas.length || (somas.length == 1 && filtro != 'c')) return '';
+      const todos =
+        somas.length > 6
+          ? `<p style="padding-top:10px"><a href="${endereco(listaDoFiltro(filtro), filtros)}" class="go">` +
+            `Ver todos os ${somas.length}</a></p>`
+          : '';
+      const nome = NOME_DO_FILTRO[filtro];
+      return `<section class="card"><h2>Por ${nome}</h2>${tabelaDaLista(filtro, somas.slice(0, 6))}${todos}</section>`;
     })
     .filter(Boolean);
-  if (qb.length) H.push(`<div class="g2${qb.length == 4 || qb.length == 2 ? ' two' : ''}">${qb.join('')}</div>`);
-  if (filtros.t && q.length) H.push(compararTemporadas(filtros.t));
-  const k0 = ks.find(k => NOME_DA_LISTA[k] && k != 't');
-  if (k0 && q.length) {
-    const op = agrupar(
-      realizados.filter(j => atende(j, { ...filtros, [k0]: j[k0] })),
-      k0,
-    )
-      .map(x => x.v)
-      .filter(v => v != filtros[k0])
-      .sort((a, b) => a.localeCompare(b, 'pt'));
-    const A = somar(q),
-      cmp = tela.comparado,
-      B = cmp && op.includes(cmp) ? somar(realizados.filter(j => atende(j, { ...filtros, [k0]: cmp }))) : null;
-    H.push(
-      `<section class="card"><h2>Comparar</h2><div class="ctl"><label for="cmp">${esc(filtros[k0])} com</label><select id="cmp" style="max-width:100%"><option value="">Escolha ${k0 == 'c' || k0 == 't' ? 'outra' : 'outro'} ${NOME_DO_FILTRO[k0]}</option>${op.map(v => `<option ${v == cmp ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>${
-        B
-          ? `<table style="margin-top:12px"><tr><th></th><th>${esc(filtros[k0])}</th><th>${esc(cmp)}</th></tr>${[
-              ['Jogos', 'J'],
-              ['Vitórias', 'V'],
-              ['Empates', 'E'],
-              ['Derrotas', 'D'],
-              ['Aproveitamento', 'ap'],
-              ['Gols feitos', 'gp'],
-              ['Gols sofridos', 'gc'],
-            ]
-              .map(([n, x]) => `<tr><td>${n}</td><td><b>${A[x]}</b></td><td><b>${B[x]}</b></td></tr>`)
-              .join('')}</table>`
-          : ''
-      }</section>`,
-    );
-  }
-  return H.join('');
+  const emPares = blocos.length == 4 || blocos.length == 2;
+  return blocos.length ? `<div class="g2${emPares ? ' two' : ''}">${blocos.join('')}</div>` : '';
+}
+
+const LINHAS_DA_COMPARACAO = [
+  ['Jogos', 'J'],
+  ['Vitórias', 'V'],
+  ['Empates', 'E'],
+  ['Derrotas', 'D'],
+  ['Aproveitamento', 'ap'],
+  ['Gols feitos', 'gp'],
+  ['Gols sofridos', 'gc'],
+];
+
+/** Compara com outro time, técnico, estádio ou campeonato, mantendo os outros filtros. */
+function comparar(lista, emUso) {
+  const filtro = emUso.find(f => f != 't' && listaDoFiltro(f));
+  if (!filtro) return '';
+  const atual = filtros[filtro];
+  const outros = agrupar(
+    realizados.filter(jogo => atende(jogo, { ...filtros, [filtro]: jogo[filtro] })),
+    filtro,
+  )
+    .map(soma => soma.valor)
+    .filter(valor => valor != atual)
+    .sort((a, b) => a.localeCompare(b, 'pt'));
+  const outro = outros.includes(tela.comparado) ? tela.comparado : '';
+  const opcoes = outros.map(valor => `<option ${valor == outro ? 'selected' : ''}>${esc(valor)}</option>`);
+  const convite = `Escolha ${filtro == 'c' ? 'outra' : 'outro'} ${NOME_DO_FILTRO[filtro]}`;
+  return [
+    `<section class="card"><h2>Comparar</h2><div class="ctl"><label for="cmp">${esc(atual)} com</label>`,
+    `<select id="cmp" style="max-width:100%"><option value="">${convite}</option>${opcoes.join('')}</select></div>`,
+    outro ? tabelaDaComparacao(lista, filtro, outro) : '',
+    '</section>',
+  ].join('');
+}
+
+function tabelaDaComparacao(lista, filtro, outro) {
+  const deste = somar(lista);
+  const doOutro = somar(realizados.filter(jogo => atende(jogo, { ...filtros, [filtro]: outro })));
+  const linhas = LINHAS_DA_COMPARACAO.map(
+    ([nome, conta]) => `<tr><td>${nome}</td><td><b>${deste[conta]}</b></td><td><b>${doOutro[conta]}</b></td></tr>`,
+  );
+  const nomes = `<tr><th></th><th>${esc(filtros[filtro])}</th><th>${esc(outro)}</th></tr>`;
+  return `<table style="margin-top:12px">${nomes}${linhas.join('')}</table>`;
 }

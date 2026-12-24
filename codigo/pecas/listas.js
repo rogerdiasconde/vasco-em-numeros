@@ -1,14 +1,28 @@
+// A tabela das listas: adversários, técnicos, estádios, temporadas.
+// Ordenar, buscar e mostrar mais ficam em lista-na-tela.js.
+
 import { campanha } from '../calculos/campanha.js';
-import { ESTADOS, jogos, lugarDoTime, lugarPorExtenso, marcados, nomesDeBusca, realizados } from '../nucleo/dados.js';
-import { atende, endereco, filtros, LISTAS, pagina, rotulo, tela } from '../nucleo/endereco.js';
-import { trofeu } from '../nucleo/jogo.js';
-import { $, esc, plural, simplificar } from '../nucleo/textos.js';
+import { separar } from '../calculos/retrospecto.js';
+import { ESTADOS, jogos, lugarDe, lugarPorExtenso, marcados, realizados } from '../nucleo/dados.js';
+import { atende, endereco, filtros, pagina, rotulo, semFiltros } from '../nucleo/endereco.js';
+import { TROFEU } from '../nucleo/jogo.js';
+import { esc } from '../nucleo/textos.js';
 import { nomeComCurto, numeroComLink, tabela } from './linhas.js';
 
-const campanhaCurta = x =>
-  x.k == 'T'
-    ? `<span class="tf">${trofeu()}</span>`
-    : x.l
+// ---- campanhas ao lado de cada ano, na página de temporadas
+
+const CAMPANHAS_DO_ANO = [
+  ['Brasileirão', 'Bras.'],
+  ['Copa do Brasil', 'C. Br.'],
+  ['Sul-Americana', 'Sul-A.'],
+  ['Carioca', 'Car.'],
+];
+const mostraCampanhas = filtro => filtro == 't' && !Object.keys(filtros).length;
+
+const campanhaCurta = ({ texto, campeao }) =>
+  campeao
+    ? `<span class="tf">${TROFEU}</span>`
+    : texto
         .replace(' lugar', '')
         .replace(/ de final$/, '')
         .replace(/^(Semifinal|Final) da Taça /, 'T. ')
@@ -17,190 +31,125 @@ const campanhaCurta = x =>
         .replace('Primeira fase', '1ª fase')
         .replace('Fase de grupos', 'Grupos')
         .replace('Guanabara', 'Guan<span class="gl">abara</span><span class="gs">.</span>');
-const CAMPEONATOS_DO_ANO = ['Brasileirão', 'Copa do Brasil', 'Sul-Americana', 'Carioca'];
-const mostraCampanhas = k => k == 't' && !Object.keys(filtros).length;
-const campanhasDoAno = t =>
-  CAMPEONATOS_DO_ANO.map((c, i) => {
-    const x = realizados.some(j => j.t == t && j.c == c) && campanha(c, t),
-      a = marcados.some(j => j.t == t && j.c == c);
-    return x
-      ? `<a class="cp4" href="${endereco('', { t, c })}" title="${esc(c)} de ${t}: ${a ? 'em disputa' : x.l}"><small>${['Bras.', 'C. Br.', 'Sul-A.', 'Car.'][i]}</small><span class="g">${a ? '–' : campanhaCurta(x)}</span></a>`
-      : '<span class="cp4 nd">–</span>';
-  }).join('');
-const linhaDaLista = (k, x) => {
-  const B = { ...filtros };
-  if (k == 'a') delete B.u;
-  const f = { ...B, [k]: x.v },
-    z = { ...f };
-  delete z.s;
-  const X4 = mostraCampanhas(k) && pagina == 'temporadas';
-  return `<div class="t gr${X4 ? ' g9' : ''}"><a class="k" href="${endereco('', f)}" title="${esc(rotulo(k, x.v))}">${k == 'a' && pagina == 'adversarios' ? `<span class="nmo">${nomeComCurto(x.v)}</span><small class="og" title="${esc(lugarPorExtenso(x.v))}">${esc(lugarDoTime[x.v] || '')}</small>` : nomeComCurto(rotulo(k, x.v))}</a>${numeroComLink(x.J, f)}${['V', 'E', 'D'].map(q => numeroComLink(x[q], { ...z, s: q })).join('')}<span>${x.ap}</span>${X4 ? campanhasDoAno(x.v) : ''}</div>`;
-};
-export const tabelaDaLista = (k, x, c) => {
-  return x.length
-    ? tabela(
-        '<div class="t gr h"><span></span><span title="Jogos">J</span><span title="Vitórias">V</span><span title="Empates">E</span><span title="Derrotas">D</span><span title="Aproveitamento">Aprov.</span></div>',
-        x.map(i => linhaDaLista(k, i)).join(''),
-        c,
-      ).replace(c ? /<div class="t gr h">.*?<\/div>/ : /^$/, c ? cabecalhoDaLista(k) : '')
-    : '';
-};
-let ordem = {};
-export function ordenarPor(sk, i) {
-  const o = ordem[sk] || [sk == 't' ? 0 : 1, -1];
-  ordem[sk] = o[0] == i ? [i, -o[1]] : [i, i ? -1 : 1];
-}
-const cabecalhoDaLista = k => {
-  const o = ordem[k] || [k == 't' ? 0 : 1, -1];
-  return `<div class="t gr h${mostraCampanhas(k) ? ' g9' : ''}">${[
-    ['Nome', 'Nome'],
-    ['J', 'Jogos'],
-    ['V', 'Vitórias'],
-    ['E', 'Empates'],
-    ['D', 'Derrotas'],
-    ['Aprov.', 'Aproveitamento'],
-  ]
-    .map(
-      ([a, t], i) =>
-        `<button class="so" data-so="${i}" data-sk="${k}" title="Ordenar por ${t.toLowerCase()}" aria-label="Ordenar por ${t.toLowerCase()}" ${o[0] == i ? `aria-current="true"` : ''}>${i ? a : k == 't' ? 'Ano' : a}${o[0] == i ? `<i>${o[1] < 0 ? '▾' : '▴'}</i>` : ''}</button>`,
-    )
-    .join('')}${mostraCampanhas(k) ? CAMPEONATOS_DO_ANO.map(c => `<span class="cp4">${c}</span>`).join('') : ''}</div>`;
-};
-export function ordenarLista() {
-  const t = $('#m .full');
-  if (!t) return;
-  const k = t.querySelector('.so')?.dataset.sk,
-    o = ordem[k];
-  if (o) {
-    const R = [...t.querySelectorAll('.gr:not(.h)')],
-      n = (r, i) => parseFloat(r.children[i].textContent.replace(',', '.')) || 0;
-    R.sort((a, b) =>
-      o[0]
-        ? (n(a, o[0]) - n(b, o[0])) * o[1] || n(b, 1) - n(a, 1)
-        : a.children[0].textContent.localeCompare(b.children[0].textContent, 'pt') * -o[1],
-    );
-    const p = R[0]?.parentNode;
-    R.forEach(r => p.append(r));
-  }
-  limitarLista();
-}
-export function limitarLista() {
-  const R = [...document.querySelectorAll('#m .full .gr:not(.h)')],
-    c = R.length > 60 && !tela.listaInteira && !$('#bs')?.value;
-  R.forEach((r, i) => {
-    if (!$('#bs')?.value) r.hidden = c && i >= 40;
+
+function campanhasDoAno(ano) {
+  const celulas = CAMPANHAS_DO_ANO.map(([campeonato, curto]) => {
+    const daEdicao = jogo => jogo.t == ano && jogo.c == campeonato;
+    if (!realizados.some(daEdicao)) return '<span class="cp4 nd">–</span>';
+    const emDisputa = marcados.some(daEdicao);
+    const resultado = campanha(campeonato, ano);
+    const dica = `${esc(campeonato)} de ${ano}: ${emDisputa ? 'em disputa' : resultado.texto}`;
+    return [
+      `<a class="cp4" href="${endereco('', { t: ano, c: campeonato })}" title="${dica}">`,
+      `<small>${curto}</small><span class="g">${emDisputa ? '–' : campanhaCurta(resultado)}</span></a>`,
+    ].join('');
   });
-  const b = $('#td');
-  if (b) b.hidden = !c;
-  somarLista();
+  return celulas.join('');
 }
-export const escolhaDeLugar = () => {
-  const f = { ...filtros };
-  delete f.u;
-  const m = {};
-  jogos.forEach(j => {
-    if (j.s && atende(j, f)) (m[j.u] = m[j.u] || new Set()).add(j.a);
+
+// ---- tabela
+
+function nomeNaLista(filtro, valor) {
+  if (filtro != 'a' || pagina != 'adversarios') return nomeComCurto(rotulo(filtro, valor));
+  const lugar = `<small class="og" title="${esc(lugarPorExtenso(valor))}">${esc(lugarDe(valor))}</small>`;
+  return `<span class="nmo">${nomeComCurto(valor)}</span>${lugar}`;
+}
+
+function linhaDaLista(filtro, soma) {
+  const { valor } = soma;
+  const base = filtro == 'a' ? semFiltros(filtros, 'u') : filtros;
+  const daLinha = { ...base, [filtro]: valor };
+  const semResultado = semFiltros(daLinha, 's');
+  const comCampanhas = mostraCampanhas(filtro) && pagina == 'temporadas';
+  return [
+    `<div class="t gr${comCampanhas ? ' g9' : ''}">`,
+    `<a class="k" href="${endereco('', daLinha)}" title="${esc(rotulo(filtro, valor))}">${nomeNaLista(filtro, valor)}</a>`,
+    numeroComLink(soma.J, daLinha),
+    ...['V', 'E', 'D'].map(resultado => numeroComLink(soma[resultado], { ...semResultado, s: resultado })),
+    `<span>${soma.ap}</span>${comCampanhas ? campanhasDoAno(valor) : ''}</div>`,
+  ].join('');
+}
+
+const CABECALHO =
+  '<div class="t gr h"><span></span><span title="Jogos">J</span><span title="Vitórias">V</span>' +
+  '<span title="Empates">E</span><span title="Derrotas">D</span><span title="Aproveitamento">Aprov.</span></div>';
+
+/** Parte de uma lista, dentro de outra página. */
+export const tabelaDaLista = (filtro, somas) =>
+  tabela(CABECALHO, somas.map(soma => linhaDaLista(filtro, soma)).join(''));
+
+/** A lista inteira, com botões para ordenar. */
+export const listaCompleta = (filtro, somas) =>
+  tabela(
+    cabecalhoComOrdem(filtro),
+    somas.map(soma => linhaDaLista(filtro, soma)).join('') + (filtro == 'a' ? '<div class="t gr h tot"></div>' : ''),
+    'full',
+  );
+
+// ---- ordem: guardada para cada lista enquanto o site estiver aberto. Coluna 0 é o nome. Sentido 1 é a seta para cima, -1 para baixo
+
+const ordens = {};
+export const ordemDaLista = filtro => ordens[filtro];
+const ordemAtual = filtro => ordens[filtro] || { coluna: filtro == 't' ? 0 : 1, sentido: -1 };
+
+/** Tocar na mesma coluna inverte. */
+export function ordenarPor(filtro, coluna) {
+  const atual = ordemAtual(filtro);
+  const inicial = coluna ? -1 : 1;
+  ordens[filtro] = { coluna, sentido: atual.coluna == coluna ? -atual.sentido : inicial };
+}
+
+const COLUNAS = [
+  ['Nome', 'nome'],
+  ['J', 'jogos'],
+  ['V', 'vitórias'],
+  ['E', 'empates'],
+  ['D', 'derrotas'],
+  ['Aprov.', 'aproveitamento'],
+];
+
+function cabecalhoComOrdem(filtro) {
+  const { coluna, sentido } = ordemAtual(filtro);
+  const comCampanhas = mostraCampanhas(filtro);
+  const botoes = COLUNAS.map(([titulo, nome], i) => {
+    const atual = coluna == i;
+    const texto = i == 0 && filtro == 't' ? 'Ano' : titulo;
+    const seta = atual ? `<i>${sentido < 0 ? '▾' : '▴'}</i>` : '';
+    return [
+      `<button class="so" data-so="${i}" data-sk="${filtro}" title="Ordenar por ${nome}" `,
+      `aria-label="Ordenar por ${nome}" ${atual ? 'aria-current="true"' : ''}>${texto}${seta}</button>`,
+    ].join('');
   });
-  const o = (t, x) =>
-      x.length
-        ? `<optgroup label="${t}">${x
-            .sort((a, b) => rotulo('u', a).localeCompare(rotulo('u', b), 'pt'))
-            .map(
-              v =>
-                `<option value="${esc(v)}" ${filtros.u == v ? 'selected' : ''}>${ESTADOS[v] ? esc(ESTADOS[v]) + ', ' + v : esc(v)} (${m[v].size})</option>`,
-            )
-            .join('')}</optgroup>`
-        : '',
-    K = Object.keys(m);
-  return `<select id="su" aria-label="Estado ou país"><option value="">Estado ou país</option>${o(
-    'Estados',
-    K.filter(v => ESTADOS[v]),
-  )}${o(
-    'Países',
-    K.filter(v => !ESTADOS[v]),
-  )}</select>`;
-};
-// total do que está na lista: acompanha o estado escolhido e a busca
-function somarLista() {
-  const t = $('#m .full'),
-    p = t?.querySelector('.tot');
-  if (!p) return;
-  const q = $('#bs')?.value,
-    R = [...t.querySelectorAll('.gr:not(.h)')].filter(r => !q || !r.hidden),
-    s = [1, 2, 3, 4].map(i => R.reduce((a, r) => a + +r.children[i].textContent, 0)),
-    L = (v, f) =>
-      v && !q ? `<a class="n" href="${endereco('jogos', { ...filtros, ...f })}">${v}</a>` : `<span>${v}</span>`;
-  p.innerHTML = `<span class="tl">${q || !filtros.u ? 'Total' : `<a class="n" href="${endereco('', filtros)}">Total</a>`} <small>${plural(R.length, 'time', 'times')}</small></span>${L(s[0])}${L(s[1], { s: 'V' })}${L(s[2], { s: 'E' })}${L(s[3], { s: 'D' })}<span>${s[0] ? (((3 * s[1] + s[2]) / (3 * s[0])) * 100).toFixed(1).replace('.', ',') + '%' : '–'}</span>`;
-  p.hidden = !R.length;
-  p.parentNode.append(p);
+  const campanhas = comCampanhas ? CAMPANHAS_DO_ANO.map(([nome]) => `<span class="cp4">${nome}</span>`) : [];
+  return `<div class="t gr h${comCampanhas ? ' g9' : ''}">${[...botoes, ...campanhas].join('')}</div>`;
 }
-export function filtrarLista() {
-  const i = $('#bs');
-  if (!i) return;
-  const q = simplificar(i.value),
-    R = [...document.querySelectorAll('#m .full .gr:not(.h)')],
-    A = nomesDeBusca[LISTAS[pagina]] || {},
-    av = [];
-  let n = 0;
-  R.forEach(r => {
-    const e = r.querySelector('.k'),
-      v = e.title || e.textContent.trim(),
-      d =
-        (' ' + simplificar(v)).includes(' ' + q) ||
-        simplificar((e.querySelector('.nmo') || e).textContent).includes(q) ||
-        (LISTAS[pagina] == 'a' &&
-          q &&
-          (simplificar(lugarDoTime[v] || '') == q ||
-            (q.length > 2 && !ESTADOS[lugarDoTime[v]] && simplificar(lugarDoTime[v] || '').startsWith(q)))),
-      x =
-        q.length > 2 &&
-        !simplificar(v).includes(q) &&
-        (A[v] || []).find(z => (' ' + simplificar(z.nome)).includes(' ' + q));
-    if (x) av.push([x.nome, v, x.antigo]);
-    r.hidden = !(d || x);
-    n += !r.hidden;
-  });
-  $('#bn').innerHTML = q
-    ? n
-      ? plural(n, 'encontrado', 'encontrados')
-      : 'Nenhum encontrado. Confira o nome.'
-    : R.length + ' no total';
-  limitarLista();
-  $('#ba').innerHTML = av
-    .slice(0, 4)
-    .map(([o, v, t]) => `<b>${esc(o)}</b> ${t ? 'é o nome antigo de' : 'é outro nome de'} <b>${esc(v)}</b>.`)
-    .join('<br>');
-  try {
-    history.replaceState({ ...history.state, q: i.value }, '');
-  } catch (e) {}
+
+// ---- escolha do estado ou país, na lista de adversários
+
+export function escolhaDeLugar() {
+  const outros = semFiltros(filtros, 'u');
+  const porLugar = separar(
+    jogos.filter(jogo => jogo.s && atende(jogo, outros)),
+    jogo => jogo.u,
+  );
+  const lugares = [...porLugar.keys()].sort((a, b) => rotulo('u', a).localeCompare(rotulo('u', b), 'pt'));
+  const opcao = lugar => {
+    const nome = ESTADOS[lugar] ? `${esc(ESTADOS[lugar])}, ${lugar}` : esc(lugar);
+    const times = new Set(porLugar.get(lugar).map(jogo => jogo.a)).size;
+    return `<option value="${esc(lugar)}" ${filtros.u == lugar ? 'selected' : ''}>${nome} (${times})</option>`;
+  };
+  const grupo = (titulo, itens) =>
+    itens.length ? `<optgroup label="${titulo}">${itens.map(opcao).join('')}</optgroup>` : '';
+  return [
+    '<select id="su" aria-label="Estado ou país"><option value="">Estado ou país</option>',
+    grupo(
+      'Estados',
+      lugares.filter(lugar => ESTADOS[lugar]),
+    ),
+    grupo(
+      'Países',
+      lugares.filter(lugar => !ESTADOS[lugar]),
+    ),
+    '</select>',
+  ].join('');
 }
-export const abrirSugestoes = ab => {
-  const b = $('#bl'),
-    i = $('#bs');
-  if (!b) return;
-  if (ab) {
-    const R = [...document.querySelectorAll('#m .full .gr:not(.h,.tot)')]
-      .filter(r => !i.value || !r.hidden)
-      .map(r => {
-        const e = r.querySelector('.k'),
-          j = r.children[1];
-        return [
-          e.title || e.querySelector('.nmo')?.textContent.trim() || e.textContent.trim(),
-          e.getAttribute('href'),
-          j.textContent.trim(),
-        ];
-      })
-      .sort((x, y) => x[0].localeCompare(y[0], 'pt'));
-    b.innerHTML = R.map(
-      x =>
-        `<a role="option" aria-selected="false" tabindex="-1" href="${x[1]}"><span>${esc(x[0])}</span><em>${x[2]} ${x[2] == '1' ? 'jogo' : 'jogos'}</em></a>`,
-    ).join('');
-    b.style.left = i.offsetLeft + 'px';
-    b.style.width = (innerWidth < 701 ? i.parentElement.clientWidth : i.offsetWidth) + 'px';
-    b.scrollTop = 0;
-    ab = R.length > 0;
-  }
-  b.hidden = !ab;
-  i.setAttribute('aria-expanded', String(ab));
-  if (ab && innerWidth < 701) i.scrollIntoView({ block: 'start', behavior: 'instant' });
-};

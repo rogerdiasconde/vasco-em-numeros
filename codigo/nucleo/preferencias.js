@@ -1,13 +1,16 @@
-export const lerPreferencia = (nome, padrao = false) => {
+// Preferências guardadas no aparelho. O site funciona mesmo quando o navegador bloqueia esse recurso.
+
+export function lerPreferencia(nome, padrao = false) {
   try {
-    const v = localStorage.getItem(nome);
-    return padrao ? v != '0' : v == '1';
+    const valor = localStorage.getItem(nome);
+    return padrao ? valor != '0' : valor == '1';
   } catch (e) {
     return padrao;
   }
-};
-export const guardarPreferencia = (nome, ligado) => {
+}
+
+export function guardarPreferencia(nome, ligado) {
   try {
     localStorage.setItem(nome, ligado ? 1 : 0);
   } catch (e) {}
-};
+}

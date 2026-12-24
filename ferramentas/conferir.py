@@ -6,6 +6,8 @@ Compara com a última versão enviada ao GitHub: nenhum código pode sumir.
 import json, re, subprocess, sys
 from pathlib import Path
 
+from versao import INDEX, index_certo
+
 RAIZ = Path(__file__).resolve().parent.parent
 erros = []
 
@@ -116,6 +118,10 @@ if velho:
     for a, n in velho.items():
         if links.get(a) != n:
             erro(f"o link antigo {a} foi mudado ou apagado")
+
+# versão no endereço dos arquivos
+if index_certo() != INDEX.read_text(encoding="utf-8"):
+    erro("a versão do site está atrasada: rode python3 ferramentas/versao.py")
 
 feitos = [j for j in jogos if "gp" in j and "gc" in j]
 v, e = sum(j["gp"] > j["gc"] for j in feitos), sum(j["gp"] == j["gc"] for j in feitos)

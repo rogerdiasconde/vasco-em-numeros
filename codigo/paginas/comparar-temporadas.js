@@ -1,177 +1,315 @@
-import { naRodada } from '../calculos/campanha.js';
+// Bloco "Comparar temporadas" e a frase "Na mesma data" da página inicial.
+
+import { ehPontosCorridos, posicaoFinal } from '../calculos/campanha.js';
 import { cortarPeriodo, diaNaTemporada, emAndamento } from '../calculos/periodos.js';
 import { pontos, somar } from '../calculos/retrospecto.js';
-import { CAMPEONATOS, posicaoNaSerieB, realizados } from '../nucleo/dados.js';
+import { CAMPEONATOS, realizados } from '../nucleo/dados.js';
 import { diaMes, hoje, MESES } from '../nucleo/datas.js';
-import { atende, endereco, filtros } from '../nucleo/endereco.js';
+import { atende, endereco, filtros, semFiltros } from '../nucleo/endereco.js';
 import { placar } from '../nucleo/jogo.js';
 import { $, plural } from '../nucleo/textos.js';
+import { posicionarAoLado } from '../pecas/graficos.js';
 import { tabela } from '../pecas/linhas.js';
 
-// ---- comparar temporadas
-let temporadaA = '';
-let temporadaB = '';
-let campeonatoComparado = '';
-let periodoComparado = null;
+// O que a pessoa escolheu, pelo id de cada campo: temporada, outra temporada, campeonato e período.
+// O período nulo é "ainda não escolheu": aí o site decide.
+const escolhas = { cta: '', ctb: '', ctc: '', ctp: null };
+export const ehCampoDaComparacao = id => id in escolhas;
+export function escolherComparacao(id, valor) {
+  escolhas[id] = valor;
+}
+
+/** O que está na tela, para o desenho do gráfico. */
 let comparacao = null;
-export function escolherComparacao(id, v) {
-  if (id == 'cta') temporadaA = v;
-  if (id == 'ctb') temporadaB = v;
-  if (id == 'ctc') campeonatoComparado = v;
-  if (id == 'ctp') periodoComparado = v;
-}
-export function compararTemporadas(fx) {
-  const f = { ...filtros };
-  delete f.t;
-  const B0 = realizados.filter(j => atende(j, f)),
-    Y = [...new Set(B0.map(j => j.t))].sort((a, b) => b - a);
-  if (Y.length < 2 || (fx && !Y.includes(fx))) return '';
-  const A = fx || (Y.includes(temporadaA) ? temporadaA : Y[0]),
-    B = Y.includes(temporadaB) && temporadaB != A ? temporadaB : Y[Y.indexOf(A) + 1] || Y[Y.indexOf(A) - 1],
-    cs = filtros.c ? [] : CAMPEONATOS.filter(c => B0.some(j => j.c == c && (j.t == A || j.t == B))),
-    cc = filtros.c || (cs.includes(campeonatoComparado) ? campeonatoComparado : ''),
-    PC = cc == 'Brasileirão' || cc == 'Série B',
-    Bc = cc ? B0.filter(j => j.c == cc) : B0,
-    qa0 = Bc.filter(j => j.t == A),
-    qb0 = Bc.filter(j => j.t == B),
-    ec = [A, B].find(emAndamento);
-  cortarPeriodo.h = ec ? diaNaTemporada({ t: ec, d: hoje() }) : '';
-  const mx = Math.max(qa0.length, qb0.length),
-    np = [5, 10, 20, 30, 40, 50, 60].filter(n => n < mx),
-    P =
-      periodoComparado === null ||
-      (periodoComparado == 'd' && !ec) ||
-      (periodoComparado[0] == 'n' && !np.includes(+periodoComparado.slice(1)))
-        ? ec
-          ? 'd'
-          : ''
-        : periodoComparado,
-    qa = cortarPeriodo(qa0, P),
-    qb = cortarPeriodo(qb0, P),
-    a = somar(qa),
-    b = somar(qb),
-    ft = x => ({ ...f, ...(cc ? { c: cc } : {}), t: x });
-  comparacao = { A, B, qa, qb, PC };
-  const per = [['', 'Ano inteiro'], ...(ec ? [['d', 'Até a mesma data, ' + diaMes(hoje())]] : [])],
-    op = (v, t) => `<option value="${v}" ${v == P ? 'selected' : ''}>${t}</option>`,
-    si = (id, v, no, l) =>
-      `<select id="${id}" aria-label="${l}">${Y.filter(y => y != no)
-        .map(y => `<option ${y == v ? 'selected' : ''}>${y}</option>`)
-        .join('')}</select>`;
-  const lk = (o, x, k, y) =>
-      !P && o[x] ? `<a class="n" href="${endereco('jogos', { ...ft(y), ...k })}">${o[x]}</a>` : `<span>${o[x]}</span>`,
-    df = (x, y, u = '') => {
-      const d = Math.round((x - y) * 10) / 10;
-      return `<span class="mut">${d > 0 ? '+' : d < 0 ? '−' : ''}${d ? String(Math.abs(d)).replace('.', ',') + u : 'igual'}</span>`;
-    },
-    apn = o => (o.J ? (pontos(o) / (3 * o.J)) * 100 : 0);
-  const L0 = [
-      ['Jogos', 'J', {}],
-      ['Vitórias', 'V', { s: 'V' }],
-      ['Empates', 'E', { s: 'E' }],
-      ['Derrotas', 'D', { s: 'D' }],
-      ['Gols feitos', 'gp', { g: 'Gols pró' }],
-      ['Gols sofridos', 'gc', { g: 'Gols contra' }],
-    ],
-    d = pontos(a) - pontos(b);
-  return `<section class="card" id="s-ct"><h2>Comparar temporadas</h2><div class="ctl cmpt">${fx ? `<b>${A}</b>` : si('cta', A, '', 'Primeira temporada')}<span>com</span>${si('ctb', B, A, 'Temporada para comparar')}${cs.length > 1 ? `<select id="ctc" aria-label="Campeonato"><option value="">Todos os campeonatos</option>${cs.map(c => `<option ${c == cc ? 'selected' : ''}>${c}</option>`).join('')}</select>` : ''}<select id="ctp" aria-label="Período">${per.map(x => op(...x)).join('')}<optgroup label="Mesma altura do ano">${[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(m => op('m' + String(m).padStart(2, '0'), 'Até o fim de ' + MESES[m - 1].toLowerCase())).join('')}</optgroup><optgroup label="Mesmo número de jogos">${np.map(n => op('n' + n, 'Primeiros ' + n + ' jogos')).join('')}</optgroup></select></div>
- <p class="cmpr"><b>${!a.J || !b.J ? `O Vasco não teve jogos em ${[!a.J && A, !b.J && B].filter(Boolean).join(' e ')} com esta escolha.` : PC ? `${A} fez ${plural(pontos(a), 'ponto', 'pontos')}${d ? `, ${Math.abs(d)} a ${d > 0 ? 'mais' : 'menos'} que ${B}` : `, o mesmo que ${B}`}.` : ''}</b></p>
- <div class="cg"><div>${tabela(`<div class="t ct h"><span></span><span>${A}</span><span>${B}</span><span>Diferença</span></div>`, (PC ? `<div class="t ct"><b>Pontos</b><span>${pontos(a)}</span><span>${pontos(b)}</span>${df(pontos(a), pontos(b))}</div>` + (!P && a.J && b.J && Object.keys(f).every(k => k == 'c') ? (x => `<div class="t ct"><b>Posição final</b><span>${x(A)}º</span><span>${x(B)}º</span><span></span></div>`)(t => (cc == 'Série B' ? posicaoNaSerieB[t] : naRodada(t, 38)?.pos)) : '') : '') + L0.map(([n, x, k]) => `<div class="t ct"><b>${n}</b>${lk(a, x, k, A)}${lk(b, x, k, B)}${df(a[x], b[x])}</div>`).join('') + `<div class="t ct"><b>Aproveitamento</b><span>${a.ap}</span><span>${b.ap}</span>${df(apn(a), apn(b))}</div>`)}</div>
- ${a.J + b.J > 2 ? `<div><h3 class="sub">${PC ? 'Pontos somados' : 'Vitórias somadas'}, jogo a jogo</h3><div class="vl lgd"><span><i style="background:var(--s1)"></i>${A}</span><span><i style="background:var(--s2)"></i>${B}</span></div><div class="gf" id="g6"></div></div>` : ''}</div></section>`;
-}
-export function desenharComparacao() {
-  const e = $('#g6');
-  if (!e || !comparacao) return;
-  const { A, B, qa, qb, PC } = comparacao,
-    ac = q => {
-      let n = 0;
-      return q.map(j => (n += j.s == 'V' ? (PC ? 3 : 1) : j.s == 'E' && PC ? 1 : 0));
-    },
-    a = ac(qa),
-    b = ac(qb),
-    N = Math.max(a.length, b.length),
-    W = e.clientWidth,
-    H = 280,
-    l = 32,
-    r = 42,
-    t = 20,
-    bt = 36,
-    M0 = Math.max(1, a.at(-1) || 0, b.at(-1) || 0),
-    p = [1, 2, 5, 10, 20, 25, 50].find(p => M0 / p <= 5) || 50,
-    M = Math.ceil(M0 / p) * p,
-    x = n => l + (W - l - r) * (N > 1 ? (n - 1) / (N - 1) : 0.5),
-    y = v => H - bt - (v * (H - bt - t)) / M,
-    sx = N > 40 ? 10 : N > 12 ? 5 : 1;
-  const li = (v, k) =>
-    v.length
-      ? `<path d="${v.map((z, i) => (i ? 'L' : 'M') + x(i + 1).toFixed(1) + ' ' + y(z).toFixed(1)).join('')}" fill="none" stroke="var(--s${k})" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(v.length)}" cy="${y(v.at(-1))}" r="4.5" fill="var(--s${k})" stroke="var(--bg)" stroke-width="2"/>`
-      : '';
-  let ya = a.length ? y(a.at(-1)) : 0,
-    yb = b.length ? y(b.at(-1)) : 0;
-  if (a.length && b.length && Math.abs(ya - yb) < 14 && Math.abs(x(a.length) - x(b.length)) < 44) {
-    const m = (ya + yb) / 2,
-      s = ya <= yb ? -7 : 7;
-    ya = m + s;
-    yb = m - s;
-  }
-  e.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${PC ? 'Pontos' : 'Vitórias'} a cada jogo em ${A} e em ${B}. Os totais estão na tabela."><text x="0" y="10">${PC ? 'Pontos' : 'Vitórias'}</text>${Array.from(
-    { length: Math.round(M / p) + 1 },
-    (_, i) => i * p,
-  )
-    .map(
-      v =>
-        `<line class="gl" x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`,
-    )
-    .join('')}${Array.from({ length: N }, (_, i) => i + 1)
-    .filter(n => n == 1 || n % sx == 0)
-    .map(n => `<text x="${x(n)}" y="${H - bt + 16}" text-anchor="middle">${n}</text>`)
-    .join(
-      '',
-    )}<text x="${(l + W - r) / 2}" y="${H - 3}" text-anchor="middle">Jogos no ano</text><line class="rm" y1="${t}" y2="${H - bt}" visibility="hidden"/>${li(b, 2)}${li(a, 1)}${a.length ? `<text class="fo" x="${x(a.length) + 8}" y="${ya + 4}">${A}</text>` : ''}${b.length ? `<text class="fo" x="${x(b.length) + 8}" y="${yb + 4}">${B}</text>` : ''}</svg><div class="tp" hidden></div>`;
-  const tp = e.querySelector('.tp'),
-    cu = e.querySelector('.rm');
-  e.onpointermove = e.onpointerdown = v => {
-    const n = Math.max(
-      1,
-      Math.min(N, Math.round(((v.clientX - e.getBoundingClientRect().left - l) / (W - l - r)) * (N - 1)) + 1),
-    );
-    cu.setAttribute('x1', x(n));
-    cu.setAttribute('x2', x(n));
-    cu.setAttribute('visibility', 'visible');
-    tp.hidden = false;
-    tp.innerHTML =
-      `<b>${n}º jogo</b>` +
-      [
-        [A, a, qa, 1],
-        [B, b, qb, 2],
-      ]
-        .filter(z => z[1][n - 1] !== undefined)
-        .map(
-          z =>
-            `<br><i style="background:var(--s${z[3]})"></i><b>${z[1][n - 1]}</b> ${PC ? 'pts' : 'vitórias'}, ${z[0]}, ${placar(z[2][n - 1])}`,
-        )
-        .join('');
-    const X = x(n);
-    tp.style.left = Math.max(0, Math.min(W - tp.offsetWidth, X + (X > W / 2 ? -tp.offsetWidth - 10 : 10))) + 'px';
-  };
-  e.onpointerleave = () => {
-    tp.hidden = true;
-    cu.setAttribute('visibility', 'hidden');
-  };
-}
-export const mesmaDataDoAnoAnterior = t => {
-  const q = realizados.filter(j => j.t == t),
-    B = String(t - 1);
-  if (!emAndamento(t)) return '';
-  cortarPeriodo.h = diaNaTemporada({ t, d: hoje() });
-  const b = somar(
-      cortarPeriodo(
-        realizados.filter(j => j.t == B),
-        'd',
-      ),
+
+/** Com "fixa", a primeira temporada é a da página e não pode ser trocada. */
+export function compararTemporadas(fixa) {
+  const base = semFiltros(filtros, 't');
+  const lista = realizados.filter(jogo => atende(jogo, base));
+  const anos = [...new Set(lista.map(jogo => jogo.t))].sort((a, b) => b - a);
+  if (anos.length < 2 || (fixa && !anos.includes(fixa))) return '';
+
+  const primeira = fixa || (anos.includes(escolhas.cta) ? escolhas.cta : anos[0]);
+  const i = anos.indexOf(primeira);
+  const segundaVale = anos.includes(escolhas.ctb) && escolhas.ctb != primeira;
+  const segunda = segundaVale ? escolhas.ctb : anos[i + 1] || anos[i - 1];
+
+  const doPar = lista.filter(jogo => jogo.t == primeira || jogo.t == segunda);
+  const campeonatos = filtros.c ? [] : CAMPEONATOS.filter(c => doPar.some(jogo => jogo.c == c));
+  const campeonato = filtros.c || (campeonatos.includes(escolhas.ctc) ? escolhas.ctc : '');
+  const jogosDe = ano => doPar.filter(jogo => jogo.t == ano && (!campeonato || jogo.c == campeonato));
+  const inteiras = [jogosDe(primeira), jogosDe(segunda)];
+
+  const aberta = [primeira, segunda].find(emAndamento);
+  const maisJogos = Math.max(...inteiras.map(jogos => jogos.length));
+  const numerosDeJogos = [5, 10, 20, 30, 40, 50, 60].filter(n => n < maisJogos);
+  const periodo = periodoValido(aberta, numerosDeJogos);
+  const mesmaData = aberta && diaNaTemporada(aberta, hoje());
+
+  const lados = [primeira, segunda].map((ano, lado) => {
+    const jogos = cortarPeriodo(inteiras[lado], periodo, mesmaData);
+    return { ano, jogos, soma: somar(jogos) };
+  });
+  const porPontos = ehPontosCorridos(campeonato);
+  comparacao = { lados, porPontos };
+
+  const campos = [
+    fixa ? `<b>${primeira}</b>` : campoDeAno('cta', 'Primeira temporada', anos, primeira),
+    '<span>com</span>',
+    campoDeAno(
+      'ctb',
+      'Temporada para comparar',
+      anos.filter(ano => ano != primeira),
+      segunda,
     ),
-    a = somar(q);
-  return b.J
-    ? `<p class="hc">Na mesma data de ${B}: ${plural(b.V, 'vitória', 'vitórias')} em ${plural(b.J, 'jogo', 'jogos')}. Agora: ${a.V} em ${a.J}. <a href="${endereco('', { t })}">Comparar</a></p>`
-    : '';
+    campeonatos.length > 1 ? campoDeCampeonato(campeonatos, campeonato) : '',
+    campoDePeriodo(periodo, aberta, numerosDeJogos),
+  ];
+  const linkDaBase = campeonato ? { ...base, c: campeonato } : base;
+  const mostraPosicao =
+    porPontos && !periodo && lados.every(lado => lado.soma.J) && Object.keys(base).every(filtro => filtro == 'c');
+  const linhas = [
+    porPontos ? linhaDePontos(lados) : '',
+    mostraPosicao ? linhaDePosicao(campeonato, lados) : '',
+    ...CONTAS.map(conta => linhaDaConta(conta, lados, !periodo && linkDaBase)),
+    linhaDeAproveitamento(lados),
+  ];
+  const cabecalho = `<div class="t ct h"><span></span><span>${primeira}</span><span>${segunda}</span><span>Diferença</span></div>`;
+  return [
+    `<section class="card" id="s-ct"><h2>Comparar temporadas</h2><div class="ctl cmpt">${campos.join('')}</div>`,
+    `<p class="cmpr"><b>${frase(lados, porPontos)}</b></p>`,
+    `<div class="cg"><div>${tabela(cabecalho, linhas.join(''))}</div>${espacoDoGrafico(lados, porPontos)}</div></section>`,
+  ].join('');
+}
+
+/** Sem escolha, ou com uma que não serve mais, vale "até a mesma data" se um dos anos está em andamento. */
+function periodoValido(aberta, numerosDeJogos) {
+  const escolhido = escolhas.ctp;
+  const naoServe =
+    escolhido === null ||
+    (escolhido == 'd' && !aberta) ||
+    (escolhido[0] == 'n' && !numerosDeJogos.includes(+escolhido.slice(1)));
+  if (!naoServe) return escolhido;
+  return aberta ? 'd' : '';
+}
+
+// ---- campos
+
+const campoDeAno = (id, nome, anos, atual) => {
+  const opcoes = anos.map(ano => `<option ${ano == atual ? 'selected' : ''}>${ano}</option>`);
+  return `<select id="${id}" aria-label="${nome}">${opcoes.join('')}</select>`;
 };
+
+function campoDeCampeonato(campeonatos, atual) {
+  const opcoes = campeonatos.map(nome => `<option ${nome == atual ? 'selected' : ''}>${nome}</option>`);
+  return (
+    '<select id="ctc" aria-label="Campeonato"><option value="">Todos os campeonatos</option>' +
+    `${opcoes.join('')}</select>`
+  );
+}
+
+/** Os valores são os que cortarPeriodo entende. */
+function campoDePeriodo(atual, aberta, numerosDeJogos) {
+  const opcao = (valor, texto) => `<option value="${valor}" ${valor == atual ? 'selected' : ''}>${texto}</option>`;
+  // de fevereiro a novembro
+  const meses = MESES.slice(1, 11).map((nome, i) =>
+    opcao('m' + String(i + 2).padStart(2, '0'), 'Até o fim de ' + nome.toLowerCase()),
+  );
+  const quantidades = numerosDeJogos.map(n => opcao('n' + n, `Primeiros ${n} jogos`));
+  return [
+    '<select id="ctp" aria-label="Período">',
+    opcao('', 'Ano inteiro') + (aberta ? opcao('d', 'Até a mesma data, ' + diaMes(hoje())) : ''),
+    `<optgroup label="Mesma altura do ano">${meses.join('')}</optgroup>`,
+    `<optgroup label="Mesmo número de jogos">${quantidades.join('')}</optgroup></select>`,
+  ].join('');
+}
+
+// ---- texto e tabela
+
+function frase([a, b], porPontos) {
+  const semJogos = [a, b].filter(lado => !lado.soma.J).map(lado => lado.ano);
+  if (semJogos.length) return `O Vasco não teve jogos em ${semJogos.join(' e ')} com esta escolha.`;
+  if (!porPontos) return '';
+  const diferenca = pontos(a.soma) - pontos(b.soma);
+  const comparado = diferenca
+    ? `${Math.abs(diferenca)} a ${diferenca > 0 ? 'mais' : 'menos'} que ${b.ano}`
+    : `o mesmo que ${b.ano}`;
+  return `${a.ano} fez ${plural(pontos(a.soma), 'ponto', 'pontos')}, ${comparado}.`;
+}
+
+function diferencaEntre(a, b) {
+  const diferenca = Math.round((a - b) * 10) / 10;
+  if (!diferenca) return '<span class="mut">igual</span>';
+  const numero = String(Math.abs(diferenca)).replace('.', ',');
+  return `<span class="mut">${diferenca > 0 ? '+' : '−'}${numero}</span>`;
+}
+
+const linhaDePontos = ([a, b]) =>
+  `<div class="t ct"><b>Pontos</b><span>${pontos(a.soma)}</span><span>${pontos(b.soma)}</span>` +
+  `${diferencaEntre(pontos(a.soma), pontos(b.soma))}</div>`;
+
+const linhaDePosicao = (campeonato, lados) =>
+  `<div class="t ct"><b>Posição final</b>` +
+  `${lados.map(lado => `<span>${posicaoFinal(campeonato, lado.ano)}º</span>`).join('')}<span></span></div>`;
+
+const CONTAS = [
+  ['Jogos', 'J', {}],
+  ['Vitórias', 'V', { s: 'V' }],
+  ['Empates', 'E', { s: 'E' }],
+  ['Derrotas', 'D', { s: 'D' }],
+  ['Gols feitos', 'gp', { g: 'Gols pró' }],
+  ['Gols sofridos', 'gc', { g: 'Gols contra' }],
+];
+
+/** O número só abre os jogos com o ano inteiro: não há endereço para uma parte do ano. */
+function linhaDaConta([nome, conta, filtro], lados, linkDaBase) {
+  const numeros = lados.map(({ ano, soma }) => {
+    const valor = soma[conta];
+    if (!linkDaBase || !valor) return `<span>${valor}</span>`;
+    return `<a class="n" href="${endereco('jogos', { ...linkDaBase, t: ano, ...filtro })}">${valor}</a>`;
+  });
+  const [a, b] = lados;
+  return `<div class="t ct"><b>${nome}</b>${numeros.join('')}${diferencaEntre(a.soma[conta], b.soma[conta])}</div>`;
+}
+
+function linhaDeAproveitamento([a, b]) {
+  const numero = soma => (soma.J ? (pontos(soma) / (3 * soma.J)) * 100 : 0);
+  return [
+    `<div class="t ct"><b>Aproveitamento</b><span>${a.soma.ap}</span><span>${b.soma.ap}</span>`,
+    `${diferencaEntre(numero(a.soma), numero(b.soma))}</div>`,
+  ].join('');
+}
+
+// ---- gráfico: pontos (ou vitórias) somados, jogo a jogo
+
+function espacoDoGrafico([a, b], porPontos) {
+  if (a.soma.J + b.soma.J < 3) return '';
+  return [
+    `<div><h3 class="sub">${porPontos ? 'Pontos somados' : 'Vitórias somadas'}, jogo a jogo</h3>`,
+    `<div class="vl lgd"><span><i style="background:var(--s1)"></i>${a.ano}</span>`,
+    `<span><i style="background:var(--s2)"></i>${b.ano}</span></div><div class="gf" id="g6"></div></div>`,
+  ].join('');
+}
+
+function acumular(jogos, porPontos) {
+  let total = 0;
+  return jogos.map(jogo => {
+    if (jogo.s == 'V') total += porPontos ? 3 : 1;
+    if (jogo.s == 'E' && porPontos) total++;
+    return total;
+  });
+}
+
+const ALTURA = 280;
+const ESQUERDA = 32;
+const DIREITA = 42;
+const TOPO = 20;
+const BASE = 36;
+
+export function desenharComparacao() {
+  const lugar = $('#g6');
+  if (!lugar || !comparacao) return;
+  const { porPontos } = comparacao;
+  const lados = comparacao.lados.map((lado, i) => ({
+    ...lado,
+    cor: i + 1,
+    totais: acumular(lado.jogos, porPontos),
+  }));
+  const [a, b] = lados;
+  const jogos = Math.max(a.totais.length, b.totais.length);
+  const maior = Math.max(1, a.totais.at(-1) || 0, b.totais.at(-1) || 0);
+  const passo = [1, 2, 5, 10, 20, 25, 50].find(p => maior / p <= 5) || 50;
+  const maximo = Math.ceil(maior / passo) * passo;
+  const largura = lugar.clientWidth;
+  const util = largura - ESQUERDA - DIREITA;
+  const x = jogo => ESQUERDA + util * (jogos > 1 ? (jogo - 1) / (jogos - 1) : 0.5);
+  const y = total => ALTURA - BASE - (total * (ALTURA - BASE - TOPO)) / maximo;
+  const nome = porPontos ? 'Pontos' : 'Vitórias';
+
+  const eixoVertical = Array.from({ length: Math.round(maximo / passo) + 1 }, (_, i) => i * passo).map(
+    valor =>
+      `<line class="gl" x1="${ESQUERDA}" x2="${largura - DIREITA}" y1="${y(valor)}" y2="${y(valor)}"/>` +
+      `<text x="${ESQUERDA - 6}" y="${y(valor) + 4}" text-anchor="end">${valor}</text>`,
+  );
+  const pulo = jogos > 40 ? 10 : jogos > 12 ? 5 : 1;
+  const eixoDosJogos = Array.from({ length: jogos }, (_, i) => i + 1)
+    .filter(jogo => jogo == 1 || jogo % pulo == 0)
+    .map(jogo => `<text x="${x(jogo)}" y="${ALTURA - BASE + 16}" text-anchor="middle">${jogo}</text>`);
+
+  const linha = ({ totais, cor }) => {
+    if (!totais.length) return '';
+    const caminho = totais.map((total, i) => `${i ? 'L' : 'M'}${x(i + 1).toFixed(1)} ${y(total).toFixed(1)}`);
+    return (
+      `<path d="${caminho.join('')}" fill="none" stroke="var(--s${cor})" stroke-width="2.5" stroke-linejoin="round"/>` +
+      `<circle cx="${x(totais.length)}" cy="${y(totais.at(-1))}" r="4.5" fill="var(--s${cor})" ` +
+      'stroke="var(--bg)" stroke-width="2"/>'
+    );
+  };
+  const alturas = alturasDosAnos(lados, x, y);
+  const nomeDoAno = ({ ano, totais }, i) =>
+    totais.length ? `<text class="fo" x="${x(totais.length) + 8}" y="${alturas[i] + 4}">${ano}</text>` : '';
+
+  lugar.innerHTML = [
+    `<svg viewBox="0 0 ${largura} ${ALTURA}" height="${ALTURA}" role="img" `,
+    `aria-label="${nome} a cada jogo em ${a.ano} e em ${b.ano}. Os totais estão na tabela.">`,
+    `<text x="0" y="10">${nome}</text>${eixoVertical.join('')}${eixoDosJogos.join('')}`,
+    `<text x="${(ESQUERDA + largura - DIREITA) / 2}" y="${ALTURA - 3}" text-anchor="middle">Jogos no ano</text>`,
+    `<line class="rm" y1="${TOPO}" y2="${ALTURA - BASE}" visibility="hidden"/>`,
+    `${linha(b)}${linha(a)}${lados.map(nomeDoAno).join('')}</svg><div class="tp" hidden></div>`,
+  ].join('');
+
+  const dica = lugar.querySelector('.tp');
+  const cursor = lugar.querySelector('.rm');
+  lugar.onpointermove = lugar.onpointerdown = e => {
+    const parte = (e.clientX - lugar.getBoundingClientRect().left - ESQUERDA) / util;
+    const jogo = Math.max(1, Math.min(jogos, Math.round(parte * (jogos - 1)) + 1));
+    cursor.setAttribute('x1', x(jogo));
+    cursor.setAttribute('x2', x(jogo));
+    cursor.setAttribute('visibility', 'visible');
+    const linhas = lados
+      .filter(lado => jogo <= lado.totais.length)
+      .map(
+        ({ ano, cor, totais, jogos: lista }) =>
+          `<br><i style="background:var(--s${cor})"></i><b>${totais[jogo - 1]}</b> ` +
+          `${porPontos ? 'pts' : 'vitórias'}, ${ano}, ${placar(lista[jogo - 1])}`,
+      );
+    dica.hidden = false;
+    dica.innerHTML = `<b>${jogo}º jogo</b>${linhas.join('')}`;
+    posicionarAoLado(dica, x(jogo), largura);
+  };
+  lugar.onpointerleave = () => {
+    dica.hidden = true;
+    cursor.setAttribute('visibility', 'hidden');
+  };
+}
+
+/** Altura do nome de cada ano, no fim da linha. Afasta os dois quando ficariam um sobre o outro. */
+function alturasDosAnos([a, b], x, y) {
+  const alturas = [a, b].map(({ totais }) => (totais.length ? y(totais.at(-1)) : 0));
+  const [deA, deB] = alturas;
+  const encostam =
+    a.totais.length &&
+    b.totais.length &&
+    Math.abs(deA - deB) < 14 &&
+    Math.abs(x(a.totais.length) - x(b.totais.length)) < 44;
+  if (!encostam) return alturas;
+  const meio = (deA + deB) / 2;
+  const desvio = deA <= deB ? -7 : 7;
+  return [meio + desvio, meio - desvio];
+}
+
+// ---- página inicial
+
+export function mesmaDataDoAnoAnterior(temporada) {
+  if (!emAndamento(temporada)) return '';
+  const anterior = String(temporada - 1);
+  const doAno = ano => realizados.filter(jogo => jogo.t == ano);
+  const antes = somar(cortarPeriodo(doAno(anterior), 'd', diaNaTemporada(temporada, hoje())));
+  const agora = somar(doAno(temporada));
+  if (!antes.J) return '';
+  return [
+    `<p class="hc">Na mesma data de ${anterior}: ${plural(antes.V, 'vitória', 'vitórias')} em `,
+    `${plural(antes.J, 'jogo', 'jogos')}. Agora: ${agora.V} em ${agora.J}. `,
+    `<a href="${endereco('', { t: temporada })}">Comparar</a></p>`,
+  ].join('');
+}

@@ -1,13 +1,19 @@
-import { guardarPreferencia } from '../nucleo/preferencias.js';
-import { desenharLinhas } from '../paginas/rodadas-graficos.js';
+// Botão "Cores para daltonismo". A escolha vale antes de a tela aparecer: ver o script do index.html.
 
-export const marcarBotoesDeCores = () =>
-  document
-    .querySelectorAll('[data-dal]')
-    .forEach(b => b.setAttribute('aria-pressed', document.documentElement.classList.contains('dal')));
+import { guardarPreferencia } from '../nucleo/preferencias.js';
+import { desenharLinhas } from '../paginas/rodadas-linhas.js';
+
+const pagina = document.documentElement;
+
+export function marcarBotoesDeCores() {
+  for (const botao of document.querySelectorAll('[data-dal]'))
+    botao.setAttribute('aria-pressed', pagina.classList.contains('dal'));
+}
+
 document.addEventListener('click', e => {
   if (!e.target.closest('[data-dal]')) return;
-  guardarPreferencia('dal', document.documentElement.classList.toggle('dal'));
+  guardarPreferencia('dal', pagina.classList.toggle('dal'));
   marcarBotoesDeCores();
+  // o tracejado das linhas é do desenho, não do estilo
   desenharLinhas();
 });

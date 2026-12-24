@@ -1,10 +1,13 @@
+// Data da última atualização: no alto da página inicial e, nas outras telas, no rodapé.
+
 import { meta, realizados } from '../nucleo/dados.js';
 import { dataCompleta } from '../nucleo/datas.js';
 import { $ } from '../nucleo/textos.js';
 
-export const mostrarAtualizacao = () => {
+export function mostrarAtualizacao() {
   if (!meta.atualizado || !realizados.length) return;
-  const h = $('#atuh');
-  $('#atu').textContent = h ? '' : `Dados atualizados em ${dataCompleta(meta.atualizado)}.`;
-  if (h) h.textContent = `Atualizado em ${dataCompleta(meta.atualizado)}`;
-};
+  const data = dataCompleta(meta.atualizado);
+  const noInicio = $('#atuh');
+  if (noInicio) noInicio.textContent = `Atualizado em ${data}`;
+  $('#atu').textContent = noInicio ? '' : `Dados atualizados em ${data}.`;
+}

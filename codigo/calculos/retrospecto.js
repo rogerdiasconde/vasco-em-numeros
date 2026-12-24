@@ -1,54 +1,79 @@
+// Contas com uma lista de jogos realizados.
+
 import { valorDe } from '../nucleo/endereco.js';
 
-export const somar = q => {
-  const o = { J: q.length, V: 0, E: 0, D: 0, gp: 0, gc: 0 };
-  q.forEach(j => {
-    o[j.s]++;
-    o.gp += j.gp;
-    o.gc += j.gc;
-  });
-  o.ap = o.J ? (((3 * o.V + o.E) / (3 * o.J)) * 100).toFixed(1).replace('.', ',').replace('100,0', '100') + '%' : '–';
-  return o;
-};
-export const jogosSem = (q, bad) => {
-  let n = 0;
-  for (let i = q.length - 1; i >= 0 && q[i].s != bad; i--) n++;
-  return n;
-};
-export const agrupar = (q, k) => {
-  const m = new Map();
-  q.forEach(j => {
-    const v = valorDe(j, k);
-    if (v) (m.get(v) || m.set(v, []).get(v)).push(j);
-  });
-  return [...m].map(([v, x]) => ({ v, ...somar(x) })).sort((x, y) => (k == 't' ? y.v - x.v : y.J - x.J));
-};
-export const pontos = o => 3 * o.V + o.E;
-// ---- recordes e retrospectiva
+/** 45.5 vira "45,5%" e 100 vira "100%". */
+const textoDoAproveitamento = valor => valor.toFixed(1).replace('.', ',').replace('100,0', '100') + '%';
+
+export const pontos = soma => 3 * soma.V + soma.E;
+
+/** J jogos, V, E e D, gp e gc gols feitos e sofridos, ap aproveitamento em texto. */
+export function somar(jogos) {
+  const soma = { J: jogos.length, V: 0, E: 0, D: 0, gp: 0, gc: 0 };
+  for (const jogo of jogos) {
+    soma[jogo.s]++;
+    soma.gp += jogo.gp;
+    soma.gc += jogo.gc;
+  }
+  soma.ap = soma.J ? textoDoAproveitamento((pontos(soma) / (3 * soma.J)) * 100) : '–';
+  return soma;
+}
+
+/** Separa os jogos em listas: Map com a chave e os jogos dela, na ordem em que aparecem. */
+export function separar(jogos, chaveDe) {
+  const grupos = new Map();
+  for (const jogo of jogos) {
+    const chave = chaveDe(jogo);
+    if (!grupos.has(chave)) grupos.set(chave, []);
+    grupos.get(chave).push(jogo);
+  }
+  return grupos;
+}
+
+/** Soma por time, técnico etc., com o nome em "valor". Temporadas da mais nova à mais antiga. O resto, por número de jogos. */
+export const agrupar = (jogos, filtro) =>
+  [...separar(jogos, jogo => valorDe(jogo, filtro))]
+    .filter(([valor]) => valor)
+    .map(([valor, lista]) => ({ valor, ...somar(lista) }))
+    .sort((a, b) => (filtro == 't' ? b.valor - a.valor : b.J - a.J));
+
+// ---- tabus e sequências
+
+/** Quantos jogos seguidos, até o último, sem o resultado (V, E ou D). É a conta dos tabus. */
+export function jogosSem(jogos, resultado) {
+  let quantos = 0;
+  while (quantos < jogos.length && jogos.at(-1 - quantos).s != resultado) quantos++;
+  return quantos;
+}
+
 export const TIPOS_DE_SEQUENCIA = [
-  ['Vitórias seguidas', j => j.s == 'V'],
-  ['Sem perder', j => j.s != 'D'],
-  ['Marcando gol', j => j.gp > 0],
-  ['Sem sofrer gol', j => !j.gc],
-  ['Derrotas seguidas', j => j.s == 'D'],
-  ['Sem vencer', j => j.s != 'V'],
-  ['Sem marcar gol', j => !j.gp],
+  ['Vitórias seguidas', jogo => jogo.s == 'V'],
+  ['Sem perder', jogo => jogo.s != 'D'],
+  ['Marcando gol', jogo => jogo.gp > 0],
+  ['Sem sofrer gol', jogo => !jogo.gc],
+  ['Derrotas seguidas', jogo => jogo.s == 'D'],
+  ['Sem vencer', jogo => jogo.s != 'V'],
+  ['Sem marcar gol', jogo => !jogo.gp],
 ];
-export const maiorSequencia = (q, f) => {
-  let m = { n: 0, x: 0 },
-    c = 0;
-  q.forEach((j, i) => {
-    c = f(j) ? c + 1 : 0;
-    if (c && (i == q.length - 1 || !f(q[i + 1]))) {
-      if (c > m.n) m = { n: c, a: q[i - c + 1], b: j, x: 1 };
-      else if (c == m.n) m = { ...m, a: q[i - c + 1], b: j, x: m.x + 1 };
-    }
+
+/** Maior sequência de jogos que cumprem a condição. Se houver empate, a mais recente. "vezes" conta quantas do mesmo tamanho. */
+export function maiorSequencia(jogos, condicao) {
+  let maior = { tamanho: 0, vezes: 0 };
+  let tamanho = 0;
+  jogos.forEach((jogo, i) => {
+    tamanho = condicao(jogo) ? tamanho + 1 : 0;
+    const acabou = i == jogos.length - 1 || !condicao(jogos[i + 1]);
+    if (!tamanho || !acabou || tamanho < maior.tamanho) return;
+    const vezes = tamanho == maior.tamanho ? maior.vezes + 1 : 1;
+    maior = { tamanho, primeiro: jogos[i - tamanho + 1], ultimo: jogo, vezes };
   });
-  return m;
-};
-export const mataMata = q => {
-  q = q.filter(j => j.c != 'Série B');
-  const a = q.filter(j => /[CT]/.test(j.k || '')).length,
-    b = q.filter(j => /[XW]/.test(j.k || '')).length;
-  return a + b ? { a, b } : null;
-};
+  return maior;
+}
+
+/** Confrontos de mata-mata vencidos e perdidos. O acesso na Série B não conta. */
+export function mataMata(jogos) {
+  const contar = desfechos => jogos.filter(j => j.c != 'Série B' && desfechos.includes(j.k || '-')).length;
+  const vencidos = contar('CT');
+  const perdidos = contar('XW');
+  return vencidos + perdidos ? { vencidos, perdidos } : null;
+}

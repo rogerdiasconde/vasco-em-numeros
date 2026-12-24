@@ -31,6 +31,7 @@ Depois, abra `http://localhost:8000`. Abrir o `index.html` direto pelo arquivo n
 | `meta.json` | Data da última atualização dos dados |
 | `archivo.woff2` | Fonte Archivo |
 | `ferramentas/conferir.py` | Confere os dados antes de cada envio |
+| `ferramentas/versao.py` | Atualiza a versão dos arquivos no `index.html` |
 | `testes/` | Testes do site no navegador |
 | `CLAUDE.md` | Regras de trabalho para o Claude Code |
 | `docs/regras-do-produto.md` | O que o site faz e as decisões tomadas |
@@ -43,7 +44,7 @@ Depois, abra `http://localhost:8000`. Abrir o `index.html` direto pelo arquivo n
 - A coluna PRESENÇA da planilha nunca entra neste repositório.
 - Os dados vêm da planilha "Jogos Vasco". Mudança nela precisa ser levada para os arquivos `.json`.
 - Um código nunca muda e nunca é reaproveitado. Veja `docs/identificadores.md`.
-- Antes de cada envio, rodar `python3 ferramentas/conferir.py` e os testes de `testes/`.
+- Antes de cada envio, rodar `python3 ferramentas/versao.py`, `python3 ferramentas/conferir.py` e os testes de `testes/`.
 
 ## Versões guardadas
 

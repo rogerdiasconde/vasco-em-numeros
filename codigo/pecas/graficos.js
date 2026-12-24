@@ -1,103 +1,150 @@
-export const escala = m => {
-  const p = [1, 2, 5, 10, 20, 25, 50, 100, 200].find(p => m / p <= 5) || 500;
-  return { p, m: Math.max(p, Math.ceil(m / p) * p) };
-};
-export const eixoVertical = (E, W, l, y, u, s = '') =>
-  `<text x="0" y="10">${u}</text>` +
-  Array.from({ length: Math.round(E.m / E.p) + 1 }, (_, i) => i * E.p)
-    .map(
-      v =>
-        `<line class="gl" x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${l - 7}" y="${y(v) + 4}" text-anchor="end">${v}${s}</text>`,
-    )
-    .join('');
-export function graficoDeColunas(el, D, K, o) {
-  const W = el.clientWidth,
-    H = o.H || 230,
-    l = o.s ? 42 : 30,
-    t = 34,
-    b = 24,
-    G = o.g,
-    tot = d => (G ? Math.max(...d.v) : d.v.reduce((a, c) => a + c, 0)),
-    E = o.mx ? { p: 25, m: o.mx } : escala(Math.max(1, ...D.map(tot))),
-    mx = E.m,
-    st = (W - l) / D.length,
-    w = Math.min(G ? 34 : 26, st - 3),
-    h = v => (v * (H - t - b)) / mx,
-    pr = st >= 30 ? 1 : Math.ceil(30 / st);
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="group" aria-label="${o.a}">${eixoVertical(E, W, l, v => H - b - h(v), o.u, o.s)}${D.map(
-    (d, i) => {
-      const X = l + st * i + (st - w) / 2;
-      let y = H - b,
-        g = '';
-      if (G) {
-        const w2 = (w - 2) / 2;
-        d.v.forEach((v, n) => {
-          const z = h(v),
-            k = Math.min(3, z);
-          if (w2 >= 11)
-            g += `<text class="fo" x="${X + n * (w2 + 2) + w2 / 2}" y="${H - b - z - 5}" text-anchor="middle">${v}</text>`;
-          if (v)
-            g += `<path class="${K[n]}" d="M${X + n * (w2 + 2)} ${y}v${-(z - k)}q0 ${-k} ${k} ${-k}h${w2 - 2 * k}q${k} 0 ${k} ${k}v${z - k}z"/>`;
-        });
-      } else
-        d.v.forEach((v, n) => {
-          if (!v) return;
-          const z = h(v),
-            top = n == d.v.length - 1 || d.v.slice(n + 1).every(q => !q),
-            k = top ? Math.min(4, z) : 0,
-            gp = top ? 0 : Math.min(2, z - 1);
-          g += `<path class="${K[n]}" d="M${X} ${y}v${-(z - k - gp)}q0 ${-k} ${k} ${-k}h${w - 2 * k}q${k} 0 ${k} ${k}v${z - k - gp}z"/>`;
-          y -= z;
-        });
-      const tt = G ? '' : o.f ? o.f(d) : tot(d),
-        ty = G ? 0 : H - b - h(tot(d)) - 5;
-      return `<g data-b="${i}" tabindex="0" role="link" aria-label="${d.a}"><rect x="${l + st * i}" y="0" width="${st}" height="${H}" fill="transparent"/>${g}${!G && st > 20 && (tot(d) || o.s) ? `<text class="fo" x="${l + st * (i + 0.5)}" y="${ty}" text-anchor="middle">${tt}</text>` : ''}${(D.length - 1 - i) % pr == 0 ? `<text x="${l + st * (i + 0.5)}" y="${H - 7}" text-anchor="middle">${d.l}</text>` : ''}</g>`;
-    },
-  ).join('')}</svg><div class="tp" hidden></div>`;
-  ligarDica(el, D, W, st, H, l);
+// Desenho dos gráficos de colunas e a caixinha que aparece ao apontar.
+
+/** Escala com números redondos e no máximo 5 divisões: { passo, maximo }. */
+export function escala(maior) {
+  const passo = [1, 2, 5, 10, 20, 25, 50, 100, 200].find(p => maior / p <= 5) || 500;
+  return { passo, maximo: Math.max(passo, Math.ceil(maior / passo) * passo) };
 }
-export function ligarDica(el, D, W, st, H, l = 0) {
-  const tp = el.querySelector('.tp');
-  let at = -1;
-  const sh = i => {
-      at = i;
-      if (i < 0) {
-        tp.hidden = true;
-        return;
-      }
-      tp.hidden = false;
-      tp.style.whiteSpace = 'normal';
-      tp.style.maxWidth = Math.min(270, W) + 'px';
-      tp.textContent = D[i].a;
-      tp.style.left = Math.max(0, Math.min(W - tp.offsetWidth, l + st * (i + 0.5) - tp.offsetWidth / 2)) + 'px';
-      tp.style.top = H + 2 + 'px';
-    },
-    ix = e => {
-      const g = e.target.closest('[data-b]');
-      return g ? +g.dataset.b : -1;
-    };
-  el.onpointermove = e => {
-    if (e.pointerType != 'touch') sh(ix(e));
+
+/** Números e linhas de fundo. "alturaDe" dá a posição de um valor na tela. */
+export function eixoVertical({ passo, maximo }, largura, margem, alturaDe, titulo, sufixo = '') {
+  const valores = Array.from({ length: Math.round(maximo / passo) + 1 }, (_, i) => i * passo);
+  const linhas = valores.map(valor => {
+    const y = alturaDe(valor);
+    return (
+      `<line class="gl" x1="${margem}" x2="${largura}" y1="${y}" y2="${y}"/>` +
+      `<text x="${margem - 7}" y="${y + 4}" text-anchor="end">${valor}${sufixo}</text>`
+    );
+  });
+  return `<text x="0" y="10">${titulo}</text>${linhas.join('')}`;
+}
+
+const TOPO = 34;
+const BASE = 24;
+const ALTURA = 230;
+
+/** Coluna com os cantos de cima arredondados. */
+const formaDaColuna = (classe, x, base, largura, altura, canto) =>
+  `<path class="${classe}" d="M${x} ${base}v${-(altura - canto)}q0 ${-canto} ${canto} ${-canto}` +
+  `h${largura - 2 * canto}q${canto} 0 ${canto} ${canto}v${altura - canto}z"/>`;
+
+const numeroEmCima = (x, y, texto) => `<text class="fo" x="${x}" y="${y}" text-anchor="middle">${texto}</text>`;
+
+/** Valores um ao lado do outro. */
+function colunasLadoALado(valores, classes, x, largura, base, alturaDe) {
+  const cada = (largura - 2) / 2;
+  const partes = valores.map((valor, i) => {
+    const altura = alturaDe(valor);
+    const inicio = x + i * (cada + 2);
+    const numero = cada >= 11 ? numeroEmCima(inicio + cada / 2, base - altura - 5, valor) : '';
+    return numero + (valor ? formaDaColuna(classes[i], inicio, base, cada, altura, Math.min(3, altura)) : '');
+  });
+  return partes.join('');
+}
+
+/** Valores um em cima do outro, com um risco de 2 pontos entre eles. Só o de cima tem canto redondo. */
+function colunaEmpilhada(valores, classes, x, largura, base, alturaDe) {
+  let y = base;
+  const partes = valores.map((valor, i) => {
+    if (!valor) return '';
+    const altura = alturaDe(valor);
+    const deCima = valores.slice(i + 1).every(outro => !outro);
+    const risco = deCima ? 0 : Math.min(2, altura - 1);
+    const canto = deCima ? Math.min(4, altura) : 0;
+    const forma = formaDaColuna(classes[i], x, y, largura, altura - risco, canto);
+    y -= altura;
+    return forma;
+  });
+  return partes.join('');
+}
+
+/**
+ * Cada item: { rotulo, link, descricao, valores }. "classes" dá a cor de cada valor.
+ * Opções: ladoALado, maximo (em porcentagem), titulo do eixo, sufixo e descricao do gráfico.
+ */
+export function graficoDeColunas(lugar, itens, classes, opcoes) {
+  const { ladoALado, maximo, titulo, sufixo = '', descricao } = opcoes;
+  const largura = lugar.clientWidth;
+  const margem = sufixo ? 42 : 30;
+  const totalDe = item => (ladoALado ? Math.max(...item.valores) : item.valores.reduce((a, b) => a + b, 0));
+  const medida = maximo ? { passo: 25, maximo } : escala(Math.max(1, ...itens.map(totalDe)));
+  const passo = (largura - margem) / itens.length;
+  const larguraDaColuna = Math.min(ladoALado ? 34 : 26, passo - 3);
+  const alturaDe = valor => (valor * (ALTURA - TOPO - BASE)) / medida.maximo;
+  // sem espaço, pula anos no eixo, contando a partir do último
+  const pulo = passo >= 30 ? 1 : Math.ceil(30 / passo);
+  const desenhar = ladoALado ? colunasLadoALado : colunaEmpilhada;
+
+  const colunas = itens.map((item, i) => {
+    const x = margem + passo * i + (passo - larguraDaColuna) / 2;
+    const meio = margem + passo * (i + 0.5);
+    const total = totalDe(item);
+    const mostraTotal = !ladoALado && passo > 20 && (total || sufixo);
+    return [
+      `<g data-b="${i}" tabindex="0" role="link" aria-label="${item.descricao}">`,
+      `<rect x="${margem + passo * i}" y="0" width="${passo}" height="${ALTURA}" fill="transparent"/>`,
+      desenhar(item.valores, classes, x, larguraDaColuna, ALTURA - BASE, alturaDe),
+      mostraTotal ? numeroEmCima(meio, ALTURA - BASE - alturaDe(total) - 5, total) : '',
+      (itens.length - 1 - i) % pulo == 0
+        ? `<text x="${meio}" y="${ALTURA - 7}" text-anchor="middle">${item.rotulo}</text>`
+        : '',
+      '</g>',
+    ].join('');
+  });
+  const eixo = eixoVertical(medida, largura, margem, v => ALTURA - BASE - alturaDe(v), titulo, sufixo);
+  lugar.innerHTML =
+    `<svg viewBox="0 0 ${largura} ${ALTURA}" height="${ALTURA}" role="group" aria-label="${descricao}">` +
+    `${eixo}${colunas.join('')}</svg><div class="tp" hidden></div>`;
+  ligarDica(lugar, itens, { largura, passo, altura: ALTURA, margem });
+}
+
+/** Deixa a caixinha dentro do gráfico, com o meio dela em "meio". */
+export function centralizarDica(dica, meio, largura) {
+  dica.style.left = Math.max(0, Math.min(largura - dica.offsetWidth, meio - dica.offsetWidth / 2)) + 'px';
+}
+
+/** Põe a caixinha ao lado do ponto apontado, para não ficar em cima dele. */
+export function posicionarAoLado(dica, x, largura) {
+  const desvio = x > largura / 2 ? -dica.offsetWidth - 10 : 10;
+  dica.style.left = Math.max(0, Math.min(largura - dica.offsetWidth, x + desvio)) + 'px';
+}
+
+/** Mostra a descrição embaixo do gráfico ao apontar. Com o dedo, o primeiro toque mostra e o segundo abre o link. */
+export function ligarDica(lugar, itens, { largura, passo, altura, margem }) {
+  const dica = lugar.querySelector('.tp');
+  const itemDe = evento => {
+    const coluna = evento.target.closest('[data-b]');
+    return coluna ? +coluna.dataset.b : -1;
   };
-  el.onfocusin = e => {
-    if (e.target.matches(':focus-visible')) sh(ix(e));
-  };
-  el.onpointerleave = e => {
-    if (e.pointerType != 'touch') sh(-1);
-  };
-  el.onclick = e => {
-    const i = ix(e);
+  let mostrado = -1;
+  const mostrar = i => {
+    mostrado = i;
+    dica.hidden = i < 0;
     if (i < 0) return;
-    if (e.pointerType == 'touch' && at != i) {
-      sh(i);
-      return;
-    }
-    if (D[i].h) location.hash = D[i].h;
+    dica.style.whiteSpace = 'normal';
+    dica.style.maxWidth = Math.min(270, largura) + 'px';
+    dica.textContent = itens[i].descricao;
+    centralizarDica(dica, margem + passo * (i + 0.5), largura);
+    dica.style.top = altura + 2 + 'px';
   };
-  el.onkeydown = e => {
-    if (e.key == 'Enter') {
-      const i = ix(e);
-      if (i >= 0 && D[i].h) location.hash = D[i].h;
-    }
+  const abrir = i => {
+    if (itens[i]?.link) location.hash = itens[i].link;
+  };
+  lugar.onpointermove = e => {
+    if (e.pointerType != 'touch') mostrar(itemDe(e));
+  };
+  lugar.onpointerleave = e => {
+    if (e.pointerType != 'touch') mostrar(-1);
+  };
+  lugar.onfocusin = e => {
+    if (e.target.matches(':focus-visible')) mostrar(itemDe(e));
+  };
+  lugar.onclick = e => {
+    const i = itemDe(e);
+    if (e.pointerType == 'touch' && i >= 0 && mostrado != i) mostrar(i);
+    else abrir(i);
+  };
+  lugar.onkeydown = e => {
+    if (e.key == 'Enter') abrir(itemDe(e));
   };
 }

@@ -38,6 +38,7 @@ python3 -m http.server 8000     # abrir http://localhost:8000
 ## Antes de cada envio
 
 ```bash
+python3 ferramentas/versao.py     # se mudou código, estilo ou dados: atualiza a versão no index.html
 python3 ferramentas/conferir.py   # dados: precisa terminar em "Tudo certo"
 python3 testes/funcoes.py         # precisa passar em todos
 python3 testes/largura.py         # precisa mostrar só "fim"

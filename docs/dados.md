@@ -28,7 +28,7 @@ A temporada, B número, C jogo, D campeonato, E rodada, F data, G dia, H hora, I
 5. No Brasileirão, acrescentar a rodada em `posicoes.json`.
 6. Tirar de `previstos.json` as datas que viraram jogo ou deixaram de valer.
 7. Mudar a data em `meta.json`.
-8. Rodar o conferidor e os testes. Alguns testes têm números esperados que mudam com jogos novos.
+8. Rodar `python3 ferramentas/versao.py`, o conferidor e os testes. Alguns testes têm números esperados que mudam com jogos novos.
 
 Se o Vasco cair na fase de grupos ou na primeira fase do Carioca, marcar "Eliminado" no último jogo da fase.
 

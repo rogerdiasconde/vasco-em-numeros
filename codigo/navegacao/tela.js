@@ -1,12 +1,15 @@
+// Desenha a tela pedida no endereço. Toda mudança passa por "desenhar", que refaz a página inteira.
+
 import { mostrarAtualizacao } from './atualizado.js';
+import { desenharMenu } from './menu.js';
 import { atualizarVoltar } from './voltar.js';
-import { endereco, filtros, lerEndereco, LISTAS, NOME_DA_LISTA, pagina } from '../nucleo/endereco.js';
-import { $, esc } from '../nucleo/textos.js';
+import { lerEndereco, LISTAS, pagina } from '../nucleo/endereco.js';
+import { $ } from '../nucleo/textos.js';
 import { lembrarFiltros, paginaCalendario } from '../paginas/calendario.js';
 import { desenharComparacao } from '../paginas/comparar-temporadas.js';
 import { paginaInicio } from '../paginas/inicio.js';
 import { paginaJogos } from '../paginas/jogos.js';
-import { paginaDeLista } from '../paginas/listas.js';
+import { paginaDeLista } from '../paginas/lista.js';
 import { paginaDaPartida } from '../paginas/partida.js';
 import { paginaRecordes } from '../paginas/recordes.js';
 import { paginaDoRecorte } from '../paginas/recorte.js';
@@ -15,75 +18,36 @@ import { paginaRodadas } from '../paginas/rodadas.js';
 import { montarAtalhos } from '../pecas/blocos.js';
 import { marcarBotoesDeCores } from '../pecas/cores.js';
 import { desenharGraficosDoRecorte } from '../pecas/graficos-do-recorte.js';
-import { filtrarLista, ordenarLista } from '../pecas/listas.js';
+import { filtrarLista, ordenarLista } from '../pecas/lista-na-tela.js';
 import { ajustarMedidas } from '../pecas/medidas.js';
 
-let mantemTopo = 0;
-export function manterTopo() {
-  mantemTopo = 1;
+const PAGINAS = {
+  inicio: paginaInicio,
+  jogos: paginaJogos,
+  futuros: paginaJogos,
+  rodadas: paginaRodadas,
+  recordes: paginaRecordes,
+};
+
+function conteudoDaPagina() {
+  if (Object.hasOwn(PAGINAS, pagina)) return PAGINAS[pagina]();
+  if (pagina.startsWith('calendario')) return paginaCalendario();
+  if (pagina.startsWith('jogo-')) return paginaDaPartida(pagina);
+  if (Object.hasOwn(LISTAS, pagina)) return paginaDeLista(LISTAS[pagina]);
+  return paginaDoRecorte();
 }
-export function soltarTopo() {
-  mantemTopo = 0;
-}
+
 export function abrirEndereco() {
   lerEndereco(abrirEndereco);
   desenhar();
 }
-const ICONES = {
-  inicio: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
-  jogos: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-  calendario: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
-  adversarios: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
-  mais: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>',
-};
+
 export function desenhar() {
-  const k = LISTAS[pagina];
-  $('#m').innerHTML =
-    pagina == 'inicio'
-      ? paginaInicio()
-      : pagina == 'rodadas'
-        ? paginaRodadas()
-        : pagina == 'recordes'
-          ? paginaRecordes()
-          : pagina == 'jogos' || pagina == 'futuros'
-            ? paginaJogos()
-            : pagina.startsWith('calendario')
-              ? paginaCalendario()
-              : pagina.startsWith('jogo-')
-                ? paginaDaPartida(pagina)
-                : k
-                  ? paginaDeLista(k)
-                  : paginaDoRecorte();
+  $('#m').innerHTML = conteudoDaPagina();
   lembrarFiltros();
-  $('#nav').innerHTML = [
-    ['inicio', 'Início'],
-    ['jogos', 'Jogos'],
-    ['calendario', 'Calendário'],
-    ...Object.entries(LISTAS).map(([p, k]) => [p, NOME_DA_LISTA[k]]),
-    ['rodadas', 'Rodadas'],
-    ['recordes', 'Recordes'],
-  ]
-    .map(
-      ([p, n]) =>
-        `<a href="${p == 'inicio' || p == 'rodadas' || p == 'recordes' || p == 'calendario' ? '#' + p : endereco(p, filtros)}" ${pagina == p || (p == 'calendario' && pagina.startsWith(p)) || (p == 'jogos' && pagina == 'futuros') || (!pagina && LISTAS[p] && LISTAS[p] == Object.keys(filtros).find(k => NOME_DA_LISTA[k])) ? 'aria-current="page"' : ''}>${n}</a>`,
-    )
-    .join('');
-  const at = [...document.querySelectorAll('#nav a')].map(a => ({
-      h: a.getAttribute('href'),
-      n: a.textContent,
-      c: a.hasAttribute('aria-current'),
-    })),
-    pr = ['inicio', 'jogos', 'calendario', 'adversarios'],
-    A = (x, i) =>
-      `<a href="${esc(x.h)}" ${x.c ? 'aria-current="page"' : ''}>${i ? `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[i]}</svg>` : ''}<span>${x.n}</span></a>`,
-    re = at.slice(4);
-  $('#tab').innerHTML =
-    at
-      .slice(0, 4)
-      .map((x, i) => A(x, pr[i]))
-      .join('') +
-    `<button id="mn" aria-expanded="false" aria-controls="sub" ${re.some(x => x.c) ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES.mais}</svg><span>Mais</span></button><div id="sub" hidden>${re.map(x => A(x)).join('')}<button data-dal><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Cores para daltonismo</button></div>`;
+  desenharMenu();
   marcarBotoesDeCores();
+  // daqui para baixo, o que depende da página já estar na tela
   desenharGraficosDasRodadas();
   desenharGraficosDoRecorte();
   desenharComparacao();
@@ -92,28 +56,51 @@ export function desenhar() {
   montarAtalhos();
   ajustarMedidas();
   atualizarVoltar();
-  if ($('#bs') && history.state?.q) {
-    $('#bs').value = history.state.q;
+  const buscaGuardada = history.state?.q;
+  if ($('#bs') && buscaGuardada) {
+    $('#bs').value = buscaGuardada;
     filtrarLista();
   }
 }
-const ancora = () => $('#cm') || (mantemTopo ? $('.chips') : null);
-export const semPular = f => {
-  const a = ancora()?.getBoundingClientRect().top,
-    l = document.activeElement,
-    s = l?.id
-      ? '#' + l.id
-      : l?.dataset?.ch
-        ? `[data-ch="${l.dataset.ch}"]`
-        : l?.dataset?.f
-          ? `[data-f="${l.dataset.f}"]`
-          : l?.getAttribute?.('aria-label')
-            ? `[aria-label="${l.getAttribute('aria-label')}"]`
-            : '';
-  f();
-  const c = ancora();
-  if (a === undefined || !c) return false;
-  scrollBy({ top: c.getBoundingClientRect().top - a, behavior: 'instant' });
-  if (s) $('#m ' + s)?.focus({ preventScroll: true });
+
+// ---- desenhar sem a página pular
+
+/** Refaz a tela na mesma rolagem. "foco" é o que continua selecionado para quem usa o teclado. */
+export function redesenhar(foco) {
+  const altura = scrollY;
+  desenhar();
+  scrollTo({ top: altura, behavior: 'instant' });
+  focar(foco);
+}
+
+export const focar = seletor => seletor && $(seletor)?.focus({ preventScroll: true });
+
+// Trocar um filtro muda o endereço, mas a pessoa continua no mesmo lugar: o alto da página não volta a aparecer.
+let mantemFiltrosNoLugar = false;
+export function manterFiltrosNoLugar(manter) {
+  mantemFiltrosNoLugar = manter;
+}
+
+/** O que não pode sair do lugar: a troca de mês, no calendário, ou os filtros. */
+const pontoFixo = () => $('#cm') || (mantemFiltrosNoLugar ? $('.chips') : null);
+
+/** Como achar de novo, na tela refeita, o botão ou campo selecionado. */
+function seletorDe(elemento) {
+  if (elemento?.id) return '#' + elemento.id;
+  if (elemento?.dataset?.ch) return `[data-ch="${elemento.dataset.ch}"]`;
+  if (elemento?.dataset?.f) return `[data-f="${elemento.dataset.f}"]`;
+  const nome = elemento?.getAttribute?.('aria-label');
+  return nome ? `[aria-label="${nome}"]` : '';
+}
+
+/** Chama "mudar" e devolve o ponto fixo à mesma altura. Responde se havia ponto fixo antes e depois. */
+export function semPular(mudar) {
+  const antes = pontoFixo()?.getBoundingClientRect().top;
+  const selecionado = seletorDe(document.activeElement);
+  mudar();
+  const depois = pontoFixo();
+  if (antes === undefined || !depois) return false;
+  scrollBy({ top: depois.getBoundingClientRect().top - antes, behavior: 'instant' });
+  if (selecionado) focar('#m ' + selecionado);
   return true;
-};
+}

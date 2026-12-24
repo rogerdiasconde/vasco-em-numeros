@@ -1,97 +1,123 @@
-import { abrirEndereco, semPular, soltarTopo } from './tela.js';
+// Botão Voltar: guarda por onde a pessoa passou, com a rolagem e as listas abertas.
+
+import { abrirEndereco, focar, manterFiltrosNoLugar, semPular } from './tela.js';
 import { pagina, tela, TELA_NOVA } from '../nucleo/endereco.js';
 import { $ } from '../nucleo/textos.js';
 
-// voltar: guarda por onde a pessoa passou, com a rolagem e as listas abertas. Trocar de mês não conta como outra tela
-export let visitadas = [{}];
-export let atual = 0;
+/** Telas visitadas: h endereço, t título, y rolagem e o que estava em "tela". Fica em sessionStorage. */
+let visitadas = [{}];
+let atual = 0;
+const enderecoAtual = () => location.hash || '#inicio';
+
+// Alguns navegadores não deixam mexer no histórico. Aí o Voltar abre o endereço, e "destino" diz qual tela era.
 let semHistorico = false;
 let destino = null;
+
 try {
   history.scrollRestoration = 'manual';
-  const g = JSON.parse(sessionStorage.getItem('vt') || 'null'),
-    i = history.state?.i;
-  if (g && i > 0 && g[i]) {
-    visitadas = g;
+  const guardadas = JSON.parse(sessionStorage.getItem('vt') || 'null');
+  const i = history.state?.i;
+  if (guardadas && i > 0 && guardadas[i]) {
+    visitadas = guardadas;
     atual = i;
   }
 } catch (e) {}
-export const marcarHistorico = () => {
-  try {
-    history.replaceState({ ...history.state, i: atual }, '');
-  } catch (e) {
-    semHistorico = true;
-  }
-};
-const mesmaTela = h =>
-  /^#calendario/.test(h || '')
-    ? 'calendario'
-    : (h || '#inicio').replace(/^(#adversarios.*?)--u-[a-z-]+?(?=--|$)/, '$1');
-const telaAnterior = () => {
-  let k = atual - 1;
-  while (k >= 0 && mesmaTela(visitadas[k]?.h) == mesmaTela(visitadas[atual].h)) k--;
-  return k;
-};
-export function atualizarVoltar() {
-  visitadas[atual].h = location.hash || '#inicio';
-  visitadas[atual].t = pagina == 'inicio' ? 'Início' : $('#m h1')?.textContent || '';
-  const k = telaAnterior(),
-    b = $('#vol');
-  b.hidden = k < 0;
-  if (k >= 0) {
-    const t = 'Voltar para ' + (visitadas[k].t || 'a tela anterior');
-    b.title = t;
-    b.setAttribute('aria-label', t);
-  }
-}
+
 const guardarVisitadas = () => {
   try {
     sessionStorage.setItem('vt', JSON.stringify(visitadas));
   } catch (e) {}
 };
 addEventListener('pagehide', guardarVisitadas);
+
+/** Escreve no histórico do navegador o número da tela atual. */
+export function guardarNoHistorico() {
+  try {
+    history.replaceState({ ...history.state, i: atual }, '');
+  } catch (e) {
+    semHistorico = true;
+  }
+}
+
+export const rolagemGuardada = () => visitadas[atual].y;
+
+// ---- botão
+
+/** Trocar de mês no calendário ou de estado nos adversários não conta como outra tela. */
+function nomeDaTela(hash) {
+  if (/^#calendario/.test(hash || '')) return 'calendario';
+  return (hash || '#inicio').replace(/^(#adversarios.*?)--u-[a-z-]+?(?=--|$)/, '$1');
+}
+
+/** Posição da tela anterior, ou -1. */
+function telaAnterior() {
+  let i = atual - 1;
+  while (i >= 0 && nomeDaTela(visitadas[i]?.h) == nomeDaTela(visitadas[atual].h)) i--;
+  return i;
+}
+
+export function atualizarVoltar() {
+  visitadas[atual].h = enderecoAtual();
+  visitadas[atual].t = pagina == 'inicio' ? 'Início' : $('#m h1')?.textContent || '';
+  const i = telaAnterior();
+  const botao = $('#vol');
+  botao.hidden = i < 0;
+  if (i < 0) return;
+  const texto = 'Voltar para ' + (visitadas[i].t || 'a tela anterior');
+  botao.title = texto;
+  botao.setAttribute('aria-label', texto);
+}
+
 $('#vol').addEventListener('click', () => {
-  const k = telaAnterior();
-  if (k < 0) return;
+  const i = telaAnterior();
+  if (i < 0) return;
   if (semHistorico) {
-    destino = k;
-    location.hash = visitadas[k].h;
-  } else history.go(k - atual);
+    destino = i;
+    location.hash = visitadas[i].h;
+  } else history.go(i - atual);
 });
+
 addEventListener(
   'scroll',
   () => {
-    if (visitadas[atual].h == (location.hash || '#inicio')) visitadas[atual].y = scrollY;
+    // ao trocar de tela, a rolagem pode mudar antes de a nova aparecer
+    if (visitadas[atual].h == enderecoAtual()) visitadas[atual].y = scrollY;
   },
   { passive: true },
 );
+
+// ---- troca de tela
+
+/** Muda para uma tela já visitada, com o que estava aberto nela. */
+function voltarPara(i) {
+  atual = i;
+  for (const nome in TELA_NOVA) tela[nome] = visitadas[i][nome] ?? TELA_NOVA[nome];
+}
+
+function irParaTelaNova() {
+  atual++;
+  visitadas.length = atual;
+  visitadas[atual] = {};
+  Object.assign(tela, TELA_NOVA);
+  guardarNoHistorico();
+}
+
 addEventListener('hashchange', () => {
   Object.assign(visitadas[atual], tela);
-  const i = destino ?? history.state?.i,
-    vo = i != null && !!visitadas[i];
+  const i = destino ?? history.state?.i;
   destino = null;
-  if (vo) {
-    atual = i;
-    for (const k in TELA_NOVA) tela[k] = visitadas[i][k] ?? TELA_NOVA[k];
-  } else {
-    atual++;
-    visitadas.length = atual;
-    visitadas[atual] = {};
-    Object.assign(tela, TELA_NOVA);
-    marcarHistorico();
-  }
-  const y = (vo && visitadas[atual].y) || 0,
-    su = document.activeElement?.id == 'su',
-    Y0 = scrollY,
-    fx = semPular(abrirEndereco);
-  soltarTopo();
-  if (su && $('#su')) {
-    scrollTo({ top: Y0, behavior: 'instant' });
-    $('#su').focus({ preventScroll: true });
-    guardarVisitadas();
-    return;
-  }
+  const jaVisitada = i != null && !!visitadas[i];
+  if (jaVisitada) voltarPara(i);
+  else irParaTelaNova();
+
+  const rolagem = (jaVisitada && rolagemGuardada()) || 0;
+  const rolagemAntes = scrollY;
+  const trocouDeLugar = document.activeElement?.id == 'su';
+  const ficouNoLugar = semPular(abrirEndereco);
+  manterFiltrosNoLugar(false);
   guardarVisitadas();
-  if (fx) return;
-  scrollTo({ top: y, behavior: 'instant' });
+  if (trocouDeLugar && $('#su')) {
+    scrollTo({ top: rolagemAntes, behavior: 'instant' });
+    focar('#su');
+  } else if (!ficouNoLugar) scrollTo({ top: rolagem, behavior: 'instant' });
 });

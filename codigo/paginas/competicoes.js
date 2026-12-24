@@ -1,42 +1,73 @@
-import { aindaPodeAcontecer } from '../calculos/agenda.js';
+// Página de competições, com um bloco para cada campeonato.
+
+import { previstosDeHojeEmDiante } from '../calculos/agenda.js';
 import { anosDisputados, campanha, melhorCampanha } from '../calculos/campanha.js';
-import { agrupar, mataMata, somar } from '../calculos/retrospecto.js';
-import { jogos, marcados, previstos, realizados } from '../nucleo/dados.js';
-import { dataCompleta, diaMes, hoje } from '../nucleo/datas.js';
+import { mataMata, somar } from '../calculos/retrospecto.js';
+import { CAMPEONATOS, jogos, marcados, previstos, realizados } from '../nucleo/dados.js';
+import { dataCompleta, diaMes } from '../nucleo/datas.js';
 import { endereco, enderecoDoJogo } from '../nucleo/endereco.js';
-import { confronto, trofeu } from '../nucleo/jogo.js';
+import { confronto, TROFEU } from '../nucleo/jogo.js';
 import { esc, slug } from '../nucleo/textos.js';
-import { barraDeResultados } from '../pecas/blocos.js';
+import { barraComLegenda } from '../pecas/blocos.js';
 import { provisorio } from '../pecas/linhas.js';
 
-export function paginaCompeticoes() {
-  const ORC = ['Brasileirão', 'Libertadores', 'Copa do Brasil', 'Sul-Americana', 'Carioca'],
-    todas = agrupar(realizados, 'c')
-      .map(x => x.v)
-      .sort((a, b) => (ORC.indexOf(a) + 1 || 99) - (ORC.indexOf(b) + 1 || 99)),
-    at = [...jogos].at(-1).t,
-    ativa = c => jogos.some(j => j.t == at && j.c == c) || previstos.some(p => p.t == at && p.c == c),
-    C1 = todas.filter(ativa),
-    C2 = todas.filter(c => !ativa(c));
-  const cards = L => `<div class="g2 two">${L.map(cart).join('')}</div>`;
-  const cart = c => {
-    const q = realizados.filter(j => j.c == c),
-      o = somar(q),
-      f = { c },
-      Y = anosDisputados(c),
-      m = mataMata(q),
-      p = marcados.find(j => j.c == c);
-    const pve = previstos.find(z => z.c == c && z.d >= hoje() && aindaPodeAcontecer(z));
-    return `<section class="card cc c-${slug(c)}"><h2><a href="${endereco('', f)}">${esc(c)}</a></h2><div class="nn"><span><b>${Y.length}</b>edições</span><a href="${endereco('jogos', f)}"><b>${o.J}</b>jogos</a><a href="${endereco('jogos', { ...f, g: 'Gols pró' })}"><b>${o.gp}</b>gols feitos</a><a href="${endereco('jogos', { ...f, g: 'Gols contra' })}"><b>${o.gc}</b>gols sofridos</a><span><b>${o.ap}</b>aproveit.</span></div><div>${barraDeResultados(o, f)}</div><div class="cinf"><div><span>Melhor campanha</span><b>${melhorCampanha(c)}</b></div>${m ? `<div><span>Mata-mata</span><b>${m.a} de ${m.a + m.b} vencidos</b></div>` : ''}<div>${p ? `<span>Próximo jogo</span><b><a href="#${enderecoDoJogo(p)}">${confronto(p)}</a>, <span class="nw">${provisorio(p.j, diaMes(p.d) + (p.j ? ', a confirmar' : ''))}</span></b>` : pve ? `<span>Começa em</span><b>${provisorio(1, dataCompleta(pve.d) + ', data prevista')}</b>` : `<span>Última participação</span><b>${Y[0]}</b>`}</div></div><div class="es">${Y.map(
-      t => {
-        const x = campanha(c, t);
-        return `<a class="${x.k == 'T' ? 'ti' : ''}" href="${endereco('', { c, t })}" title="${t}: ${x.l}" aria-label="${t}: ${x.l}">${t}<b>${x.k == 'T' ? trofeu() : x.u}</b></a>`;
-      },
-    ).join('')}</div></section>`;
-  };
-  return `<div><h1>Competições</h1></div>${cards(C1)}${C2.length ? `<div><button class="tg" id="oc" aria-expanded="${mostraOutras}" aria-pressed="${mostraOutras}">Outras competições</button></div>${mostraOutras ? cards(C2) : ''}` : ''}`;
-}
 let mostraOutras = false;
-export function alternarOutras() {
+export function alternarOutrasCompeticoes() {
   mostraOutras = !mostraOutras;
+}
+
+/** As da temporada atual ficam à vista. As outras abrem com um botão. */
+export function paginaCompeticoes() {
+  const temporada = jogos.at(-1).t;
+  const disputados = CAMPEONATOS.filter(c => realizados.some(jogo => jogo.c == c));
+  const ehAtual = c => [...jogos, ...previstos].some(jogo => jogo.t == temporada && jogo.c == c);
+  const blocos = lista => `<div class="g2 two">${lista.map(blocoDoCampeonato).join('')}</div>`;
+  const outras = disputados.filter(c => !ehAtual(c));
+  const estado = `aria-expanded="${mostraOutras}" aria-pressed="${mostraOutras}"`;
+  return [
+    `<div><h1>Competições</h1></div>${blocos(disputados.filter(ehAtual))}`,
+    outras.length ? `<div><button class="tg" id="oc" ${estado}>Outras competições</button></div>` : '',
+    outras.length && mostraOutras ? blocos(outras) : '',
+  ].join('');
+}
+
+function blocoDoCampeonato(campeonato) {
+  const base = { c: campeonato };
+  const lista = realizados.filter(jogo => jogo.c == campeonato);
+  const soma = somar(lista);
+  const anos = anosDisputados(campeonato);
+  const melhor = melhorCampanha(campeonato);
+  const confrontos = mataMata(lista);
+  const numero = (valor, nome, filtro) =>
+    `<a href="${endereco('jogos', { ...base, ...filtro })}"><b>${valor}</b>${nome}</a>`;
+  const edicoes = anos.map(ano => {
+    const { texto, sigla, campeao } = campanha(campeonato, ano);
+    const leitura = `title="${ano}: ${texto}" aria-label="${ano}: ${texto}"`;
+    const link = endereco('', { c: campeonato, t: ano });
+    return `<a class="${campeao ? 'ti' : ''}" href="${link}" ${leitura}>${ano}<b>${campeao ? TROFEU : sigla}</b></a>`;
+  });
+  return [
+    `<section class="card cc c-${slug(campeonato)}"><h2><a href="${endereco('', base)}">${esc(campeonato)}</a></h2>`,
+    `<div class="nn"><span><b>${anos.length}</b>edições</span>${numero(soma.J, 'jogos')}`,
+    numero(soma.gp, 'gols feitos', { g: 'Gols pró' }) + numero(soma.gc, 'gols sofridos', { g: 'Gols contra' }),
+    `<span><b>${soma.ap}</b>aproveit.</span></div><div>${barraComLegenda(soma, base)}</div><div class="cinf">`,
+    `<div><span>Melhor campanha</span><b>${melhor.texto} em ${melhor.anos}</b></div>`,
+    confrontos
+      ? `<div><span>Mata-mata</span><b>${confrontos.vencidos} de ` +
+        `${confrontos.vencidos + confrontos.perdidos} vencidos</b></div>`
+      : '',
+    `<div>${proximoOuUltimo(campeonato, anos[0])}</div></div><div class="es">${edicoes.join('')}</div></section>`,
+  ].join('');
+}
+
+function proximoOuUltimo(campeonato, ultimoAno) {
+  const proximo = marcados.find(jogo => jogo.c == campeonato);
+  if (proximo) {
+    const data = provisorio(proximo.j, diaMes(proximo.d) + (proximo.j ? ', a confirmar' : ''));
+    const link = `<a href="#${enderecoDoJogo(proximo)}">${confronto(proximo)}</a>`;
+    return `<span>Próximo jogo</span><b>${link}, <span class="nw">${data}</span></b>`;
+  }
+  const prevista = previstosDeHojeEmDiante().find(data => data.c == campeonato);
+  if (prevista) return `<span>Começa em</span><b>${provisorio(true, dataCompleta(prevista.d) + ', data prevista')}</b>`;
+  return `<span>Última participação</span><b>${ultimoAno}</b>`;
 }

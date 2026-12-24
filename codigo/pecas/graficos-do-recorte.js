@@ -1,147 +1,171 @@
-import { naRodada } from '../calculos/campanha.js';
-import { agrupar } from '../calculos/retrospecto.js';
-import { posicaoNaSerieB, realizados } from '../nucleo/dados.js';
+// Gráficos das páginas com filtro: jogo a jogo, por temporada e posição final por ano.
+
+import { posicaoFinal } from '../calculos/campanha.js';
+import { agrupar, pontos, separar } from '../calculos/retrospecto.js';
+import { realizados } from '../nucleo/dados.js';
 import { endereco, filtros } from '../nucleo/endereco.js';
 import { $, plural } from '../nucleo/textos.js';
 import { graficoDeColunas, ligarDica } from './graficos.js';
-import { colunasDeJogos, fileirasDeJogos, LEGENDA_DOS_JOGOS, maiorGrupo } from './jogo-a-jogo.js';
+import { jogosPorAno, jogosPorMes } from './jogo-a-jogo.js';
 
-let jogosDoGrafico = null;
-let tipoDeGrafico = 'r';
-export function escolherGrafico(v) {
-  tipoDeGrafico = v;
+const GRAFICOS = {
+  r: {
+    botao: 'Resultados',
+    titulo: 'Jogos por temporada',
+    eixo: 'Jogos',
+    legenda: [
+      ['bv', 'Vitórias'],
+      ['be', 'Empates'],
+      ['bd', 'Derrotas'],
+    ],
+    cores: ['sd', 'se', 'sv'],
+    valores: soma => [soma.D, soma.E, soma.V],
+  },
+  g: {
+    botao: 'Gols',
+    titulo: 'Gols feitos e sofridos por temporada',
+    eixo: 'Gols',
+    legenda: [
+      ['gn1', 'Gols feitos'],
+      ['gn2', 'Gols sofridos'],
+    ],
+    cores: ['gn1', 'gn2'],
+    valores: soma => [soma.gp, soma.gc],
+    opcoes: { ladoALado: true },
+  },
+  a: {
+    botao: 'Aproveit.',
+    titulo: 'Aproveitamento por temporada',
+    eixo: 'Aproveitamento',
+    explicacao: 'Parte dos pontos em disputa que o Vasco ganhou',
+    cores: ['s1'],
+    valores: soma => [Math.round((pontos(soma) / (3 * soma.J)) * 100)],
+    opcoes: { maximo: 100, sufixo: '%' },
+  },
+};
+let escolhido = 'r';
+export function escolherGrafico(qual) {
+  escolhido = qual;
 }
-export function graficosDoRecorte(q) {
-  if (q.length < 2) return '';
-  if (filtros.t) {
-    if (Object.keys(filtros).length == 1) return '';
-    return q.length > 4
-      ? `<section class="card"><h2>Jogo a jogo, por mês</h2>${LEGENDA_DOS_JOGOS}${colunasDeJogos(q, 1)}</section>`
-      : '';
-  }
-  {
-    const anos1 = new Set(q.map(j => j.t)).size;
-    if (anos1 == 1)
-      return q.length > 4
-        ? `<section class="card"><h2>Jogo a jogo, por mês</h2>${LEGENDA_DOS_JOGOS}${colunasDeJogos(q, 1)}</section>`
-        : '';
-    if (maiorGrupo(q, j => j.t) <= 14)
-      return `<section class="card"><h2>Jogo a jogo, por ano</h2>${LEGENDA_DOS_JOGOS}${colunasDeJogos(q)}</section>`;
-  }
-  const T = new Set(q.map(j => j.t)).size,
-    sq = q.length <= (filtros.a ? 200 : 80);
-  if (T < 2)
-    return sq
-      ? `<section class="card"><h2>Jogo a jogo</h2><p class="mut">Do primeiro ao último</p>${fileirasDeJogos(q)}</section>`
-      : '';
-  jogosDoGrafico = q;
-  return `<section class="card"><div class="ctl"><h2>Gráficos</h2>${
-    T > 1
-      ? `<div class="seg" role="group" aria-label="Gráfico">${[
-          ['r', 'Resultados'],
-          ['g', 'Gols'],
-          ['a', 'Aproveit.'],
-        ]
-          .map(([v, t]) => `<button data-gm="${v}" ${tipoDeGrafico == v ? 'aria-current="true"' : ''}>${t}</button>`)
-          .join('')}</div>`
-      : ''
-  }</div>${
-    T > 1
-      ? `<h3 class="sub">${tipoDeGrafico == 'r' ? 'Jogos por temporada' : tipoDeGrafico == 'g' ? 'Gols feitos e sofridos por temporada' : 'Aproveitamento por temporada'}</h3>${tipoDeGrafico == 'a' ? '<p class="mut">Parte dos pontos em disputa que o Vasco ganhou</p>' : ''}${
-          tipoDeGrafico == 'a'
-            ? ''
-            : `<div class="vl lgd">${(tipoDeGrafico == 'r'
-                ? [
-                    ['bv', 'Vitórias'],
-                    ['be', 'Empates'],
-                    ['bd', 'Derrotas'],
-                  ]
-                : [
-                    ['gn1', 'Gols feitos'],
-                    ['gn2', 'Gols sofridos'],
-                  ]
-              )
-                .map(([c, t]) => `<span><i class="${c}"></i>${t}</span>`)
-                .join('')}</div>`
-        }<div class="gf" id="g4"></div>`
-      : ''
-  }</section>`;
+
+const CABEM_NA_COLUNA = 14;
+let jogosDoGrafico = [];
+
+/** Poucos jogos por ano: um quadradinho para cada. Muitos: colunas com o total do ano. */
+export function graficosDoRecorte(jogos) {
+  // a página da temporada já tem o Mês a mês
+  if (jogos.length < 2 || (filtros.t && Object.keys(filtros).length == 1)) return '';
+  const porAno = [...separar(jogos, jogo => jogo.t).values()];
+  if (porAno.length == 1) return jogos.length > 4 ? jogosPorMes(jogos) : '';
+  if (Math.max(...porAno.map(lista => lista.length)) <= CABEM_NA_COLUNA) return jogosPorAno(jogos);
+
+  jogosDoGrafico = jogos;
+  const { titulo, explicacao, legenda } = GRAFICOS[escolhido];
+  const botoes = Object.entries(GRAFICOS).map(
+    ([qual, { botao }]) =>
+      `<button data-gm="${qual}" ${qual == escolhido ? 'aria-current="true"' : ''}>${botao}</button>`,
+  );
+  const itens = legenda?.map(([classe, nome]) => `<span><i class="${classe}"></i>${nome}</span>`).join('');
+  return [
+    '<section class="card"><div class="ctl"><h2>Gráficos</h2>',
+    `<div class="seg" role="group" aria-label="Gráfico">${botoes.join('')}</div></div>`,
+    `<h3 class="sub">${titulo}</h3>`,
+    explicacao ? `<p class="mut">${explicacao}</p>` : '',
+    itens ? `<div class="vl lgd">${itens}</div>` : '',
+    '<div class="gf" id="g4"></div></section>',
+  ].join('');
 }
+
 export function desenharGraficosDoRecorte() {
-  const el = $('#g4');
-  if (el && jogosDoGrafico) {
-    const T = agrupar(jogosDoGrafico, 't').reverse(),
-      D = T.map(x => ({
-        l: "'" + x.v.slice(2),
-        h: endereco('jogos', { ...filtros, t: x.v }),
-        a: `${x.v}: ${plural(x.J, 'jogo', 'jogos')}, ${x.V} V, ${x.E} E, ${x.D} D, gols ${x.gp} a ${x.gc}, ${x.ap}`,
-        v:
-          tipoDeGrafico == 'r'
-            ? [x.D, x.E, x.V]
-            : tipoDeGrafico == 'g'
-              ? [x.gp, x.gc]
-              : [Math.round(((3 * x.V + x.E) / (3 * x.J)) * 100)],
-      }));
-    el.dataset.m = tipoDeGrafico;
-    graficoDeColunas(
-      el,
-      D,
-      tipoDeGrafico == 'r' ? ['sd', 'se', 'sv'] : tipoDeGrafico == 'g' ? ['gn1', 'gn2'] : ['s1'],
-      {
-        g: tipoDeGrafico == 'g',
-        mx: tipoDeGrafico == 'a' ? 100 : 0,
-        u: tipoDeGrafico == 'r' ? 'Jogos' : tipoDeGrafico == 'g' ? 'Gols' : 'Aproveitamento',
-        s: tipoDeGrafico == 'a' ? '%' : '',
-        a: 'Gráfico por temporada. Os números estão nas tabelas da página.',
-      },
-    );
-  }
-  const e5 = $('#g5');
-  if (e5) {
-    const c = filtros.c,
-      Y = [];
-    for (let y = 2006; y <= +realizados.at(-1).t; y++) Y.push('' + y);
-    const v = t => (c == 'Brasileirão' ? naRodada(t, 38)?.pos : posicaoNaSerieB[t]),
-      W = e5.clientWidth,
-      H = 260,
-      l = 30,
-      b = 24,
-      t0 = 24,
-      st = (W - l) / Y.length,
-      x = i => l + st * (i + 0.5),
-      y = p => t0 + ((p - 1) * (H - t0 - b - 8)) / 19;
-    let d = '',
-      pen = 0;
-    Y.forEach((t, i) => {
-      const p = v(t);
-      if (!p) {
-        pen = 0;
-        return;
-      }
-      d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p).toFixed(1);
-      pen = 1;
-    });
-    const D = Y.map((t, i) => ({
-      h: v(t) ? endereco('', { c, t }) : '',
-      a: v(t) ? `${t}: ${v(t)}º lugar` : `${t}: sem participação`,
+  const porTemporada = $('#g4');
+  if (porTemporada) desenharPorTemporada(porTemporada);
+  const posicoes = $('#g5');
+  if (posicoes) desenharPosicoes(posicoes);
+}
+
+function desenharPorTemporada(lugar) {
+  const { eixo, cores, valores, opcoes } = GRAFICOS[escolhido];
+  const itens = agrupar(jogosDoGrafico, 't')
+    .reverse()
+    .map(soma => ({
+      rotulo: "'" + soma.valor.slice(2),
+      link: endereco('jogos', { ...filtros, t: soma.valor }),
+      descricao:
+        `${soma.valor}: ${plural(soma.J, 'jogo', 'jogos')}, ${soma.V} V, ${soma.E} E, ${soma.D} D, ` +
+        `gols ${soma.gp} a ${soma.gc}, ${soma.ap}`,
+      valores: valores(soma),
     }));
-    e5.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="group" aria-label="Posição final em cada temporada"><rect class="zr" x="${l}" y="${y(16.5)}" width="${W - l}" height="${y(20) - y(16.5) + 8}" rx="4"/>${[1, 5, 10, 15, 20].map(p => `<line class="gl" x1="${l}" x2="${W}" y1="${y(p)}" y2="${y(p)}"/><text x="${l - 6}" y="${y(p) + 4}" text-anchor="end">${p}º</text>`).join('')}<path d="${d}" fill="none" stroke="var(--n1)" stroke-width="2" stroke-linejoin="round"/>${Y.map(
-      (t, i) => {
-        const p = v(t);
-        return `<g data-b="${i}" tabindex="${p ? 0 : -1}" role="link" aria-label="${D[i].a}"><rect x="${l + st * i}" y="0" width="${st}" height="${H}" fill="transparent"/>${
-          p
-            ? `<circle cx="${x(i)}" cy="${y(p)}" r="5" fill="var(--n1)" stroke="var(--bg)" stroke-width="2"/><text class="fo" x="${x(i)}" y="${
-                y(p) +
-                (() => {
-                  const n = [v(Y[i - 1]), v(Y[i + 1])].filter(Boolean);
-                  return n.length && n.reduce((a, b) => a + b, 0) / n.length < p ? 20 : -10;
-                })()
-              }" text-anchor="middle" ${st > 24 ? '' : 'style="font-size:10.5px"'}>${p}º</text>`
-            : ''
-        }${st > 28 || (Y.length - 1 - i) % 2 == 0 ? `<text x="${x(i)}" y="${H - 5}" text-anchor="middle">'${t.slice(2)}</text>` : ''}</g>`;
-      },
-    ).join('')}</svg><div class="tp" hidden></div>`;
-    const g = (e => e)(e5);
-    ligarDica(g, D, W, st, H, l);
-  }
+  lugar.dataset.m = escolhido;
+  graficoDeColunas(lugar, itens, cores, {
+    titulo: eixo,
+    descricao: 'Gráfico por temporada. Os números estão nas tabelas da página.',
+    ...opcoes,
+  });
+}
+
+/** Posição final no Brasileirão ou na Série B. O ano sem participação interrompe a linha. */
+function desenharPosicoes(lugar) {
+  const campeonato = filtros.c;
+  const anos = [];
+  for (let ano = 2006; ano <= +realizados.at(-1).t; ano++) anos.push(String(ano));
+  const posicaoEm = ano => posicaoFinal(campeonato, ano);
+
+  const largura = lugar.clientWidth;
+  const altura = 260;
+  const margem = 30;
+  const base = 24;
+  const topo = 24;
+  const passo = (largura - margem) / anos.length;
+  const x = i => margem + passo * (i + 0.5);
+  const y = posicao => topo + ((posicao - 1) * (altura - topo - base - 8)) / 19;
+
+  const trechos = anos.map((ano, i) => {
+    const posicao = posicaoEm(ano);
+    if (!posicao) return '';
+    return `${posicaoEm(anos[i - 1]) ? 'L' : 'M'}${x(i).toFixed(1)} ${y(posicao).toFixed(1)}`;
+  });
+  const itens = anos.map(ano => {
+    const posicao = posicaoEm(ano);
+    return posicao
+      ? { link: endereco('', { c: campeonato, t: ano }), descricao: `${ano}: ${posicao}º lugar` }
+      : { link: '', descricao: `${ano}: sem participação` };
+  });
+
+  // o número vai para baixo do ponto quando os vizinhos estão acima, para não ficar sobre a linha
+  const distanciaDoNumero = (i, posicao) => {
+    const vizinhos = [posicaoEm(anos[i - 1]), posicaoEm(anos[i + 1])].filter(Boolean);
+    const media = vizinhos.reduce((a, b) => a + b, 0) / vizinhos.length;
+    return media < posicao ? 20 : -10;
+  };
+  const ponto = (i, posicao) =>
+    `<circle cx="${x(i)}" cy="${y(posicao)}" r="5" fill="var(--n1)" stroke="var(--bg)" stroke-width="2"/>` +
+    `<text class="fo" x="${x(i)}" y="${y(posicao) + distanciaDoNumero(i, posicao)}" text-anchor="middle" ` +
+    `${passo > 24 ? '' : 'style="font-size:10.5px"'}>${posicao}º</text>`;
+
+  const colunas = anos.map((ano, i) => {
+    const posicao = posicaoEm(ano);
+    const mostraAno = passo > 28 || (anos.length - 1 - i) % 2 == 0;
+    return [
+      `<g data-b="${i}" tabindex="${posicao ? 0 : -1}" role="link" aria-label="${itens[i].descricao}">`,
+      `<rect x="${margem + passo * i}" y="0" width="${passo}" height="${altura}" fill="transparent"/>`,
+      posicao ? ponto(i, posicao) : '',
+      mostraAno ? `<text x="${x(i)}" y="${altura - 5}" text-anchor="middle">'${ano.slice(2)}</text>` : '',
+      '</g>',
+    ].join('');
+  });
+  const eixo = [1, 5, 10, 15, 20].map(
+    posicao =>
+      `<line class="gl" x1="${margem}" x2="${largura}" y1="${y(posicao)}" y2="${y(posicao)}"/>` +
+      `<text x="${margem - 6}" y="${y(posicao) + 4}" text-anchor="end">${posicao}º</text>`,
+  );
+  const rebaixamento =
+    `<rect class="zr" x="${margem}" y="${y(16.5)}" width="${largura - margem}" ` +
+    `height="${y(20) - y(16.5) + 8}" rx="4"/>`;
+  lugar.innerHTML = [
+    `<svg viewBox="0 0 ${largura} ${altura}" height="${altura}" role="group" `,
+    `aria-label="Posição final em cada temporada">${rebaixamento}${eixo.join('')}`,
+    `<path d="${trechos.join('')}" fill="none" stroke="var(--n1)" stroke-width="2" stroke-linejoin="round"/>`,
+    `${colunas.join('')}</svg><div class="tp" hidden></div>`,
+  ].join('');
+  ligarDica(lugar, itens, { largura, passo, altura, margem });
 }

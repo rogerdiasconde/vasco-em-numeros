@@ -1,50 +1,60 @@
-import './navegacao/eventos.js';
+// Começo do site: busca os dados, monta tudo e mostra a tela pedida no endereço.
+
+import './navegacao/botoes.js';
+import './navegacao/campos.js';
+import './navegacao/busca-e-teclado.js';
 import './paginas/calendario-toque.js';
+import './paginas/resumo-do-ano-dica.js';
 import { mostrarAtualizacao } from './navegacao/atualizado.js';
 import { abrirEndereco, desenhar } from './navegacao/tela.js';
-import { atual, marcarHistorico, visitadas } from './navegacao/voltar.js';
-import { guardarMeta, jogos, montar } from './nucleo/dados.js';
+import { guardarNoHistorico, rolagemGuardada } from './navegacao/voltar.js';
+import { buscarDados } from './nucleo/arquivos.js';
+import { guardarMeta, jogos, montarDados } from './nucleo/dados.js';
 import { $ } from './nucleo/textos.js';
 import { desenharGraficosDasRodadas } from './paginas/rodadas-graficos.js';
 import { marcarBotoesDeCores } from './pecas/cores.js';
 import { desenharGraficosDoRecorte } from './pecas/graficos-do-recorte.js';
 import { ajustarMedidas } from './pecas/medidas.js';
 
-let lw = 0;
-addEventListener('resize', () => {
-  if (innerWidth != lw) {
-    lw = innerWidth;
-    desenharGraficosDasRodadas();
-    desenharGraficosDoRecorte();
-    ajustarMedidas();
-  }
-});
-document.fonts?.ready.then(() => ajustarMedidas());
+/** Na ordem que montarDados recebe. */
+const ARQUIVOS = ['jogos.json', 'posicoes.json', 'previstos.json', 'cadastro.json', 'datas.json', 'temporadas.json'];
+
 marcarBotoesDeCores();
+
+// não segura a tela: se chegar depois, só completa a data
+buscarDados('meta.json')
+  .then(meta => {
+    guardarMeta(meta);
+    mostrarAtualizacao();
+  })
+  .catch(() => {});
+
+Promise.all(ARQUIVOS.map(buscarDados))
+  .then(partes => {
+    montarDados(...partes);
+    guardarNoHistorico();
+    abrirEndereco();
+    if (rolagemGuardada()) scrollTo(0, rolagemGuardada());
+  })
+  .catch(() => {
+    $('#m').innerHTML = '<p>Não consegui carregar os jogos. Recarregue a página.</p>';
+  });
+
+// a letra do site muda a largura dos textos: mede e desenha de novo quando ela chega
+document.fonts?.ready.then(() => ajustarMedidas());
 document.fonts
   .load('16px Archivo')
   .then(() => {
     if (jogos.length) desenhar();
   })
   .catch(() => {});
-fetch('meta.json')
-  .then(r => r.json())
-  .then(m => {
-    guardarMeta(m);
-    mostrarAtualizacao();
-  })
-  .catch(() => {});
-Promise.all(
-  ['jogos.json', 'posicoes.json', 'previstos.json', 'cadastro.json', 'datas.json', 'temporadas.json'].map(u =>
-    fetch(u).then(r => r.json()),
-  ),
-)
-  .then(partes => {
-    montar(...partes);
-    marcarHistorico();
-    abrirEndereco();
-    if (visitadas[atual].y) scrollTo(0, visitadas[atual].y);
-  })
-  .catch(() => {
-    $('#m').innerHTML = '<p>Não consegui carregar os jogos. Recarregue a página.</p>';
-  });
+
+let larguraAnterior = 0;
+addEventListener('resize', () => {
+  // no celular, a barra do navegador muda a altura a toda hora. Só a largura interessa
+  if (innerWidth == larguraAnterior) return;
+  larguraAnterior = innerWidth;
+  desenharGraficosDasRodadas();
+  desenharGraficosDoRecorte();
+  ajustarMedidas();
+});

@@ -152,6 +152,8 @@ def carregar(aba, endereco):
     aba.goto("about:blank")
     aba.goto(endereco)
     aba.wait_for_selector("#m h1")
+    # todos os arquivos precisam ter chegado: a data da atualização vem depois da tela
+    aba.wait_for_load_state("networkidle")
     aba.evaluate("document.fonts.ready")
     aba.wait_for_timeout(200)
 

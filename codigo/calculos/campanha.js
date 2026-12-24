@@ -1,8 +1,13 @@
+// Até onde o Vasco foi em cada campeonato.
+
 import { somar } from './retrospecto.js';
 import { classificacao, posicaoNaSerieB, realizados, vagas } from '../nucleo/dados.js';
 import { nomeDaRodada } from '../nucleo/jogo.js';
 import { juntarComE } from '../nucleo/textos.js';
 
+export const ULTIMA_RODADA = 38;
+
+/** Da mais importante para a menos. */
 export const ORDEM_DAS_FASES = [
   'Final',
   'Semifinal',
@@ -22,58 +27,87 @@ const FASE_EM_POUCAS_LETRAS = {
   'Oitavas de final': 'OIT',
   'Playoffs': 'PLAY',
   'Fase de grupos': 'GRU',
-  'Primeira fase': '1ª F',
 };
-export function campanha(c, t) {
-  const q = realizados.filter(j => j.c == c && j.t == t);
-  if (c == 'Brasileirão' || c == 'Série B') {
-    const p = c == 'Série B' ? posicaoNaSerieB[t] : naRodada(t, 38)?.pos;
-    return p
-      ? { r: p, l: p == 1 ? 'Campeão' : p + 'º lugar', u: p + 'º', k: p == 1 ? 'T' : '' }
-      : { r: 99, l: '–', u: '–' };
-  }
-  if (c == 'Carioca') {
-    for (const f of ['Final', 'Semifinal', 'Quartas de final']) {
-      const x = q.findLast(j => j.f == f);
-      if (x) return campanhaNaFase(x, ORDEM_DAS_FASES.indexOf(f), f);
-    }
-    for (const f of ['Final', 'Semifinal']) {
-      const x = q.findLast(j => j.rd.startsWith(f + ' da Taça'));
-      if (x) return { r: f == 'Final' ? 20 : 21, l: x.rd, u: /Rio/.test(x.rd) ? 'T. RIO' : 'T. GUA' };
-    }
-    return { r: 30, l: 'Primeira fase', u: '1ª F' };
-  }
-  let b = 99,
-    x;
-  q.forEach(j => {
-    const f = /^\d+$/.test(j.f) ? 'Fase de grupos' : nomeDaRodada(j.f),
-      i = ORDEM_DAS_FASES.indexOf(f);
-    if (i >= 0 && i <= b) {
-      b = i;
-      x = j;
-    }
-  });
-  return campanhaNaFase(x, b, ORDEM_DAS_FASES[b]);
-}
-const campanhaNaFase = (x, r, f) =>
-  x.k == 'T'
-    ? { r: -1, l: 'Campeão', u: '', k: 'T' }
-    : x.k == 'W'
-      ? { r, l: 'Vice-campeão', u: 'VICE' }
-      : { r, l: f, u: FASE_EM_POUCAS_LETRAS[f] || f.replace(' fase', 'F') };
-export const anosDisputados = c => [...new Set(realizados.filter(j => j.c == c).map(j => j.t))].sort((a, b) => b - a);
-export const melhorCampanha = c => {
-  const a = anosDisputados(c).map(t => ({ t, ...campanha(c, t) })),
-    m = Math.min(...a.map(x => x.r)),
-    z = a.filter(x => x.r == m);
-  return z[0].l + ' em ' + juntarComE(z.map(x => x.t).reverse());
-};
+
+/** Posição e pontos do Vasco em uma rodada do Brasileirão. */
+export const naRodada = (temporada, rodada) => classificacao.find(p => p.t == temporada && p.r == rodada);
 export const temporadasNaSerieA = () => [...new Set(classificacao.map(p => p.t))].sort();
-export const naRodada = (t, r) => classificacao.find(p => p.t == t && p.r == r);
-export const somarAteRodada = (t, r) => somar(realizados.filter(j => j.c == 'Brasileirão' && j.t == t && +j.f <= r));
-export const mediaDeVaga = i => {
-  const v = Object.values(vagas)
-    .map(x => x[i])
+/** Conta todos os jogos das rodadas 1 a N, mesmo os adiados. */
+export const somarAteRodada = (temporada, rodada) =>
+  somar(realizados.filter(jogo => jogo.c == 'Brasileirão' && jogo.t == temporada && +jogo.f <= rodada));
+
+export const ehPontosCorridos = campeonato => campeonato == 'Brasileirão' || campeonato == 'Série B';
+export const posicaoFinal = (campeonato, temporada) =>
+  campeonato == 'Série B' ? posicaoNaSerieB[temporada] : naRodada(temporada, ULTIMA_RODADA)?.pos;
+
+/** Média da última posição com vaga. O torneio é "libertadores" ou "sulAmericana". */
+export function mediaDeVaga(torneio) {
+  const posicoes = Object.values(vagas)
+    .map(vaga => vaga[torneio])
     .filter(Boolean);
-  return Math.round(v.reduce((a, b) => a + b, 0) / v.length);
-};
+  return Math.round(posicoes.reduce((a, b) => a + b, 0) / posicoes.length);
+}
+
+/**
+ * Campanha em um campeonato: { ordem, texto, sigla, campeao }.
+ * Quanto menor a ordem, melhor. Serve para achar a melhor campanha.
+ */
+export function campanha(campeonato, temporada) {
+  if (ehPontosCorridos(campeonato)) return campanhaPorPontos(posicaoFinal(campeonato, temporada));
+  const jogos = realizados.filter(jogo => jogo.c == campeonato && jogo.t == temporada);
+  return campeonato == 'Carioca' ? campanhaNoCarioca(jogos) : campanhaEmCopa(jogos);
+}
+
+function campanhaPorPontos(posicao) {
+  if (!posicao) return { ordem: 99, texto: '–', sigla: '–' };
+  const campeao = posicao == 1;
+  return { ordem: posicao, texto: campeao ? 'Campeão' : posicao + 'º lugar', sigla: posicao + 'º', campeao };
+}
+
+function campanhaNaFase(jogo, ordem, fase) {
+  if (jogo.k == 'T') return { ordem: -1, texto: 'Campeão', sigla: '', campeao: true };
+  if (jogo.k == 'W') return { ordem, texto: 'Vice-campeão', sigla: 'VICE' };
+  return { ordem, texto: fase, sigla: FASE_EM_POUCAS_LETRAS[fase] || fase.replace(' fase', 'F') };
+}
+
+// No Carioca, a fase final do campeonato vale mais do que a de uma taça (Guanabara ou Rio).
+function campanhaNoCarioca(jogos) {
+  for (const fase of ['Final', 'Semifinal', 'Quartas de final']) {
+    const jogo = jogos.findLast(j => j.f == fase);
+    if (jogo) return campanhaNaFase(jogo, ORDEM_DAS_FASES.indexOf(fase), fase);
+  }
+  for (const [fase, ordem] of [
+    ['Final', 20],
+    ['Semifinal', 21],
+  ]) {
+    const jogo = jogos.findLast(j => j.rd.startsWith(fase + ' da Taça'));
+    if (jogo) return { ordem, texto: jogo.rd, sigla: /Rio/.test(jogo.rd) ? 'T. RIO' : 'T. GUA' };
+  }
+  return { ordem: 30, texto: 'Primeira fase', sigla: '1ª F' };
+}
+
+function campanhaEmCopa(jogos) {
+  let melhor = 99;
+  let decisivo;
+  for (const jogo of jogos) {
+    const ordem = ORDEM_DAS_FASES.indexOf(faseDaCopa(jogo));
+    if (ordem < 0 || ordem > melhor) continue;
+    melhor = ordem;
+    decisivo = jogo;
+  }
+  return campanhaNaFase(decisivo, melhor, ORDEM_DAS_FASES[melhor]);
+}
+// fase só com número é rodada da fase de grupos
+const faseDaCopa = jogo => (/^\d+$/.test(jogo.f) ? 'Fase de grupos' : nomeDaRodada(jogo.f));
+
+/** Da mais nova à mais antiga. */
+export const anosDisputados = campeonato =>
+  [...new Set(realizados.filter(jogo => jogo.c == campeonato).map(jogo => jogo.t))].sort((a, b) => b - a);
+
+/** { texto: 'Vice-campeão', anos: '2011 e 2025' } */
+export function melhorCampanha(campeonato) {
+  const todas = anosDisputados(campeonato).map(ano => ({ ano, ...campanha(campeonato, ano) }));
+  const melhor = Math.min(...todas.map(c => c.ordem));
+  const iguais = todas.filter(c => c.ordem == melhor);
+  return { texto: iguais[0].texto, anos: juntarComE(iguais.map(c => c.ano).reverse()) };
+}
