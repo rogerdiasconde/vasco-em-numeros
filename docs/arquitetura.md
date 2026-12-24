@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-O site é o `index.html`, com as funções, o `estilo.css`, com o visual, e arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json` e `previstos.json`, troca os códigos por nomes e calcula tudo no navegador.
+O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json` e `previstos.json`, troca os códigos por nomes e calcula tudo no navegador.
 
 O código nasceu como protótipo: linhas longas e nomes curtos. Funciona e está testado, mas é difícil de ler. Separar em arquivos menores é a principal melhoria pendente.
 
@@ -27,7 +27,7 @@ O código nasceu como protótipo: linhas longas e nomes curtos. Funciona e está
 
 O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 
-## Funções do `index.html`
+## Funções de `codigo/site.js`
 
 Para achar, buscar pelo nome.
 
