@@ -6,7 +6,6 @@ Precisa de: pip install playwright && playwright install chromium
 from comum import S, abrir, RAIZ, U
 import datetime
 import json
-import re
 import sys
 
 JOGOS = json.loads((RAIZ / 'jogos.json').read_text(encoding='utf-8'))
@@ -61,20 +60,26 @@ def abrir_tela(pagina, tela):
 
 
 def proximo_jogo(navegador):
-    """O primeiro jogo tem data a confirmar: vale até o último dia possível, e depois espera o placar."""
+    """O próximo jogo vale até o último dia possível, e depois espera o placar. Com data certa e com data a confirmar."""
     primeiro, segundo = MARCADOS[:2]
-    ultimo_dia = f"{primeiro['d'][:4]}-" + '-'.join(reversed(re.search(r'(\d\d/\d\d)$', primeiro['j'])[1].split('/')))
-    seguinte = str(datetime.date.fromisoformat(ultimo_dia) + datetime.timedelta(1))
+    dia_certo = datetime.date.fromisoformat(primeiro['d'])
+    ultimo_dia, seguinte = (str(dia_certo + datetime.timedelta(n)) for n in (1, 2))
+    a_confirmar = {**primeiro, 'h': '', 'j': f'{dia_certo:%d/%m}–{dia_certo + datetime.timedelta(1):%d/%m}'}
+    sem_data_certa = [a_confirmar if j is primeiro else j for j in JOGOS]
+    com_data_certa = [{**{c: v for c, v in j.items() if c != 'j'}, 'h': '16:00'} if j is primeiro else j for j in JOGOS]
     com_placar = [{**j, 'gp': 1, 'gc': 0} if j is primeiro else j for j in JOGOS]
     casos = [
-        (primeiro['d'], JOGOS, primeiro, False),
-        (ultimo_dia, JOGOS, primeiro, False),
-        (seguinte, JOGOS, segundo, True),
+        (primeiro['d'], com_data_certa, primeiro, False),
+        (ultimo_dia, com_data_certa, segundo, True),
+        (primeiro['d'], sem_data_certa, primeiro, False),
+        (ultimo_dia, sem_data_certa, primeiro, False),
+        (seguinte, sem_data_certa, segundo, True),
         (primeiro['d'], com_placar, segundo, False),
     ]
     for dia, jogos, esperado, aguarda in casos:
         pagina = nova(navegador, dia, jogos)
-        caso = f"{dia}{' com placar' if jogos is com_placar else ''}"
+        nome = {id(com_placar): 'com placar', id(com_data_certa): 'data certa', id(sem_data_certa): 'data a confirmar'}
+        caso = f'{dia}, {nome[id(jogos)]}'
         codigo = esperado['id'][5:]
         data = '/'.join(reversed(esperado['d'][5:].split('-')))
         inicio = abrir_tela(pagina, 'inicio')

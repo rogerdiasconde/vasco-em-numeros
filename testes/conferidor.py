@@ -107,7 +107,7 @@ AVISOS = [
     (mudar(FINAL_2018, gp=10, gc=11), "10 gols. Está certo?", HOJE),
     (na_lista("posicoes", 0, pos=9), "pos: mudou: era 8, ficou 9", HOJE),
     (lambda d: d["posicoes"].pop(), "a classificação vai até a 37", HOJE),
-    (lambda d: None, f"CRVG-{MARCADO}: passou de", "2027-01-15"),
+    (lambda d: None, f"CRVG-{MARCADO}: passou de", "2027-12-31"),
     (lambda d: None, "já passou", "2027-02-25"),
     (copa_de_2027, "2027-02-24: Copa do Brasil, 5ª Fase já pode sair. O jogo real entrou", HOJE),
     (lambda d: d["meta"].update(atualizado="2026-01-01"), "é antes do último resultado", HOJE),

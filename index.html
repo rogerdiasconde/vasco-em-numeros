@@ -9,7 +9,7 @@
 <script>
 // A versão no endereço faz o navegador buscar tudo de novo quando algo muda. Quem preenche a versão e a lista é
 // ferramentas/versao.py. Aqui, os arquivos do código são pedidos todos de uma vez, sem esperar um chamar o outro.
-const VERSAO = '7f01e5bf';
+const VERSAO = '98c6881e';
 const CODIGO = {
   'codigo': 'site',
   'codigo/calculos': 'agenda campanha periodos retrospecto',
@@ -28,7 +28,7 @@ if (window.HTMLScriptElement?.supports?.('importmap')) {
   for (const arquivo of arquivos) novo('link', { rel: 'modulepreload', href: comVersao(arquivo) });
 }
 </script>
-<link rel="stylesheet" href="estilo.css?v=7f01e5bf">
+<link rel="stylesheet" href="estilo.css?v=98c6881e">
 <script>
 // antes de a tela aparecer, para as cores não mudarem na frente da pessoa
 try {
