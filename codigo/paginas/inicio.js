@@ -8,6 +8,7 @@ import { endereco, enderecoDoJogo } from '../nucleo/endereco.js';
 import { duelo, emCasa, intervaloDeDatas, placar } from '../nucleo/jogo.js';
 import { esc, plural, slug } from '../nucleo/textos.js';
 import { mesmaDataDoAnoAnterior } from './comparar-temporadas.js';
+import { tabelaDeCampanhas } from './temporada.js';
 import { barraDeResultados, caixa, numerosGerais } from '../pecas/blocos.js';
 import { linkDaRodada, linkDoFiltro, nomeComCurto, provisorio, tabelaDeJogos, verTodos } from '../pecas/linhas.js';
 
@@ -18,9 +19,13 @@ export function paginaInicio() {
   const futuros = jogosPorVir();
   const proximo = futuros[0];
   const ultimo = realizados.at(-1);
-  const temporada = (proximo || ultimo).t;
+  // antes da estreia, vale a temporada que terminou
+  const atual = (proximo || ultimo).t;
+  const estreou = realizados.some(jogo => jogo.t == atual);
+  const temporada = estreou ? atual : ultimo.t;
   const tecnico = ultimo.n;
   const daTemporada = realizados.filter(jogo => jogo.t == temporada);
+  const filtroDoAno = { t: temporada };
   const doTecnico = daTemporada.filter(jogo => jogo.n == tecnico);
   return [
     proximo ? proximoJogo(proximo) : '<h1>Visão geral</h1>',
@@ -31,20 +36,22 @@ export function paginaInicio() {
     tabelaDeJogos(futuros.slice(0, 5), SEM_FILTROS),
     '<p style="padding-top:12px"><a class="go" href="#futuros">Ver todos os futuros</a></p></section>',
     nesteDia(),
-    resumo('Temporada', temporada, { t: temporada }, daTemporada, { t: temporada }, {
-      nota: mesmaDataDoAnoAnterior(temporada),
-    }),
-    resumo('Técnico', tecnico, { n: tecnico }, doTecnico, { n: tecnico, t: temporada }, {
-      complemento: ` em ${temporada}`,
-    }),
+    estreou
+      ? resumo('Temporada', temporada, filtroDoAno, daTemporada, filtroDoAno, mesmaDataDoAnoAnterior(temporada))
+      : resumo('Última temporada', temporada, filtroDoAno, daTemporada, filtroDoAno),
+    resumo(`Técnico em ${temporada}`, tecnico, { n: tecnico }, doTecnico, { n: tecnico, t: temporada }),
+    estreou ? '' : campanhasDaUltima(daTemporada, temporada),
     '</div>',
   ].join('');
 }
 
-function resumo(titulo, nome, filtroDoNome, lista, filtrosDosNumeros, { nota = '', complemento = '' }) {
+const campanhasDaUltima = (jogos, temporada) =>
+  `<section class="card w"><h2>Campanhas de ${temporada}</h2>${tabelaDeCampanhas(jogos, temporada)}</section>`;
+
+function resumo(titulo, nome, filtroDoNome, lista, filtrosDosNumeros, nota = '') {
   return [
     `<section class="card"><p class="mut">${titulo}</p>`,
-    `<h2 class="big"><a href="${endereco('', filtroDoNome)}">${esc(nome)}</a>${complemento}</h2>`,
+    `<h2 class="big"><a href="${endereco('', filtroDoNome)}">${esc(nome)}</a></h2>`,
     numerosGerais(lista, filtrosDosNumeros) + barraDeResultados(somar(lista)) + nota,
     '</section>',
   ].join('');

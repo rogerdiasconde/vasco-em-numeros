@@ -207,6 +207,18 @@ def temporada_em_andamento(navegador):
     pagina.context.close()
 
 
+def inicio_depois_da_estreia(navegador):
+    """Com o primeiro placar da temporada, o Início sai de 2026 e passa para 2027."""
+    estreia = MARCADOS[0]
+    feito = {**estreia, 'gp': 1, 'gc': 0, 'n': 'TE0106'}
+    pagina = nova(navegador, '2027-01-14', [feito if j is estreia else j for j in JOGOS])
+    abrir_tela(pagina, 'inicio')
+    texto = pagina.inner_text('#m')
+    conferir('Técnico em 2027' in texto and pagina.locator('h2.big').first.inner_text() == '2027', 'início depois da estreia: 2027')
+    conferir('Última temporada' not in texto and 'Campanhas de' not in texto, 'início depois da estreia: sobrou 2026')
+    pagina.context.close()
+
+
 def textos_claros(navegador):
     """Taça não é título do Carioca, e as contagens batem com a página que abrem."""
     pagina = nova(navegador, '2026-12-24')
@@ -218,7 +230,11 @@ def textos_claros(navegador):
         abrir_tela(pagina, tecnico)
         conferir(texto in pagina.locator('.pn b').all_inner_texts(), f'{tecnico}: falta "{texto}"')
     abrir_tela(pagina, 'inicio')
-    conferir('Pedro Emanuel em 2027' in pagina.locator('h2.big').all_inner_texts(), 'início: técnico sem o ano')
+    blocos = pagina.inner_text('#m')
+    for texto in ('Última temporada', 'Técnico em 2026', 'Campanhas de 2026'):
+        conferir(texto in blocos, f'início antes da estreia: falta "{texto}"')
+    conferir(pagina.locator('h2.big').all_inner_texts() == ['2026', 'Pedro Emanuel'], 'início antes da estreia: 2026 e o técnico')
+    conferir(pagina.locator('.st').first.inner_text().startswith('69'), 'início antes da estreia: 69 jogos em 2026')
     for tela, filtro, nome in (('a-fluminense', 'a', 'Fluminense (69)'), ('futuros--a-fluminense', 'a', 'Fluminense (3)')):
         abrir_tela(pagina, tela)
         conferir(nome in pagina.locator(f'[data-ch={filtro}] option').all_inner_texts(), f'{tela}: o filtro deveria ter "{nome}"')
@@ -265,6 +281,7 @@ with S() as p:
     dia_de_brasilia(navegador)
     contagem_dos_futuros(navegador)
     textos_claros(navegador)
+    inicio_depois_da_estreia(navegador)
 
 for erro in erros:
     print(' X', erro)
