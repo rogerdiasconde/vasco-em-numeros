@@ -1,4 +1,4 @@
-// Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Flamengo 2025).
+// Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Fluminense 2025).
 
 import { ESTADOS, jogos, lugarDe, lugarPorExtenso, nomeCurto, nomesDeBusca, realizados } from '../nucleo/dados.js';
 import { atende, endereco, enderecoDoJogo, NOME_DO_FILTRO, rotulo, valorDe } from '../nucleo/endereco.js';
@@ -129,7 +129,7 @@ function resultadoSimples({ filtro, valor, total, outroNome }) {
 const ORDEM_NO_TITULO = ['a', 'c', 'f', 't', 'e', 'n', 'm', 's'];
 const MAXIMO_DE_PALAVRAS = 7;
 
-/** "flamengo 2025": tenta todas as divisões das palavras em filtros diferentes e fica com as que têm jogo. */
+/** "fluminense 2025": tenta todas as divisões das palavras em filtros diferentes e fica com as que têm jogo. */
 function procurarCombinacoes(palavras) {
   if (palavras.length > MAXIMO_DE_PALAVRAS) return [];
   const achadas = [];
@@ -183,7 +183,7 @@ function procurar(texto) {
 
 // ---- tela
 
-const EXEMPLOS = ['Flamengo 2025', 'São Januário', 'Copa do Brasil final', '3 x 0', '21/12'];
+const EXEMPLOS = ['Fluminense 2025', 'São Januário', 'Copa do Brasil final', '3 x 0', '21/12'];
 
 export function mostrarResultados() {
   const texto = $('#bgi').value;

@@ -1,6 +1,8 @@
 # Vasco em Números
 
-Site estático com os jogos oficiais do time principal do Vasco desde 2006. Endereço: https://rogerdiasconde.github.io/vasco-em-numeros/, no ar pelo GitHub Pages. O dono do projeto é o Roger. Responda sempre em português do Brasil, com frases curtas e sem termos técnicos desnecessários.
+Site estático com os jogos oficiais do time principal do Vasco desde 2006. Endereço: https://rogerdiasconde.github.io/vasco-em-numeros/, publicado pelo GitHub Pages.
+
+**Mantenedor** é o responsável pelo projeto. É ele quem aprova mudanças nos dados, no produto e na `main`. As respostas a ele são sempre em português do Brasil, com frases curtas e sem termos técnicos desnecessários.
 
 ## Ler antes de mexer
 
@@ -12,21 +14,21 @@ Site estático com os jogos oficiais do time principal do Vasco desde 2006. Ende
 
 ## Regras que não podem ser quebradas
 
-1. **Não pode haver erro nos dados.** Nenhum dado entra sem fonte. Correção exige fonte independente da planilha (a NetVasco é a origem dela e não conta). Se as fontes discordam, nada muda e o Roger é avisado.
-2. **Mudança na planilha "Jogos Vasco" só com o sim do Roger.** Mostrar antes a lista do que vai mudar.
+1. **Não pode haver erro nos dados.** Nenhum dado entra sem fonte. Correção exige fonte independente da planilha (a NetVasco é a origem dela e não conta). Se as fontes discordam, nada muda e o mantenedor é avisado.
+2. **Mudança na planilha "Jogos Vasco" só com aprovação do mantenedor.** Apresentar antes a lista do que vai mudar.
 3. **A coluna PRESENÇA é pessoal.** Nunca ler para o site, preencher, copiar para este repositório nem citar em commit.
 4. **O código de um jogo, time, estádio, técnico ou campeonato nunca muda e nunca é reaproveitado.**
 5. **Nenhum link antigo pode quebrar.** `links-antigos.json` está fechado.
 6. **Nada privado no repositório:** endereço da planilha, senha, chave, e-mail ou link de documento. Isso fica em `CLAUDE.local.md`, que o git ignora.
-7. **Tudo o que entra na `main` vai para o ar.** O GitHub Pages publica a `main`. O repositório é público. Trabalhar em outro ramo e só juntar com o sim do Roger.
+7. **Tudo o que entra na `main` vai para o ar.** O GitHub Pages publica a `main`. Trabalhar em outro ramo, abrir um pull request e só juntar com aprovação do mantenedor. Todo conteúdo enviado deve ser tratado como público.
 
 ## Jeito de trabalhar
 
 - Eficiência primeiro: tocar e já ver o resultado. Pouco texto, nada de animação decorativa, tudo o que aparece é clicável.
 - Celular e computador têm a mesma importância. Testar os dois.
 - O site é só escuro, sem escudos e sem a faixa transversal do Vasco.
-- Manter sem etapa de montagem e sem biblioteca externa no site, a não ser que o Roger aprove.
-- Mudança grande de visual ou de comportamento: explicar em poucas linhas e esperar o sim.
+- Manter sem etapa de montagem e sem biblioteca externa no site, salvo aprovação do mantenedor.
+- Mudança grande de visual ou de comportamento: explicar em poucas linhas e esperar a aprovação do mantenedor.
 - Melhoria interna do código não pode mudar o que aparece na tela.
 
 ## Rodar
