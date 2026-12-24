@@ -31,16 +31,20 @@ export function paginaInicio() {
     tabelaDeJogos(futuros.slice(0, 5), SEM_FILTROS),
     '<p style="padding-top:12px"><a class="go" href="#futuros">Ver todos os futuros</a></p></section>',
     nesteDia(),
-    resumo('Temporada', temporada, { t: temporada }, daTemporada, { t: temporada }, mesmaDataDoAnoAnterior(temporada)),
-    resumo('Técnico', tecnico, { n: tecnico }, doTecnico, { n: tecnico, t: temporada }),
+    resumo('Temporada', temporada, { t: temporada }, daTemporada, { t: temporada }, {
+      nota: mesmaDataDoAnoAnterior(temporada),
+    }),
+    resumo('Técnico', tecnico, { n: tecnico }, doTecnico, { n: tecnico, t: temporada }, {
+      complemento: ` em ${temporada}`,
+    }),
     '</div>',
   ].join('');
 }
 
-function resumo(titulo, nome, filtroDoNome, lista, filtrosDosNumeros, nota = '') {
+function resumo(titulo, nome, filtroDoNome, lista, filtrosDosNumeros, { nota = '', complemento = '' }) {
   return [
     `<section class="card"><p class="mut">${titulo}</p>`,
-    `<h2 class="big"><a href="${endereco('', filtroDoNome)}">${esc(nome)}</a></h2>`,
+    `<h2 class="big"><a href="${endereco('', filtroDoNome)}">${esc(nome)}</a>${complemento}</h2>`,
     numerosGerais(lista, filtrosDosNumeros) + barraDeResultados(somar(lista)) + nota,
     '</section>',
   ].join('');

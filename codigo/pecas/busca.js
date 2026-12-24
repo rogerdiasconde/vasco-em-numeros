@@ -79,6 +79,13 @@ function procurarNoIndice(palavras) {
   return achados.sort((a, b) => b.nota - a.nota || IMPORTANCIA[a.filtro] - IMPORTANCIA[b.filtro] || b.total - a.total);
 }
 
+/** "69 jogos". Os futuros só entram quando ainda não houve nenhum. */
+function contagem(filtros) {
+  const achados = jogos.filter(jogo => atende(jogo, filtros));
+  const feitos = achados.filter(jogo => jogo.s).length;
+  return feitos ? plural(feitos, 'jogo', 'jogos') : plural(achados.length, 'jogo por vir', 'jogos por vir');
+}
+
 // ---- resultados: { link, titulo, detalhe } ou { aviso }
 
 const resultadosDeJogos = (lista, maximo) =>
@@ -110,7 +117,7 @@ function procurarPlacar([, um, outro]) {
 const linkDosFiltros = filtros => endereco(filtros.s ? 'jogos' : '', filtros);
 const tituloDoFiltro = (filtro, valor) => (filtro == 'a' ? 'Vasco × ' + valor : rotulo(filtro, valor));
 
-function resultadoSimples({ filtro, valor, total, outroNome }) {
+function resultadoSimples({ filtro, valor, outroNome }) {
   const lugar = filtro == 'a' && lugarPorExtenso(valor);
   return {
     link: linkDosFiltros({ [filtro]: valor }),
@@ -119,7 +126,7 @@ function resultadoSimples({ filtro, valor, total, outroNome }) {
       outroNome && 'antes ou também ' + outroNome,
       NOME_DO_FILTRO[filtro],
       lugar,
-      plural(total, 'jogo', 'jogos'),
+      contagem({ [filtro]: valor }),
     ]
       .filter(Boolean)
       .join(', '),
@@ -152,12 +159,12 @@ function procurarCombinacoes(palavras) {
   continuar(0, {}, 0);
 
   const resultados = new Map();
-  for (const { filtros, total } of achadas.sort((a, b) => b.nota - a.nota || b.total - a.total)) {
+  for (const { filtros } of achadas.sort((a, b) => b.nota - a.nota || b.total - a.total)) {
     const emOrdem = ORDEM_NO_TITULO.filter(filtro => filtros[filtro]).map(filtro => [filtro, filtros[filtro]]);
     const link = linkDosFiltros(Object.fromEntries(emOrdem));
     if (resultados.has(link)) continue;
     const titulo = emOrdem.map(([filtro, valor]) => tituloDoFiltro(filtro, valor)).join(', ');
-    resultados.set(link, { link, titulo, detalhe: plural(total, 'jogo', 'jogos') });
+    resultados.set(link, { link, titulo, detalhe: contagem(filtros) });
     if (resultados.size == 6) break;
   }
   return [...resultados.values()];

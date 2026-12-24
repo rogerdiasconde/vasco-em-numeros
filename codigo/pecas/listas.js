@@ -25,7 +25,7 @@ const campanhaCurta = ({ texto, campeao }) =>
     : texto
         .replace(' lugar', '')
         .replace(/ de final$/, '')
-        .replace(/^(Semifinal|Final) da Taça /, 'T. ')
+        .replace(/^(Semifinal|Vice-campeão|Campeão) da Taça /, 'T. ')
         .replace('Semifinal', 'Semi')
         .replace('Vice-campeão', 'Vice')
         .replace('Primeira fase', '1ª fase')

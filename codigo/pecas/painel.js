@@ -5,7 +5,7 @@ import { jogosSem, maiorSequencia, mataMata, somar } from '../calculos/retrospec
 import { dataCompleta, diaMes } from '../nucleo/datas.js';
 import { endereco, enderecoDoJogo, filtros, semFiltros } from '../nucleo/endereco.js';
 import { confronto } from '../nucleo/jogo.js';
-import { esc, plural, slug } from '../nucleo/textos.js';
+import { esc, juntarComE, plural, slug } from '../nucleo/textos.js';
 import { barraDeResultados, caixa } from './blocos.js';
 import { linkDaData, provisorio } from './linhas.js';
 
@@ -75,14 +75,24 @@ function caixasDoCampeonato(lista) {
   ];
 }
 
+/** Anos seguidos ficam juntos: "2021 e 2025–26". O intervalo aparece quando o técnico saiu e voltou. */
+function anosPorExtenso(anos) {
+  const grupos = [];
+  for (const ano of anos) {
+    const grupo = grupos.at(-1);
+    if (grupo && +ano == +grupo.at(-1) + 1) grupo.push(ano);
+    else grupos.push([ano]);
+  }
+  return juntarComE(grupos.map(grupo => (grupo.length > 1 ? `${grupo[0]}–${grupo.at(-1).slice(2)}` : grupo[0])));
+}
+
 function caixaDasTemporadas(lista) {
   if (!filtros.n || filtros.t) return '';
   const anos = [...new Set(lista.map(jogo => jogo.t))];
-  const muitos = anos.length > 2;
   return caixa(
     anos.length > 1 ? 'Temporadas' : 'Temporada',
-    `<b>${muitos ? anos[0] + ' a ' + anos.at(-1) : anos.join(' e ')}</b>`,
-    muitos ? anos.length + ' temporadas' : '',
+    `<b>${anosPorExtenso(anos)}</b>`,
+    anos.length > 2 ? anos.length + ' temporadas' : '',
   );
 }
 

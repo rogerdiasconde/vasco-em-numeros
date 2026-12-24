@@ -534,7 +534,7 @@ button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
   color: var(--mut);
   line-height: 1.35;
 }
-.es b { display: block; font-size: 14px; color: var(--ink); white-space: nowrap; }
+.es b { display: block; font-size: 14px; color: var(--ink); }
 .es a:hover { outline: 2px solid var(--cs); }
 .es .ti { background: var(--c); }
 .es .ti b { color: #f3c14b; }
@@ -1757,6 +1757,7 @@ a.yg:hover { outline: 0; box-shadow: 0 0 0 2px var(--ink); }
 @media (max-width: 350px) {
   .g9 > .cp4 { font-size: 11px; }
   .g9 .cp4 small { font-size: 9.5px; margin-right: 2px; }
+  .edt > :nth-child(2) { white-space: normal; }
 }
 
 /* técnicos: cores fortes em cima, fundo no mesmo tom */
@@ -1834,6 +1835,11 @@ a.qd.tc[data-tn] { border-top: 5px solid var(--k0); }
   .gr .k:has(.og) { flex-wrap: wrap; }
 }
 .bs select { height: 46px; max-width: 100%; font-size: 16px; }
+
+/* o total de adversários tem quatro algarismos */
+@container (max-width:420px) {
+  .full:has(.tot) .gr { grid-template-columns: minmax(0, 1fr) 34px 27px 27px 27px 46px !important; }
+}
 .tb.full .gr.tot {
   position: static;
   color: var(--ink);

@@ -95,7 +95,7 @@ function comparacaoDeTemporadas(temporadas) {
     '<button data-zm="0" id="zm0">Ver tudo</button><button data-zm="-1" aria-label="Afastar o gráfico">−</button>',
     '<button data-zm="1" aria-label="Aproximar o gráfico">+</button></div><div class="gf" id="g1"></div>',
     medida == 'pos' && temVagas()
-      ? `<div class="fxb"><button class="tg" id="fxm" aria-pressed="${mostraFaixas}">Faixas de média</button></div>`
+      ? `<div class="fxb"><button class="tg" id="fxm" aria-pressed="${mostraFaixas}">Zonas da tabela</button></div>`
       : '',
     medida == 'pos' && mostraFaixas && temVagas() ? explicacaoDasFaixas() : '',
     '</section>',
@@ -110,7 +110,7 @@ function explicacaoDasFaixas() {
       return `<div class="t ct3"><b>${ano}</b><span>até o ${libertadores}º</span><span>${ate}</span></div>`;
     });
   return [
-    '<details class="cc"><summary>O corte mudou de ano para ano</summary>',
+    '<details class="cc"><summary>Como calculamos as zonas</summary>',
     `<p class="mut">Até o ${mediaDeVaga('libertadores')}º lugar, Libertadores. `,
     `Até o ${mediaDeVaga('sulAmericana')}º, Sul-Americana. É a média da última posição com vaga pelo Brasileirão `,
     'nas temporadas do Vasco na Série A desde 2006.</p>',

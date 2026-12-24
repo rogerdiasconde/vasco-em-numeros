@@ -78,6 +78,27 @@ function campanhaNaFase(jogo, ordem, fase) {
   return { ordem, texto: fase, sigla: FASE_EM_POUCAS_LETRAS[fase] || fase.replace(' fase', 'F') };
 }
 
+/** Venceu a decisão? Vale o placar somado dos jogos e, se igual, os pênaltis do último. */
+function venceuDecisao(decisao) {
+  const { gp, gc } = somar(decisao);
+  if (gp != gc) return gp > gc;
+  const [vasco, adversario] = (decisao.at(-1).p || '0x0').split('x').map(Number);
+  return vasco > adversario;
+}
+
+/** Até onde foi em uma taça do Carioca. Título de taça não é título do campeonato. */
+function campanhaNaTaca(jogos, jogo, ordem) {
+  const nome = /Rio/.test(jogo.rd) ? 'Rio' : 'Guanabara';
+  const emPoucasLetras = nome == 'Rio' ? 'T.\u00a0RIO' : 'T.\u00a0GUA';
+  if (jogo.rd.startsWith('Semifinal')) return { ordem, texto: jogo.rd, sigla: 'SEMI ' + emPoucasLetras };
+  const venceu = venceuDecisao(jogos.filter(outro => outro.rd == jogo.rd));
+  return {
+    ordem,
+    texto: `${venceu ? 'Campeão' : 'Vice-campeão'} da Taça ${nome}`,
+    sigla: (venceu ? 'CAMP. ' : 'VICE ') + emPoucasLetras,
+  };
+}
+
 // No Carioca, a fase final do campeonato vale mais do que a de uma taça (Guanabara ou Rio).
 function campanhaNoCarioca(jogos) {
   for (const fase of ['Final', 'Semifinal', 'Quartas de final']) {
@@ -89,7 +110,7 @@ function campanhaNoCarioca(jogos) {
     ['Semifinal', 21],
   ]) {
     const jogo = jogos.findLast(j => j.rd.startsWith(fase + ' da Taça'));
-    if (jogo) return { ordem, texto: jogo.rd, sigla: /Rio/.test(jogo.rd) ? 'T. RIO' : 'T. GUA' };
+    if (jogo) return campanhaNaTaca(jogos, jogo, ordem);
   }
   return { ordem: 30, texto: 'Primeira fase', sigla: '1ª F' };
 }

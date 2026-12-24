@@ -10,7 +10,7 @@ import { compridoOuCurto, numeroComLink, rodadaComCurta, tabela } from './linhas
 export function campanhaHtml(campeonato, temporada) {
   const { texto, campeao } = campanha(campeonato, temporada);
   if (campeao) return `<span class="tf">${TROFEU}</span> ${texto}`;
-  return rodadaComCurta(texto)
+  return rodadaComCurta(texto.replace('Vice-campeão da', 'Vice da'))
     .replace('Primeira fase', compridoOuCurto('Primeira fase', '1ª fase'))
     .replace('Vice-campeão', compridoOuCurto('Vice-campeão', 'Vice'));
 }

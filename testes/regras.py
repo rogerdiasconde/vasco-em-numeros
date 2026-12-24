@@ -207,6 +207,29 @@ def temporada_em_andamento(navegador):
     pagina.context.close()
 
 
+def textos_claros(navegador):
+    """Taça não é título do Carioca, e as contagens batem com a página que abrem."""
+    pagina = nova(navegador, '2026-12-24')
+    abrir_tela(pagina, 'competicoes')
+    for ano, texto in {'2021': 'Campeão da Taça Rio', '2013': 'Vice-campeão da Taça Guanabara',
+                       '2011': 'Vice-campeão da Taça Rio', '2009': 'Semifinal da Taça Rio'}.items():
+        conferir(pagina.locator(f'.es a[title="{ano}: {texto}"]:not(.ti)').count() == 1, f'competições: {ano} deveria ser "{texto}"')
+    for tecnico, texto in {'n-fernando-diniz': '2021 e 2025–26', 'n-jorginho': '2015–16, 2018 e 2022', 'n-pedro-emanuel': '2026'}.items():
+        abrir_tela(pagina, tecnico)
+        conferir(texto in pagina.locator('.pn b').all_inner_texts(), f'{tecnico}: falta "{texto}"')
+    abrir_tela(pagina, 'inicio')
+    conferir('Pedro Emanuel em 2027' in pagina.locator('h2.big').all_inner_texts(), 'início: técnico sem o ano')
+    for tela, filtro, nome in (('a-fluminense', 'a', 'Fluminense (69)'), ('futuros--a-fluminense', 'a', 'Fluminense (3)')):
+        abrir_tela(pagina, tela)
+        conferir(nome in pagina.locator(f'[data-ch={filtro}] option').all_inner_texts(), f'{tela}: o filtro deveria ter "{nome}"')
+    pagina.click('#lupa')
+    for busca, texto in {'fluminense': '69 jogos', 'fluminense 2027': '3 jogos por vir'}.items():
+        pagina.fill('#bgi', busca)
+        pagina.wait_for_timeout(150)
+        conferir(texto in pagina.inner_text('#bgr'), f'busca "{busca}": falta "{texto}"')
+    pagina.context.close()
+
+
 with S() as p:
     navegador = abrir(p)
     # com os dados atuais
@@ -222,6 +245,7 @@ with S() as p:
     datas_previstas(navegador)
     dia_de_brasilia(navegador)
     contagem_dos_futuros(navegador)
+    textos_claros(navegador)
 
 for erro in erros:
     print(' X', erro)

@@ -37,7 +37,7 @@ const ORDEM = {
   f: (a, b) => ordemDaRodada(a) - ordemDaRodada(b) || alfabetica(a, b),
 };
 
-/** Pares [valor, número de jogos] que combinam com os outros filtros. */
+/** Pares [valor, número de jogos] que combinam com os outros filtros. Só a página de futuros conta os que faltam. */
 function opcoesDoFiltro(filtro) {
   if (filtro == 'd' || filtro == 'l') return [];
   if (filtro == 'g') return [['Gols pró'], ['Gols contra']];
@@ -45,7 +45,7 @@ function opcoesDoFiltro(filtro) {
   const combinam = jogosDaPagina().filter(jogo => atende(jogo, outros) && valorDe(jogo, filtro));
   const ordem = ORDEM[filtro] || ((a, b) => alfabetica(rotulo(filtro, a), rotulo(filtro, b)));
   return [...separar(combinam, jogo => valorDe(jogo, filtro))]
-    .map(([valor, lista]) => [valor, lista.length])
+    .map(([valor, lista]) => [valor, pagina == 'futuros' ? lista.length : lista.filter(jogo => jogo.s).length])
     .sort(([a], [b]) => ordem(a, b));
 }
 
