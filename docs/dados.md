@@ -22,7 +22,7 @@ A temporada, B número, C jogo, D campeonato, E rodada, F data, G dia, H hora, I
 ## Depois de cada jogo
 
 1. Conferir placar, horário, estádio e técnico em duas fontes independentes.
-2. Mostrar ao Roger e esperar o sim.
+2. Apresentar a mudança ao mantenedor e esperar a aprovação.
 3. Preencher a planilha, sem tocar em PRESENÇA. Se o jogo decidiu um mata-mata, preencher a coluna W: Classificado, Eliminado, Campeão ou Vice. Pênaltis vão na coluna V.
 4. Atualizar o mesmo jogo no `jogos.json`: `gp`, `gc`, `n` e, se houver, `p` e `k`. Data confirmada: corrigir `d` e `h` e tirar `j`.
 5. No Brasileirão, acrescentar a rodada em `posicoes.json`.
@@ -76,7 +76,7 @@ São 1.326 jogos disputados e 44 marcados.
 | ESPN | Placar, data, horário | Horário com uma hora de erro em 2008, 2010 e no horário de verão de 2009. Costuma pôr o estádio do mandante |
 | RSSSF | Carioca e torneios continentais | Mando pode seguir só o local |
 | Jornal de Brasília, Lance, Gazeta Esportiva | Ficha do jogo | Horário anunciado antes pode ter mudado |
-| NetVasco | Nada | É a origem da planilha |
+| NetVasco | Não serve para conferir | É a origem da planilha |
 
 Não copiar dados do brasileirao.io.
 

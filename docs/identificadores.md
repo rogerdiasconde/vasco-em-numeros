@@ -16,7 +16,7 @@ Antes, o jogo era "o 71º de 2025" (`2025-71`). Se um jogo que faltava entrasse 
 | Técnico | `TE` + 4 números | `TE0092` |
 | Campeonato | `CP` + 3 números | `CP021` |
 
-São os mesmos da base histórica do Vasco (V7), para a história completa entrar depois sem trocar nada.
+São os mesmos da base histórica do Vasco, ainda não publicada e chamada aqui de V7. Assim, a história completa pode entrar depois sem trocar nenhum código.
 
 **Criados pelo site**, porque não existiam na V7:
 
@@ -41,7 +41,7 @@ O endereço do jogo tem uma parte para as pessoas e uma para o site:
 
 - Só o código encontra o jogo. Se o texto estiver errado ou antigo, o jogo certo abre, e o site corrige o endereço.
 - Links do formato antigo (`#jogo-2025-71`) continuam abrindo, pela lista de `links-antigos.json`. Ela está fechada: não se acrescenta nem se apaga nada.
-- Times, estádios, técnicos e campeonatos usam o nome no endereço (`#a-flamengo`). Quando um nome muda, o anterior vai para `antes`, no cadastro, e o link antigo continua abrindo.
+- Times, estádios, técnicos e campeonatos usam o nome no endereço (`#a-fluminense`). Quando um nome muda, o anterior vai para `antes`, no cadastro, e o link antigo continua abrindo.
 
 ## Arquivos
 

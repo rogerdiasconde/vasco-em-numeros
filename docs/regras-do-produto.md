@@ -1,12 +1,12 @@
 # Regras do produto
 
-Decisões já tomadas pelo Roger. Mudar qualquer uma depende dele.
+Decisões de produto em vigor. Qualquer mudança depende da aprovação do mantenedor.
 
 ## Escopo
 
 - Só estatísticas do Vasco, sem login. Jogos oficiais do time principal desde 2006, sem amistosos.
 - Fora desta versão: presença, contas, páginas de outros clubes, placar ao vivo, autores dos gols, escudos e compartilhar no WhatsApp.
-- Custo zero. O site é público só para ser grátis, e pede ao Google para não aparecer na busca (`noindex`).
+- Custo zero, com hospedagem gratuita no GitHub Pages. O site pede aos buscadores para não aparecer nos resultados (`noindex`).
 - Todo tabu ou recorde vale desde 2006, e isso precisa estar claro.
 
 ## Princípios
@@ -76,9 +76,11 @@ Decisões já tomadas pelo Roger. Mudar qualquer uma depende dele.
 - Nome de patrocinador só entra quando substitui o antigo (Nubank Parque). Quando só acrescenta, fica sem (Arena Fonte Nova).
 - Mantidos: Vila Belmiro, Azteca, Nicolás Leoz e Ipatinga.
 
-## Ideias futuras, só quando o Roger pedir
+## Ideias futuras
 
-Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), resumo da temporada anterior antes da estreia, ícone na tela inicial do celular, atualização automática dos resultados com aprovação dele e história completa (versão 2.0).
+Sem compromisso de data. Só entram com aprovação do mantenedor.
+
+Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), resumo da temporada anterior antes da estreia, ícone na tela inicial do celular, atualização automática dos resultados, com aprovação antes de publicar, e história completa (versão 2.0).
 
 ## Já testado e descartado
 

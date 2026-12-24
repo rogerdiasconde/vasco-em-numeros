@@ -6,7 +6,7 @@ O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, 
 
 ## Caminho de uma tela
 
-1. O endereço muda (ex.: `#a-flamengo--c-carioca`) e `abrirEndereco()` lê a página e os filtros.
+1. O endereço muda (ex.: `#a-fluminense--c-carioca`) e `abrirEndereco()` lê a página e os filtros.
 2. `desenhar()` chama a função da página, que devolve o HTML, e coloca em `#m`.
 3. As funções de página usam os mesmos blocos: painel, tabus, fatos, gráficos e linhas de jogo.
 
@@ -45,7 +45,7 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | `ferramentas/versao.py` | Atualiza a versão dos arquivos no `index.html` |
 | `testes/` | Testes do site no navegador |
 | `docs/` | Documentação. `docs/imagens/` tem as imagens do README |
-| `CLAUDE.md` | Regras de trabalho para o Claude Code |
+| `CLAUDE.md` | Regras de trabalho para o assistente de código (Claude Code) |
 
 ## Pasta `codigo/`
 
