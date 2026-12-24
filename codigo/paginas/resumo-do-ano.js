@@ -174,7 +174,7 @@ function situacao(campeonato, ano) {
   }
   const estreia = proximo || campeonato.previstos[0];
   const incerta = estreia.pj || estreia.j;
-  const texto = incerta ? 'estreia, ' + provisorio(true, 'data prevista') : 'data da estreia';
+  const texto = incerta ? 'estreia, ' + provisorio(true, estreia.pj ? 'data prevista' : 'a confirmar') : 'data da estreia';
   return `<b>${provisorio(incerta, diaMes(estreia.d))}</b><em>${texto}</em>`;
 }
 

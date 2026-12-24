@@ -37,6 +37,14 @@ function conteudoDaPagina() {
   return paginaDoRecorte();
 }
 
+const NOME_DO_SITE = document.title;
+
+/** Nome da aba, do histórico e dos favoritos: o título da página. No Início, só o nome do site. */
+function nomearAba() {
+  const titulo = pagina != 'inicio' && $('#m h1')?.innerText.replace(/\s+/g, ' ').trim();
+  document.title = titulo ? `${titulo} | ${NOME_DO_SITE}` : NOME_DO_SITE;
+}
+
 export function abrirEndereco() {
   lerEndereco(abrirEndereco);
   desenhar();
@@ -56,6 +64,7 @@ export function desenhar() {
   montarAtalhos();
   ajustarMedidas();
   atualizarVoltar();
+  nomearAba();
   const buscaGuardada = history.state?.q;
   if ($('#bs') && buscaGuardada) {
     $('#bs').value = buscaGuardada;
