@@ -1,0 +1,2 @@
+# O site não precisa de nada disto. No Windows, as ferramentas precisam da lista de fusos horários.
+tzdata; sys_platform == "win32"

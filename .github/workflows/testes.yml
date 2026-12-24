@@ -69,3 +69,72 @@ jobs:
       - name: Acessibilidade
         if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
         run: python3 testes/acessibilidade.py
+
+  outros-navegadores:
+    name: Firefox e Safari
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: America/Sao_Paulo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Preparar
+        id: preparar
+        run: |
+          pip install --quiet playwright==1.66.1
+          playwright install --with-deps firefox webkit
+      - name: iPhone simulado
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: python3 testes/iphone.py
+      - name: Safari, funções
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: NAVEGADOR=webkit python3 testes/funcoes.py
+      - name: Safari, largura das telas
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: NAVEGADOR=webkit python3 testes/largura.py
+      - name: Firefox, funções
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: NAVEGADOR=firefox python3 testes/funcoes.py
+      - name: Firefox, largura das telas
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: NAVEGADOR=firefox python3 testes/largura.py
+      - name: Guardar as fotos do iPhone
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fotos-iphone
+          path: testes/fotos-iphone
+          retention-days: 7
+
+  windows:
+    name: Ferramentas no Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: 1 # o registro do GitHub não é um terminal, e o Python usaria outra codificação
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --quiet -r ferramentas/requisitos.txt
+      - name: Dados
+        run: python ferramentas/conferir.py
+      - name: A versão não muda
+        if: ${{ !cancelled() }}
+        run: python ferramentas/versao.py && git diff --exit-code
+      - name: Conferidor recusa valores errados
+        if: ${{ !cancelled() }}
+        run: python testes/conferidor.py
+      - name: Comando que atualiza um jogo
+        if: ${{ !cancelled() }}
+        run: python testes/atualizacao.py

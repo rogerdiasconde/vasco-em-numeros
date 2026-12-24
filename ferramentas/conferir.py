@@ -9,7 +9,7 @@ Compara com a main do GitHub. Para comparar com outra versão: python3 ferrament
 import datetime, json, re, subprocess, sys
 from collections import Counter, defaultdict
 from pathlib import Path
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from versao import INDEX, index_certo
 
@@ -29,7 +29,11 @@ DESFECHOS = {"C": "classificado", "X": "eliminado", "T": "campeão", "W": "vice"
 
 def hoje_no_brasil():
     """A data em Brasília. O computador pode estar em outro fuso, e depois de um jogo à noite já seria amanhã."""
-    return datetime.datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat()
+    try:
+        brasilia = ZoneInfo("America/Sao_Paulo")
+    except ZoneInfoNotFoundError:
+        sys.exit("Falta a lista de fusos horários, comum no Windows. Rode: py -m pip install -r ferramentas/requisitos.txt")
+    return datetime.datetime.now(brasilia).date().isoformat()
 
 
 # ---- formatos
