@@ -2,6 +2,8 @@
 
 Site com os jogos oficiais do time principal do Vasco da Gama desde 2006: resultados, tabus, calendário, rodadas, técnicos, estádios e recordes.
 
+No ar em https://rogerdiasconde.github.io/vasco-em-numeros/. Cada envio para a `main` atualiza o site em alguns minutos.
+
 É um site estático. Não há servidor, login nem instalação.
 
 ## Rodar no computador
