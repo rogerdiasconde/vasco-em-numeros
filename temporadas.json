@@ -1,0 +1,27 @@
+{
+"vagas": {
+  "2006": {"libertadores": 5, "sulAmericana": 13},
+  "2007": {"libertadores": 5, "sulAmericana": 12},
+  "2008": {"libertadores": 4, "sulAmericana": 14},
+  "2010": {"libertadores": 4, "sulAmericana": 14},
+  "2011": {"libertadores": 5, "sulAmericana": 14},
+  "2012": {"libertadores": 4},
+  "2013": {"libertadores": 4},
+  "2015": {"libertadores": 4},
+  "2017": {"libertadores": 8, "sulAmericana": 14},
+  "2018": {"libertadores": 6, "sulAmericana": 14},
+  "2019": {"libertadores": 8, "sulAmericana": 14},
+  "2020": {"libertadores": 8, "sulAmericana": 14},
+  "2023": {"libertadores": 6, "sulAmericana": 14},
+  "2024": {"libertadores": 8, "sulAmericana": 14},
+  "2025": {"libertadores": 7, "sulAmericana": 14},
+  "2026": {"libertadores": 7, "sulAmericana": 13}
+},
+"serieB": {
+  "2009": 1,
+  "2014": 3,
+  "2016": 3,
+  "2021": 10,
+  "2022": 4
+}
+}

@@ -26,6 +26,8 @@ Depois, abra `http://localhost:8000`. Abrir o `index.html` direto pelo arquivo n
 | `links-antigos.json` | Liga os links do formato antigo aos códigos atuais |
 | `posicoes.json` | Posição e pontos por rodada do Brasileirão |
 | `previstos.json` | Datas previstas das fases que o Vasco ainda pode disputar |
+| `datas.json` | Pausas, janelas de contratação e período de trocas no Brasil |
+| `temporadas.json` | Cortes de vaga do Brasileirão e posição final na Série B, por ano |
 | `meta.json` | Data da última atualização dos dados |
 | `archivo.woff2` | Fonte Archivo |
 | `ferramentas/conferir.py` | Confere os dados antes de cada envio |

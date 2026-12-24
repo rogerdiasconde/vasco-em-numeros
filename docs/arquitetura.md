@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json` e `previstos.json`, troca os códigos por nomes e calcula tudo no navegador.
+O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json`, `previstos.json`, `datas.json` e `temporadas.json`, troca os códigos por nomes e calcula tudo no navegador.
 
 O código nasceu como protótipo: linhas longas e nomes curtos. Funciona e está testado, mas é difícil de ler. Separar em arquivos menores é a principal melhoria pendente.
 
@@ -46,19 +46,6 @@ Para achar, buscar pelo nome.
 | `go`, `draw` | Leitura do endereço e desenho da tela |
 | `VT`, `cur` | Histórico próprio do botão Voltar: guarda rolagem, filtros e lista |
 
-## Dados escritos dentro do código
-
-Estes não estão nos `.json` e precisam de revisão:
-
-| Nome | Conteúdo | Quando rever |
-|---|---|---|
-| `PAU` | Datas FIFA, Copa Feminina e parada do Brasileirão | Todo ano |
-| `JAN` | Janelas de contratação | Todo ano |
-| `CORTE` | Última posição com vaga na Libertadores e na Sul-Americana | Fim de cada Brasileirão |
-| `SG` | Sigla de três letras de cada adversário, sem repetir | Adversário novo |
-| `SN` | Nomes curtos de times, estádios e campeonatos | Nome novo que não couber |
-| `AL` | Nomes antigos e apelidos para a busca | Nome trocado |
-
 ## Guardado no aparelho
 
 `dal` (cores para daltonismo), `faixas`, `inteiro`, `janela` e `pausas`. São só preferências. O site funciona quando o navegador bloqueia esse recurso.
@@ -66,6 +53,5 @@ Estes não estão nos `.json` e precisam de revisão:
 ## Melhorias sugeridas, nesta ordem
 
 1. Separar `index.html` em estilo, dados, cálculos e páginas, sem mudar a tela. Módulos do próprio navegador bastam.
-2. Levar `PAU`, `JAN`, `CORTE`, `SG`, `SN` e `AL` para arquivos de dados.
-3. Testar os cálculos (tabus, sequências, semana livre) sem abrir o navegador.
-4. Rodar conferidor e testes sozinhos a cada envio, no GitHub Actions.
+2. Testar os cálculos (tabus, sequências, semana livre) sem abrir o navegador.
+3. Rodar conferidor e testes sozinhos a cada envio, no GitHub Actions.
