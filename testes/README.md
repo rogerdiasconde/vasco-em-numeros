@@ -14,7 +14,7 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 
 | Comando | Confere | Esperado |
 |---|---|---|
-| `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `103 de 103` |
+| `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `109 de 109` |
 | `python3 testes/conferidor.py` | O conferidor recusa cada valor errado e avisa cada pendência. Não usa navegador | `Tudo certo` |
 | `python3 testes/atualizacao.py` | O comando que atualiza um jogo muda só o que foi pedido e recusa pedido errado. Não usa navegador | `Tudo certo` |
 | `python3 testes/regras.py` | Confrontos anteriores iguais à lista que abrem, próximo jogo igual em todas as páginas, previsões que saem quando o jogo entra, Brasileirão em andamento | `Tudo certo` |
