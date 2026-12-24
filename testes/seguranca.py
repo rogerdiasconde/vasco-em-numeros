@@ -1,22 +1,76 @@
 """Tenta injetar código pelo endereço, pela busca e pelo que fica guardado no navegador.
-O esperado é True/False sem nenhum True, nenhum host além do local e nenhum cookie.
+Também confere que o site não busca nada de fora e não usa cookies.
 
 Rodar: python3 testes/seguranca.py
 Precisa de: pip install playwright && playwright install chromium
 """
 from comum import S, abrir, U
-import collections
-P=["<img src=x onerror=window.__x=1>","%3Cimg%20src=x%20onerror=window.__x=1%3E","\"><svg onload=window.__x=1>","'-window.__x=1-'","__proto__","constructor","../../etc","%E0%A4%A","a"*3000]
+import sys
+
+ATAQUES = [
+    "<img src=x onerror=window.__x=1>",
+    "%3Cimg%20src=x%20onerror=window.__x=1%3E",
+    "\"><svg onload=window.__x=1>",
+    "'-window.__x=1-'",
+    "__proto__",
+    "constructor",
+    "../../etc",
+    "%E0%A4%A",
+    "a" * 3000,
+]
+COMECOS = ("", "a-", "c-", "jogo-", "t-", "calendario-mes-", "adversarios--u-", "a-flamengo--c-", "rodadas--", "a-flamengo--l-")
+# a página em branco, aberta entre um teste e outro, não tem armazenamento
+ERRO_ESPERADO = "Access is denied for this document"
+ADULTERAR = """for (const k of ['tema', 'dal', 'faixas', 'pausas', 'janela'])
+  localStorage.setItem(k, '"><img src=x onerror=window.__x=1>')"""
+SITUACAO = """[!!window.__x, document.querySelector('#m')?.innerText.length || 0, !!document.querySelector('#m img')]"""
+
+problemas, erros, enderecos = [], [], set()
+
 with S() as p:
-  b=abrir(p);c=b.new_context();g=c.new_page();E=[];ext=set()
-  g.on('pageerror',lambda e:E.append(str(e)[:120]));g.on('request',lambda r:ext.add(r.url.split('/')[2]));g.on('dialog',lambda d:(E.append('DIALOG'),d.dismiss()))
-  for q in P:
-    for pre in('','a-','c-','jogo-','t-','calendario-mes-','adversarios--u-','a-flamengo--c-','rodadas--'):
-      n=len(E);g.goto('about:blank');g.goto(U+pre+q);g.wait_for_timeout(120)
-      ok=g.evaluate("[!!window.__x,(document.querySelector('#m')||{}).innerText?.length||0,!!document.querySelector('#m img')]")
-      if ok[0] or ok[1]<20 or ok[2] or len(E)>n:print('> ',pre,q[:30],ok,E[n:])
-  # busca e localStorage adulterado
-  for q in P[:5]:
-    g.goto(U+'inicio');g.reload();g.click('#lupa');g.keyboard.type(q[:60]);g.wait_for_timeout(200);print('> busca',q[:20],g.evaluate("!!window.__x"))
-  c.add_init_script("for(const k of ['tema','dal','faixas','pausas','janela'])localStorage.setItem(k,'\"><img src=x onerror=window.__x=1>')");g.goto('about:blank');g.goto(U+'rodadas');g.wait_for_timeout(300);print('> armazenamento',g.evaluate("[!!window.__x,document.querySelector('#m').innerText.length]"));g.goto('about:blank');g.goto(U+'calendario');g.wait_for_timeout(300);print('> armaz. cal',g.evaluate("[!!window.__x,document.querySelector('#m').innerText.length]"))
-  print('> erros',collections.Counter(E));print('> hosts',ext);print('> cookies',c.cookies())
+    contexto = abrir(p).new_context()
+    pagina = contexto.new_page()
+    pagina.on("pageerror", lambda e: ERRO_ESPERADO in str(e) or erros.append(str(e)[:120]))
+    pagina.on("request", lambda r: enderecos.add(r.url.split("/")[2]))
+    pagina.on("dialog", lambda d: (erros.append("abriu um aviso do navegador"), d.dismiss()))
+
+    def conferir(caso):
+        """O código não rodou, a tela apareceu e nenhuma imagem entrou nela."""
+        rodou, tamanho, imagem = pagina.evaluate(SITUACAO)
+        if rodou or tamanho < 20 or imagem or erros:
+            problemas.append(f"{caso}: rodou {rodou}, texto {tamanho}, imagem {imagem}, erros {erros}")
+            erros.clear()
+
+    def abrir_tela(tela, espera=120):
+        pagina.goto("about:blank")
+        pagina.goto(U + tela)
+        pagina.wait_for_timeout(espera)
+
+    for ataque in ATAQUES:
+        for comeco in COMECOS:
+            abrir_tela(comeco + ataque)
+            conferir(f"endereço {comeco}{ataque[:30]}")
+    for ataque in ATAQUES[:5]:
+        pagina.goto(U + "inicio")
+        pagina.reload()
+        pagina.click("#lupa")
+        pagina.keyboard.type(ataque[:60])
+        pagina.wait_for_timeout(200)
+        if pagina.locator("#bgr img, #bgr svg[onload]").count():
+            problemas.append(f"busca {ataque[:30]}: virou elemento na tela")
+        conferir(f"busca {ataque[:30]}")
+    contexto.add_init_script(ADULTERAR)
+    for tela in ("rodadas", "calendario"):
+        abrir_tela(tela, 300)
+        conferir(f"armazenamento adulterado em {tela}")
+
+    de_fora = {e for e in enderecos if e and not e.startswith("127.0.0.1:")}
+    if de_fora:
+        problemas.append(f"buscou arquivo de fora: {de_fora}")
+    if contexto.cookies():
+        problemas.append(f"gravou cookie: {contexto.cookies()}")
+
+for problema in problemas:
+    print(" X", problema)
+print(f"{len(problemas)} problema(s)" if problemas else "Tudo certo")
+sys.exit(bool(problemas))

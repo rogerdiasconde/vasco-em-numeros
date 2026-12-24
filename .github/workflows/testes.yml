@@ -1,0 +1,65 @@
+# Confere os dados e o site a cada pull request. Só lê o repositório: não junta, não publica e não altera nada.
+name: Testes
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# um envio novo no mesmo pull request cancela a conferência anterior
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  testes:
+    name: Dados e site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: America/Sao_Paulo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # o conferidor compara com a main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Dados
+        run: |
+          echo '### Conferidor de dados' >> "$GITHUB_STEP_SUMMARY"
+          python3 ferramentas/conferir.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Conferidor recusa valores errados
+        if: ${{ !cancelled() }}
+        run: python3 testes/conferidor.py
+
+      # o navegador é o Google Chrome que já vem na máquina do GitHub
+      - name: Preparar os testes do site
+        id: preparar
+        if: ${{ !cancelled() }}
+        run: |
+          pip install --quiet playwright==1.66.1
+          npm install --prefix testes --no-save --ignore-scripts --silent axe-core@4.14.1
+      - name: Regras de datas e confrontos
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: python3 testes/regras.py
+      - name: Funções
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: python3 testes/funcoes.py
+      - name: Largura das telas
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: python3 testes/largura.py
+      - name: Segurança
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: python3 testes/seguranca.py
+      - name: Acessibilidade
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: python3 testes/acessibilidade.py
