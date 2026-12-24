@@ -12,19 +12,24 @@ RAIZ = Path(__file__).resolve().parent.parent
 INDEX = RAIZ / "index.html"
 
 
-def index_certo():
-    """O index.html como deveria estar, com a versão e a lista de arquivos em dia."""
-    codigo = sorted((RAIZ / "codigo").rglob("*.js"))
+def index_certo(raiz=RAIZ, novos={}):
+    """O index.html como deveria estar, com a versão e a lista de arquivos em dia.
+
+    "novos" tem o conteúdo de arquivos que ainda vão ser gravados: {"jogos.json": b"..."}.
+    """
+    codigo = sorted((raiz / "codigo").rglob("*.js"))
     conteudo = hashlib.sha1()
-    for arquivo in [*codigo, RAIZ / "estilo.css", *sorted(RAIZ.glob("*.json"))]:
-        conteudo.update(arquivo.relative_to(RAIZ).as_posix().encode() + b"\0" + arquivo.read_bytes() + b"\0")
+    for arquivo in [*codigo, raiz / "estilo.css", *sorted(raiz.glob("*.json"))]:
+        nome = arquivo.relative_to(raiz).as_posix()
+        dados = novos[nome] if nome in novos else arquivo.read_bytes()
+        conteudo.update(nome.encode() + b"\0" + dados + b"\0")
     versao = conteudo.hexdigest()[:8]
     pastas = {}
     for arquivo in codigo:
-        pasta = arquivo.parent.relative_to(RAIZ).as_posix()
+        pasta = arquivo.parent.relative_to(raiz).as_posix()
         pastas.setdefault(pasta, []).append(arquivo.stem)
     lista = "".join(f"  '{pasta}': '{' '.join(nomes)}',\n" for pasta, nomes in sorted(pastas.items()))
-    texto = INDEX.read_text(encoding="utf-8")
+    texto = (raiz / "index.html").read_text(encoding="utf-8")
     texto = re.sub(r"(const VERSAO = ')[^']*", rf"\g<1>{versao}", texto)
     texto = re.sub(r"(estilo\.css\?v=)[^\"]*", rf"\g<1>{versao}", texto)
     return re.sub(r"(const CODIGO = \{\n).*?(\};)", lambda m: m[1] + lista + m[2], texto, flags=re.S)

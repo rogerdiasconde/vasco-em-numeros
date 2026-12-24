@@ -12,17 +12,18 @@ Campos, todos opcionais:
   penaltis=4x3       Vasco primeiro
   desfecho=C         só no jogo que decidiu: C classificado, X eliminado, T campeão, W vice
   tecnico=, estadio= nome igual ao do cadastro
-  data=2027-01-13    data confirmada: tira o "a confirmar"
+  data=2027-01-13    data confirmada: tira o "a confirmar". Obrigatória no placar de jogo com data a confirmar
   hora=21:30         horário de Brasília
   posicao=9          no Brasileirão, posição na rodada do jogo. Em jogo adiado, uma para cada rodada
                      já registrada dali em diante: posicao=12:9,13:8
 """
-import copy, datetime, difflib, json, re, sys
+import copy, datetime, difflib, json, os, re, shutil, sys, tempfile
 
 from conferir import (
-    DESFECHOS, RAIZ, SERIE_A, conferir, hoje_no_brasil, ler_anterior, ler_dados, mostrar, motivo_para_sair, versao_anterior,
+    DESFECHOS, RAIZ, SERIE_A, conferir, eh_data, eh_horario, hoje_no_brasil, ler_anterior, ler_dados, mostrar,
+    motivo_para_sair, versao_anterior,
 )
-from versao import INDEX, index_certo
+from versao import index_certo
 
 CAMPOS = ("placar", "penaltis", "desfecho", "tecnico", "estadio", "data", "hora", "posicao")
 # ordem dos campos de um jogo, igual à do arquivo
@@ -58,9 +59,10 @@ def dois_numeros(texto, campo):
 
 def mudar_jogo(jogo, pedido, cadastro):
     if "placar" in pedido:
+        if "j" in jogo and "data" not in pedido:
+            # o dia do lançamento não diz em qual dos dias possíveis foi o jogo
+            raise Engano(f"A data deste jogo ainda está a confirmar ({jogo['j']}). Diga o dia do jogo: data=ano-mês-dia")
         jogo["gp"], jogo["gc"] = dois_numeros(pedido["placar"], "placar")
-        # jogo com placar tem data certa
-        jogo.pop("j", None)
     if "penaltis" in pedido:
         jogo["p"] = "{}x{}".format(*dois_numeros(pedido["penaltis"], "penaltis"))
     if "desfecho" in pedido:
@@ -72,9 +74,13 @@ def mudar_jogo(jogo, pedido, cadastro):
     if "estadio" in pedido:
         jogo["e"] = codigo_de(pedido["estadio"], cadastro["estadios"], "Estádio")
     if "data" in pedido:
+        if not eh_data(pedido["data"]):
+            raise Engano(f"data={pedido['data']}: não existe. Escreva como 2027-01-13: ano, mês e dia")
         jogo["d"] = pedido["data"]
         jogo.pop("j", None)
     if "hora" in pedido:
+        if not eh_horario(pedido["hora"]):
+            raise Engano(f"hora={pedido['hora']}: não existe. Escreva como 21:30")
         jogo["h"] = pedido["hora"]
 
 
@@ -190,13 +196,39 @@ def textos_dos_arquivos(dados):
     }
 
 
-def gravar(dados):
-    for nome, texto in textos_dos_arquivos(dados).items():
-        (RAIZ / f"{nome}.json").write_text(texto, encoding="utf-8")
-    INDEX.write_text(index_certo(), encoding="utf-8")
+def gravar(dados, raiz=RAIZ):
+    """Grava tudo ou nada: prepara os arquivos em uma pasta à parte e só então troca. Se falhar, volta ao que era.
+
+    O index.html é o último. Se o computador desligar no meio, a versão fica atrasada e o conferidor acusa.
+    """
+    novos = {f"{nome}.json": texto.encode() for nome, texto in textos_dos_arquivos(dados).items()}
+    novos["index.html"] = index_certo(raiz, novos).encode()
+    antes = {nome: (raiz / nome).read_bytes() for nome in novos}
+    pasta = tempfile.mkdtemp(prefix=".gravando-", dir=raiz)
+    trocados = []
+    try:
+        for nome, conteudo in novos.items():
+            shutil.copymode(raiz / nome, shutil.copy(raiz / nome, pasta))
+            with open(os.path.join(pasta, nome), "wb") as arquivo:
+                arquivo.write(conteudo)
+        for nome in novos:
+            trocados.append(nome)
+            os.replace(os.path.join(pasta, nome), raiz / nome)
+    except BaseException as falha:
+        for nome in trocados:
+            (raiz / nome).write_bytes(antes[nome])
+        if isinstance(falha, OSError):
+            raise Engano(f"Não consegui gravar ({falha.strerror or falha}). Os arquivos continuam como estavam.") from falha
+        raise
+    finally:
+        shutil.rmtree(pasta, ignore_errors=True)
 
 
 # ---- tela
+
+
+def quando(jogo):
+    return f"{jogo['j']}, data a confirmar" if "j" in jogo else por_extenso("d", jogo["d"], None)
 
 
 def listar(dados, hoje):
@@ -204,7 +236,7 @@ def listar(dados, hoje):
     passaram = [j for j in marcados if j["d"] <= hoje]
     for titulo, jogos in (("Sem placar, de hoje para trás", passaram), ("Próximos", [j for j in marcados if j["d"] > hoje][:5])):
         mostrar(titulo, [
-            f"{j['id']}: {por_extenso('d', j['d'], None)}, {j['h'] or 'horário a confirmar'}, {nome_do_jogo(j, dados['cadastro'])}"
+            f"{j['id']}: {quando(j)}, {j['h'] or 'horário a confirmar'}, {nome_do_jogo(j, dados['cadastro'])}"
             for j in jogos
         ])
 
@@ -227,7 +259,9 @@ def main(textos):
     if not textos:
         return listar(dados, hoje)
     quer_gravar = "--gravar" in textos
-    codigo, *resto = [t for t in textos if t != "--gravar"]
+    codigo, *resto = [t for t in textos if t != "--gravar"] or [""]
+    if not codigo:
+        raise Engano("Falta o código do jogo. Rode sem nada para ver os códigos")
     novos = aplicar(dados, codigo, ler_pedido(resto), hoje)
     site, planilha = mudancas(dados, novos, codigo)
     print(nome_do_jogo(next(j for j in novos["jogos"] if j["id"] == codigo), novos["cadastro"]), f"({codigo})")

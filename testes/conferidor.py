@@ -47,12 +47,34 @@ MARCADO = next(j["id"][5:] for j in DADOS["jogos"] if "j" in j)
 SEM_PENALTIS = next(j["id"][5:] for j in DADOS["jogos"] if j.get("k") == "C" and "p" not in j)
 IDA_E_VOLTA = {"f": "5ª Fase", "t": "2027", "d": "2027-02-24"}
 COPA = next(j["id"][5:] for j in reversed(DADOS["jogos"]) if j["f"] == "5ª Fase")
+IDA_DA_COPA = "20260421-24"
+TITULO_SERIE_B = "20091113-60"
 SEM_PLACAR = {"gp": None, "gc": None, "k": None, "p": None}
 
 
 def copa_de_2027(dados):
     base = {k: v for k, v in jogo(dados, COPA).items() if k not in SEM_PLACAR}
     dados["jogos"].append({**base, **IDA_E_VOLTA, "id": "CRVG-20270224-90"})
+
+
+
+def classificacao(temporada, rodadas):
+    return lambda d: d["posicoes"].extend({"t": temporada, "r": r, "pos": 1, "pts": 0} for r in range(1, rodadas + 1))
+
+
+def rodada_de_2027(dados, feitas=(1,), ate=3):
+    """Placar nas rodadas pedidas de 2027 e classificação até a rodada pedida."""
+    for j in dados["jogos"]:
+        if j["t"] == "2027" and j["c"] == "CP017" and int(j["f"]) in feitas:
+            j.pop("j", None)
+            j.update(h="20:00", e="ES0146", n="TE0106", gp=1, gc=0)
+    for r in range(1, ate + 1):
+        dados["posicoes"].append({"t": "2027", "r": r, "pos": 5, "pts": 3 * sum(f <= r for f in feitas)})
+
+
+def dois_titulos(dados):
+    ultimo = next(j for j in dados["jogos"] if (j["t"], j["c"], j["f"]) == ("2009", "CP034", "38"))
+    ultimo["k"] = "T"
 
 
 # (o que muda, trecho esperado no erro)
@@ -92,6 +114,17 @@ ERROS = [
     (na_lista("posicoes", 0, r=0), "rodada impossível"),
     (na_lista("posicoes", 0, r=2), "rodada 2: repetida"),
     (lambda d: d["posicoes"].pop(5), "sem a rodada 6"),
+    (classificacao("2027", 38), "2027: classificação sem nenhum jogo do Vasco com placar"),
+    (classificacao("2099", 38), "2099: classificação sem nenhum jogo do Vasco com placar"),
+    (rodada_de_2027, "rodada 2, 3: ainda não chegou"),
+    (lambda d: d["temporadas"]["serieB"].update({"2026": 1}), "posição final com 0 de 38 jogos"),
+    (mudar(SERIE_A, k="T"), "campeão, mas a posição registrada é 9º"),
+    (mudar(TITULO_SERIE_B, k=None), "1º na classificação final, mas nenhum jogo tem o título"),
+    (lambda d: d["temporadas"]["serieB"].update({"2009": 2}), "campeão, mas a posição registrada é 2º"),
+    (dois_titulos, "dois títulos na mesma edição"),
+    (mudar(COPA, p="4x3"), "pênaltis sem igualdade. O saldo da fase é +2"),
+    (mudar(IDA_DA_COPA, p="4x3"), "pênaltis fora do último jogo da fase"),
+    (mudar(SEMI_TG_2007, gp=2), "pênaltis sem igualdade. O saldo da fase é +1"),
     (na_lista("previstos", 0, d="2027-02-30"), "data impossível para a temporada"),
     (na_lista("previstos", 0, jg=2), "precisa de 1 na ida e 2 na volta"),
     (lambda d: d["previstos"][1].pop("jg"), "precisa de 1 na ida e 2 na volta"),
@@ -110,6 +143,7 @@ AVISOS = [
     (mudar(FINAL_2018, gp=10, gc=11), "10 gols. Está certo?", HOJE),
     (na_lista("posicoes", 0, pos=9), "pos: mudou: era 8, ficou 9", HOJE),
     (lambda d: d["posicoes"].pop(), "a classificação vai até a 37", HOJE),
+    (lambda d: rodada_de_2027(d, (1, 3), 3), "posições parciais desde a rodada 2. Sem placar: 2", "2027-12-31"),
     (lambda d: None, f"CRVG-{MARCADO}: passou de", "2027-12-31"),
     (lambda d: None, "já passou", "2027-02-25"),
     (copa_de_2027, "2027-02-24: Copa do Brasil, 5ª Fase já pode sair. O jogo real entrou", HOJE),
