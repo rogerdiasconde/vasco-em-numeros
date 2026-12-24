@@ -238,7 +238,7 @@
 "ES0105":{"nome": "Monumental Virgen de Chapi", "curto": "V. de Chapi"},
 "ES0106":{"nome": "Morenão"},
 "ES0107":{"nome": "MorumBIS", "busca": [{"nome": "Morumbi", "antigo": true}, {"nome": "Cícero Pompeu de Toledo"}]},
-"ES0108":{"nome": "Nabi Abi Chedid", "busca": [{"nome": "Marcelo Stéfani", "antigo": true}]},
+"ES0108":{"nome": "Nabi Abi Chedid", "busca": [{"nome": "Marcelo Stéfani", "antigo": true}], "fechado": "2025-04-20"},
 "ES0109":{"nome": "Nelson Feijó"},
 "ES0110":{"nome": "Nicolás Leoz"},
 "ES0111":{"nome": "Nilton Santos", "busca": [{"nome": "Engenhão"}, {"nome": "João Havelange", "antigo": true}]},
