@@ -1,132 +1,448 @@
 #!/usr/bin/env python3
 """Confere os arquivos de dados do site. Rodar antes de cada envio: python3 ferramentas/conferir.py
 
-Compara com a última versão enviada ao GitHub: nenhum código pode sumir.
+Erro é valor impossível ou contraditório, e barra o envio. Aviso é algo para o mantenedor olhar, e não barra:
+resultado antigo que mudou, jogo que passou sem placar, data prevista que já pode sair.
+
+Compara com a main do GitHub. Para comparar com outra versão: python3 ferramentas/conferir.py código-do-commit
 """
-import json, re, subprocess, sys
+import datetime, json, re, subprocess, sys
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from versao import INDEX, index_certo
 
 RAIZ = Path(__file__).resolve().parent.parent
-erros = []
+ARQUIVOS = ("jogos", "cadastro", "links-antigos", "previstos", "posicoes", "datas", "temporadas", "meta")
 
-
-def ler(nome):
-    return json.loads((RAIZ / nome).read_text(encoding="utf-8"))
-
-
-def erro(texto):
-    erros.append(texto)
-
-
-def anterior(nome):
-    r = subprocess.run(["git", "show", f"HEAD:{nome}"], cwd=RAIZ, capture_output=True)
-    return json.loads(r.stdout) if r.returncode == 0 else None
-
-
-jogos, cad, links, previstos = (ler(n) for n in ("jogos.json", "cadastro.json", "links-antigos.json", "previstos.json"))
-datas, temporadas = ler("datas.json"), ler("temporadas.json")
-CAMPOS = {"id", "t", "c", "f", "d", "h", "m", "a", "e", "n", "gp", "gc", "p", "k", "j"}
+OBRIGATORIOS = {"id", "t", "c", "f", "d", "h", "m", "a", "e", "n"}
+CAMPOS = OBRIGATORIOS | {"gp", "gc", "p", "k", "j"}
 TIPOS = {"c": ("campeonatos", "CP"), "a": ("times", "CL"), "e": ("estadios", "ES"), "n": ("tecnicos", "TE")}
+SERIE_A, SERIE_B = "CP017", "CP034"
+RODADAS = 38
+TIMES_NA_SERIE_A = 20
+# a temporada de 2020 terminou em 2021, por causa da pandemia
+TERMINOU_NO_ANO_SEGUINTE = {"2020"}
+DESFECHOS = {"C": "classificado", "X": "eliminado", "T": "campeão", "W": "vice"}
 
-# códigos
-ids = [j["id"] for j in jogos]
-for i in sorted({i for i in ids if ids.count(i) > 1}) if len(set(ids)) < len(ids) else []:
-    erro(f"código de jogo repetido: {i}")
-for i in ids:
-    if not re.fullmatch(r"CRVG-\d{8}-\d{2,}", i):
-        erro(f"código de jogo fora do formato: {i}")
-for tipo, prefixo in TIPOS.values():
-    nomes = [o["nome"] for o in cad[tipo].values()]
-    for n in {n for n in nomes if nomes.count(n) > 1}:
-        erro(f"nome repetido em {tipo}: {n}")
-    for i in cad[tipo]:
-        if not re.fullmatch(prefixo + r"\d{3,}", i):
-            erro(f"código fora do formato em {tipo}: {i}")
 
-# jogos
-vistos = {}
-for j in jogos:
-    i = j["id"]
-    if set(j) - CAMPOS:
-        erro(f"{i}: campo que não pode existir: {', '.join(sorted(set(j) - CAMPOS))}")
+# ---- formatos
+
+
+def eh_data(texto):
+    try:
+        return datetime.date.fromisoformat(texto).isoformat() == texto
+    except (TypeError, ValueError):
+        return False
+
+
+def eh_horario(texto):
+    return bool(re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", texto))
+
+
+def eh_numero(valor, minimo, maximo=None):
+    return type(valor) is int and valor >= minimo and (maximo is None or valor <= maximo)
+
+
+def intervalo(texto, ano):
+    """ "13–14/01" ou "31/03–01/04": a primeira e a última data possíveis. Devolve None se não for um intervalo."""
+    partes = re.fullmatch(r"(\d\d)(?:/(\d\d))?–(\d\d)/(\d\d)", texto)
+    if not partes:
+        return None
+    dia, mes, ultimo_dia, ultimo_mes = partes.groups()
+    datas = f"{ano}-{mes or ultimo_mes}-{dia}", f"{ano}-{ultimo_mes}-{ultimo_dia}"
+    return datas if all(map(eh_data, datas)) and datas[0] < datas[1] else None
+
+
+def rodada(fase):
+    """Número da rodada em "7", "7ª rodada", "TG 7" ou "1ª Fase 7". None no mata-mata."""
+    numero = re.fullmatch(r"(?:TG |TR |1ª Fase )?(\d+)(?:ª rodada)?", fase)
+    return int(numero[1]) if numero else None
+
+
+def eh_taca(jogo):
+    """Mata-mata da Taça Guanabara ou da Taça Rio, que não tem desfecho marcado."""
+    return bool(re.search(r" (TG|TR|Taça Rio)$", jogo["f"]))
+
+
+# ---- conferências. Cada uma recebe os dados e as funções que anotam erro e aviso
+
+
+def conferir_codigos(dados, erro):
+    ids = [j.get("id", "") for j in dados["jogos"]]
+    for i, vezes in Counter(ids).items():
+        if vezes > 1:
+            erro(f"jogos.json, {i}: código de jogo repetido")
+        if not re.fullmatch(r"CRVG-\d{8}-\d{2,}", i):
+            erro(f"jogos.json, {i or 'jogo sem código'}: código de jogo fora do formato")
+    for tipo, prefixo in TIPOS.values():
+        lista = dados["cadastro"][tipo]
+        for nome, vezes in Counter(o["nome"] for o in lista.values()).items():
+            if vezes > 1:
+                erro(f"cadastro.json, {tipo}: nome repetido: {nome}")
+        for i in lista:
+            if not re.fullmatch(prefixo + r"\d{3,}", i):
+                erro(f"cadastro.json, {tipo}: código fora do formato: {i}")
+
+
+def conferir_jogo(j, cadastro, hoje, erro, avisar):
+    """Os campos de um jogo, sem olhar os outros."""
+    onde = f"jogos.json, {j['id']}"
     for campo, (tipo, _) in TIPOS.items():
-        v = j.get(campo)
-        if not v and campo in "ca":
-            erro(f"{i}: sem {tipo}")
-        if v and v not in cad[tipo]:
-            erro(f"{i}: {v} não está em {tipo} no cadastro")
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", j["d"]) or (j["h"] and not re.fullmatch(r"\d{2}:\d{2}", j["h"])):
-        erro(f"{i}: data ou horário fora do formato")
+        if not j[campo] and campo in "ca":
+            erro(f"{onde}, {campo}: sem {tipo}")
+        if j[campo] and j[campo] not in cadastro[tipo]:
+            erro(f"{onde}, {campo}: {j[campo]} não está em {tipo} no cadastro")
     if j["m"] not in ("Casa", "Fora"):
-        erro(f"{i}: mando desconhecido: {j['m']}")
+        erro(f"{onde}, m: mando desconhecido: {j['m']}")
+    if not j["f"]:
+        erro(f"{onde}, f: sem rodada ou fase")
+    if j["h"] and not eh_horario(j["h"]):
+        erro(f"{onde}, h: horário impossível: {j['h']}")
+    if not eh_data(j["d"]):
+        erro(f"{onde}, d: data impossível: {j['d']}")
+    else:
+        ano, temporada = j["d"][:4], j["t"]
+        virou = temporada in TERMINOU_NO_ANO_SEGUINTE and ano == str(int(temporada) + 1)
+        if ano != temporada and not virou:
+            erro(f"{onde}, t: temporada {temporada} com jogo em {j['d']}")
+        if "j" in j:
+            datas = intervalo(j["j"], ano)
+            if not datas or not datas[0] <= j["d"] <= datas[1]:
+                erro(f"{onde}, j: intervalo de datas errado para {j['d']}: {j['j']}")
+
     if ("gp" in j) != ("gc" in j):
-        erro(f"{i}: placar pela metade")
-    if "gp" in j and not (j["e"] and j["n"] and j["h"]):
-        erro(f"{i}: jogo realizado sem estádio, técnico ou horário")
-    chave = (j["d"], j["a"])
-    if chave in vistos:
-        erro(f"{i}: mesmo dia e adversário de {vistos[chave]}")
-    vistos[chave] = i
-for p in previstos:
-    if p["c"] not in cad["campeonatos"]:
-        erro(f"data prevista com campeonato desconhecido: {p['c']}")
+        erro(f"{onde}, gp e gc: placar pela metade")
+    for campo in ("gp", "gc"):
+        if campo in j and not eh_numero(j[campo], 0):
+            erro(f"{onde}, {campo}: número de gols impossível: {j[campo]}")
+        elif j.get(campo, 0) >= 10:
+            avisar(f"{onde}, {campo}: {j[campo]} gols. Está certo?")
+    if "gp" not in j:
+        for campo in ("p", "k"):
+            if campo in j:
+                erro(f"{onde}, {campo}: preenchido em jogo sem placar")
+        ultimo_dia = (intervalo(j.get("j", ""), j["d"][:4]) or (0, j["d"]))[1]
+        if ultimo_dia < hoje:
+            avisar(f"{onde}: passou de {ultimo_dia} e continua sem placar")
+        return
+    if not (j["e"] and j["n"] and j["h"]):
+        erro(f"{onde}: jogo realizado sem estádio, técnico ou horário")
+    if "j" in j:
+        erro(f"{onde}, j: jogo realizado com data a confirmar")
+    if j["d"] > hoje:
+        erro(f"{onde}, d: tem placar, mas a data ainda não chegou: {j['d']}")
+    conferir_desfecho(j, onde, erro)
 
-# siglas, estádios no mesmo lugar, pausas, janelas e vagas
-siglas = [o.get("sigla", "") for o in cad["times"].values()]
-for i, o in cad["times"].items():
-    if not re.fullmatch(r"[A-Z]{3}", o.get("sigla", "")):
-        erro(f"{i}: time sem sigla de três letras")
-    elif siglas.count(o["sigla"]) > 1:
-        erro(f"{i}: sigla repetida: {o['sigla']}")
-for i, o in cad["estadios"].items():
-    if o.get("reconstruidoComo", i) not in cad["estadios"]:
-        erro(f"{i}: foi reconstruído como um estádio que não está no cadastro")
-for lista, periodos in datas.items():
-    for p in periodos:
-        if not all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", p[x]) for x in ("inicio", "fim")) or p["inicio"] > p["fim"]:
-            erro(f"datas.json: período errado em {lista}: {p['inicio']} a {p['fim']}")
-        if lista == "pausas" and p["tipo"] not in ("fifa", "copa", "parada"):
-            erro(f"datas.json: tipo de pausa desconhecido: {p['tipo']}")
-disputadas = {j["t"] for j in jogos if "gp" in j}
-for lista in ("vagas", "serieB"):
-    for t in set(temporadas[lista]) - disputadas:
-        erro(f"temporadas.json: {lista} tem um ano sem jogos do Vasco: {t}")
 
-# links antigos
-for antigo, novo in links.items():
-    if novo not in set(ids):
-        erro(f"link antigo {antigo} aponta para um jogo que não existe: {novo}")
+def conferir_desfecho(j, onde, erro):
+    """Pênaltis e desfecho do mata-mata."""
+    penaltis, desfecho, numero = j.get("p"), j.get("k"), rodada(j["f"])
+    venceu = None
+    if penaltis is not None:
+        gols = re.fullmatch(r"(\d+)x(\d+)", penaltis)
+        if not gols or int(gols[1]) == int(gols[2]):
+            erro(f"{onde}, p: placar de pênaltis impossível: {penaltis}")
+        else:
+            venceu = int(gols[1]) > int(gols[2])
+        if numero:
+            erro(f"{onde}, p: pênaltis em jogo que não é de mata-mata")
+    if desfecho is None:
+        return
+    nome = DESFECHOS.get(desfecho)
+    if not nome:
+        erro(f"{onde}, k: desfecho desconhecido: {desfecho}")
+        return
+    pontos_corridos = j["c"] in (SERIE_A, SERIE_B)
+    if eh_taca(j):
+        erro(f"{onde}, k: Taça Guanabara e Taça Rio não têm desfecho marcado")
+    elif pontos_corridos and desfecho != "T":
+        erro(f"{onde}, k: {nome} em campeonato de pontos corridos")
+    elif numero and not pontos_corridos and desfecho != "X":
+        erro(f"{onde}, k: {nome} em jogo que não é de mata-mata")
+    elif not numero and (j["f"] == "Final") != (desfecho in "TW"):
+        erro(f"{onde}, k: {nome} não combina com a fase {j['f']}")
+    if venceu is not None and venceu != (desfecho in "CT"):
+        erro(f"{onde}, k: {nome}, mas os pênaltis foram {penaltis}")
 
-# nada pode sumir em relação à última versão enviada
-velho = anterior("jogos.json")
-if velho and velho[0]["id"].startswith("CRVG-"):
-    for i in {j["id"] for j in velho} - set(ids):
-        erro(f"o código {i} sumiu dos jogos")
-velho = anterior("cadastro.json")
-if velho:
-    for tipo in cad:
-        for i in set(velho[tipo]) - set(cad[tipo]):
-            erro(f"o código {i} sumiu de {tipo}")
-        for i, o in cad[tipo].items():
-            n = velho[tipo].get(i, o)["nome"]
-            if n != o["nome"] and n not in o.get("antes", []):
-                erro(f"{i} mudou de nome: acrescente \"{n}\" em \"antes\", para o link antigo continuar abrindo")
-velho = anterior("links-antigos.json")
-if velho:
-    for a, n in velho.items():
-        if links.get(a) != n:
-            erro(f"o link antigo {a} foi mudado ou apagado")
 
-# versão no endereço dos arquivos
-if index_certo() != INDEX.read_text(encoding="utf-8"):
-    erro("a versão do site está atrasada: rode python3 ferramentas/versao.py")
+def conferir_conjunto(jogos, erro, avisar):
+    """O que só aparece comparando um jogo com os outros."""
+    por_data, por_rodada, por_fase, por_edicao = (defaultdict(list) for _ in range(4))
+    for j in jogos:
+        por_data[j["d"]].append(j)
+        por_edicao[j["t"], j["c"]].append(j)
+        if j["c"] in (SERIE_A, SERIE_B):
+            por_rodada[j["t"], j["c"], j["f"]].append(j)
+        elif not rodada(j["f"]) and not eh_taca(j):
+            por_fase[j["t"], j["c"], j["f"]].append(j)
 
-feitos = [j for j in jogos if "gp" in j and "gc" in j]
-v, e = sum(j["gp"] > j["gc"] for j in feitos), sum(j["gp"] == j["gc"] for j in feitos)
-print(f"{len(jogos)} jogos: {len(feitos)} realizados ({v} V, {e} E, {len(feitos) - v - e} D) e {len(jogos) - len(feitos)} marcados")
-if erros:
-    print(f"\n{len(erros)} problema(s):\n- " + "\n- ".join(erros[:50]))
-    sys.exit(1)
-print("Tudo certo.")
+    for data, do_dia in por_data.items():
+        if len(do_dia) > 1:
+            erro(f"jogos.json, d: mais de um jogo em {data}: {', '.join(j['id'] for j in do_dia)}")
+    for (_, _, fase), da_rodada in por_rodada.items():
+        if not re.fullmatch(r"\d+", fase) or not 1 <= int(fase) <= RODADAS:
+            erro(f"jogos.json, {da_rodada[0]['id']}, f: rodada impossível: {fase}")
+        if len(da_rodada) > 1:
+            erro(f"jogos.json, f: rodada {fase} repetida: {', '.join(j['id'] for j in da_rodada)}")
+
+    for (temporada, campeonato, fase), da_fase in por_fase.items():
+        feitos = sorted((j for j in da_fase if "gp" in j), key=lambda j: j["d"])
+        decisoes = [j for j in feitos if j.get("k") in DESFECHOS]
+        if len(da_fase) > 2:
+            erro(f"jogos.json, f: mais de dois jogos na mesma fase: {', '.join(j['id'] for j in da_fase)}")
+        if len(decisoes) > 1:
+            erro(f"jogos.json, k: dois desfechos na mesma fase: {', '.join(j['id'] for j in decisoes)}")
+        elif decisoes and decisoes[0] is not feitos[-1]:
+            erro(f"jogos.json, {decisoes[0]['id']}, k: o desfecho precisa estar no último jogo da fase")
+        elif decisoes and "p" not in decisoes[0]:
+            saldo = sum(j["gp"] - j["gc"] for j in feitos)
+            passou = decisoes[0]["k"] in "CT"
+            if saldo and (saldo > 0) != passou:
+                erro(f"jogos.json, {decisoes[0]['id']}, k: {DESFECHOS[decisoes[0]['k']]}, mas o saldo da fase é {saldo:+}")
+        elif feitos and not decisoes:
+            seguiu = any(j["d"] > feitos[-1]["d"] and j["f"] != fase for j in por_edicao[temporada, campeonato])
+            if seguiu or len(feitos) == 2:
+                avisar(f"jogos.json, {feitos[-1]['id']}, k: {fase} terminou sem desfecho")
+
+    for da_edicao in por_edicao.values():
+        # no Carioca, quem cai na primeira fase ainda disputa a Taça Rio
+        fim = [j for j in da_edicao if j.get("k") in ("X", "T", "W") and rodada(j["f"]) is None]
+        for j in fim:
+            depois = [o["id"] for o in da_edicao if o["d"] > j["d"] and not eh_taca(o)]
+            if depois:
+                erro(f"jogos.json, {j['id']}, k: {DESFECHOS[j['k']]}, mas há jogo depois: {', '.join(depois)}")
+
+
+def conferir_classificacao(posicoes, jogos, erro, avisar):
+    """Os pontos na rodada N são os dos jogos das rodadas 1 a N, mesmo os adiados."""
+    pontos = defaultdict(dict)
+    for j in jogos:
+        if j["c"] == SERIE_A and "gp" in j and re.fullmatch(r"\d+", j["f"]):
+            pontos[j["t"]][int(j["f"])] = 3 if j["gp"] > j["gc"] else int(j["gp"] == j["gc"])
+    registradas = defaultdict(list)
+    for p in posicoes:
+        onde = f"posicoes.json, {p.get('t')}, rodada {p.get('r')}"
+        if set(p) != {"t", "r", "pos", "pts"}:
+            erro(f"{onde}: campos diferentes de t, r, pos e pts")
+            continue
+        if not eh_numero(p["r"], 1, RODADAS):
+            erro(f"{onde}, r: rodada impossível")
+            continue
+        registradas[p["t"]].append(p["r"])
+        if not eh_numero(p["pos"], 1, TIMES_NA_SERIE_A):
+            erro(f"{onde}, pos: posição impossível: {p['pos']}")
+        certos = sum(valor for r, valor in pontos[p["t"]].items() if r <= p["r"])
+        if p["pts"] != certos or type(p["pts"]) is not int:
+            erro(f"{onde}, pts: {p['pts']} pontos, mas os jogos somam {certos}")
+    for temporada, rodadas in registradas.items():
+        for r, vezes in Counter(rodadas).items():
+            if vezes > 1:
+                erro(f"posicoes.json, {temporada}, rodada {r}: repetida")
+        faltam = sorted(set(range(1, max(rodadas) + 1)) - set(rodadas))
+        if faltam:
+            erro(f"posicoes.json, {temporada}: sem a rodada {', '.join(map(str, faltam))}")
+    for temporada, feitas in pontos.items():
+        ultima = max(registradas[temporada], default=0)
+        if max(feitas, default=0) > ultima:
+            avisar(f"posicoes.json, {temporada}: há jogo até a rodada {max(feitas)}, e a classificação vai até a {ultima}")
+
+
+def conferir_previstos(previstos, jogos, cadastro, hoje, erro, avisar):
+    for p in previstos:
+        onde = f"previstos.json, {p.get('d')}"
+        if not {"t", "c", "f", "d"} <= set(p):
+            erro(f"{onde}: falta temporada, campeonato, fase ou data")
+            continue
+        if p["c"] not in cadastro["campeonatos"]:
+            erro(f"{onde}, c: campeonato desconhecido: {p['c']}")
+            continue
+        # sem estádio definido, "e" pode ser só o nome da cidade
+        if re.fullmatch(r"ES\d+", p.get("e", "")) and p["e"] not in cadastro["estadios"]:
+            erro(f"{onde}, e: estádio desconhecido: {p['e']}")
+        if not eh_data(p["d"]) or p["d"][:4] != p["t"]:
+            erro(f"{onde}, d: data impossível para a temporada {p['t']}")
+            continue
+        nome = f"{cadastro['campeonatos'][p['c']]['nome']}, {p['f']}"
+        da_edicao = [j for j in jogos if (j["t"], j["c"]) == (p["t"], p["c"])]
+        mesma_fase = lambda j: (rodada(j["f"]) or j["f"].lower()) == (rodada(p["f"]) or p["f"].lower())
+        distancia = lambda j: abs((datetime.date.fromisoformat(j["d"]) - datetime.date.fromisoformat(p["d"])).days)
+        if any(j.get("k") in ("X", "T", "W") for j in da_edicao):
+            avisar(f"{onde}: {nome} já pode sair. O Vasco terminou a participação")
+        elif any(mesma_fase(j) and (rodada(p["f"]) or distancia(j) <= 3) for j in da_edicao if eh_data(j["d"])):
+            avisar(f"{onde}: {nome} já pode sair. O jogo real entrou")
+        elif p["d"] < hoje:
+            avisar(f"{onde}: {nome} já passou")
+
+
+def conferir_cadastro(cadastro, erro):
+    siglas = Counter(o.get("sigla", "") for o in cadastro["times"].values())
+    for i, o in cadastro["times"].items():
+        if not re.fullmatch(r"[A-Z]{3}", o.get("sigla", "")):
+            erro(f"cadastro.json, {i}, sigla: time sem sigla de três letras")
+        elif siglas[o["sigla"]] > 1:
+            erro(f"cadastro.json, {i}, sigla: repetida: {o['sigla']}")
+        if not o.get("lugar"):
+            erro(f"cadastro.json, {i}, lugar: time sem estado ou país")
+    for i, o in cadastro["estadios"].items():
+        if o.get("reconstruidoComo", i) not in cadastro["estadios"]:
+            erro(f"cadastro.json, {i}, reconstruidoComo: estádio que não está no cadastro")
+
+
+def conferir_calendario(datas, temporadas, meta, jogos, hoje, erro, avisar):
+    for lista, periodos in datas.items():
+        for p in periodos:
+            if not (eh_data(p["inicio"]) and eh_data(p["fim"])) or p["inicio"] > p["fim"]:
+                erro(f"datas.json, {lista}: período errado: {p['inicio']} a {p['fim']}")
+            if lista == "pausas" and p["tipo"] not in ("fifa", "copa", "parada"):
+                erro(f"datas.json, {lista}: tipo de pausa desconhecido: {p['tipo']}")
+    disputadas = {j["t"] for j in jogos if "gp" in j}
+    for lista in ("vagas", "serieB"):
+        for t in set(temporadas[lista]) - disputadas:
+            erro(f"temporadas.json, {lista}: ano sem jogos do Vasco: {t}")
+    posicoes = [(t, "serieB", pos) for t, pos in temporadas["serieB"].items()]
+    posicoes += [(t, f"vagas, {torneio}", pos) for t, vaga in temporadas["vagas"].items() for torneio, pos in vaga.items()]
+    for t, lista, pos in posicoes:
+        if not eh_numero(pos, 1, TIMES_NA_SERIE_A):
+            erro(f"temporadas.json, {lista}, {t}: posição impossível: {pos}")
+    ultimo = max((j["d"] for j in jogos if "gp" in j), default="")
+    if not eh_data(meta["atualizado"]):
+        erro(f"meta.json, atualizado: data impossível: {meta['atualizado']}")
+    elif meta["atualizado"] < ultimo:
+        avisar(f"meta.json, atualizado: {meta['atualizado']} é antes do último resultado, de {ultimo}")
+    elif meta["atualizado"] > hoje:
+        avisar(f"meta.json, atualizado: {meta['atualizado']} ainda não chegou")
+
+
+def comparar(dados, antes, erro, avisar):
+    """Nada pode sumir em relação à versão anterior, e mudança em jogo já realizado é mostrada."""
+    if antes["jogos"]:
+        agora = {j["id"]: j for j in dados["jogos"]}
+        for velho in antes["jogos"]:
+            i, novo = velho["id"], agora.get(velho["id"])
+            if not novo:
+                erro(f"jogos.json, {i}: o código sumiu dos jogos")
+            elif "gp" in velho:
+                for campo in sorted(CAMPOS):
+                    if velho.get(campo) != novo.get(campo):
+                        era, ficou = (jogo.get(campo, "vazio") for jogo in (velho, novo))
+                        avisar(f"jogos.json, {i}, {campo}: jogo antigo mudou: era {era}, ficou {ficou}")
+    if antes["posicoes"]:
+        agora = {(p.get("t"), p.get("r")): p for p in dados["posicoes"]}
+        for velho in antes["posicoes"]:
+            novo = agora.get((velho["t"], velho["r"]))
+            onde = f"posicoes.json, {velho['t']}, rodada {velho['r']}"
+            if not novo:
+                erro(f"{onde}: sumiu da classificação")
+                continue
+            for campo in ("pos", "pts"):
+                if velho[campo] != novo.get(campo):
+                    avisar(f"{onde}, {campo}: mudou: era {velho[campo]}, ficou {novo.get(campo)}")
+    if antes["cadastro"]:
+        for tipo, lista in dados["cadastro"].items():
+            for i in set(antes["cadastro"][tipo]) - set(lista):
+                erro(f"cadastro.json, {tipo}: o código {i} sumiu")
+            for i, o in lista.items():
+                nome = antes["cadastro"][tipo].get(i, o)["nome"]
+                if nome != o["nome"] and nome not in o.get("antes", []):
+                    erro(f'cadastro.json, {i}: mudou de nome. Acrescente "{nome}" em "antes", para o link antigo continuar abrindo')
+    if antes["links-antigos"]:
+        for antigo, novo in antes["links-antigos"].items():
+            if dados["links-antigos"].get(antigo) != novo:
+                erro(f"links-antigos.json, {antigo}: foi mudado ou apagado")
+        for antigo in set(dados["links-antigos"]) - set(antes["links-antigos"]):
+            erro(f"links-antigos.json, {antigo}: a lista está fechada")
+
+
+def conferir(dados, antes, hoje):
+    """Devolve (erros, avisos). "antes" é a versão anterior, com None no arquivo que não existia."""
+    erros, avisos = [], []
+    erro, avisar = erros.append, avisos.append
+    conferir_codigos(dados, erro)
+    completos = []
+    for j in dados["jogos"]:
+        onde = f"jogos.json, {j.get('id', 'jogo sem código')}"
+        if set(j) - CAMPOS:
+            erro(f"{onde}: campo que não pode existir: {', '.join(sorted(set(j) - CAMPOS))}")
+        faltam = OBRIGATORIOS - set(j)
+        textos = {campo for campo in (OBRIGATORIOS | {"p", "k", "j"}) & set(j) if not isinstance(j[campo], str)}
+        if faltam or textos:
+            erro(f"{onde}: campo que falta ou não é texto: {', '.join(sorted(faltam | textos))}")
+            continue
+        conferir_jogo(j, dados["cadastro"], hoje, erro, avisar)
+        completos.append(j)
+    # placar impossível já virou erro acima. Aqui só entram jogos que dão para somar
+    somaveis = [j for j in completos if ("gp" in j) == ("gc" in j) and all(type(j.get(c, 0)) is int for c in ("gp", "gc"))]
+    conferir_conjunto(somaveis, erro, avisar)
+    conferir_classificacao(dados["posicoes"], somaveis, erro, avisar)
+    conferir_previstos(dados["previstos"], completos, dados["cadastro"], hoje, erro, avisar)
+    conferir_cadastro(dados["cadastro"], erro)
+    conferir_calendario(dados["datas"], dados["temporadas"], dados["meta"], completos, hoje, erro, avisar)
+    ids = {j.get("id") for j in dados["jogos"]}
+    for antigo, novo in dados["links-antigos"].items():
+        if novo not in ids:
+            erro(f"links-antigos.json, {antigo}: aponta para um jogo que não existe: {novo}")
+    comparar(dados, antes, erro, avisar)
+    return erros, avisos
+
+
+# ---- leitura e resultado
+
+
+def ler_dados():
+    return {nome: json.loads((RAIZ / f"{nome}.json").read_text(encoding="utf-8")) for nome in ARQUIVOS}
+
+
+def git(*partes):
+    return subprocess.run(["git", *partes], cwd=RAIZ, capture_output=True)
+
+
+def versao_anterior(pedida=None):
+    """Nome da versão usada na comparação. Sem a main do GitHub, o último envio deste ramo."""
+    for versao in [pedida] if pedida else ["origin/main", "HEAD"]:
+        if git("rev-parse", "--verify", "--quiet", versao + "^{commit}").returncode == 0:
+            return versao
+    return None
+
+
+def ler_anterior(versao):
+    antes = {}
+    for nome in ARQUIVOS:
+        resposta = git("show", f"{versao}:{nome}.json") if versao else None
+        antes[nome] = json.loads(resposta.stdout) if resposta and resposta.returncode == 0 else None
+    # antes dos códigos fixos, os jogos não tinham como ser comparados
+    if antes["jogos"] and not str(antes["jogos"][0].get("id", "")).startswith("CRVG-"):
+        antes["jogos"] = None
+    return antes
+
+
+def mostrar(titulo, itens):
+    if itens:
+        resto = [f"e mais {len(itens) - 50}"] if len(itens) > 50 else []
+        print(f"\n{titulo}:\n- " + "\n- ".join(itens[:50] + resto))
+
+
+def main():
+    pedida = sys.argv[1] if len(sys.argv) > 1 else None
+    versao = versao_anterior(pedida)
+    if pedida and not versao:
+        sys.exit(f"A versão {pedida} não existe.")
+    dados = ler_dados()
+    erros, avisos = conferir(dados, ler_anterior(versao), datetime.date.today().isoformat())
+    if index_certo() != INDEX.read_text(encoding="utf-8"):
+        erros.append("a versão do site está atrasada: rode python3 ferramentas/versao.py")
+
+    jogos = dados["jogos"]
+    feitos = [j for j in jogos if type(j.get("gp")) is int and type(j.get("gc")) is int]
+    v, e = sum(j["gp"] > j["gc"] for j in feitos), sum(j["gp"] == j["gc"] for j in feitos)
+    print(f"{len(jogos)} jogos: {len(feitos)} realizados ({v} V, {e} E, {len(feitos) - v - e} D) e {len(jogos) - len(feitos)} marcados")
+    print(f"Comparado com {versao}." if versao else "Sem versão anterior para comparar.")
+    mostrar(f"{len(avisos)} aviso(s), para o mantenedor olhar", avisos)
+    mostrar(f"{len(erros)} problema(s)", erros)
+    if erros:
+        sys.exit(1)
+    print("Tudo certo." if not avisos else "\nTudo certo, com avisos.")
+
+
+if __name__ == "__main__":
+    main()

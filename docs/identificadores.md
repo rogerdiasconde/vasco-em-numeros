@@ -83,7 +83,7 @@ Quatro listas: `campeonatos`, `times`, `estadios` e `tecnicos`. Cada código tem
 
 **Incluir um time, estádio ou técnico:** usar o número seguinte ao maior que já existe na V7 e no cadastro do site, somados. O último da V7 é `CL0232`, `ES0197` e `TE0107`. Registrar o código novo neste documento. Time novo precisa de `sigla`.
 
-**Antes de enviar:** rodar o conferidor. Ele barra código repetido, sumido ou desconhecido, nome trocado sem o anterior guardado, jogo repetido e placar pela metade.
+**Antes de enviar:** rodar o conferidor. O que ele barra e o que só avisa está em `dados.md`.
 
 ```bash
 python3 ferramentas/conferir.py
