@@ -45,6 +45,7 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | `ferramentas/versao.py` | Atualiza a versão dos arquivos no `index.html` |
 | `testes/` | Testes do site no navegador |
 | `docs/` | Documentação. `docs/imagens/` tem as imagens do README |
+| `LICENSE` | Licença do código (MIT) |
 | `CLAUDE.md` | Regras de trabalho para o assistente de código (Claude Code) |
 
 ## Pasta `codigo/`

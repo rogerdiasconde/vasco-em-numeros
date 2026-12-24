@@ -60,6 +60,10 @@ Os jogos foram conferidos com fontes independentes, como súmulas da CBF e jorna
 
 [Abra um aviso](https://github.com/rogerdiasconde/vasco-em-numeros/issues) com o jogo, o que está errado e a fonte da informação certa. Sem fonte, o dado não muda.
 
+## Licença
+
+O código usa a [licença MIT](LICENSE). A classificação (`posicoes.json`) e a fonte (`archivo.woff2`) seguem as licenças indicadas nos créditos.
+
 ## Créditos
 
 - Classificação do Brasileirão adaptada do [Brasileirao_Dataset](https://github.com/adaoduque/Brasileirao_Dataset), de Adão Duque, com licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
