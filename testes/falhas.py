@@ -40,6 +40,21 @@ erros = []
 
 with S() as p:
     navegador = abrir(p)
+    # erro do servidor que vem como JSON, e arquivo com campo faltando
+    casos = [(nome, 500, '{"erro": 1}') for nome in [*SECUNDARIOS, 'jogos.json', 'meta.json']]
+    casos += [('temporadas.json', 200, '{"vagas": {}}'), ('datas.json', 200, '{"pausas": {}}'), ('previstos.json', 200, 'null')]
+    for arquivo, status, corpo in casos:
+        pagina = navegador.new_page()
+        pagina.route(re.compile('/' + re.escape(arquivo)), lambda rota: rota.fulfill(status=status, body=corpo))
+        pagina.goto(U + 'calendario')
+        if arquivo == 'jogos.json':
+            pagina.wait_for_function("document.querySelector('#m').innerText.includes('Não consegui carregar os jogos')")
+        else:
+            pagina.wait_for_selector('#m h1')
+            aviso = pagina.inner_text('#falta') if pagina.locator('#falta').count() else ''
+            if SECUNDARIOS.get(arquivo, '') not in aviso:
+                erros.append(f'{arquivo} com {status} e {corpo}: aviso "{aviso}"')
+        pagina.close()
     for arquivo in [None, *SECUNDARIOS, 'todos', 'jogos.json', 'cadastro.json']:
         faltam = list(SECUNDARIOS) if arquivo == 'todos' else [arquivo] if arquivo else []
         contexto = navegador.new_context(viewport={'width': 1280, 'height': 900})

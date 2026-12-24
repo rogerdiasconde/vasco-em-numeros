@@ -4,4 +4,8 @@
 // nunca juntar código novo com dados antigos.
 const VERSAO = new URL(import.meta.url).search;
 
-export const buscarDados = arquivo => fetch(arquivo + VERSAO).then(resposta => resposta.json());
+export async function buscarDados(arquivo) {
+  const resposta = await fetch(arquivo + VERSAO);
+  if (!resposta.ok) throw new Error(`${arquivo}: resposta ${resposta.status}`);
+  return resposta.json();
+}

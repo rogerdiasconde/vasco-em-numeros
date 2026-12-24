@@ -254,23 +254,41 @@ def conferir_classificacao(posicoes, jogos, erro, avisar):
             avisar(f"posicoes.json, {temporada}: há jogo até a rodada {max(feitas)}, e a classificação vai até a {ultima}")
 
 
-def motivo_para_sair(previsto, jogos):
-    """Por que uma data prevista não vale mais. Vazio se ainda vale."""
+def motivo_para_sair(previsto, jogos, previstos):
+    """Por que uma data prevista não vale mais. Vazio se ainda vale.
+
+    A mesma regra está em aindaPodeAcontecer, em codigo/calculos/agenda.js.
+    """
     p = previsto
     da_edicao = [j for j in jogos if (j["t"], j["c"]) == (p["t"], p["c"])]
     mesma_fase = lambda j: (rodada(j["f"]) or j["f"].lower()) == (rodada(p["f"]) or p["f"].lower())
-    distancia = lambda j: abs((datetime.date.fromisoformat(j["d"]) - datetime.date.fromisoformat(p["d"])).days)
     if any(j.get("k") in ("X", "T", "W") for j in da_edicao):
         return "O Vasco terminou a participação"
-    if any(mesma_fase(j) and (rodada(p["f"]) or distancia(j) <= 3) for j in da_edicao if eh_data(j["d"])):
+    da_fase = [j for j in da_edicao if mesma_fase(j) and eh_data(j["d"])]
+    if not da_fase:
+        return ""
+    if "jg" not in p or len(da_fase) > 1 or da_fase[0].get("k"):
         return "O jogo real entrou"
-    return ""
+    # ida e volta com um jogo marcado: ele ocupa a data mais perto. Se só sobrou uma data, é a do outro jogo
+    datas = [o for o in previstos if (o["t"], o["c"]) == (p["t"], p["c"]) and mesma_fase(o) and eh_data(o["d"])]
+    dia = datetime.date.fromisoformat
+    ocupada = min(datas, key=lambda o: abs((dia(o["d"]) - dia(da_fase[0]["d"])).days))
+    return "O jogo real entrou" if len(datas) > 1 and p == ocupada else ""
 
 
 def conferir_previstos(previstos, jogos, cadastro, hoje, erro, avisar):
+    completos = [p for p in previstos if {"t", "c", "f", "d"} <= set(p)]
+    da_fase = defaultdict(list)
+    for p in completos:
+        da_fase[p["t"], p["c"], p["f"]].append(p)
+    for (_, _, fase), datas in da_fase.items():
+        # em ordem de data: ida, volta. Uma data só pode não ter "jg" (jogo único) ou ser a que sobrou
+        partidas = [p.get("jg") for p in sorted(datas, key=lambda p: p["d"])]
+        if partidas not in ([None], [1], [2], [1, 2]):
+            erro(f"previstos.json, {datas[0]['d']}, jg: {fase} precisa de 1 na ida e 2 na volta")
     for p in previstos:
         onde = f"previstos.json, {p.get('d')}"
-        if not {"t", "c", "f", "d"} <= set(p):
+        if p not in completos:
             erro(f"{onde}: falta temporada, campeonato, fase ou data")
             continue
         if p["c"] not in cadastro["campeonatos"]:
@@ -283,7 +301,7 @@ def conferir_previstos(previstos, jogos, cadastro, hoje, erro, avisar):
             erro(f"{onde}, d: data impossível para a temporada {p['t']}")
             continue
         nome = f"{cadastro['campeonatos'][p['c']]['nome']}, {p['f']}"
-        motivo = motivo_para_sair(p, jogos)
+        motivo = motivo_para_sair(p, jogos, completos)
         if motivo:
             avisar(f"{onde}: {nome} já pode sair. {motivo}")
         elif p["d"] < hoje:

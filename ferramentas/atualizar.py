@@ -112,7 +112,8 @@ def aplicar(dados, codigo, pedido, hoje):
     mudar_jogo(jogo, pedido, novos["cadastro"])
     if "posicao" in pedido:
         mudar_posicoes(novos, jogo, pedido["posicao"])
-    novos["previstos"] = [p for p in novos["previstos"] if not motivo_para_sair(p, novos["jogos"])]
+    previstos = novos["previstos"]
+    novos["previstos"] = [p for p in previstos if not motivo_para_sair(p, novos["jogos"], previstos)]
     novos["meta"]["atualizado"] = hoje
     return novos
 
