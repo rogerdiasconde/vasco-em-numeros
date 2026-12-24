@@ -32,6 +32,21 @@ A temporada, B número, C jogo, D campeonato, E rodada, F data, G dia, H hora, I
 
 Se o Vasco cair na fase de grupos ou na primeira fase do Carioca, marcar "Eliminado" no último jogo da fase.
 
+## O conferidor
+
+`python3 ferramentas/conferir.py` compara os arquivos com a `main` e mostra o arquivo, o jogo e o campo de cada caso.
+
+| Barra o envio | Só avisa |
+|---|---|
+| Código repetido, sumido ou desconhecido, e nome trocado sem o anterior guardado | Jogo já realizado, ou classificação, diferente da `main`: mostra o que era e o que ficou |
+| Gol negativo, data que não existe, horário fora de 00:00 a 23:59 | Dez gols ou mais de um time |
+| Pontos que não batem com os jogos, posição impossível, rodada repetida ou faltando | Rodada do Brasileirão jogada e ainda sem classificação |
+| Pênaltis empatados ou fora do mata-mata, e desfecho que não combina com a fase, o placar ou os pênaltis | Fase de mata-mata encerrada sem desfecho |
+| Dois jogos no mesmo dia, jogo com placar em data que ainda não chegou | Jogo que passou sem placar |
+| Data prevista com campeonato, estádio ou data errada | Data prevista que já pode sair de `previstos.json` |
+
+Aviso não é erro: mostrar ao mantenedor, que decide. Para comparar com outra versão: `python3 ferramentas/conferir.py código-do-commit`.
+
 ## O que rever de tempos em tempos
 
 | Dado | Onde | Quando |
