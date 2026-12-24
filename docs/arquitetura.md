@@ -84,7 +84,7 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | Arquivo | O que faz |
 |---|---|
 | `blocos.js` | Blocos que várias páginas usam |
-| `busca.js` | Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Flamengo 2025) |
+| `busca.js` | Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Fluminense 2025) |
 | `campeonatos.js` | Campanhas, edições e posições |
 | `cores.js` | Botão "Cores para daltonismo". A escolha vale antes de a tela aparecer: ver o script do index.html |
 | `filtros.js` | Botões de filtro no alto das páginas |

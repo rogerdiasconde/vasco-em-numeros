@@ -24,7 +24,7 @@ export const NOME_DO_FILTRO = {
 };
 export const RESULTADOS = { V: 'Vitórias', E: 'Empates', D: 'Derrotas' };
 
-// O que o endereço atual pede: a página e os filtros, por exemplo { a: 'Flamengo', t: '2025' }
+// O que o endereço atual pede: a página e os filtros, por exemplo { a: 'Fluminense', t: '2025' }
 export let pagina = '';
 export let filtros = {};
 
