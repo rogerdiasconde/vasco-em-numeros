@@ -2,7 +2,7 @@
 
 import { somar } from './retrospecto.js';
 import { classificacao, posicaoNaSerieB, realizados, vagas } from '../nucleo/dados.js';
-import { nomeDaRodada } from '../nucleo/jogo.js';
+import { emCasa, nomeDaRodada } from '../nucleo/jogo.js';
 import { juntarComE } from '../nucleo/textos.js';
 
 export const ULTIMA_RODADA = 38;
@@ -142,4 +142,23 @@ export function melhorCampanha(campeonato) {
   if (melhor == SEM_POSICAO) return null;
   const iguais = todas.filter(c => c.ordem == melhor);
   return { texto: iguais[0].texto, anos: juntarComE(iguais.map(c => c.ano).reverse()) };
+}
+
+// no Carioca, igualdade em que valeu a campanha na Taça Guanabara, segundo o noticiário da época
+// (final de 2014 e semifinal da Taça Rio de 2021). Sem fonte, um caso novo fica sem o motivo
+const DECIDIDOS_PELA_CAMPANHA = ['2014', '2021'];
+
+/** Os dois jogos de um mata-mata de ida e volta, já disputados. Nada, nos outros casos. */
+export function idaEVolta(jogo) {
+  const dupla = realizados.filter(o => o.a == jogo.a && o.t == jogo.t && o.c == jogo.c && o.f == jogo.f);
+  if (dupla.length != 2) return null;
+  const [ida, volta] = dupla;
+  const { gp, gc } = somar(dupla);
+  const foraVasco = emCasa(ida) ? volta.gp : ida.gp;
+  const foraAdversario = emCasa(ida) ? ida.gc : volta.gc;
+  let desempate = '';
+  if (gp == gc && volta.p) desempate = 'pênaltis';
+  else if (gp == gc && jogo.c == 'Carioca') desempate = DECIDIDOS_PELA_CAMPANHA.includes(jogo.t) ? 'melhor campanha' : '';
+  else if (gp == gc && foraVasco != foraAdversario) desempate = 'gols fora de casa';
+  return { ida, volta, gp, gc, desempate };
 }
