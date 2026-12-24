@@ -6,6 +6,8 @@ import { valorDe } from '../nucleo/endereco.js';
 const textoDoAproveitamento = valor => valor.toFixed(1).replace('.', ',').replace('100,0', '100') + '%';
 
 export const pontos = soma => 3 * soma.V + soma.E;
+/** Recebe J, V e E. Sem jogo, um traço. */
+export const aproveitamento = soma => (soma.J ? textoDoAproveitamento((pontos(soma) / (3 * soma.J)) * 100) : '–');
 
 /** J jogos, V, E e D, gp e gc gols feitos e sofridos, ap aproveitamento em texto. */
 export function somar(jogos) {
@@ -15,7 +17,7 @@ export function somar(jogos) {
     soma.gp += jogo.gp;
     soma.gc += jogo.gc;
   }
-  soma.ap = soma.J ? textoDoAproveitamento((pontos(soma) / (3 * soma.J)) * 100) : '–';
+  soma.ap = aproveitamento(soma);
   return soma;
 }
 

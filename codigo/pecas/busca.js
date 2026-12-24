@@ -195,6 +195,11 @@ export function mostrarResultados() {
       `<div class="exs">${botoes}</div>`;
     return;
   }
+  if (!jogos.length) {
+    // site.js chama de novo quando os jogos chegam
+    lugar.innerHTML = '<p class="mut">Os jogos ainda não carregaram.</p>';
+    return;
+  }
   const linhas = procurar(texto).map(({ aviso, link, titulo, detalhe }) =>
     aviso ? `<p class="mut">${aviso}</p>` : `<a href="${link}"><b>${esc(titulo)}</b><span>${esc(detalhe)}</span></a>`,
   );

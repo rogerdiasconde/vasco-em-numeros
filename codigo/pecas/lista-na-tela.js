@@ -1,5 +1,6 @@
 // O que acontece com a lista depois de aparecer: ordenar, buscar, mostrar mais e somar.
 
+import { aproveitamento } from '../calculos/retrospecto.js';
 import { ESTADOS, lugarDe, nomesDeBusca } from '../nucleo/dados.js';
 import { endereco, filtros, LISTAS, pagina, tela } from '../nucleo/endereco.js';
 import { $, esc, plural, simplificar } from '../nucleo/textos.js';
@@ -20,8 +21,7 @@ export function ordenarLista() {
     const { coluna, sentido } = ordem;
     const texto = linha => linha.children[0].textContent;
     const numero = (linha, i) => parseFloat(linha.children[i].textContent.replace(',', '.')) || 0;
-    // no nome, o sentido funciona ao contrário das outras colunas: o primeiro toque vai de Z a A
-    const porNome = (a, b) => texto(a).localeCompare(texto(b), 'pt') * -sentido;
+    const porNome = (a, b) => texto(a).localeCompare(texto(b), 'pt') * sentido;
     // com valores iguais, quem tem mais jogos vem antes
     const porNumero = (a, b) => (numero(a, coluna) - numero(b, coluna)) * sentido || numero(b, 1) - numero(a, 1);
     const linhas = linhasDaLista().sort(coluna ? porNumero : porNome);
@@ -53,11 +53,10 @@ function somarLista() {
       ? `<a class="n" href="${endereco('jogos', { ...filtros, ...filtro })}">${valor}</a>`
       : `<span>${valor}</span>`;
   const titulo = buscando || !filtros.u ? 'Total' : `<a class="n" href="${endereco('', filtros)}">Total</a>`;
-  const aproveitamento = J ? (((3 * V + E) / (3 * J)) * 100).toFixed(1).replace('.', ',') + '%' : '–';
   total.innerHTML = [
     `<span class="tl">${titulo} <small>${plural(linhas.length, 'time', 'times')}</small></span>`,
     numero(J) + numero(V, { s: 'V' }) + numero(E, { s: 'E' }) + numero(D, { s: 'D' }),
-    `<span>${aproveitamento}</span>`,
+    `<span>${aproveitamento({ J, V, E })}</span>`,
   ].join('');
   total.hidden = !linhas.length;
   total.parentNode.append(total);

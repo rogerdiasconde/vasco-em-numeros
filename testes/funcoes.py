@@ -65,6 +65,9 @@ with S() as p:
     go('adversarios');T(P('adversários: buscar'),lambda:(g.fill('#bs','sao'),W(),1<g.locator('.full .gr:not(.h):visible').count()<9)[-1])
     go('adversarios');T(P('adversários: ordenar por aproveitamento'),lambda:(g.click('[data-so="5"]'),W(),'100%' in tx('.full .gr:not(.h) >> nth=0'))[-1])
     T(P('adversários: mostrar todos'),lambda:(g.click('#td button'),W(),g.locator('.full .gr:not(.h):visible').count()==134)[-1])
+    go('adversarios')
+    T(P('adversários: Nome vai de A a Z, depois de Z a A'),lambda:(g.click('[data-so="0"]'),W(),tx('.full .gr:not(.h) .k >> nth=0').startswith('ABC') and (g.click('[data-so="0"]'),W(),tx('.full .gr:not(.h) .k >> nth=0').startswith('Volta'))[-1])[-1])
+    go('adversarios--u-se');T(P('adversários: total sem 100,0%'),lambda:'100%' in tx('.full .tot') and '100,0' not in tx('.full .tot'))
     go('estadios');T(P('estádios: nome antigo'),lambda:(g.fill('#bs','allianz'),W(),'Nubank Parque' in tx('#ba'))[-1])
     # recortes
     go('a-flamengo');T(P('adversário: atalho Gráficos'),lambda:(g.locator('.ir button',has_text='Gráficos').click(),g.wait_for_timeout(900),0<g.evaluate("document.querySelector('#s-Gráficos').getBoundingClientRect().top")<200)[-1])
@@ -79,6 +82,10 @@ with S() as p:
     go('competicoes');T(P('competições: outras competições'),lambda:(g.click('#oc'),W(),'Libertadores' in tx() and 'Série B' in tx())[-1])
     go('jogo-vasco-x-corinthians-20251221-71');T(P('partida: anterior e próxima'),lambda:(g.locator('.mg a').first.click(),W(),H()!='jogo-vasco-x-corinthians-20251221-71',g.locator('.mg a').last.click(),W(),H()=='jogo-vasco-x-corinthians-20251221-71')[-1])
     go('t-2026');T(P('temporada: ano anterior'),lambda:(g.locator('.mg a',has_text='2025').click(),W(),tx('h1')=='2025')[-1])
+    def busca_antes_dos_jogos():
+        presas=[];h=c.new_page();h.route('**/jogos.json*',lambda r:presas.append(r));h.goto(U+'inicio');h.click('#lupa');h.fill('#bgi','fluminense')
+        antes='ainda não carregaram' in h.inner_text('#bgr');presas[0].continue_();h.wait_for_selector('#bgr a');certo='Fluminense' in h.inner_text('#bgr');h.close();return antes and certo
+    T(P('busca antes de os jogos carregarem'),busca_antes_dos_jogos)
     go('nada-existe');T(P('endereço errado não quebra'),lambda:g.locator('#m h1').count()==1)
     T(P('sem erro de programa'),lambda:not er);er and print(er[:3])
 ok=sum(r[0] for r in R);print(ok,'de',len(R));[print(' X',n,m) for a,n,m in R if not a]

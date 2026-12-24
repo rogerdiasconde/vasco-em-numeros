@@ -12,6 +12,7 @@ import { buscarDados } from './nucleo/arquivos.js';
 import { guardarMeta, jogos, montarDados } from './nucleo/dados.js';
 import { $, juntarComE } from './nucleo/textos.js';
 import { desenharGraficosDasRodadas } from './paginas/rodadas-graficos.js';
+import { mostrarResultados } from './pecas/busca.js';
 import { marcarBotoesDeCores } from './pecas/cores.js';
 import { desenharGraficosDoRecorte } from './pecas/graficos-do-recorte.js';
 import { ajustarMedidas } from './pecas/medidas.js';
@@ -59,6 +60,8 @@ Promise.all(ARQUIVOS.map(buscarOuSeguirSem))
     guardarNoHistorico();
     avisarFalta();
     abrirEndereco();
+    // quem começou a buscar antes de os jogos chegarem
+    if ($('#bg').open) mostrarResultados();
     if (rolagemGuardada()) scrollTo(0, rolagemGuardada());
   })
   .catch(() => {
