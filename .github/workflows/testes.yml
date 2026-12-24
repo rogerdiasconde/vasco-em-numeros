@@ -71,11 +71,18 @@ jobs:
         run: python3 testes/acessibilidade.py
 
   outros-navegadores:
-    name: Firefox e Safari
+    name: ${{ matrix.nome }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # um navegador com defeito não esconde o resultado do outro
+      matrix:
+        include:
+          - { nome: Firefox, navegador: firefox }
+          - { nome: Safari, navegador: webkit }
     env:
       TZ: America/Sao_Paulo
+      NAVEGADOR: ${{ matrix.navegador }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,24 +95,18 @@ jobs:
         id: preparar
         run: |
           pip install --quiet playwright==1.66.1
-          playwright install --with-deps firefox webkit
+          playwright install --with-deps $NAVEGADOR
+      - name: Funções
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: python3 testes/funcoes.py
+      - name: Largura das telas
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: python3 testes/largura.py
       - name: iPhone simulado
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' && matrix.navegador == 'webkit' }}
         run: python3 testes/iphone.py
-      - name: Safari, funções
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: NAVEGADOR=webkit python3 testes/funcoes.py
-      - name: Safari, largura das telas
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: NAVEGADOR=webkit python3 testes/largura.py
-      - name: Firefox, funções
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: NAVEGADOR=firefox python3 testes/funcoes.py
-      - name: Firefox, largura das telas
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: NAVEGADOR=firefox python3 testes/largura.py
       - name: Guardar as fotos do iPhone
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' && matrix.navegador == 'webkit' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fotos-iphone

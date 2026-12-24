@@ -34,7 +34,7 @@ O iPhone simulado não mostra a barra do Safari, o teclado cobrindo a tela nem a
 
 ## No GitHub
 
-A cada pull request, o GitHub roda o conferidor e todos os testes, menos `telas.py`, em três partes: dados e site, Firefox e Safari, e ferramentas no Windows. As fotos do iPhone simulado ficam 7 dias na página da execução, em "Artifacts". O roteiro está em `.github/workflows/testes.yml`. Ele só lê o repositório: não junta, não publica e não altera nada. O resultado do conferidor, com os avisos, aparece no resumo da execução. Para rodar sem pull request: aba Actions, "Testes", "Run workflow".
+A cada pull request, o GitHub roda o conferidor e todos os testes, menos `telas.py`, em quatro partes ao mesmo tempo: dados e site, Firefox, Safari, e ferramentas no Windows. As fotos do iPhone simulado ficam 7 dias na página da execução, em "Artifacts". O roteiro está em `.github/workflows/testes.yml`. Ele só lê o repositório: não junta, não publica e não altera nada. O resultado do conferidor, com os avisos, aparece no resumo da execução. Para rodar sem pull request: aba Actions, "Testes", "Run workflow".
 
 As versões do Playwright, do axe e das ações do GitHub são fixas no roteiro. Atualizar de tempos em tempos, em um pull request próprio.
 
