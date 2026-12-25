@@ -1,6 +1,5 @@
 // Gols de um jogo: a linha embaixo do resultado, nas listas, e os quadros da página do jogo.
 
-import { separar } from '../calculos/retrospecto.js';
 import { goleiroDaDisputa, nomeDoJogador } from '../nucleo/dados.js';
 import { enderecoDoJogador, semFiltros } from '../nucleo/endereco.js';
 import { esc, juntarComE } from '../nucleo/textos.js';
@@ -20,23 +19,41 @@ const minuto = lance => `${lance.m}${lance.x ? '+' + lance.x : ''}'`;
 
 // ---- nas listas
 
-/** "Vegetti 68' (p), 82'": os gols do mesmo jogador ficam juntos. */
-function autoresDoTime(gols, base) {
-  const porAutor = separar(gols, gol => gol.p || '');
-  return [...porAutor.values()]
-    .map(dele => `${autor(dele[0], base)}&nbsp;${dele.map(gol => minuto(gol) + (TIPO_CURTO[gol.k] || '')).join(', ')}`)
-    .join(', ');
+// A lista abre sem os gols. A escolha vale para todas as listas, até o site ser aberto de novo.
+const mostrando = () => document.documentElement.classList.contains('gols');
+const textoDoBotao = () => (mostrando() ? 'Esconder gols' : 'Mostrar gols');
+
+/** O que vem no alto da lista, com o botão dos gols ao lado. Sem gol em nenhum jogo, não há botão. */
+export const comBotaoDeGols = (alto, lista) =>
+  lista.some(jogo => jogo.gols)
+    ? `<div class="tgl">${alto}<button data-mg="">${textoDoBotao()}</button></div>`
+    : alto;
+
+export function alternarGols(botao) {
+  const antes = botao.getBoundingClientRect().top;
+  document.documentElement.classList.toggle('gols');
+  for (const outro of document.querySelectorAll('[data-mg]')) outro.textContent = textoDoBotao();
+  // as listas de cima também mudam de altura: o botão tocado fica no mesmo lugar da tela
+  scrollBy({ top: botao.getBoundingClientRect().top - antes, behavior: 'instant' });
 }
 
-/** Vasco em branco e adversário em cinza. Vazio no 0 × 0 e no jogo que ainda não tem os autores. */
+/** Em ordem de minuto: Vasco em branco e adversário em cinza. Gols seguidos do mesmo jogador ficam juntos. */
 export function linhaDosGols(jogo, base) {
-  if (!jogo.gols) return '';
+  // vazia no 0 × 0 e no jogo sem os autores, para as linhas terem a mesma altura
+  if (!jogo.gols) return jogo.s ? '<span class="gls"></span>' : '';
   const doRecorte = semFiltros(base, 'd', 'f', 'g', 'l', 's');
-  const [vasco, adversario] = ['V', 'A'].map(lado =>
-    autoresDoTime(jogo.gols.filter(gol => gol.l == lado), doRecorte),
-  );
-  const partes = [vasco && `<b>${vasco}</b>`, adversario && `<span>${adversario}</span>`];
-  return `<span class="gls">${partes.filter(Boolean).join(' · ')}</span>`;
+  const relogio = gol => gol.t * 10000 + (gol.m || 0) * 100 + (gol.x || 0);
+  const grupos = [];
+  for (const gol of [...jogo.gols].sort((a, b) => relogio(a) - relogio(b))) {
+    const ultimo = grupos.at(-1);
+    if (ultimo && gol.p && ultimo[0].p == gol.p && ultimo[0].l == gol.l) ultimo.push(gol);
+    else grupos.push([gol]);
+  }
+  const partes = grupos.map(dele => {
+    const texto = `${autor(dele[0], doRecorte)}&nbsp;${dele.map(gol => minuto(gol) + (TIPO_CURTO[gol.k] || '')).join(', ')}`;
+    return dele[0].l == 'V' ? `<b>${texto}</b>` : `<span>${texto}</span>`;
+  });
+  return `<span class="gls"><span class="l">${partes.join(', ')}</span></span>`;
 }
 
 // ---- na página do jogo

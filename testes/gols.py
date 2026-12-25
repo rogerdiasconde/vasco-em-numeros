@@ -36,23 +36,24 @@ minuto = lambda lance: f"{lance['m']}{'+' + str(lance['x']) if 'x' in lance else
 
 
 def linha_certa(gols):
-    """O texto esperado na lista, escrito sem usar o código do site."""
-    lados = []
-    for lado in "VA":
-        autores = {}
-        for gol in gols:
-            if gol["l"] == lado:
-                autores.setdefault(gol["p"], []).append(minuto(gol) + {"P": " (p)", "F": " (f)", "C": " (c)"}.get(gol.get("k"), ""))
-        if autores:
-            lados.append(", ".join(f"{NOMES[p]} {', '.join(minutos)}" for p, minutos in autores.items()))
-    return " · ".join(lados)
+    """Os pedaços esperados na lista, em ordem de tempo, escritos sem usar o código do site."""
+    partes, anterior = [], None
+    for gol in sorted(gols, key=lambda g: (g["t"], g["m"], g.get("x", 0))):
+        tempo = minuto(gol) + {"P": " (p)", "F": " (f)", "C": " (c)"}.get(gol.get("k"), "")
+        if anterior == (gol["l"], gol["p"]):
+            partes[-1][1] += ", " + tempo
+        else:
+            partes.append([gol["l"], f"{NOMES[gol['p']]} {tempo}"])
+        anterior = (gol["l"], gol["p"])
+    return partes
 
 
 # todos os jogos, na lista de verdade
 LER_LISTA = """() => Object.fromEntries([...document.querySelectorAll('#m .gm:not(.h)')].map(linha => {
   const gols = linha.querySelector('.gls');
   return [linha.querySelector('.k').hash.match(/\\d{8}-\\d+$/)[0],
-    gols ? { texto: gols.textContent.replaceAll('\\u00a0', ' '), vasco: (gols.querySelector('b')?.textContent || '').replaceAll('\\u00a0', ' '), alto: gols.offsetHeight } : null];
+    { partes: [...gols.querySelectorAll('b, .l > span')].map(e => [e.matches('b') ? 'V' : 'A', e.textContent.replaceAll('\\u00a0', ' ')]),
+      alto: gols.offsetHeight, linha: Math.round(linha.getBoundingClientRect().height) }];
 }))"""
 LER_JOGOS = """async codigos => {
   const telas = {};
@@ -78,16 +79,21 @@ with S() as p:
             pagina.wait_for_selector("#m .gm:not(.h)")
             while pagina.locator("#mais").count():
                 pagina.click("#mais")
+            # a lista abre sem os gols, e a escolha continua nas outras telas
+            if not vistos:
+                fechada = pagina.evaluate(LER_LISTA).values()
+                ver(not any(linha["alto"] for linha in fechada), f"{largura}: a lista abre com os gols")
+                ver(len({linha["linha"] for linha in fechada}) == 1, f"{largura}: linhas de alturas diferentes sem os gols")
+                pagina.click("[data-mg]")
+            ver(pagina.inner_text("[data-mg]") == "Esconder gols", f"{largura}, {ano}: texto do botão")
             vistos |= pagina.evaluate(LER_LISTA)
         ver(len(vistos) == len(JOGOS), f"{largura}: {len(vistos)} jogos na lista, de {len(JOGOS)}")
         for codigo, linha in vistos.items():
             gols = GOLS["CRVG-" + codigo]
-            if not gols:
-                ver(linha is None, f"{largura}, {codigo}: linha de gols no 0 x 0")
-                continue
-            ver(linha and linha["texto"] == linha_certa(gols), f"{largura}, {codigo}: {linha} em vez de {linha_certa(gols)}")
-            ver(linha and linha["alto"] > 10, f"{largura}, {codigo}: a linha não aparece")
-            ver(linha and linha["vasco"] == linha_certa([g for g in gols if g["l"] == "V"]), f"{largura}, {codigo}: lado trocado")
+            ver(linha["partes"] == linha_certa(gols), f"{largura}, {codigo}: {linha} em vez de {linha_certa(gols)}")
+            ver(not gols or linha["alto"] > 10, f"{largura}, {codigo}: a linha não aparece")
+        pagina.click("[data-mg]")
+        ver(not pagina.locator("#m .gls").first.is_visible(), f"{largura}: o botão não esconde os gols")
         ver(not erros, f"{largura}: {erros[:3]}")
         pagina.close()
 
@@ -131,7 +137,8 @@ with S() as p:
         pagina.goto(U + "jogos")
         pagina.wait_for_selector("#m .gm:not(.h)")
         linha = pagina.evaluate(LER_LISTA)["20261202-69"]
-        ver((linha or {}).get("texto", None) is None if texto is None else texto in linha["texto"], f"autor que falta: {linha}")
+        escrito = ", ".join(parte for _, parte in linha["partes"])
+        ver(texto in escrito if texto else not escrito, f"autor que falta: {linha}")
         pagina.goto(U + "jogo-x-20261202-69")
         pagina.wait_for_selector("#m h1:has-text('Vitória')")
         ver(pagina.locator("#m .gol").count() == (3 if texto else 0), "página com autor que falta")

@@ -6,6 +6,7 @@ import { atende, endereco, filtros } from '../nucleo/endereco.js';
 import { recordesDeGols } from '../pecas/artilheiros.js';
 import { tabelaDeSequencias } from '../pecas/blocos.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
+import { comBotaoDeGols } from '../pecas/gols.js';
 import { tabela, tabelaDeJogos } from '../pecas/linhas.js';
 
 export function paginaRecordes() {
@@ -35,7 +36,7 @@ export function paginaRecordes() {
 function osCinco(titulo, jogos, ordem) {
   if (!jogos.length) return '';
   const primeiros = jogos.sort((a, b) => ordem(a, b) || b.d.localeCompare(a.d)).slice(0, 5);
-  return `<section class="card"><h2>${titulo}</h2>${tabelaDeJogos(primeiros)}</section>`;
+  return `<section class="card">${comBotaoDeGols(`<h2>${titulo}</h2>`, primeiros)}${tabelaDeJogos(primeiros)}</section>`;
 }
 
 const duasCasas = numero => numero.toFixed(2).replace('.', ',');

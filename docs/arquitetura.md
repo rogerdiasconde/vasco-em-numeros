@@ -108,7 +108,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `cartoes.js` | Quadro de cartões da página do jogo e textos dos cartões |
 | `cores.js` | Botão "Cores para daltonismo". A escolha vale antes de a tela aparecer: ver o script do index.html |
 | `filtros.js` | Botões de filtro no alto das páginas |
-| `gols.js` | Gols de um jogo: a linha embaixo do resultado, nas listas, e os quadros da página do jogo |
+| `gols.js` | Gols de um jogo: a linha embaixo do resultado, nas listas, com o botão que mostra e esconde, e os quadros da página do jogo |
 | `graficos.js` | Desenho dos gráficos de colunas e a caixinha que aparece ao apontar |
 | `graficos-do-recorte.js` | Gráficos das páginas com filtro: jogo a jogo, por temporada e posição final por ano |
 | `jogo-a-jogo.js` | Quadradinhos: cada coluna é um ano (ou um mês) e cada quadradinho é um jogo |

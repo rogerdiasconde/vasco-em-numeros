@@ -167,7 +167,11 @@ function medirTabela(pagina, largura) {
 }
 
 const somar = numeros => numeros.reduce((a, b) => a + b, 0);
-const colunasEmPx = larguras => ({ '--gm': larguras.map(largura => largura + 'px').join(' ') });
+const colunasEmPx = larguras => ({
+  '--gm': larguras.map(largura => largura + 'px').join(' '),
+  // do começo da linha ao meio do placar, sem os espaços entre as colunas
+  '--meio': somar(larguras.slice(0, 4)) + larguras[4] / 2 + 'px',
+});
 
 /** Do mais completo ao mais simples: compridos, compridos com alguns cortados, curtos, celular. */
 function escolherFormato(pagina, escondida, largura) {

@@ -140,6 +140,7 @@ with S() as p:
     ver(pagina.inner_text("#m .nj .hb >> nth=0").startswith(str(em_2025)), "Vegetti em 2025")
     opcoes = pagina.locator("[data-ch=c] option").all_inner_texts()
     ver(len(opcoes) > 2 and "Libertadores" not in " ".join(opcoes), f"filtro de campeonato mostra onde não marcou: {opcoes}")
+    pagina.locator("[data-mg]").first.click()
     pagina.locator("#m .gls a", has_text="Vegetti").first.click()
     ver(vegetti in pagina.url and "t-2025" in pagina.url, "o nome na lista perde o filtro")
     pagina.goto(U + "jogo-x-20240218-09")
@@ -242,6 +243,7 @@ with S() as p:
     # no celular, tocar no nome dentro da lista abre o jogo
     celular = navegador.new_context(viewport={"width": 390, "height": 844}, has_touch=True).new_page()
     celular.goto(U + "jogos")
+    celular.click("[data-mg]")
     celular.wait_for_selector("#m .gls a")
     alvo = celular.locator("#m .gls a").first.bounding_box()
     celular.touchscreen.tap(alvo["x"] + 5, alvo["y"] + alvo["height"] / 2)
