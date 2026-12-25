@@ -145,6 +145,31 @@ with S() as p:
     pagina.wait_for_selector("#m h1")
     ver("undefined" not in pagina.inner_text("#m"), "código que não existe")
 
+    # endereço errado: diz o que não achou e oferece a busca. Com filtro válido, a página abre
+    for endereco, titulo in (("jogador-ninguem-JG9999", "Jogador não encontrado"), ("jogo-x-20300101-99", "Jogo não encontrado"),
+                             ("xyz", "Página não encontrada"), ("t-2025", "2025")):
+        pagina.goto("about:blank")
+        pagina.goto(U + endereco)
+        pagina.wait_for_selector("#m h1")
+        ver(titulo in pagina.inner_text("#m h1"), f"{endereco}: {pagina.inner_text('#m h1')}")
+        ver(pagina.locator("#buscar").count() == ("não" in titulo), f"{endereco}: botão de busca")
+    pagina.goto(U + "xyz")
+    pagina.click("#buscar")
+    ver(pagina.locator("#bg[open]").count() == 1, "endereço errado: Buscar não abre a busca")
+    pagina.keyboard.press("Escape")
+
+    # pênaltis perdidos: em jogo e em disputa, cada um na sua conta
+    for codigo in ("JG1114", "JG0002"):
+        pagina.goto(U + "jogador-x-" + codigo)
+        pagina.reload()
+        pagina.wait_for_selector("#m h1")
+        texto = " ".join(pagina.inner_text("#m").split())
+        em_jogo = sum(l["p"] == codigo for l in PERDIDOS)
+        em_disputa = sum(l["p"] == codigo and l["r"] != "G" for l in DISPUTAS)
+        for quantos, nomes in ((em_jogo, "(?:pênalti perdido|pênaltis perdidos) em jogo"), (em_disputa, "(?:perdido em disputa|perdidos em disputas)")):
+            lido = re.search(r"(\d+) " + nomes, texto)
+            ver((int(lido[1]) if lido else 0) == quantos, f"{codigo}: {nomes}, {lido and lido[1]} em vez de {quantos}")
+
     # artilheiros nas páginas de temporada, adversário etc.: os 6 primeiros, com o total e o link certos
     paginas = [
         ("t-2025", lambda j: j["t"] == "2025", ["V"]),
@@ -166,7 +191,7 @@ with S() as p:
             ver([n for _, n in bloco["linhas"]] == gols[:6] and all(certa[c][1] == n for c, n in lidos.items()), f"{endereco}, {lado}: {lidos}")
             ver(all(link.endswith("--" + endereco) for link, _ in bloco["linhas"]), f"{endereco}: link sem o filtro")
             lista = "#jogadores" + ("" if lado == "V" else "-contra") + "--" + endereco
-            ver((bloco["todos"], bloco["link"]) == ((f"Ver todos os {len(certa)}", lista) if len(certa) > 6 else (None, None)), f"{endereco}: {bloco['todos']}")
+            ver((bloco["todos"], bloco["link"]) == ((f"Ver os {len(certa)} artilheiros", lista) if len(certa) > 6 else (None, None)), f"{endereco}: {bloco['todos']}")
 
     # recordes de gols: as maiores marcas do ano, com os empatados, e três gols no mesmo jogo
     pagina.goto(U + "recordes")
@@ -179,13 +204,24 @@ with S() as p:
     lidas = [(-int(gols.split()[0]), -int(ano), quem) for quem, gols, _, ano in pagina.evaluate(LER_BLOCO, "Mais gols em uma temporada")]
     ver(lidas == marcas and 5 <= len(lidas) <= 8, f"mais gols em uma temporada: {lidas}")
     for lado, titulo in (("V", "pelo Vasco"), ("A", "contra o Vasco")):
-        titulo = "Três gols no mesmo jogo " + titulo
+        titulo = "Três gols ou mais em um jogo " + titulo
         no_jogo = Counter((g["j"], g["p"]) for g in GOLS if g["l"] == lado and g.get("k") != "C")
         certos = sorted(((JOGOS[j]["d"], nome(c)) for (j, c), n in no_jogo.items() if n >= 3), reverse=True)
         ver(len(pagina.evaluate(LER_BLOCO, titulo)) == 5, f"{titulo}: não começa com 5")
         pagina.click(f"button:has-text('Ver todos os {len(certos)}')")
         lidos = [("-".join(reversed(data.split("/"))), quem) for quem, _, _, data in pagina.evaluate(LER_BLOCO, titulo)]
         ver(lidos == certos, f"{titulo}: {lidos}")
+
+    # voltar da página do jogador: mantém o filtro e o lado
+    for endereco, esperado in (("jogador-x-JG1114--t-2025", "#jogadores--t-2025"), ("jogador-x-JG0002", None)):
+        pagina.goto(U + endereco)
+        pagina.reload()
+        pagina.wait_for_selector("#m h1")
+        codigo = endereco.split("--")[0][-6:]
+        lados = {g["l"] for g in GOLS if g["p"] == codigo and g.get("k") != "C" and "--" not in endereco}
+        esperado = esperado or ("#jogadores" if "V" in lados else "#jogadores-contra")
+        voltar = pagina.get_attribute("#m .mg a", "href")
+        ver(voltar == esperado, f"{endereco}: volta para {voltar}")
 
     # busca: acha o jogador, combina com o ano e não passa na frente do time
     pagina.click("#lupa")

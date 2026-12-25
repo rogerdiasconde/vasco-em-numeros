@@ -21,7 +21,7 @@ def ver(certo, texto):
 NOMES = {codigo: jogador["nome"] for codigo, jogador in dados_fixos("jogadores.json").items()}
 JOGOS = {j["id"]: j for j in dados_fixos("jogos.json") if "gp" in j}
 TIMES = dados_fixos("cadastro.json")["times"]
-TIPO, PERDIDO = {"P": "pênalti", "F": "falta", "C": "contra"}, {"D": "defendido", "T": "na trave", "X": "para fora"}
+TIPO, PERDIDO = {"P": "pênalti", "F": "falta", "C": "gol contra"}, {"D": "defendido", "T": "na trave", "X": "para fora"}
 
 
 def por_jogo(arquivo):
@@ -104,7 +104,10 @@ with S() as p:
             detalhe = TIPO.get(l.get("k"))
             if "r" in l:
                 detalhe = f"pênalti perdido, {PERDIDO[l['r']]}" + (f" por {NOMES[l['gk']]}" if "gk" in l else "")
-            detalhes = ", ".join(filter(None, [rival if l["l"] == "A" else "", detalhe]))
+            time = rival if l["l"] == "A" else ""
+            if l.get("k") == "C":  # o time de quem fez, que não é o que ganhou o gol
+                time = "Vasco" if l["l"] == "A" else rival
+            detalhes = ", ".join(filter(None, [time, detalhe]))
             esperado.append(minuto(l) + NOMES[l["p"]] + (" " + detalhes if detalhes else ""))
         ver(tela["gols"] == esperado, f"{codigo}, página: {tela['gols']} em vez de {esperado}")
         lados = {lado: [c for c in DISPUTAS[codigo] if c["l"] == lado] for lado in "VA"}

@@ -110,6 +110,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `graficos.js` | Desenho dos gráficos de colunas e a caixinha que aparece ao apontar |
 | `graficos-do-recorte.js` | Gráficos das páginas com filtro: jogo a jogo, por temporada e posição final por ano |
 | `jogo-a-jogo.js` | Quadradinhos: cada coluna é um ano (ou um mês) e cada quadradinho é um jogo |
+| `leitor-de-tela.js` | Diz ao leitor de tela o que é título, linha e célula nas tabelas de números, e a ordem escolhida. Não muda o que aparece |
 | `linhas.js` | Linhas e tabelas, principalmente a linha de jogo |
 | `lista-na-tela.js` | O que acontece com a lista depois de aparecer: ordenar, buscar, mostrar mais e somar |
 | `listas.js` | A tabela das listas: adversários, técnicos, estádios, temporadas |
@@ -135,6 +136,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `penaltis.js` | Disputas (`#penaltis`), goleiros (`#penaltis-goleiros`) e cobradores (`#penaltis-cobradores`) |
 | `jogos.js` | Páginas de jogos realizados e de jogos futuros |
 | `lista.js` | Páginas de lista: adversários, técnicos, estádios, temporadas e competições (com filtro) |
+| `nao-achei.js` | Endereço que não leva a lugar nenhum: página, jogo ou jogador não encontrado |
 | `partida.js` | Página de um jogo |
 | `recordes.js` | Página de recordes |
 | `recorte.js` | Página de um filtro ou de vários juntos: adversário, técnico, estádio, temporada etc |

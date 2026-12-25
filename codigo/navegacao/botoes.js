@@ -27,6 +27,7 @@ import { ordenarPor } from '../pecas/listas.js';
 const POR_ID = {
   // alto da página
   lupa: abrirBusca,
+  buscar: abrirBusca,
   bgx: () => $('#bg').close(),
   mn: () => abrirMenuMais(!menuMaisAberto()),
   // quando os jogos não carregam

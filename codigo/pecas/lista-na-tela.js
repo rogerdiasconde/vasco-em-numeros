@@ -4,6 +4,7 @@ import { aproveitamento } from '../calculos/retrospecto.js';
 import { ESTADOS, lugarDe, nomesDeBusca } from '../nucleo/dados.js';
 import { endereco, filtros, LISTAS, pagina, tela } from '../nucleo/endereco.js';
 import { $, esc, plural, simplificar } from '../nucleo/textos.js';
+import { descreverLinha } from './leitor-de-tela.js';
 import { ordemDaLista } from './listas.js';
 
 const CABEM_SEM_CORTAR = 60;
@@ -58,6 +59,7 @@ function somarLista() {
     numero(J) + numero(V, { s: 'V' }) + numero(E, { s: 'E' }) + numero(D, { s: 'D' }),
     `<span>${aproveitamento({ J, V, E })}</span>`,
   ].join('');
+  descreverLinha(total);
   total.hidden = !linhas.length;
   total.parentNode.append(total);
 }

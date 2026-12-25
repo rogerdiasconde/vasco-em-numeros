@@ -73,10 +73,14 @@ const DOS_GOLEIROS = [
   ['Sofridos', 'Sofr.', 'gols sofridos em disputas', g => g.sofridos],
   ['Fora', '', 'cobranças para fora ou na trave, em disputas', g => g.paraFora],
   ['Defesas', 'Def.', 'defesas em disputas', g => g.defesasNaDisputa],
+  ['Defesas', 'Def.', 'defesas em jogo', g => g.defesasEmJogo],
+  ['Total', 'Total', 'total de defesas', g => g.defesas],
+];
+const DOS_ADVERSARIOS = [
+  ['Em disputa', 'Disputa', 'defesas em disputas', g => g.defesasNaDisputa],
   ['Em jogo', 'Jogo', 'defesas em jogo', g => g.defesasEmJogo],
   ['Total', 'Total', 'total de defesas', g => g.defesas],
 ];
-const DOS_ADVERSARIOS = DOS_GOLEIROS.slice(-3).map(([titulo, ...resto], i) => [i ? titulo : 'Em disputa', ...resto]);
 const DOS_COBRADORES = [
   ['Em jogo', 'Jogo', 'gols em jogo', c => c.emJogo.feitos, c => (c.emJogo.batidos ? deQuantos(c.emJogo) : '–')],
   ['Em disputa', 'Disputa', 'gols em disputa', c => c.emDisputa.feitos, c => (c.emDisputa.batidos ? deQuantos(c.emDisputa) : '–')],
@@ -85,7 +89,7 @@ const DOS_COBRADORES = [
 ];
 
 /** "chave" identifica a tabela na ordem escolhida. "limite" é quem guarda, em "tela", quantas linhas aparecem. */
-function tabelaDeJogadores({ chave, classe, quem, colunas, lista, desempate, limite, comTimes }) {
+function tabelaDeJogadores({ chave, classe, quem, colunas, lista, desempate, limite, comTimes, grupos = '' }) {
   const { coluna, sentido } = ordemAtual(chave);
   const ordenada = ordenar(lista, coluna && colunas[coluna - 1][3], sentido, desempate);
   const cabecalho = colunas.map(([titulo, curto, nome], i) =>
@@ -104,8 +108,14 @@ function tabelaDeJogadores({ chave, classe, quem, colunas, lista, desempate, lim
       ? `<p style="padding-top:12px"><button data-mais="${limite}" class="go">Mostrar mais 20</button></p>`
       : '';
   const alto = `<div class="t ${classe} h">${botaoDeOrdem(chave, 0, quem, 'nome')}${cabecalho.join('')}</div>`;
-  return tabela(alto, linhas.join('')) + mostrarMais;
+  return tabela(grupos + alto, linhas.join('')) + mostrarMais;
 }
+
+const GRUPOS = [
+  '<div class="t pgl h grp"><span></span><span>Em disputas</span>',
+  `<span>${compridoOuCurto('Em jogo', 'Jogo')}</span>`,
+  `<span>${compridoOuCurto('Defesas', 'Def.')}</span></div>`,
+].join('');
 
 function blocosDosGoleiros(lista) {
   const lances = cobrancas(lista);
@@ -114,10 +124,9 @@ function blocosDosGoleiros(lista) {
   const desempate = goleiro => goleiro.defesas * 100 + goleiro.disputas;
   const blocoDoVasco = doVasco.length && [
     '<section class="card w"><h2>Do Vasco</h2>',
-    '<p class="mut">Gols sofridos e defesas em disputas, defesas em jogo e total de defesas</p>',
     tabelaDeJogadores({
       chave: 'goleiros', classe: 'pgl', quem: 'Goleiro', colunas: DOS_GOLEIROS, lista: doVasco, desempate,
-      limite: 'mostrados',
+      limite: 'mostrados', grupos: GRUPOS,
     }),
     '</section>',
   ].join('');

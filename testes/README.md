@@ -21,11 +21,11 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 | `python3 testes/regras.py` | Confrontos anteriores e tabus iguais à lista que abrem, dia de Brasília em qualquer fuso, contagem dos futuros, próximo jogo igual em todas as páginas, previsões que saem quando o jogo entra, Brasileirão em andamento | `Tudo certo` |
 | `python3 testes/falhas.py` | Sem um arquivo secundário, ou com ele errado ou demorado, o site abre, avisa e não mostra conta pela metade. Sem jogos ou cadastro, mostra o erro. Se demoram, oferece tentar de novo | `Tudo certo` |
 | `python3 testes/gols.py` | Gols, pênaltis perdidos e disputas iguais aos dados em todos os jogos, na lista e na página do jogo, e autor que falta | `Tudo certo` |
-| `python3 testes/jogadores.py` | Artilheiros somando o placar, também nas outras páginas e nos recordes, a página de cada jogador, nomes iguais, busca, e o menu inteiro à vista de 320 a 1600 px | `Tudo certo` |
+| `python3 testes/jogadores.py` | Artilheiros somando o placar, também nas outras páginas e nos recordes, a página de cada jogador, a volta para a lista, endereço errado, nomes iguais, busca, e o menu inteiro à vista de 320 a 1600 px | `Tudo certo` |
 | `python3 testes/penaltis.py` | Disputas, goleiros e cobradores iguais aos dados, com filtro e em todas as ordens | `Tudo certo` |
 | `python3 testes/largura.py` | Tela que passa da largura e nome cortado, de 320 a 1366 px | Só `fim` |
 | `python3 testes/seguranca.py` | Código malicioso no endereço, na busca e no armazenamento | `Tudo certo` |
-| `python3 testes/acessibilidade.py` | Contraste e tamanho dos botões | `Tudo certo`. Os 3 avisos conhecidos, dos quadradinhos do "Mês a mês", estão explicados no próprio teste |
+| `python3 testes/acessibilidade.py` | Contraste, tamanho dos botões e tabelas para o leitor de tela | `Tudo certo`. Os 3 avisos conhecidos, dos quadradinhos do "Mês a mês", estão explicados no próprio teste |
 | `python3 testes/aparelhos.py` | iPhones e iPad simulados no motor do Safari: 26 telas em 6 tamanhos, menu, busca, filtro, calendário, Voltar e link antigo. Com `NAVEGADOR=chromium`, celulares e tablets Android, em 4 tamanhos. Guarda fotos em `testes/fotos-aparelhos/` | `Tudo certo` |
 | `python3 testes/telas.py` | Mudança no código sem mudança na tela: compara mais de 4 mil telas e 200 fotos com a versão da `main` | `Nenhuma diferença` |
 

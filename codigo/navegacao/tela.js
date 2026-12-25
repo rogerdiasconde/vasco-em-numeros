@@ -3,7 +3,7 @@
 import { mostrarAtualizacao } from './atualizado.js';
 import { desenharMenu } from './menu.js';
 import { atualizarVoltar } from './voltar.js';
-import { lerEndereco, LISTAS, pagina } from '../nucleo/endereco.js';
+import { filtros, lerEndereco, LISTAS, pagina } from '../nucleo/endereco.js';
 import { $ } from '../nucleo/textos.js';
 import { lembrarFiltros, paginaCalendario } from '../paginas/calendario.js';
 import { desenharComparacao } from '../paginas/comparar-temporadas.js';
@@ -13,6 +13,7 @@ import { paginaDoJogador } from '../paginas/jogador.js';
 import { paginaJogadores } from '../paginas/jogadores.js';
 import { paginaDeLista } from '../paginas/lista.js';
 import { paginaPenaltis } from '../paginas/penaltis.js';
+import { paginaNaoAchei } from '../paginas/nao-achei.js';
 import { paginaDaPartida } from '../paginas/partida.js';
 import { paginaRecordes } from '../paginas/recordes.js';
 import { paginaDoRecorte } from '../paginas/recorte.js';
@@ -22,6 +23,7 @@ import { paginaRodadas } from '../paginas/rodadas.js';
 import { montarAtalhos } from '../pecas/blocos.js';
 import { marcarBotoesDeCores } from '../pecas/cores.js';
 import { desenharGraficosDoRecorte } from '../pecas/graficos-do-recorte.js';
+import { descreverTabelas } from '../pecas/leitor-de-tela.js';
 import { filtrarLista, ordenarLista } from '../pecas/lista-na-tela.js';
 import { ajustarMedidas } from '../pecas/medidas.js';
 
@@ -44,6 +46,7 @@ function conteudoDaPagina() {
   if (pagina.startsWith('jogador-')) return paginaDoJogador(pagina);
   if (pagina.startsWith('jogo-')) return paginaDaPartida(pagina);
   if (Object.hasOwn(LISTAS, pagina)) return paginaDeLista(LISTAS[pagina]);
+  if (pagina && !Object.keys(filtros).length) return paginaNaoAchei('Página não encontrada');
   return paginaDoRecorte();
 }
 
@@ -72,6 +75,7 @@ export function desenhar() {
   desenharComparacao();
   mostrarAtualizacao();
   ordenarLista();
+  descreverTabelas();
   montarAtalhos();
   ajustarMedidas();
   atualizarVoltar();

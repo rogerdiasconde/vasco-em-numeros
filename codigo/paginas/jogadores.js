@@ -46,7 +46,7 @@ function deQuemSaoOsGols(gols, quantosJogadores) {
   const semAutor = gols.filter(lance => !ehContra(lance) && !lance.gol.p).length;
   const partes = [
     quantosJogadores && `${gols.length - contra - semAutor} de ${plural(quantosJogadores, 'jogador', 'jogadores')}`,
-    contra && `${contra} contra`,
+    contra && `${contra} contra, ${pagina == 'jogadores-contra' ? 'do Vasco' : 'dos adversários'}`,
     semAutor && `${semAutor} com autor a confirmar`,
   ].filter(Boolean);
   return `${plural(gols.length, 'gol', 'gols')}: ${juntarComE(partes)}`;
