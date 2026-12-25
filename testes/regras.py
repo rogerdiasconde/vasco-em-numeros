@@ -373,6 +373,42 @@ def textos_claros(navegador):
     pagina.context.close()
 
 
+def conflitos_de_datas(navegador):
+    """Só é conflito quando nenhum dos dias possíveis respeita o intervalo mínimo."""
+    pagina = nova(navegador, '2026-12-25')
+    abrir_tela(pagina, 'calendario-mes-2027-07-01')
+    quadro = pagina.inner_text('#conflitos')
+    conferir('20ª rodada' in quadro and 'Playoffs' in quadro, 'conflito: falta o playoff da Sul-Americana com a 20ª rodada')
+    conferir('36ª rodada' in quadro and 'Final' in quadro, 'conflito: falta a final da Sul-Americana com a 36ª rodada')
+    conferir(pagina.locator('#conflitos .cx').count() == 2, 'conflito: em 2027 são dois')
+    conferir(pagina.locator('.cal .mais').count() == 1, 'conflito: o dia 28/07 leva o aviso')
+    conferir('Playoffs' not in pagina.inner_text('#apertados'), 'conflito não entra em Datas apertadas')
+    abrir_tela(pagina, 'calendario-mes-2027-04-01')
+    apertados = pagina.inner_text('#apertados')
+    conferir('Não cabe seg 26/04 com qua 28/04' in apertados and '12ª rodada' in apertados, 'apertado: falta a 12ª rodada com a Sul-Americana')
+    conferir('11ª rodada' not in apertados, 'apertado: a 11ª rodada tem folga em todos os dias')
+    conferir(pagina.locator('.cal .ape').count() > 1, 'apertado: o dia leva o aviso')
+    abrir_tela(pagina, 'calendario-mes-2026-07-01')
+    conferir(not pagina.locator('#conflitos').count(), 'conflito: ano sem jogo por vir não tem o quadro')
+    pagina.context.close()
+
+    # Carioca, 21:30 e 16:00, com 3 dias de distância: 64,5 horas. Serve para a Ferj e não serve para a CBF
+    for campeonato, quantos in (('CP005', 0), ('CP017', 1)):
+        jogos = [dict(j) for j in JOGOS if 'gp' in j]
+        base = {'t': '2027', 'm': 'Casa', 'a': MARCADOS[0]['a'], 'e': '', 'n': ''}
+        jogos.append({**base, 'id': 'CRVG-20270113-01', 'c': 'CP005', 'f': '1', 'd': '2027-01-14', 'h': '21:30'})
+        jogos.append({**base, 'id': 'CRVG-20270117-02', 'c': campeonato, 'f': '2', 'd': '2027-01-17', 'h': '16:00'})
+        pagina = nova(navegador, '2026-12-25')
+        pagina.route('**/jogos.json*', lambda rota: rota.fulfill(json=jogos))
+        pagina.route('**/previstos.json*', lambda rota: rota.fulfill(json=[]))
+        abrir_tela(pagina, 'calendario-mes-2027-01-01')
+        achados = pagina.locator('#conflitos .cx')
+        conferir(achados.count() == quantos, f'conflito com 64,5 horas, {campeonato}: esperado {quantos}')
+        if quantos:
+            conferir('Só 64 horas' in achados.inner_text(), 'conflito: diz quantas horas sobram')
+        pagina.context.close()
+
+
 def janelas_e_pausas(pagina):
     """Em cada ano com datas, os quadros somam todos os jogos, e a janela aberta tem os jogos daquelas datas. Sem datas, não há botão."""
     jogos, datas = (json.loads((RAIZ / f'{nome}.json').read_text(encoding='utf-8')) for nome in ('jogos', 'datas'))
@@ -425,6 +461,7 @@ with S() as p:
     proximo_jogo(navegador)
     temporada_em_andamento(navegador)
     datas_previstas(navegador)
+    conflitos_de_datas(navegador)
     dia_de_brasilia(navegador)
     contagem_dos_futuros(navegador)
     textos_claros(navegador)
