@@ -90,6 +90,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 |---|---|
 | `agenda.js` | Próximos jogos, datas previstas e ritmo de jogos |
 | `artilharia.js` | Quem fez os gols: artilheiros, gols de um jogador e posição |
+| `penaltis.js` | Cobranças em jogo e em disputa: contas de goleiros e cobradores |
 | `campanha.js` | Até onde o Vasco foi em cada campeonato |
 | `periodos.js` | Pedaços de temporada, para comparar um ano com outro na mesma altura |
 | `retrospecto.js` | Contas com uma lista de jogos realizados |
@@ -129,6 +130,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `inicio.js` | Página inicial: próximo jogo, últimos, futuros, neste dia, temporada e técnico |
 | `jogador.js` | Página de um jogador: gols, tabelas, jogos e pênaltis |
 | `jogadores.js` | Artilheiros pelo Vasco (`#jogadores`) e contra o Vasco (`#jogadores-contra`) |
+| `penaltis.js` | Disputas (`#penaltis`), goleiros (`#penaltis-goleiros`) e cobradores (`#penaltis-cobradores`) |
 | `jogos.js` | Páginas de jogos realizados e de jogos futuros |
 | `lista.js` | Páginas de lista: adversários, técnicos, estádios, temporadas e competições (com filtro) |
 | `partida.js` | Página de um jogo |

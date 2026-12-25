@@ -13,6 +13,7 @@ Resultados, retrospectos, tabus e recordes do Vasco da Gama em todos os jogos of
 - **Retrospecto** contra cada adversário, por campeonato, temporada, estádio e técnico
 - **Tabus, sequências e recordes**
 - **Artilheiros** pelo Vasco e contra o Vasco, com a página de cada jogador
+- **Pênaltis**: disputas, goleiros e cobradores
 - **Calendário** com os próximos jogos, as pausas e as janelas de contratação
 - **Rodada a rodada** do Brasileirão, com a posição e os pontos do Vasco
 - **Comparação** entre temporadas e entre adversários
