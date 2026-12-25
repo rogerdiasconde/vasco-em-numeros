@@ -159,7 +159,7 @@ São 827 pendências. Prioridade 1 é a mais alta.
 - 2011: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
 - 2012: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
 - 2012: se a folga de 28/05 a 05/06 foi uma parada por Data FIFA. O Brasileirão ficou sem jogos, mas a CBF tinha anunciado o ano sem parada. Hoje não aparece no site.
-- 2027: datas das quartas e semifinais do Carioca e da Taça Rio. O site só tem a final do Carioca, em 07/03. A Wikipédia traz quartas em 13/02, semifinais em 20/02 e 27/02 e final em 06/03, citando a tabela da Ferj (ferj360.com.br), que ainda não foi aberta.
+- 2027: dias, horários e estádios do mata-mata do Carioca, e datas da Taça Rio. A tabela da Ferj de 23/12/2026 (ferj360.com.br/carioca/uploads/tabela_152.pdf) só dá o fim de semana, e o site usa o domingo. Taça Rio, fora do site: semifinais em 20-21/02 e 27-28/02, final em 06-07/03. Só importa se o Vasco cair nas quartas.
 
 ## Técnico sem segunda fonte: 4
 
