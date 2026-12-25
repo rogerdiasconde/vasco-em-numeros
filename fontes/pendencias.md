@@ -133,10 +133,10 @@ São 828 pendências. Prioridade 1 é a mais alta.
 - 2006: janela do meio do ano.
 - 2007: janela do começo do ano.
 - 2008: janela do começo do ano.
-- 2008: janela do meio do ano.
+- 2008: janela do meio do ano. Aparece como 03 a 31/08 e como aberta em 01/08.
 - 2009: janela do começo do ano. Fechou em 08/04, sem fonte da abertura.
 - 2010: janela do começo do ano.
-- 2010: janela do meio do ano.
+- 2010: janela do meio do ano. 20/07 a 19/08 na Tribuna do Paraná e no Conjur, mas o PlanetaGol diz que abriu em 19/07. Falta o mantenedor decidir.
 - 2011: janela do começo do ano.
 - 2013: janela do começo do ano.
 - 2013: janela do meio do ano. Fechou em 20/07, sem fonte da abertura.
@@ -144,10 +144,10 @@ São 828 pendências. Prioridade 1 é a mais alta.
 - 2015: janela do começo do ano. 01/01 a 31/03, só na Wikipédia.
 - 2015: janela do meio do ano. Fechou em 21/07, sem fonte da abertura.
 - 2016: janela do começo do ano.
-- 2017: janela do começo do ano.
+- 2017: janela do começo do ano. Começou em 12/01. O fim aparece como 04/04 e como 07/04.
 - 2017: janela do meio do ano.
 - 2018: janela do começo do ano.
-- 2019: janela do começo do ano.
+- 2019: janela do começo do ano. 01/01 a 03/04, em notícia da Folha Vitória com dados da CBF, lida só no resumo da busca.
 - 2019: janela do meio do ano. Aparece como 01 a 31/07 e como 01 a 30/07.
 - 2020: janela do começo do ano. Fechou em 02/04. A abertura aparece como 01/01 e como 10/01.
 
@@ -155,7 +155,7 @@ São 828 pendências. Prioridade 1 é a mais alta.
 
 - 2006: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
 - 2007: Datas FIFA, sem o calendário oficial. Só a parada de novembro está no site.
-- 2008: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
+- 2008: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site. Em setembro e outubro, a rodada teve quatro jogos na Data FIFA, porque os outros foram antecipados.
 - 2009: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
 - 2010: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
 - 2011: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.

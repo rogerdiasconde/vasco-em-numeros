@@ -60,7 +60,7 @@ Só entra período com começo e fim em fonte. **Pausa é só a que parou o Bras
 | Datas FIFA | 2020 a 2022 | Calendário da FIFA, [edição de janeiro de 2022](https://www.fas.org.sg/wp-content/uploads/2023/11/FIFA-International-Match-Calendar_EN-Mens.pdf), com as datas da Conmebol |
 | Datas FIFA | 2023 a 2027 | Calendário da FIFA, [2023 a 2030](https://www.fas.org.sg/wp-content/uploads/2024/07/Mens-International-Match-Calendar-2023-2030_EN-19122023.pdf). 2025 e 2026: também o [Lance](https://www.lance.com.br/lancepedia/todas-as-datas-fifa-ate-2030-calendario-completo-dos-jogos.html) |
 | Copas do Mundo de 2006, 2010, 2014, 2018 e 2026, Copa das Confederações de 2013 e Copa América de 2019 | 2006 a 2026 | Páginas de cada torneio na Wikipédia. As de 2013, 2014, 2018 e 2019 também estão nos calendários da FIFA |
-| Mundial de Clubes. O Brasileirão voltou no penúltimo dia | 2025 | [Wikipédia](https://en.wikipedia.org/wiki/2025_FIFA_Club_World_Cup) |
+| Mundial de Clubes. Exceção à regra da rodada: o Brasileirão parou e voltou no penúltimo dia | 2025 | [Wikipédia](https://en.wikipedia.org/wiki/2025_FIFA_Club_World_Cup) |
 | Janela do meio do ano | 2007 | [A Tarde](https://atarde.com.br/esportes/kleber-deve-chegar-ao-santos-mas-so-joga-mes-que-vem-50435) |
 | Janela do meio do ano | 2009 | [Federação Paranaense, com aviso da CBF](https://federacaopr.com.br/destaque/cbf-informa-fechamento-da-janela-de-transferencias-internacionais/) |
 | Janela do meio do ano | 2011 | [DOL](https://dol.com.br/esporte/esporte-brasil/noticia-150787-cbf-confirma-antecipacao-da-janela-para-o-dia-20.html) |
@@ -78,10 +78,12 @@ Só entra período com começo e fim em fonte. **Pausa é só a que parou o Bras
 
 **O Brasileirão não parou, e a data ficou de fora:** Copa América de 2007, 2011, 2015, 2016, 2021 e 2024, Copa das Confederações de 2009, a Data FIFA de junho de 2015 e 2019, setembro de 2013, 2014, 2015, 2018, 2019 e 2021, outubro de 2013, 2014, 2016, 2018, 2019, 2020 e 2021, novembro de 2013, 2014, 2017, 2018, 2019, 2020 e 2021, e junho de 2013 (primeira), 2016, 2017, 2021 e 2022. Em setembro de 2021, uma rodada teve cinco jogos. Todas as de março antes de 2026, e a de janeiro de 2022, caíram antes do começo do campeonato, e a Copa de 2022, depois do fim.
 
-**De fora, por falta de fonte ou por fontes que discordam:**
+**De 2006 a 2012**, sem calendário da FIFA encontrado, a procura foi por intervalos do Brasileirão sem rodada com metade dos jogos. Só novembro de 2007 e as Copas de 2006 e 2010 pararam o campeonato. Em setembro e outubro de 2008, a Data FIFA teve quatro jogos da rodada, porque os outros foram antecipados para os dias anteriores: não é parada.
 
-- Janela do começo do ano, de 2006 a 2020, menos a de 2012. A de 2009 fechou em 08/04, sem fonte da abertura. A de 2020 fechou em 02/04, mas a abertura aparece como 01/01 e como 10/01. A de 2015 (01/01 a 31/03) só está na Wikipédia. Nesses anos, o site não diz que a janela estava fechada antes da do meio do ano.
-- Janela do meio do ano de 2006, 2008, 2010 e 2017: nada encontrado. A de 2013 fechou em 20/07 e a de 2015, em 21/07, sem fonte da abertura. A de 2019 aparece como 01 a 31/07 e como 01 a 30/07.
+**De fora, por falta de fonte aberta ou por fontes que discordam.** Aqui fica o que a pesquisa já achou, para quem for continuar. Não é uma lista completa de tudo o que existe publicado:
+
+- Janela do começo do ano, de 2006 a 2020, menos a de 2012. A de 2009 fechou em 08/04, sem fonte da abertura. A de 2020 fechou em 02/04, mas a abertura aparece como 01/01 e como 10/01. A de 2015 (01/01 a 31/03) só está na Wikipédia. A de 2017 começou em 12/01, com fim em 04/04 ou em 07/04. A de 2019 aparece como 01/01 a 03/04, em [notícia com dados da CBF](https://www.folhavitoria.com.br/esportes/venda-de-jogadores-em-2019-movimenta-r-976-milhoes-no-futebol-brasileiro/) lida só no resumo da busca. Nesses anos, o site não diz que a janela estava fechada antes da do meio do ano.
+- Janela do meio do ano de 2006 e 2017: nada encontrado até agora. A de 2008 aparece como 03 a 31/08 e como aberta em 01/08. A de 2010 foi de 20/07 a 19/08 na [Tribuna do Paraná](https://www.tribunapr.com.br/esportes/transferencia-internacional-foi-antecipada-pela-cbf/amp/) e no [Conjur](https://conjur.com.br/2010-ago-06/mudanca-regulamento-cbf-permitiu-inscricao-jogadores-inter/), mas o [PlanetaGol](https://www.planetagol.com.br/antecipada-janela-de-transferencias-3/) diz que abriu em 19/07: espera a decisão do mantenedor. A de 2013 fechou em 20/07 e a de 2015, em 21/07, sem fonte da abertura. A de 2019 aparece como 01 a 31/07 e como 01 a 30/07.
 - Junho de 2012: o Brasileirão ficou de 28/05 a 05/06 sem jogos, mas a CBF anunciou o ano sem parada em Data FIFA.
 
 **De fora, por decisão:** a parada da pandemia em 2020, a das enchentes no Rio Grande do Sul em maio de 2024, a do luto pela Chapecoense no fim de 2016 e as janelas extras só para trocas dentro do Brasil.
