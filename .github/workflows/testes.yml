@@ -36,6 +36,9 @@ jobs:
         run: |
           echo '### Conferidor de dados' >> "$GITHUB_STEP_SUMMARY"
           python3 ferramentas/conferir.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Banco de pendências
+        if: ${{ !cancelled() }}
+        run: python3 ferramentas/pendencias.py --conferir && python3 testes/pendencias.py
       - name: Conferidor recusa valores errados
         if: ${{ !cancelled() }}
         run: python3 testes/conferidor.py

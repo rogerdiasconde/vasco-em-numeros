@@ -105,6 +105,11 @@ def jogador(codigo, **campos):
     return lambda dados: dados["jogadores"].update({codigo: {**DADOS["jogadores"]["JG0001"], **campos}})
 
 
+def juntar_jogadores(dados):
+    del dados["jogadores"]["JG0001"]
+    dados["fontes/jogadores-fora-de-uso"]["JG0001"] = "JG0043"
+
+
 def jogo_novo_sem_lances(dados, **campos):
     j = next(j for j in dados["jogos"] if j["id"] == "CRVG-20270113-01")
     j.update(gp=1, gc=0, n="TE0106", **campos)
@@ -291,6 +296,8 @@ ERROS = [
     (jogador("Pelé"), "código fora do formato"),
     (lambda d: d["fontes/jogadores-fora-de-uso"].pop("JG0335"), "JG0335: o código sumiu"),
     (lambda d: d["fontes/jogadores-fora-de-uso"].update(JG0335="JG0201"), "JG0201 não está em jogadores.json"),
+    (juntar_jogadores, "JG0043: falta JG0001 em antigos"),
+    (lambda d: d["jogadores"]["JG0002"].update(antigos=["JG0078"]), "JG0002: o antigo JG0078 não aponta para ele"),
 ]
 # (o que muda, trecho esperado no aviso, dia da conferência)
 AVISOS = [

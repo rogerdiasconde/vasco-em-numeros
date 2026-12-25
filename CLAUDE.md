@@ -47,6 +47,8 @@ Abrir o `index.html` direto pelo arquivo não funciona: o navegador bloqueia a l
 ```bash
 python3 ferramentas/versao.py     # se mudou código, estilo ou dados: atualiza a versão no index.html
 python3 ferramentas/conferir.py   # dados: precisa terminar em "Tudo certo". Mostrar os avisos ao mantenedor
+python3 ferramentas/pendencias.py # se mudou dados ou fontes: atualiza o banco de pendências
+python3 testes/pendencias.py      # se mexeu no banco de pendências
 python3 ferramentas/revisao.py    # se mudou dados: mostra o que revisar com /revisar-dados
 python3 testes/revisao.py         # se mexeu na conferência da revisão
 python3 testes/conferidor.py      # se mexeu no conferidor
