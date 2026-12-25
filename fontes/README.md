@@ -55,6 +55,6 @@ Técnico só leva cartão desde 2019. As expulsões de antes não entram. Auxili
 | Dado | Total | Com registro oficial | Com uma fonte só |
 |---|---|---|---|
 | Gols | 3.434: 1.873 do Vasco e 1.561 sofridos | 2.924 | Nenhum |
-| Cartões do Vasco | 3.675: 3.444 amarelos, 126 vermelhos diretos e 105 pelo segundo amarelo | 3.343 | 22 |
+| Cartões do Vasco | 3.680: 3.448 amarelos, 126 vermelhos diretos e 106 pelo segundo amarelo | 3.343 | Nenhum |
 
-Dos cartões, 427 estão sem minuto, porque nenhuma fonte o traz ou porque saíram no intervalo ou depois do jogo. Em 13 vermelhos, o tipo foi deduzido. Outros 35 cartões, de 26 jogos, estão a confirmar.
+Dos cartões, 429 estão sem minuto, porque nenhuma fonte o traz ou porque saíram no intervalo ou depois do jogo. Em 14 vermelhos, o tipo foi deduzido. Outros 30 cartões, de 23 jogos, estão a confirmar.

@@ -137,15 +137,31 @@ Jogos sem súmula à mão, mas com o registro da CBF no site dela. Vale o regist
 - 22/11/2023, Vasco 2 x 2 Cruzeiro: a súmula dá o vermelho a Gabriel Pec. ESPN, ficha do jogo e NetVasco dão a Rossi. Pec foi titular três dias depois, em 25/11, e quem leva vermelho fica suspenso. O mantenedor confirmou, e o banco da CBF também dá a Rossi.
 - 24/08/2006, Vasco 3 x 1 Figueirense: o árbitro escreveu o amarelo de Jorge Luiz, aos 83 minutos, na lista do Figueirense. O nome completo é o do zagueiro do Vasco, e o banco da CBF registra pelo Vasco. Entrou.
 
-## Vermelhos com uma fonte só
+## Fora do banco: só a tabela da NetVasco traz, e as outras não
 
-| Jogo | Placar | Quem | Tipo |
+Descartados pelo mantenedor em 25/12/2026. La Nación, ESPN e a imprensa cobriram os dois jogos e não trazem.
+
+| Jogo | Placar | Quem | Cartão |
 |---|---|---|---|
-| 12/04/2006 | Vasco 2 x 1 Criciúma | Edilson | direto |
+| 06/05/2026 | Vasco 2 x 1 Audax Italiano | Ramon Rique | amarelo |
+| 27/05/2026 | Vasco 3 x 0 Barracas Central | Thiago Mendes | amarelo |
+
+## Entraram, embora alguma fonte não traga
+
+Aprovados pelo mantenedor em 25/12/2026. Os endereços estão em `cartoes.json`, desta pasta.
+
+| Jogo | Placar | Quem | Cartão | Quem traz | Quem não traz |
+|---|---|---|---|---|---|
+| 14/03/2010 | Vasco 0 x 1 Flamengo | Márcio Careca | amarelo | Terra, ficha da Gazeta Esportiva, NetVasco | A Tarde |
+| 05/10/2011 | Vasco 1 x 3 Aurora | Fagner | amarelo | Terra, ficha do Lancenet, NetVasco | Tribuna do Paraná |
+| 23/05/2012 | Vasco 0 x 1 Corinthians | Juninho | vermelho | Lance, NetVasco | ficha do jogo |
+| 22/05/2018 | Vasco 2 x 0 Universidad de Chile | Yago Pikachu | amarelo | ESPN, Lance | Gazeta Esportiva, NetVasco |
+| 03/12/2020 | Vasco 0 x 1 Defensa y Justicia | Juninho | amarelo | ESPN. O Sofascore conta 5 amarelos do Vasco, sem os nomes, e com este são 5 | Jornal de Brasília, NetVasco |
+| 07/04/2026 | Vasco 0 x 0 Barracas Central | Lukas Zuccarello | amarelo | La Nación, NetVasco | ficha do jogo |
 
 ## Fora do banco: a confirmar
 
-São 35 cartões, em `cartoes-a-confirmar.json`. Nenhum conta em soma. Ficaram fora porque as fontes discordam, ou porque só a NetVasco traz.
+São 30 cartões, em `cartoes-a-confirmar.json`. Nenhum conta em soma. Ficaram fora porque as fontes discordam, ou porque só a NetVasco traz.
 
 ### Só a NetVasco, com ficha feita por ela: 9
 
@@ -154,41 +170,34 @@ São 35 cartões, em `cartoes-a-confirmar.json`. Nenhum conta em soma. Ficaram f
 - 14/02/2007, Vasco 2 x 1 Fast-AM: Júnior, Marcelinho, Cássio.
 - 28/02/2007, Vasco 6 x 0 Fast-AM: Darío Conca.
 
-### A ficha e a tabela da NetVasco cobriram o jogo e não trazem: 6
+### A ficha e a tabela da NetVasco cobriram o jogo e não trazem: 5
 
 - 15/04/2009, Vasco 3 x 0 Central-PE: Enrico.
 - 14/03/2010, Vasco 0 x 1 Flamengo: Titi.
 - 28/04/2010, Vasco 0 x 2 Vitória: Nilton.
 - 05/10/2011, Vasco 1 x 3 Aurora: Nilton.
 - 30/11/2011, Vasco 0 x 2 Universidad de Chile: Bernardo.
-- 03/12/2020, Vasco 0 x 1 Defensa y Justicia: Juninho.
 
-### A reportagem da época cobriu o jogo e não traz: 6
+### A reportagem da época cobriu o jogo e não traz: 4
 
-- 14/03/2010, Vasco 0 x 1 Flamengo: Márcio Careca.
 - 05/05/2010, Vasco 3 x 1 Vitória: Souza.
 - 25/05/2011, Vasco 2 x 0 Avaí: Allan.
-- 05/10/2011, Vasco 1 x 3 Aurora: Fagner.
 - 14/03/2012, Vasco 1 x 1 Libertad: Fagner.
 - 03/04/2012, Vasco 2 x 1 Alianza Lima: Romulo.
 
 ### Só a tabela da NetVasco; a ficha não traz: 4
 
+- 08/04/2006, Vasco 5 x 1 Iraty-PR: Edilson.
+- 04/05/2006, Vasco 2 x 1 Volta Redonda: Cássio.
 - 21/03/2007, Vasco 2 x 2 Gama-DF: Rubens Júnior.
 - 09/11/2011, Vasco 5 x 2 Universitario: Diego Rosa.
-- 23/05/2012, Vasco 0 x 1 Corinthians: Juninho (vermelho).
-- 07/04/2026, Vasco 0 x 0 Barracas Central: Lukas Zuccarello.
 
-### A tabela da NetVasco cobriu o jogo e não traz: 3
+### A tabela da NetVasco cobriu o jogo e não traz: 4
 
+- 26/07/2006, Vasco 0 x 1 Flamengo: Morais.
 - 26/09/2007, Vasco 3 x 0 Lanús: Wagner Diniz.
 - 20/03/2008, Vasco 2 x 2 Red Bull Bragantino: Calisto.
 - 22/07/2025, Vasco 1 x 1 Independiente del Valle: Fernando Diniz.
-
-### Só a tabela da NetVasco; a ESPN e a ficha não trazem: 2
-
-- 06/05/2026, Vasco 2 x 1 Audax Italiano: Ramon Rique.
-- 27/05/2026, Vasco 3 x 0 Barracas Central: Thiago Mendes.
 
 ### Só a tabela da NetVasco; a reportagem da época não traz: 1
 
@@ -206,17 +215,13 @@ São 35 cartões, em `cartoes-a-confirmar.json`. Nenhum conta em soma. Ficaram f
 
 - 14/03/2012, Vasco 1 x 1 Libertad: Alecsandro.
 
-### A reportagem da época e a ficha e a tabela da NetVasco cobriram o jogo e não trazem: 1
-
-- 22/05/2018, Vasco 2 x 0 Universidad de Chile: Yago Pikachu.
-
 ## Técnico expulso antes de 2019
 
 - 27/04/2006, Vasco 0 x 0 Volta Redonda: Renato Gaúcho foi expulso aos 35 minutos do primeiro tempo. Na época técnico não levava cartão. Não entrou.
 
 ## Tipo do vermelho deduzido
 
-O vermelho é certo, salvo os que também estão na lista de cima. Nenhum texto diz o tipo com todas as letras. A dedução segue a estatística da NetVasco: amarelo e vermelho no mesmo jogo é segundo amarelo. Onde deu para conferir com a súmula, a regra acertou 158 de 170.
+O vermelho é certo. Nenhum texto diz o tipo com todas as letras. A dedução segue a estatística da NetVasco: amarelo e vermelho no mesmo jogo é segundo amarelo. Onde deu para conferir com a súmula, a regra acertou 158 de 170.
 
 | Jogo | Placar | Quem | Tipo provável |
 |---|---|---|---|
@@ -225,6 +230,7 @@ O vermelho é certo, salvo os que também estão na lista de cima. Nenhum texto 
 | 10/02/2010 | Vasco 2 x 1 Sousa-PB | Jumar | segundo amarelo |
 | 14/03/2010 | Vasco 0 x 1 Flamengo | Titi | direto |
 | 08/02/2012 | Vasco 1 x 2 Nacional | Renato Silva | direto |
+| 23/05/2012 | Vasco 0 x 1 Corinthians | Juninho | segundo amarelo |
 | 26/08/2014 | Vasco 1 x 1 ABC | Fabricio | segundo amarelo |
 | 02/09/2014 | Vasco 1 x 2 ABC | Douglas | segundo amarelo |
 | 21/09/2016 | Vasco 2 x 2 Santos | Rodrigo | direto |
@@ -234,13 +240,9 @@ O vermelho é certo, salvo os que também estão na lista de cima. Nenhum texto 
 | 30/07/2025 | Vasco 0 x 0 CSA | João Victor | segundo amarelo |
 | 14/04/2026 | Vasco 1 x 2 Audax Italiano | JP | segundo amarelo |
 
-## Amarelos com uma fonte só
+## Cartões com uma fonte só
 
-São 21. Estão no banco com `s:"U"`.
-
-| Ano | Quantos |
-|---|---|
-| 2006 | 21 |
+Nenhum. Os 21 de 2006 e o vermelho de Edilson, em 12/04/2006, foram conferidos em 25/12/2026: 21 dos 22 batem com a tabela por jogador da NetVasco. O amarelo de Morais, em 26/07/2006, não, e foi para a lista a confirmar.
 
 ## Minuto com diferença maior que 5
 

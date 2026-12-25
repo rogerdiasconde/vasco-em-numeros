@@ -98,7 +98,7 @@ São 1.326 jogos disputados e 44 marcados.
 | Passagens de técnico | 68 de 72 |
 | Pênaltis | As 22 disputas, com as 215 cobranças, e os 90 perdidos em jogo |
 | Gols | 3.434 de 3.434 |
-| Cartões do Vasco | 3.653 de 3.675: 3.629 com duas fontes ou mais e 24 só com o registro oficial. Outros 35 estão a confirmar |
+| Cartões do Vasco | 3.680 de 3.680: 3.656 com duas fontes ou mais e 24 só com o registro oficial. Outros 30 estão a confirmar |
 
 O que ficou em dúvida nos gols e nos cartões está em [`fontes/`](../fontes/README.md).
 
