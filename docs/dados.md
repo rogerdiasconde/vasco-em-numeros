@@ -2,7 +2,7 @@
 
 ## Origem
 
-A planilha "Jogos Vasco", aba BASE, é a fonte principal. O site não lê a planilha: cada mudança é levada para os `.json`. A ligação é pela coluna `ID` (X). Gols, pênaltis e cartões não estão na planilha: ficam só no repositório.
+A planilha "Jogos Vasco", aba BASE, é a fonte principal. O site não lê a planilha: cada mudança é levada para os `.json` da pasta `dados/`. A ligação é pela coluna `ID` (X). Gols, pênaltis e cartões não estão na planilha: ficam só no repositório.
 
 Tudo o que falta ou não foi confirmado está em `fontes/pendencias.md`.
 
@@ -10,7 +10,7 @@ Tudo o que falta ou não foi confirmado está em `fontes/pendencias.md`.
 |---|---|
 | `jogos.json` | Planilha. Campos descritos em `identificadores.md` |
 | `posicoes.json` | Brasileirao_Dataset. `t` temporada, `r` rodada, `pos` posição, `pts` pontos |
-| `previstos.json` | Calendários da CBF e da Conmebol. `se` = 1 quando depende de o Vasco avançar. `jg` = 1 (ida) ou 2 (volta), só no mata-mata de dois jogos. `eCurto` é o nome curto do local, para o celular |
+| `previstos.json` | Calendários da CBF, da Conmebol e da Ferj. `j` é o intervalo de datas, quando a tabela só dá o fim de semana. `se` = 1 quando depende de o Vasco avançar. `jg` = 1 (ida) ou 2 (volta), só no mata-mata de dois jogos. `eCurto` é o nome curto do local, para o celular |
 | `datas.json` | Calendários da FIFA e da CBF. `pausas` tem `tipo`: `fifa`, `copa` ou `parada` (do Brasileirão). `janelas` são as de contratação, com `exterior` = 1 quando só valiam para jogador vindo de fora. `trocasNoBrasil` é o período em que quem jogou um estadual ainda pode trocar de clube no país |
 | `temporadas.json` | `vagas`: última posição do Brasileirão com vaga na Libertadores e na Sul-Americana. `serieB`: posição final do Vasco na Série B |
 | `meta.json` | Data da última atualização, mostrada no site |
@@ -109,6 +109,7 @@ Só entra período com começo e fim em fonte. **Pausa é só a que parou o Bras
 | Minuto impossível, gols fora da ordem, pênalti defendido sem goleiro, cobrador que repete antes dos outros, pessoa nos dois times do mesmo jogo | Lance de jogo antigo, nome ou posição de jogador diferente da `main` |
 | Cartões demais para a mesma pessoa, segundo amarelo sem o primeiro, técnico com cartão antes de 2019 | Jogador novo com o nome de outro |
 | Lance sem fonte, só com a NetVasco, ou com fonte única sem a marca | Jogador sem nenhum lance |
+| Arquivo em `dados/` que o conferidor não conhece, ou arquivo de dados solto na raiz | Arquivo de dados que não existe na versão comparada |
 | Jogador que troca de código sem o antigo guardado, o que quebraria o link | |
 | Lances de um jogo que somem, código de jogador que some, volta ou fica sem dono | |
 

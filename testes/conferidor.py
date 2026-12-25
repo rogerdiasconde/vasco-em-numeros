@@ -5,10 +5,11 @@ Rodar: python3 testes/conferidor.py
 """
 import pickle
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ferramentas"))
-from conferir import ARQUIVOS, conferir
+from conferir import ARQUIVOS, arquivos_sem_conferencia, conferir
 from dados_fixos import dados_fixos
 
 DADOS = {nome: dados_fixos(f"{nome}.json") for nome in ARQUIVOS}
@@ -189,6 +190,7 @@ ERROS = [
     (mudar(IDA_DA_COPA, p="4x3"), "pênaltis fora do último jogo da fase"),
     (mudar(SEMI_TG_2007, gp=2), "pênaltis sem igualdade. O saldo da fase é +1"),
     (na_lista("previstos", 0, d="2027-02-30"), "data impossível para a temporada"),
+    (na_lista("previstos", 0, j="01–02/01"), "intervalo de datas errado"),
     (na_lista("previstos", 0, jg=2), "precisa de 1 na ida e 2 na volta"),
     (lambda d: d["previstos"][1].pop("jg"), "precisa de 1 na ida e 2 na volta"),
     (na_lista("previstos", 0, c="CP999"), "campeonato desconhecido"),
@@ -354,6 +356,17 @@ if any("2027-03-03" in a for a in avisos):
 erros, avisos = resultado(mudar(FINAL_2018, gp=10, gc=11))
 if not any("10 gols. Está certo?" in a for a in avisos) or not all("gols somam 0x1" in e for e in erros):
     falhas.append(f"dez gols: {erros[:3]} {avisos[:3]}")
+
+# arquivo novo em dados/, ou solto na raiz, não pode ir ao ar sem conferência
+if arquivos_sem_conferencia():
+    falhas.append(f"arquivos que o conferidor não conhece: {arquivos_sem_conferencia()}")
+with tempfile.TemporaryDirectory() as pasta:
+    (Path(pasta) / "dados").mkdir()
+    for nome in ("jogos", "novidade"):
+        (Path(pasta) / "dados" / f"{nome}.json").touch()
+    (Path(pasta) / "datas.json").touch()
+    if arquivos_sem_conferencia(Path(pasta)) != ["dados/novidade.json", "datas.json"]:
+        falhas.append("o arquivo que o conferidor não conhece não foi apontado")
 
 print(f"{len(ERROS)} erros e {len(AVISOS)} avisos simulados")
 for falha in falhas:

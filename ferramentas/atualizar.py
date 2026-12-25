@@ -41,7 +41,7 @@ from conferir import (
 )
 from conferir_lances import LISTAS
 from lancar import CAMPOS_DE_LANCES, Engano, lancar, mudancas_dos_lances
-from versao import index_certo
+from versao import caminho, index_certo
 
 CAMPOS = ("placar", "penaltis", "desfecho", "tecnico", "estadio", "data", "hora", "posicao", *CAMPOS_DE_LANCES)
 # ordem dos campos de um jogo, igual à do arquivo
@@ -224,7 +224,7 @@ def gravar(dados, raiz=RAIZ):
 
     O index.html é o último. Se o computador desligar no meio, a versão fica atrasada e o conferidor acusa.
     """
-    novos = {f"{nome}.json": texto.encode() for nome, texto in textos_dos_arquivos(dados).items()}
+    novos = {caminho(nome): texto.encode() for nome, texto in textos_dos_arquivos(dados).items()}
     novos["index.html"] = index_certo(raiz, novos).encode()
     antes = {nome: (raiz / nome).read_bytes() for nome in novos}
     novos = {nome: conteudo for nome, conteudo in novos.items() if conteudo != antes[nome]}
