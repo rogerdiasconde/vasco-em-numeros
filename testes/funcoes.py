@@ -58,6 +58,7 @@ with S() as p:
           go('inicio');T(P('Mais, '+n+', leva a '+i),lambda:(g.click('#mn'),W(),grupo(n).locator('a',has_text=i).click(),W(),H()==DESTINO[i])[-1])
       go('inicio');T(P('Esc fecha o Mais e volta ao botão'),lambda:(g.click('#mn'),g.keyboard.press('Escape'),W(),not g.locator('#sub').is_visible() and g.evaluate("document.activeElement.id")=='mn')[-1])
     go('inicio');T(P('rodapé leva a Sobre, com o aviso de protótipo'),lambda:(g.locator('footer a',has_text='sobre o projeto').click(),W(),H()=='sobre' and 'protótipo' in tx())[-1])
+    T(P('cores para daltonismo: sem botão, e a escolha antiga é apagada'),lambda:(g.evaluate("localStorage.setItem('dal','1')"),g.reload(),g.wait_for_selector('#m h1'),g.locator('button',has_text='daltonismo').count()==0 and g.evaluate("localStorage.getItem('dal')===null&&!document.documentElement.classList.contains('dal')"))[-1])
     # busca
     go('inicio')
     for q,e in(('flamengo 2025','a-flamengo--t-2025'),('allianz parque','e-nubank-parque'),('21/12','jogo-vasco-x-corinthians-20251221-71'),('diniz','n-fernando-diniz'),('copa do brasil 2011','c-copa-do-brasil--t-2011')):
