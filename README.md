@@ -4,6 +4,8 @@ Resultados, retrospectos, tabus e recordes do Vasco da Gama em todos os jogos of
 
 **[Abrir o site](https://rogerdiasconde.github.io/vasco-em-numeros/)**
 
+O site ainda é um protótipo, e a base de dados está em expansão. A página [Sobre o projeto](https://rogerdiasconde.github.io/vasco-em-numeros/#sobre) diz de onde vêm os dados, o que ainda falta e os planos.
+
 ![Retrospecto contra o Fluminense: vitórias, empates, derrotas, gols e aproveitamento](docs/imagens/adversario.png)
 
 ![Página de um jogo: Fluminense 1 × 3 Vasco, nas oitavas de final da Copa do Brasil de 2026, com o Vasco classificado](docs/imagens/partida.png)
@@ -13,6 +15,7 @@ Resultados, retrospectos, tabus e recordes do Vasco da Gama em todos os jogos of
 - **Retrospecto** contra cada adversário, por campeonato, temporada, estádio e técnico
 - **Tabus, sequências e recordes**
 - **Artilheiros** pelo Vasco e contra o Vasco, com a página de cada jogador
+- **Cartões** do Vasco, por jogo e por jogador
 - **Pênaltis**: disputas, goleiros e cobradores
 - **Calendário** com os próximos jogos, as pausas e as janelas de contratação
 - **Rodada a rodada** do Brasileirão, com a posição e os pontos do Vasco
@@ -20,6 +23,20 @@ Resultados, retrospectos, tabus e recordes do Vasco da Gama em todos os jogos of
 - **Busca** por time, jogador, técnico, estádio, data ou placar, como `Fluminense 2025` ou `oitavas copa do brasil 2026`
 
 Os filtros se combinam, e todo endereço pode ser salvo ou compartilhado.
+
+O menu tem cinco grupos:
+
+| Grupo | Páginas |
+|---|---|
+| Partidas | Jogos e Calendário |
+| Campeonatos | Competições, Temporadas e Rodadas |
+| Elenco | Jogadores e Técnicos |
+| Confrontos | Adversários e Estádios |
+| Estatísticas | Recordes e Pênaltis |
+
+## O que falta e o que vem depois
+
+Hoje o site não tem os jogos de antes de 2006, as escalações nem os cartões dos adversários. Estão nos planos, ainda sem data: a história completa do Vasco, o elenco, as substituições e a renda dos jogos.
 
 ## Rodar no computador
 

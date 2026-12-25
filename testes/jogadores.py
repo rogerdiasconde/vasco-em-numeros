@@ -261,7 +261,16 @@ with S() as p:
         sobra, visivel, altura = menu.evaluate("""() => { const nav = document.querySelector('#nav');
           return [nav.scrollWidth - nav.clientWidth, !!nav.offsetHeight, document.querySelector('header').offsetHeight]; }""")
         ver(sobra <= 0 and visivel == (largura > 900), f"menu em {largura}: sobra {sobra}, à vista {visivel}")
-        ver((altura > 90) == (900 < largura < 1100), f"menu em {largura}: altura {altura}")
+        ver(altura < 60, f"menu em {largura}: altura {altura}")
+        # cada lista aberta cabe na janela, com todos os itens
+        for botao in menu.locator("[data-menu]:visible").all():
+            botao.click()
+            fora = menu.evaluate("""() => [...document.querySelectorAll('.mli:not([hidden]) a, #sub:not([hidden]) a')]
+              .filter(a => { const r = a.getBoundingClientRect();
+                return r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight || a.scrollWidth > a.clientWidth; })
+              .map(a => a.textContent)""")
+            ver(not fora, f"menu em {largura}: fora da janela {fora}")
+            botao.click()
     ver(not erros, f"erros: {erros[:3]}")
 
 print(f"{len(com_lances)} páginas de jogador")

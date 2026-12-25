@@ -150,6 +150,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `rodadas-escolhas.js` | O que a pessoa escolheu em "Rodada a rodada". A rodada vai no endereço (#rodadas-10); o resto vale enquanto o site estiver aberto |
 | `rodadas-graficos.js` | Gráficos de barras da página "Rodada a rodada": posições mais comuns e pontos por temporada |
 | `rodadas-linhas.js` | Gráfico de linhas das rodadas: uma linha para cada temporada, com aproximação e destaque |
+| `sobre.js` | Página Sobre: protótipo, origem dos dados, o que falta e planos. Aberta pelo menu e pelo rodapé |
 | `temporada.js` | Retrospectiva: campanhas, mês a mês e sequências de um ano |
 
 ### Navegação
@@ -160,7 +161,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `botoes.js` | O que cada botão faz. Um botão é achado pelo id ou pelo atributo data-... que ele tem |
 | `busca-e-teclado.js` | Campos de busca (o geral, #bgi, e o das listas, #bs) e uso do teclado |
 | `campos.js` | O que cada campo de escolha faz |
-| `menu.js` | Menu do alto (computador) e barra de baixo com o botão "Mais" (até 900 px) |
+| `menu.js` | Os cinco grupos do menu, em `gruposDoMenu`: listas que abrem no alto (computador) e barra de baixo com o botão "Mais" (até 900 px). Página nova entra em um grupo |
 | `tela.js` | Desenha a tela pedida no endereço. Toda mudança passa por "desenhar", que refaz a página inteira |
 | `voltar.js` | Botão Voltar: guarda por onde a pessoa passou, com a rolagem e as listas abertas |
 

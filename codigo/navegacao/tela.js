@@ -20,6 +20,7 @@ import { paginaDoRecorte } from '../paginas/recorte.js';
 import { ehRodadas, lerRodadaDoEndereco } from '../paginas/rodadas-escolhas.js';
 import { desenharGraficosDasRodadas } from '../paginas/rodadas-graficos.js';
 import { paginaRodadas } from '../paginas/rodadas.js';
+import { paginaSobre } from '../paginas/sobre.js';
 import { montarAtalhos } from '../pecas/blocos.js';
 import { marcarBotoesDeCores } from '../pecas/cores.js';
 import { desenharGraficosDoRecorte } from '../pecas/graficos-do-recorte.js';
@@ -38,6 +39,7 @@ const PAGINAS = {
   penaltis: paginaPenaltis,
   'penaltis-goleiros': paginaPenaltis,
   'penaltis-cobradores': paginaPenaltis,
+  sobre: paginaSobre,
 };
 
 function conteudoDaPagina() {

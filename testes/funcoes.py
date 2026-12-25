@@ -31,11 +31,27 @@ with S() as p:
     go('inicio')
     T(P('neste dia: some sem jogo na data'),lambda:g.locator('h2',has_text='Neste dia').count()==0)
     # menu
-    menu=g.locator('#nav a') if pc else g.locator('#tab > a')
+    menu=g.locator('#nav > a') if pc else g.locator('#tab > a')
     for i in range(menu.count()):
       go('inicio');n=menu.nth(i).inner_text();T(P('menu '+n.strip()),lambda:(menu.nth(i).click(),W(),g.locator('#m h1').count()==1)[-1])
     if not pc:
       go('inicio');T(P('menu Mais abre e leva a Recordes'),lambda:(g.click('#mn'),W(),g.locator('#sub a',has_text='Recordes').click(),W(),H()=='recordes')[-1])
+    if not pc:
+      go('inicio');T(P('menu Mais leva a Sobre'),lambda:(g.click('#mn'),W(),g.locator('#sub a',has_text='Sobre').click(),W(),H()=='sobre')[-1])
+    GRUPOS={'Partidas':['Jogos','Calendário'],'Campeonatos':['Competições','Temporadas','Rodadas'],'Elenco':['Jogadores','Técnicos'],'Confrontos':['Adversários','Estádios'],'Estatísticas':['Recordes','Pênaltis']}
+    DESTINO={'Jogos':'jogos','Calendário':'calendario','Competições':'competicoes','Temporadas':'temporadas','Rodadas':'rodadas','Jogadores':'jogadores','Técnicos':'tecnicos','Adversários':'adversarios','Estádios':'estadios','Recordes':'recordes','Pênaltis':'penaltis'}
+    def grupo(n):return g.locator('.mgr',has_text=n) if pc else g.locator(f'#sub [role=group][aria-label="{n}"]')
+    def abre_menu(n):g.locator('.mgr > button',has_text=n).click() if pc else g.click('#mn')
+    for n,itens in GRUPOS.items():
+      go('inicio');T(P('grupo '+n+' mostra os seus itens'),lambda:(abre_menu(n),W(),[x.strip() for x in grupo(n).locator('a').all_inner_texts()]==itens and all(x.is_visible() for x in grupo(n).locator('a').all()))[-1])
+      for i in itens:
+        go('inicio');T(P(n+' leva a '+i),lambda:(abre_menu(n),W(),grupo(n).locator('a',has_text=i).click(),W(),H()==DESTINO[i] and g.locator('#m h1').count()==1 and g.locator('[data-menu][aria-expanded=true]').count()==0)[-1])
+    if pc:
+      go('recordes');T(P('menu marca o grupo da página'),lambda:g.locator('.mgr > button[aria-current]').all_inner_texts()==['Estatísticas'])
+      T(P('abrir um grupo fecha o outro'),lambda:(abre_menu('Partidas'),abre_menu('Elenco'),W(),g.locator('.mli:visible').count()==1 and g.locator('.mli:visible').inner_text().startswith('Jogadores'))[-1])
+      T(P('Esc fecha o grupo e volta ao botão'),lambda:(g.keyboard.press('Escape'),W(),g.locator('.mli:visible').count()==0 and g.evaluate("document.activeElement.textContent")=='Elenco')[-1])
+      T(P('tocar fora fecha o grupo'),lambda:(abre_menu('Partidas'),g.locator('#m h1').click(),W(),g.locator('.mli:visible').count()==0)[-1])
+    go('inicio');T(P('rodapé leva a Sobre, com o aviso de protótipo'),lambda:(g.locator('footer a',has_text='sobre o projeto').click(),W(),H()=='sobre' and 'protótipo' in tx())[-1])
     # busca
     go('inicio')
     for q,e in(('flamengo 2025','a-flamengo--t-2025'),('allianz parque','e-nubank-parque'),('21/12','jogo-vasco-x-corinthians-20251221-71'),('diniz','n-fernando-diniz'),('copa do brasil 2011','c-copa-do-brasil--t-2011')):

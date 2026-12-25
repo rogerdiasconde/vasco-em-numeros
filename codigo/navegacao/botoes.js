@@ -1,7 +1,7 @@
 // O que cada botão faz. Um botão é achado pelo id ou pelo atributo data-... que ele tem.
 
 import { alternarCampeonatoInteiro } from '../calculos/agenda.js';
-import { abrirMenuMais, menuMaisAberto } from './menu.js';
+import { alternarMenu, fecharMenu } from './menu.js';
 import { desenhar, focar, redesenhar, semPular } from './tela.js';
 import { endereco, filtros, pagina, semFiltros, tela } from '../nucleo/endereco.js';
 import { $ } from '../nucleo/textos.js';
@@ -29,7 +29,6 @@ const POR_ID = {
   lupa: abrirBusca,
   buscar: abrirBusca,
   bgx: () => $('#bg').close(),
-  mn: () => abrirMenuMais(!menuMaisAberto()),
   // quando os jogos não carregam
   rec: () => location.reload(),
   // listas
@@ -70,6 +69,7 @@ const POR_ID = {
 /** Cada função recebe o valor do atributo e o botão. */
 const POR_ATRIBUTO = {
   // navegação
+  menu: (_, botao) => alternarMenu(botao),
   go: link => (location.hash = link),
   ir: descerAte,
   rm: tirarFiltro,
@@ -120,7 +120,7 @@ const POR_ATRIBUTO = {
 
 document.addEventListener('click', e => {
   if (abrirLinhaTocada(e.target)) return;
-  if (menuMaisAberto() && !e.target.closest('#mn')) abrirMenuMais(false);
+  if (!e.target.closest('[data-menu]')) fecharMenu();
   const botao = e.target.closest('button');
   if (!botao) return;
   if (Object.hasOwn(POR_ID, botao.id)) {
