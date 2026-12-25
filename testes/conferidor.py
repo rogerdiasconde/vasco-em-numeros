@@ -114,6 +114,22 @@ def fontes_do_primeiro(arquivo, campo, fontes):
     return lambda dados: dados[arquivo][0].update({campo: fontes})
 
 
+def so_as_fontes(**fontes):
+    """O primeiro item das fontes de pênaltis, só com o jogo e estas fontes."""
+
+    def aplicar(dados):
+        item = dados["fontes/penaltis"][0]
+        dados["fontes/penaltis"][0] = {"j": item["j"], **fontes}
+
+    return aplicar
+
+
+def cobrador_repetido(dados):
+    primeira = dados["disputas"][0]
+    segunda = next(c for c in dados["disputas"] if (c["j"], c["l"], c["n"]) == (primeira["j"], primeira["l"], 2))
+    segunda["p"] = primeira["p"]
+
+
 def dois_titulos(dados):
     ultimo = next(j for j in dados["jogos"] if (j["t"], j["c"], j["f"]) == ("2009", "CP034", "38"))
     ultimo["k"] = "T"
@@ -234,6 +250,12 @@ ERROS = [
     (na_lista("penaltis-perdidos", DEFENDIDO, r="X"), "o goleiro entra no pênalti defendido"),
     (na_lista("penaltis-perdidos", 0, c=PRIMEIRO + "-P09"), "penaltis-perdidos.json, CRVG-20060201-05: numeração"),
     (lambda d: d["fontes/penaltis"].pop(0), "pênaltis sem fonte"),
+    (so_as_fontes(), "pênaltis sem fonte"),
+    (so_as_fontes(noticias=[]), "pênaltis sem fonte"),
+    (so_as_fontes(netvasco="https://www.netvasco.com.br/"), "só tem a NetVasco como fonte"),
+    (cobrador_repetido, "bateu de novo antes dos outros"),
+    (na_lista("penaltis-perdidos", DEFENDIDO, p=DADOS["penaltis-perdidos"][DEFENDIDO]["gk"]), "aparece nos dois times"),
+    (na_lista("gols", 0, k="C"), "aparece nos dois times"),
     # cartões
     (na_lista("cartoes", 0, l="A"), "l: valor vazio ou do tipo errado"),
     (na_lista("cartoes", 0, k="V"), "k: valor vazio ou do tipo errado"),

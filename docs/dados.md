@@ -63,7 +63,7 @@ Se o Vasco cair na fase de grupos ou na primeira fase do Carioca, marcar "Elimin
 | Campo ou lista que falta, sobra, está vazio ou é do tipo errado. Ano que some de `temporadas.json` | |
 | Data prevista com campeonato, estádio ou data errada | Data prevista que já pode sair de `previstos.json` |
 | Gols que não somam o placar, cobranças que não somam a disputa | Jogo sem os gols, a disputa ou os cartões, e gol com autor a confirmar |
-| Minuto impossível, gols fora da ordem, pênalti defendido sem goleiro | Lance de jogo antigo, nome ou posição de jogador diferente da `main` |
+| Minuto impossível, gols fora da ordem, pênalti defendido sem goleiro, cobrador que repete antes dos outros, pessoa nos dois times do mesmo jogo | Lance de jogo antigo, nome ou posição de jogador diferente da `main` |
 | Cartões demais para a mesma pessoa, segundo amarelo sem o primeiro, técnico com cartão antes de 2019 | Jogador novo com o nome de outro |
 | Lance sem fonte, só com a NetVasco, ou com fonte única sem a marca | Jogador sem nenhum lance |
 | Lances de um jogo que somem, código de jogador que some, volta ou fica sem dono | |
@@ -90,15 +90,15 @@ O nome só muda quando o titular sai do cargo. Suspensão, doença ou expulsão 
 
 São 1.326 jogos disputados e 44 marcados.
 
-| Dado | Com segunda fonte |
+| Dado | Com segunda fonte ou registro oficial |
 |---|---|
 | Placar | 1.326 |
 | Mando | 1.326 |
 | Estádio | 1.326 |
 | Passagens de técnico | 68 de 72 |
-| Pênaltis | As 22 disputas têm placar e as 215 cobranças |
+| Pênaltis | As 22 disputas, com as 215 cobranças, e os 90 perdidos em jogo |
 | Gols | 3.434 de 3.434 |
-| Cartões do Vasco | 3.653 de 3.675, contando o registro oficial. Outros 35 estão a confirmar |
+| Cartões do Vasco | 3.653 de 3.675: 3.629 com duas fontes ou mais e 24 só com o registro oficial. Outros 35 estão a confirmar |
 
 O que ficou em dúvida nos gols e nos cartões está em [`fontes/`](../fontes/README.md).
 

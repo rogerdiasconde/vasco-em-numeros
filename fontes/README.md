@@ -46,7 +46,7 @@ As súmulas digitalizadas de 2006 a 2017 estão no arquivo da NetVasco, mas o do
 
 Técnico só leva cartão desde 2019. As expulsões de antes não entram. Auxiliar só entra se dirigia o time no jogo. Só estão os cartões do Vasco.
 
-**Pênalti:** o repetido por ordem do juiz só vale na última cobrança. A bola que o goleiro desvia na trave conta como defendida. O rebote de pênalti defendido é gol comum.
+**Pênalti:** duas fontes, e pelo menos uma não pode ser a NetVasco. O repetido por ordem do juiz só vale na última cobrança. A bola que o goleiro desvia na trave conta como defendida. O rebote de pênalti defendido é gol comum.
 
 **Posição:** a da ESPN é geral (Defensor, Meio-campista, Atacante) e menos segura.
 

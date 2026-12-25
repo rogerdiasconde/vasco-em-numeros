@@ -21,6 +21,8 @@ FONTES_DOS_GOLS = "BDEINORS"
 FONTES_DOS_CARTOES = "ADEFIMNOS"
 OFICIAIS = set("SO")
 ACRESCIMO_MAXIMO = 20
+# o time pode terminar o jogo com 7. Antes de todos baterem, ninguém bate de novo
+MENOR_TIME = 7
 ANO_DO_CARTAO_PARA_TECNICO = "2019"
 
 
@@ -173,6 +175,10 @@ def conferir_disputas(dados, jogos, erro, avisar):
                 erro(f"{onde}: cobranças fora de ordem")
             if len({c["gk"] for c in do_lado}) > 1:
                 erro(f"{onde}: mais de um goleiro contra o mesmo time")
+            ordem = [c["p"] for c in do_lado]
+            for i, cobrador in enumerate(ordem):
+                if cobrador in ordem[max(0, i - MENOR_TIME + 1):i]:
+                    erro(f"{onde}: {cobrador} bateu de novo antes dos outros")
         if abs(total["V"] - total["A"]) > 1:
             erro(f"{onde}: número de cobranças impossível: {total['V']} e {total['A']}")
         placar = jogos.get(codigo, {}).get("p")
@@ -227,6 +233,21 @@ def conferir_cartoes(dados, jogos, erro, avisar):
             avisar(f"cartoes.json, {codigo}: falta dizer quem levou cartão, ou que ninguém levou")
 
 
+def conferir_lados(dados, erro):
+    """Ninguém joga pelos dois times. No gol contra e no gol, a pessoa é do outro lado."""
+    outro, lados = {"V": "A", "A": "V"}, defaultdict(set)
+    for nome in ("gols", "disputas", "penaltis-perdidos", "cartoes"):
+        for lance in dados[nome]:
+            contra = nome == "gols" and lance.get("k") == "C"
+            if "p" in lance:
+                lados[lance["j"], lance["p"]].add(outro[lance["l"]] if contra else lance["l"])
+            if "gk" in lance:
+                lados[lance["j"], lance["gk"]].add(outro[lance["l"]])
+    for (codigo, pessoa), times in lados.items():
+        if len(times) > 1:
+            erro(f"{codigo}: {pessoa} aparece nos dois times")
+
+
 def conferir_fontes(dados, erro):
     """Todo lance tem fonte. Uma fonte só precisa estar marcada com s, e a NetVasco sozinha não vale."""
     for arquivo, lista, campo, sigla in (("gols", "gols", "g", "G"), ("cartoes", "c", "c", "K")):
@@ -259,6 +280,10 @@ def conferir_fontes(dados, erro):
     com_fonte = {item["j"] for item in dados["fontes/penaltis"]}
     for codigo in sorted({p["j"] for nome in ("disputas", "penaltis-perdidos") for p in dados[nome]} - com_fonte):
         erro(f"fontes/penaltis.json, {codigo}: pênaltis sem fonte")
+    for item in dados["fontes/penaltis"]:
+        if not item.get("espn") and not item.get("noticias"):
+            quais = "só tem a NetVasco como fonte" if "netvasco" in item else "pênaltis sem fonte"
+            erro(f"fontes/penaltis.json, {item['j']}: {quais}")
     for nome in ("fontes/gols", "fontes/cartoes", "fontes/penaltis"):
         for codigo, vezes in Counter(item["j"] for item in dados[nome]).items():
             if vezes > 1:
@@ -307,6 +332,7 @@ def conferir_lances(dados, jogos, erro, avisar):
     conferir_disputas(dados, jogos, erro, avisar)
     conferir_perdidos(dados, erro)
     conferir_cartoes(dados, jogos, erro, avisar)
+    conferir_lados(dados, erro)
     conferir_fontes(dados, erro)
 
 
