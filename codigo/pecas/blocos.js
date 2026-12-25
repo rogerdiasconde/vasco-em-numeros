@@ -93,6 +93,7 @@ const ATALHOS = [
   [/^Edição por/, 'Edições'],
   [/^Tabus/, 'Tabus'],
   [/^Gráficos|^Jogo a jogo|^Posição/, 'Gráficos'],
+  [/^Artilheiros|^Mais gols em|^Três gols/, 'Gols'],
   [/^Por /, 'Detalhes'],
   [/^Comparar/, 'Comparar'],
 ];

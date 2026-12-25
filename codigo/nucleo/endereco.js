@@ -31,7 +31,14 @@ export let pagina = '';
 export let filtros = {};
 
 // O que a pessoa abriu na tela e não está no endereço. O botão Voltar devolve.
-export const TELA_NOVA = { mostrados: 20, mostradosContra: 20, listaInteira: false, comparado: '' };
+export const TELA_NOVA = {
+  mostrados: 20,
+  mostradosContra: 20,
+  tresGols: 5,
+  tresGolsContra: 5,
+  listaInteira: false,
+  comparado: '',
+};
 export const tela = { ...TELA_NOVA };
 
 /** Valor do jogo para um filtro. */

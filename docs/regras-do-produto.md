@@ -61,6 +61,10 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 **Jogador:** uma página por código, com as contas pelo Vasco e contra o Vasco separadas. Total, pênaltis, faltas, por temporada, campeonato e adversário, os jogos em que marcou, os pênaltis em disputa, perdidos e defendidos e, se goleiro, as disputas em que esteve no gol. Tocar em uma linha das tabelas soma o filtro. Nome igual se separa pela posição ou pelo clube. Não há jogos disputados, média nem assistências, porque a base só sabe quem marcou.
 
+**Artilheiros em outras páginas:** temporada, adversário, técnico, estádio e campeonato mostram os seis primeiros do Vasco, com os filtros da tela. Com adversário, também os dele. "Ver todos" abre Jogadores já filtrado. Com um jogo só, o bloco não aparece.
+
+**Recordes de gols:** as cinco maiores marcas em uma temporada, com os empatados na quinta, se couberem em oito linhas, e quem fez três gols ou mais no mesmo jogo, pelo Vasco e contra, dos mais novos aos mais antigos.
+
 **Pênaltis:** três abas, com filtros de temporada, campeonato, adversário e mando.
 
 - **Disputas:** da mais nova à mais antiga, com o placar do Vasco primeiro. Tocar abre o jogo, com cada cobrança.
