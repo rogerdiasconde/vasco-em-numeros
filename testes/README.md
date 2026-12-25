@@ -2,7 +2,21 @@
 
 Abrem o site em um navegador de verdade, no tamanho de computador e de celular. O servidor sobe sozinho.
 
-## Preparar, uma vez
+## Abrir o site no seu computador
+
+É preciso ter o Python 3 e o Git:
+
+```bash
+git clone https://github.com/rogerdiasconde/vasco-em-numeros.git
+cd vasco-em-numeros
+python3 -m http.server 8000     # no Windows: py -m http.server 8000
+```
+
+Depois, abra <http://localhost:8000>. Abrir o `index.html` direto pelo arquivo não funciona, porque o navegador bloqueia a leitura dos dados.
+
+Só para ver o site, sem os testes, dá para baixar o projeto sem o Git, pelo botão **Code**, **Download ZIP**. Os testes precisam do histórico do Git, que o ZIP não traz.
+
+## Preparar os testes, uma vez
 
 ```bash
 pip install playwright pillow

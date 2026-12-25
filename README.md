@@ -30,44 +30,23 @@ No celular, o menu fica embaixo:
 - **Comparação** entre temporadas e entre adversários
 - **Busca** por time, jogador, técnico, estádio, data ou placar, como `Fluminense 2025` ou `oitavas copa do brasil 2026`
 
-Os filtros se combinam, e todo endereço pode ser salvo ou compartilhado.
+Quase tudo é clicável: um nome leva à sua página, e um número abre a lista dos jogos que ele conta. Os filtros se combinam, e todo endereço pode ser salvo ou compartilhado. O site é gratuito e não pede cadastro.
 
-Além do Início e da página Sobre, o menu tem cinco grupos:
+## De onde vêm os dados
 
-| Grupo | Páginas |
+| Dado | Fontes |
 |---|---|
-| Partidas | Jogos e Calendário |
-| Campeonatos | Competições, Temporadas e Rodadas |
-| Elenco | Jogadores e Técnicos |
-| Confrontos | Adversários e Estádios |
-| Estatísticas | Recordes e Pênaltis |
+| Jogos | Planilha própria. O placar, o mando e o estádio de todos os jogos foram conferidos em fontes independentes: súmulas da CBF, ESPN, RSSSF e jornais |
+| Gols e pênaltis | Súmulas oficiais, banco de jogos da CBF, ESPN e imprensa. Cada lance precisa de duas fontes |
+| Cartões | Súmula ou banco de jogos da CBF. Na falta deles, duas fontes que concordam |
+| Classificação | [Brasileirao_Dataset](https://github.com/adaoduque/Brasileirao_Dataset), de Adão Duque |
+| Calendário | CBF, Ferj, Conmebol e FIFA |
+
+Nenhum dado entra sem fonte, e toda mudança nos dados passa por uma revisão antes de ir para o site. A fonte de cada gol, pênalti e cartão está na pasta [fontes](fontes/README.md). O que falta ou ainda não foi confirmado está na [lista de pendências](fontes/pendencias.md).
 
 ## O que falta e o que vem depois
 
 O site não tem os jogos de antes de 2006, as escalações, os cartões dos adversários nem placar ao vivo. Estão nos planos, ainda sem data: a história completa do Vasco, o elenco, as substituições, a arbitragem e a renda dos jogos.
-
-## Rodar no computador
-
-É preciso ter o Python 3. Baixe o projeto pelo botão **Code**, **Download ZIP**, e extraia, ou use o Git:
-
-```bash
-git clone https://github.com/rogerdiasconde/vasco-em-numeros.git
-cd vasco-em-numeros
-```
-
-Na pasta do projeto, no Linux ou no macOS:
-
-```bash
-python3 -m http.server 8000
-```
-
-No Windows:
-
-```bash
-py -m http.server 8000
-```
-
-Depois, abra <http://localhost:8000>. Abrir o `index.html` direto pelo arquivo não funciona, porque o navegador bloqueia a leitura dos dados. Para rodar os testes, veja o [guia](testes/README.md): eles precisam do histórico do Git, que o ZIP não traz.
 
 ## Como é feito
 
@@ -84,20 +63,16 @@ HTML, CSS e JavaScript puros: sem servidor próprio, sem etapa de montagem e sem
 | `testes/` | Testes dos dados e do site |
 | `docs/` | Documentação |
 
+Para abrir o site no seu computador ou rodar os testes, veja o [guia de testes](testes/README.md).
+
 ## Documentação
 
 - [Regras do produto](docs/regras-do-produto.md): o que o site faz e por quê
 - [Arquitetura](docs/arquitetura.md): como o código está organizado
 - [Dados](docs/dados.md): origem, conferência e o que ainda está em aberto
 - [Identificadores](docs/identificadores.md): códigos dos jogos, times e estádios
-- [Testes](testes/README.md): como preparar e rodar
+- [Testes](testes/README.md): como abrir o site no computador, preparar e rodar
 - [Publicação](docs/publicacao.md): pôr no ar, conferir, voltar atrás e preparar o Windows
-
-## Dados
-
-O placar, o mando e o estádio de todos os jogos foram conferidos em fontes independentes, como súmulas da CBF, ESPN, RSSSF e jornais. Cada gol e cada pênalti precisa de duas fontes. Cada cartão precisa do registro oficial ou de duas fontes que concordam.
-
-Toda mudança nos dados passa por uma revisão antes de ir para o site. O que falta ou ainda não foi confirmado está em [fontes/pendencias.md](fontes/pendencias.md).
 
 ## Encontrou um erro?
 
