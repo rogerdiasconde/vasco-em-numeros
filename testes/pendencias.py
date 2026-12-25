@@ -47,6 +47,12 @@ dados = copy.deepcopy(DADOS)
 dados["datas"]["janelas"].append({"inicio": "2010-01-05", "fim": "2010-03-30"})
 ver(antes - codigos(dados) == {"janela-que-falta:2010:comeco"}, "janela preenchida")
 
+dados = copy.deepcopy(DADOS)
+fonte = next(f for f in dados["fontes/penaltis"] if "espn" in f)
+del fonte["espn"]
+fonte["noticias"] = ["https://www.netvasco.com.br/n/1"]
+ver(codigos(dados) - antes == {f"fonte-unica:{fonte['j']}:penaltis"}, "pênalti só com a NetVasco")
+
 # anotações ficam, e a escrita à mão só sai à mão
 primeira = {**banco[0], "nota": "ligar", "tentativas": [{"em": "2026-12-25", "onde": "A", "resultado": "B"}]}
 manual = {"id": "tecnico:teste", "tipo": "tecnico", "manual": 1, "texto": "teste"}

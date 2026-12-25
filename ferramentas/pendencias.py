@@ -23,6 +23,7 @@ TIPOS = {
     "gols-do-jogo": (1, "Jogo sem todos os gols", "Duas fontes com autor e minuto"),
     "autor-do-gol": (1, "Gol sem autor", "Duas fontes com o autor"),
     "fonte-unica": (1, "Dado com uma fonte só", "Outra fonte independente"),
+    "sem-fonte-anotada": (2, "Dado sem a fonte escrita no projeto", "Achar a fonte e anotar em docs/dados.md"),
     "janela-que-falta": (2, "Janela de contratação sem data", "Fonte com a abertura e o fechamento"),
     "calendario": (2, "Dúvida no calendário", "Fonte que diga se o Brasileirão parou"),
     "tecnico": (2, "Técnico sem segunda fonte", "Outra fonte que diga quem comandou o time"),
@@ -31,11 +32,14 @@ TIPOS = {
     "minuto-do-cartao": (3, "Cartão sem minuto", "Fonte com o minuto"),
     "jogo-sem-cartao": (3, "Jogo sem cartão do Vasco, sem a fonte anotada", "Anotar em fontes/cartoes.json, no campo sem, a fonte que mostra o jogo sem cartão"),
     "posicao-do-jogador": (3, "Jogador só com a posição geral", "Fonte com a posição exata"),
+    "cobertura": (3, "O que pode faltar sem dar para saber em que jogo", "Reler as reportagens dos jogos antigos"),
+    "data-prevista": (3, "Data reservada, sem adversário", "Sorteio ou tabela da competição"),
     "jogo-marcado": (3, "Jogo marcado sem dia, horário ou estádio", "Tabela detalhada da CBF ou da Ferj"),
 }
 CARTAO = {"A": "amarelo", "D": "vermelho direto", "S": "vermelho pelo segundo amarelo", "V": "vermelho"}
 POSICOES_GERAIS = ("Defensor", "Meio-campista")
 MES_DO_MEIO_DO_ANO = 6
+DO_VASCO = ("netvasco.com", "supervasco.com")  # republicam notícias: sozinhos, não contam
 NA_LISTA = 60  # tipo com mais itens que isso aparece na lista para ler só com o total por ano
 
 
@@ -98,6 +102,16 @@ def dos_dados(dados):
             pendente("autor-do-gol", gol["g"], f"{nome}: gol aos {gol['m']} do {gol['t']}º tempo", j=gol["j"])
         if "s" in gol:
             pendente("fonte-unica", gol["g"], f"{nome}: gol aos {gol['m']} do {gol['t']}º tempo", j=gol["j"])
+
+    for fonte in dados["fontes/penaltis"]:
+        noticias = fonte.get("noticias", [])
+        if "espn" not in fonte and all(any(site in endereco for site in DO_VASCO) for endereco in noticias):
+            texto = f"{nome_do_jogo(jogos[fonte['j']])}: pênaltis, só com a NetVasco"
+            pendente("fonte-unica", f"{fonte['j']}:penaltis", texto, j=fonte["j"])
+    for data in dados["previstos"]:
+        if not data["se"]:
+            nome = f"{cadastro['campeonatos'][data['c']]['nome']}, {data['f']}"
+            pendente("data-prevista", f"{data['c']}:{data['d']}", f"{data['d'][8:]}/{data['d'][5:7]}/{data['t']}, {nome}", ano=data["t"])
 
     for codigo, jogador in jogadores.items():
         if jogador.get("posicao") in POSICOES_GERAIS:

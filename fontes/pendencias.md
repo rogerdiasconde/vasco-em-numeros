@@ -2,12 +2,13 @@
 
 Feito por `ferramentas/pendencias.py`, a partir de `pendencias.json`. Não editar à mão.
 
-São 742 pendências. Prioridade 1 é a mais alta.
+São 796 pendências. Prioridade 1 é a mais alta.
 
 | Prioridade | O que falta | Quantas | O que resolve |
 |---|---|---|---|
 | 1 | Cartão em dúvida, fora do site | 30 | Registro oficial, ou duas fontes que concordam, uma delas fora da NetVasco |
-| 1 | Dado com uma fonte só | 11 | Outra fonte independente |
+| 1 | Dado com uma fonte só | 30 | Outra fonte independente |
+| 2 | Dado sem a fonte escrita no projeto | 25 | Achar a fonte e anotar em docs/dados.md |
 | 2 | Janela de contratação sem data | 22 | Fonte com a abertura e o fechamento |
 | 2 | Dúvida no calendário | 1 | Fonte que diga se o Brasileirão parou |
 | 2 | Técnico sem segunda fonte | 4 | Outra fonte que diga quem comandou o time |
@@ -16,6 +17,8 @@ São 742 pendências. Prioridade 1 é a mais alta.
 | 3 | Cartão sem minuto | 405 | Fonte com o minuto |
 | 3 | Jogo sem cartão do Vasco, sem a fonte anotada | 73 | Anotar em fontes/cartoes.json, no campo sem, a fonte que mostra o jogo sem cartão |
 | 3 | Jogador só com a posição geral | 139 | Fonte com a posição exata |
+| 3 | O que pode faltar sem dar para saber em que jogo | 2 | Reler as reportagens dos jogos antigos |
+| 3 | Data reservada, sem adversário | 8 | Sorteio ou tabela da competição |
 | 3 | Jogo marcado sem dia, horário ou estádio | 40 | Tabela detalhada da CBF ou da Ferj |
 
 ## Cartão em dúvida, fora do site: 30
@@ -51,19 +54,66 @@ São 742 pendências. Prioridade 1 é a mais alta.
 - 03/04/2012, Vasco 2 x 1 Alianza Lima: Romulo, amarelo. Motivo: a reportagem da época cobriu o jogo e não traz.
 - 22/07/2025, Vasco 1 x 1 Independiente del Valle: Fernando Diniz, amarelo. Motivo: a tabela da NetVasco cobriu o jogo e não traz.
 
-## Dado com uma fonte só: 11
+## Dado com uma fonte só: 30
 
+- 28/02/2007, Vasco 6 x 0 Fast-AM: pênaltis, só com a NetVasco.
 - 20/04/2006, Vasco 1 x 0 Criciúma: gol de Ramon Menezes, de falta. Só o Pelé.net escreve que foi de falta.
+- 03/12/2020, Vasco 0 x 1 Defensa y Justicia: Juninho, amarelo. Só a ESPN dá o nome. O Sofascore confirma a quantidade de cartões. O mantenedor aprovou a entrada.
+- 2006: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2007: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2008: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2010: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2011: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2012: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2013: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2015: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2017: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2018: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2019: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2020: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2023: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2024: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2025: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
+- 2026: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
 - 2007: janela do meio do ano. Só A Tarde.
 - 2009: janela do meio do ano. Só a Federação Paranaense, com aviso da CBF.
 - 2011: janela do meio do ano. Só o DOL.
 - 2014: janela do meio do ano, dia da abertura. Só a Wikipédia. O fechamento está também no Terra.
 - 2016: janela do meio do ano. Só o Superesportes.
+- 2018: janela do meio do ano, dia da abertura. Só o DOL. O fechamento está também no Goal.
 - 2006: datas de começo e fim, Copa do Mundo. Só a Wikipédia.
 - 2007: parada do Brasileirão na Data FIFA de novembro. Só A Tarde.
 - 2010: datas de começo e fim, Copa do Mundo. Só a Wikipédia.
 - 2025: datas de começo e fim, Mundial de Clubes. Só a Wikipédia.
 - 2026: datas de começo e fim, Copa do Mundo. Só a Wikipédia.
+
+## Dado sem a fonte escrita no projeto: 25
+
+- 2027: datas da Copa do Mundo Feminina. O documento só diz que vem dos calendários da FIFA e da CBF.
+- 2027: as duas janelas de contratação. O documento só diz que vem dos calendários da FIFA e da CBF.
+- 2027: parada do Brasileirão, de 17/06 a 27/07. O documento só diz que vem dos calendários da FIFA e da CBF.
+- 2027: período de trocas dentro do Brasil. O documento só diz que vem dos calendários da FIFA e da CBF.
+- 2009: 1º lugar do Vasco na Série B.
+- 2014: 3º lugar do Vasco na Série B.
+- 2016: 3º lugar do Vasco na Série B.
+- 2021: 10º lugar do Vasco na Série B.
+- 2022: 4º lugar do Vasco na Série B.
+- 2006: última posição com vaga na Libertadores e na Sul-Americana.
+- 2007: última posição com vaga na Libertadores e na Sul-Americana.
+- 2008: última posição com vaga na Libertadores e na Sul-Americana.
+- 2010: última posição com vaga na Libertadores e na Sul-Americana.
+- 2011: última posição com vaga na Libertadores e na Sul-Americana.
+- 2012: última posição com vaga na Libertadores.
+- 2013: última posição com vaga na Libertadores.
+- 2015: última posição com vaga na Libertadores.
+- 2017: última posição com vaga na Libertadores e na Sul-Americana.
+- 2018: última posição com vaga na Libertadores e na Sul-Americana.
+- 2019: última posição com vaga na Libertadores e na Sul-Americana.
+- 2020: última posição com vaga na Libertadores e na Sul-Americana.
+- 2023: última posição com vaga na Libertadores e na Sul-Americana.
+- 2024: última posição com vaga na Libertadores e na Sul-Americana.
+- 2025: última posição com vaga na Libertadores e na Sul-Americana.
+- 2026: última posição com vaga na Libertadores e na Sul-Americana.
 
 ## Janela de contratação sem data: 22
 
@@ -135,6 +185,22 @@ Por ano: 2006 (4), 2007 (3), 2008 (2), 2009 (1), 2010 (3), 2011 (6), 2012 (8), 2
 ## Jogador só com a posição geral: 139
 
 Lista completa em `pendencias.json`.
+
+## O que pode faltar sem dar para saber em que jogo: 2
+
+- Gols de falta nos jogos antigos. Só tem a marca o gol que alguma fonte descreveu como falta. O número real pode ser maior.
+- Pênaltis perdidos nos jogos antigos. A ESPN não registra os mais antigos. Ali valem só as reportagens lidas.
+
+## Data reservada, sem adversário: 8
+
+- 24/02/2027, Copa do Brasil, 5ª Fase.
+- 03/03/2027, Copa do Brasil, 5ª Fase.
+- 07/04/2027, Sul-Americana, 1ª rodada.
+- 14/04/2027, Sul-Americana, 2ª rodada.
+- 28/04/2027, Sul-Americana, 3ª rodada.
+- 05/05/2027, Sul-Americana, 4ª rodada.
+- 19/05/2027, Sul-Americana, 5ª rodada.
+- 26/05/2027, Sul-Americana, 6ª rodada.
 
 ## Jogo marcado sem dia, horário ou estádio: 40
 
