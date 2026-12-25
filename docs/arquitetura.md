@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e a pasta `dados/`, com os arquivos `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json`, `previstos.json`, `datas.json`, `temporadas.json`, `jogadores.json`, `gols.json`, `disputas.json` e `penaltis-perdidos.json`, troca os códigos por nomes e calcula tudo no navegador.
+O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e a pasta `dados/`, com os arquivos `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json`, `previstos.json`, `datas.json`, `temporadas.json`, `jogadores.json`, `gols.json`, `disputas.json`, `penaltis-perdidos.json` e `cartoes.json`, troca os códigos por nomes e calcula tudo no navegador.
 
 ## Caminho de uma tela
 

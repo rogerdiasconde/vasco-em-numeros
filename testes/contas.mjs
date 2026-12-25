@@ -16,8 +16,10 @@ import { montarDados, realizados } from '../codigo/nucleo/dados.js';
 
 const pasta = new URL('.', import.meta.url);
 const VERSAO = /^VERSAO = "(\w+)"/m.exec(readFileSync(new URL('dados_fixos.py', pasta), 'utf8'))[1];
-const lerFixo = arquivo =>
-  JSON.parse(execFileSync('git', ['show', `${VERSAO}:${arquivo}`], { cwd: pasta, maxBuffer: 2 ** 26, encoding: 'utf8' }));
+const git = (...partes) => execFileSync('git', partes, { cwd: pasta, maxBuffer: 2 ** 26, encoding: 'utf8' });
+// Até 25/12/2026, os dados ficavam na raiz
+const PASTA_DOS_DADOS = git('ls-tree', '--name-only', '--full-tree', VERSAO, 'dados').trim() ? 'dados/' : '';
+const lerFixo = arquivo => JSON.parse(git('show', `${VERSAO}:${PASTA_DOS_DADOS}${arquivo}`));
 montarDados(Object.fromEntries(Object.keys(ARQUIVOS).map(arquivo => [arquivo, lerFixo(arquivo)])));
 
 /** "VED" vira três jogos, do mais antigo ao mais novo: 1 x 0, 0 x 0 e 0 x 1. */
