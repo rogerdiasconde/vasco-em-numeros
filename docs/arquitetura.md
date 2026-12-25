@@ -97,6 +97,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `artilharia.js` | Quem fez os gols: artilheiros, gols de um jogador e posição |
 | `penaltis.js` | Cobranças em jogo e em disputa: contas de goleiros e cobradores |
 | `cartoes.js` | Cartões de uma lista de jogos e a conta de cada pessoa |
+| `conflitos.js` | Jogos por vir e datas previstas que não respeitam o intervalo mínimo entre partidas |
 | `campanha.js` | Até onde o Vasco foi em cada campeonato |
 | `periodos.js` | Pedaços de temporada, para comparar um ano com outro na mesma altura |
 | `retrospecto.js` | Contas com uma lista de jogos realizados |
@@ -133,7 +134,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `calendario-dia.js` | Um dia do calendário: jogo, data prevista ou dia vazio, com os avisos de pausa e de janela |
 | `calendario-endereco.js` | Endereço do calendário: #calendario-mes-2026-05-01 ou #calendario-lista-2026-05-01, com os filtros depois |
 | `calendario-pausas.js` | Pausas do calendário e janela de contratação. As datas estão em datas.json |
-| `calendario-proximos.js` | "Jogos muito próximos": datas de campeonatos diferentes que caem juntas ou quase |
+| `calendario-conflitos.js` | "Conflitos de datas" e "Datas apertadas": os jogos que não cabem, ou só cabem em parte dos dias, com o intervalo mínimo |
 | `calendario-toque.js` | Gestos do calendário: arrastar para o lado troca o mês; no celular, tocar no dia mostra o jogo embaixo |
 | `comparar-temporadas.js` | Bloco "Comparar temporadas" e a frase "Na mesma data" da página inicial |
 | `competicoes.js` | Página de competições, com um bloco para cada campeonato |

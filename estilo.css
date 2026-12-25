@@ -237,6 +237,7 @@ button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
   a.d.TB, a.d.pv { padding: 2px; }
   .d .mais { font-size: 0; line-height: 1; }
   .d .mais::before { content: "!"; font-size: 12px; }
+  .d .mais.ape::before { content: "?"; }
   .d b { font-size: 12px; }
   .card:has(.cal) { padding: 12px 10px; }
   .ctl h2:has(~ button) { flex: 1 1 calc(100% - 90px); font-size: 19px; }
