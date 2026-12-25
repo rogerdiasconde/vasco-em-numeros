@@ -2,7 +2,7 @@
 
 Feito por `ferramentas/pendencias.py`, a partir de `pendencias.json`. Não editar à mão.
 
-São 826 pendências. Prioridade 1 é a mais alta.
+São 827 pendências. Prioridade 1 é a mais alta.
 
 | Prioridade | O que falta | Quantas | O que resolve |
 |---|---|---|---|
@@ -11,7 +11,7 @@ São 826 pendências. Prioridade 1 é a mais alta.
 | 1 | Dado com uma fonte só | 32 | Outra fonte independente |
 | 2 | Dado sem a fonte escrita no projeto | 29 | Achar a fonte e anotar em docs/dados.md |
 | 2 | Janela de contratação sem data | 20 | Fonte com a abertura e o fechamento |
-| 2 | Dúvida no calendário | 8 | Fonte com as datas, ou que diga se o Brasileirão parou |
+| 2 | Dúvida no calendário | 9 | Fonte com as datas, ou que diga se o Brasileirão parou |
 | 2 | Técnico sem segunda fonte | 4 | Outra fonte que diga quem comandou o time |
 | 2 | Vermelho com o tipo deduzido | 14 | Fonte que diga se foi direto ou pelo segundo amarelo |
 | 3 | Documento oficial não encontrado | 3 | O documento da entidade que organizou o jogo |
@@ -149,7 +149,7 @@ São 826 pendências. Prioridade 1 é a mais alta.
 - 2019: janela do meio do ano. Aparece como 01 a 31/07 e como 01 a 30/07.
 - 2020: janela do começo do ano. Fechou em 02/04. A abertura aparece como 01/01 e como 10/01.
 
-## Dúvida no calendário: 8
+## Dúvida no calendário: 9
 
 - 2006: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
 - 2007: Datas FIFA, sem o calendário oficial. Só a parada de novembro está no site.
@@ -159,6 +159,7 @@ São 826 pendências. Prioridade 1 é a mais alta.
 - 2011: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
 - 2012: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
 - 2012: se a folga de 28/05 a 05/06 foi uma parada por Data FIFA. O Brasileirão ficou sem jogos, mas a CBF tinha anunciado o ano sem parada. Hoje não aparece no site.
+- 2027: datas das quartas e semifinais do Carioca. O site só tem a final, de 07/03. Falta a tabela da Ferj com as datas.
 
 ## Técnico sem segunda fonte: 4
 
