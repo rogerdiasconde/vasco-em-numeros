@@ -873,7 +873,11 @@ main > div:has(+ .seg) { margin-bottom: -22px; }
 
 @media (min-width: 901px) and (max-width: 1300px) {
   .bar { column-gap: 12px; }
-  #nav a { padding-left: 6px; padding-right: 6px; font-size: 14px; }
+  #nav a { padding-left: 5px; padding-right: 5px; font-size: 14px; }
+}
+
+@media (min-width: 1301px) {
+  #nav a { padding-left: 6px; padding-right: 6px; }
 }
 
 @media (min-width: 901px) and (max-width: 1099px) {
@@ -1797,4 +1801,27 @@ header { border-bottom: 1px solid #2a2a2a; }
 @media (max-width: 700px) {
   .art { grid-template-columns: 26px minmax(0, 1fr) 38px 34px 38px; }
   .nj .hb { flex: 1 1 100px; max-width: none; }
+}
+
+/* pênaltis */
+.dsp { grid-template-columns: 96px minmax(0, 1fr) auto 24px; gap: 0 14px; padding: 8px 0; }
+.dsp > *, .pgl > *, .pga > *, .pco > * { font-size: 15px; }
+.dsp > :first-child, .dsp small, .pga small, .pco small { color: var(--mut); }
+.dsp .k, .pga .k, .pco .k, .pgl .k { display: block; white-space: normal; }
+.dsp small, .pga small, .pco small { display: block; font-size: 13px; white-space: normal; }
+.pgl { grid-template-columns: minmax(0, 1fr) repeat(8, 84px); }
+.pga { grid-template-columns: minmax(0, 1fr) repeat(3, 100px); }
+.pco { grid-template-columns: minmax(0, 1fr) repeat(4, 100px); }
+.pgl:not(.h), .pga:not(.h), .pco:not(.h) { padding: 8px 0; }
+.pgl > :nth-child(n + 2), .pga > :nth-child(n + 2), .pco > :nth-child(n + 2) { text-align: right; }
+
+@media (max-width: 1099px) {
+  .pgl { grid-template-columns: minmax(0, 1fr) repeat(8, 72px); }
+}
+@media (max-width: 700px) {
+  .dsp { grid-template-columns: 64px minmax(0, 1fr) auto 24px; gap: 0 10px; }
+  .pgl { grid-template-columns: minmax(0, 1fr) repeat(6, 38px); }
+  .pgl > :nth-child(4), .pgl > :nth-child(6) { display: none; }
+  .pga { grid-template-columns: minmax(0, 1fr) repeat(3, 44px); }
+  .pco { grid-template-columns: minmax(0, 1fr) 66px 56px 40px 40px; }
 }

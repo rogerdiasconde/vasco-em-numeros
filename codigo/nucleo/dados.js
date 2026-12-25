@@ -107,7 +107,7 @@ function completarJogo(jogo) {
 
 /** Por código: { nome, posicao }. */
 export let jogadores = {};
-/** Jogos com gol, pênalti perdido, cobrança em disputa ou defesa do jogador: Map do código para o conjunto de jogos. */
+/** Jogos com gol, pênalti perdido, cobrança, defesa ou disputa no gol do jogador: Map do código para o conjunto de jogos. */
 const jogosPorJogador = new Map();
 export const jogadorEstaNo = (jogo, codigo) => !!jogosPorJogador.get(codigo)?.has(jogo);
 export const jogadoresComLances = () => [...jogosPorJogador.keys()];
@@ -122,7 +122,7 @@ function juntarLances(campo, lances) {
     const jogo = porCodigo.get(lance.j);
     if (!jogo) continue;
     (jogo[campo] ||= []).push(lance);
-    for (const codigo of [lance.p, lance.r == 'D' && lance.gk]) {
+    for (const codigo of [lance.p, lance.gk]) {
       if (!codigo) continue;
       if (!jogosPorJogador.has(codigo)) jogosPorJogador.set(codigo, new Set());
       jogosPorJogador.get(codigo).add(jogo);

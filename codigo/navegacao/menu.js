@@ -27,6 +27,7 @@ const itensDoMenu = () => [
     atual: pagina == lista || lista == listaDoRecorte(),
   })),
   { nome: 'Jogadores', link: endereco('jogadores', filtros), atual: pagina.startsWith('jogador') },
+  { nome: 'Pênaltis', link: endereco('penaltis', filtros), atual: pagina.startsWith('penaltis') },
   { nome: 'Rodadas', link: '#rodadas', atual: ehRodadas(pagina) },
   { nome: 'Recordes', link: '#recordes', atual: pagina == 'recordes' },
 ];
