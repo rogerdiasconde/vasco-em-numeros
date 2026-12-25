@@ -38,6 +38,7 @@ export const TELA_NOVA = {
   tresGolsContra: 5,
   listaInteira: false,
   comparado: '',
+  listaDeOrigem: '',
 };
 export const tela = { ...TELA_NOVA };
 

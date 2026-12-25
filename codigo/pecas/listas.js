@@ -86,9 +86,9 @@ export const listaCompleta = (filtro, somas) =>
     'full',
   );
 
-// ---- ordem: guardada para cada lista enquanto o site estiver aberto. Coluna 0 é o nome. Sentido 1 é a seta para cima, -1 para baixo
+// ---- ordem: guardada para cada lista enquanto a aba do navegador estiver aberta, mesmo se recarregar. Coluna 0 é o nome. Sentido 1 é a seta para cima, -1 para baixo
 
-const ordens = {};
+const ordens = lerOrdens();
 export const ordemDaLista = filtro => ordens[filtro];
 /** Coluna que ordena a lista quando ela abre. Sem nada aqui, é a 1. */
 const COLUNA_INICIAL = { t: 0, cartoes: 1, 'cartoes-tecnicos': 1, goleiros: 8, 'goleiros-contra': 3, cobradores: 3, 'cobradores-contra': 3 };
@@ -99,6 +99,20 @@ export function ordenarPor(filtro, coluna) {
   const atual = ordemAtual(filtro);
   const inicial = coluna ? -1 : 1;
   ordens[filtro] = { coluna, sentido: atual.coluna == coluna ? -atual.sentido : inicial };
+  try {
+    sessionStorage.setItem('ordens', JSON.stringify(ordens));
+  } catch (e) {}
+}
+
+/** Só aceita o que esta tela grava: uma coluna e um sentido. */
+function lerOrdens() {
+  try {
+    const guardadas = Object.entries(JSON.parse(sessionStorage.getItem('ordens')) || {});
+    const certa = ([, ordem]) => [0, 1, 2, 3, 4, 5, 6, 7, 8].includes(ordem?.coluna) && Math.abs(ordem.sentido) == 1;
+    return Object.fromEntries(guardadas.filter(certa));
+  } catch (e) {
+    return {};
+  }
 }
 
 const COLUNAS = [

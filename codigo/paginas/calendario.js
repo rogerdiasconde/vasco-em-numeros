@@ -4,6 +4,7 @@ import {
   aguardaResultado,
   campeonatoInteiro,
   diasDeJogo,
+  previstosDeHojeEmDiante,
   previstosNoFiltro,
   semanasLivres,
   sequenciasSemFolga,
@@ -236,5 +237,19 @@ function folgasDoMes(mes) {
   );
   if (!folgas.length) return '';
   const datas = folgas.map(folga => `${diaMes(folga.inicio)} a ${diaMes(folga.fim)}`).join(' e ');
-  return `<p class="pq"><b>Semana livre:</b> ${folgas.length > 2 ? folgas.length + ' vezes neste mês' : datas}</p>`;
+  // o que já passou é certo. Daqui para a frente, ainda pode entrar jogo
+  const nome = folgas.some(folga => folga.fim >= hoje()) ? 'Sem jogos marcados' : 'Semana livre';
+  const quando = folgas.length > 2 ? folgas.length + ' vezes neste mês' : datas;
+  return `<p class="pq"><b>${nome}:</b> ${quando}</p>${avisoDePrevistos(folgas)}`;
+}
+
+/** Com "Campeonato inteiro" ligado, as datas previstas já contam como jogo, e não há o que avisar. */
+function avisoDePrevistos(folgas) {
+  if (campeonatoInteiro) return '';
+  const quantas = previstosDeHojeEmDiante().filter(data =>
+    folgas.some(folga => folga.inicio <= data.d && folga.fim >= data.d),
+  ).length;
+  if (!quantas) return '';
+  const datas = plural(quantas, 'data prevista', 'datas previstas');
+  return `<p class="pq">Há ${datas} nesses dias. Para ver, ligue “Campeonato inteiro”.</p>`;
 }

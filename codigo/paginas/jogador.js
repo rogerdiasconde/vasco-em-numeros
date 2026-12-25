@@ -31,7 +31,11 @@ export function paginaDoJogador(texto) {
   const penaltis = lancesDePenalti(codigo, lista);
   const disputas = disputasNoGol(codigo, lista);
   const cartoes = cartoesDosJogos(lista).filter(({ cartao }) => cartao.p == codigo);
-  const lado = !pelo.length && contra.length ? '-contra' : !pelo.length && cartoes.length ? '-cartoes' : '';
+  // a aba de onde a pessoa veio, se ele aparece nela. Se não, a primeira em que aparece
+  const abas = [['jogadores', pelo], ['jogadores-contra', contra], ['jogadores-cartoes', cartoes]]
+    .filter(([, lances]) => lances.length)
+    .map(([aba]) => aba);
+  const volta = abas.includes(tela.listaDeOrigem) ? tela.listaDeOrigem : abas[0] || 'jogadores';
   const conteudo = [
     numeros(pelo, contra, penaltis, disputas, cartoes),
     tabelasDosGols(codigo, pelo.length ? pelo : contra),
@@ -44,7 +48,7 @@ export function paginaDoJogador(texto) {
     blocoDosAmarelos(cartoes.filter(lance => !ehExpulsao(lance))),
   ].join('');
   return [
-    `<div><nav class="mg"><a href="${endereco('jogadores' + lado, filtros)}">‹ Jogadores</a></nav>`,
+    `<div><nav class="mg"><a href="${endereco(volta, filtros)}">‹ Jogadores</a></nav>`,
     `<h1>${esc(jogadores[codigo].nome)}</h1><p class="mut">${apresentacao(codigo, contra)}</p></div>`,
     barraDeFiltros(['t', 'c', 'a', 'm']),
     conteudo || '<p>Nada neste recorte.</p>',

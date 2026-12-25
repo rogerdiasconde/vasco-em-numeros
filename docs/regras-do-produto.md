@@ -41,9 +41,10 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Filtros no topo: tocar no nome troca, tocar no × tira. O número ao lado de cada opção, e na busca, conta só jogos realizados. Sem nenhum, a busca diz quantos estão por vir. Em Futuros, conta os futuros.
 - **Endereço errado:** a tela diz o que não foi achado (página, jogo ou jogador) e oferece a busca e o Início. Se sobra um filtro válido, a página dele abre. Link antigo de jogo continua abrindo o jogo.
 - **Link de lista:** diz quantos e o quê: "Ver os 26 artilheiros", "Ver as 21 temporadas".
+- **Ordem das tabelas:** a coluna escolhida continua ao trocar de tela e ao recarregar, até fechar a aba do navegador.
 - **Leitor de tela:** nas tabelas de números, cada valor é lido com o nome da coluna, e a coluna em ordem diz se vai do maior ao menor ou ao contrário.
 - **Crédito no rodapé:** "Classificação adaptada de Adão Duque (CC BY 4.0)", com link para a base e para a licença. Fica em todas as páginas enquanto a classificação vier dessa base.
-- **Arquivo que não carrega:** a página que depende dele mostra o aviso e "Tentar de novo" no lugar dos números. Nunca uma conta feita só com o que chegou.
+- **Arquivo que não carrega:** a página que depende dele mostra o aviso e "Tentar de novo" no lugar dos números. Nunca uma conta feita só com o que chegou. Arquivo que chega vazio conta como arquivo que não carregou.
 
 ## Páginas
 
@@ -74,7 +75,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Técnicos em tabela separada, desde 2019, quando passaram a levar cartão. O nome abre a página do técnico.
 - Não há média por jogo: a base não sabe quem jogou.
 
-**Jogador:** uma página por código, com as contas pelo Vasco e contra o Vasco separadas. Total, pênaltis, faltas, por temporada, campeonato e adversário, os jogos em que marcou, os pênaltis em disputa, perdidos e defendidos (no alto, os perdidos em jogo e em disputa ficam separados) e, se goleiro, as disputas em que esteve no gol. Pelo Vasco, também os cartões amarelos e as expulsões, com os jogos. Quem só levou cartão também tem página. Tocar em uma linha das tabelas soma o filtro. "‹ Jogadores" volta à lista com os mesmos filtros, na aba em que a pessoa aparece. Nome igual se separa pela posição ou pelo clube. Não há jogos disputados, média nem assistências, porque a base só sabe quem marcou ou levou cartão.
+**Jogador:** uma página por código, com as contas pelo Vasco e contra o Vasco separadas. Total, pênaltis, faltas, por temporada, campeonato e adversário, os jogos em que marcou, os pênaltis em disputa, perdidos e defendidos (no alto, os perdidos em jogo e em disputa ficam separados) e, se goleiro, as disputas em que esteve no gol. Pelo Vasco, também os cartões amarelos e as expulsões, com os jogos. Quem só levou cartão também tem página. Tocar em uma linha das tabelas soma o filtro. "‹ Jogadores" volta à lista com os mesmos filtros, na aba de onde a pessoa veio. Sem ela, na primeira em que o jogador aparece. Nome igual se separa pela posição ou pelo clube. Não há jogos disputados, média nem assistências, porque a base só sabe quem marcou ou levou cartão.
 
 **Artilheiros em outras páginas:** temporada, adversário, técnico, estádio e campeonato mostram os seis primeiros do Vasco, com os filtros da tela. Com adversário, também os dele. "Ver os N artilheiros" abre Jogadores já filtrado. Com um jogo só, o bloco não aparece.
 
@@ -120,7 +121,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - **Datas apertadas:** quando a CBF ainda pode escolher um dia que serve, mas nem todos servem. O quadro mostra só as do mês e diz que dias não cabem juntos, e o dia leva "?".
 - **Intervalo mínimo:** 66 horas entre o fim previsto de um jogo e o começo do outro ([Manual de Competições da CBF de 2026, item 2.3.1](https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/Manual_de_Competicoes_CBF_2026_f5b02a4e04.pdf)). Rever quando sair o de 2027. Entre dois jogos do Carioca, 60 ([regulamento geral da Ferj de 2026, artigo 16](https://www.tjdrj.org.br/wp-content/uploads/2026/08/RGC-FERJ-2026.pdf)). Cada jogo conta 2 horas. Quando a data bate com a da Conmebol, a CBF adia o jogo do Brasileirão ([Conselho Técnico de 2027](https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/campeonato-brasileiro-serie-a/conselho-tecnico-cbf-apresenta-novidades-do-brasileirao-de-2027)).
 - **Pausas e janela de contratação:** marcar só o dia em que começa e o dia em que termina. No dia 1º, mostrar o que já vinha do mês anterior.
-- **Semana livre:** joga no meio de semana (terça a quinta) e só volta no outro meio, ou joga no fim de semana (sexta a segunda) e só volta no outro. **Sequência:** jogos seguidos sem semana livre.
+- **Semana livre:** joga no meio de semana (terça a quinta) e só volta no outro meio, ou joga no fim de semana (sexta a segunda) e só volta no outro. **Sequência:** jogos seguidos sem semana livre. Daqui para a frente, o nome é "Sem jogos marcados", porque ainda pode entrar jogo. Com "Campeonato inteiro" desligado, o calendário avisa quantas datas previstas caem nesses dias. Escolha do mantenedor em 25/12/2026.
 - Resumo do ano embaixo: campeonatos, linha do tempo, técnicos e ritmo de jogos.
 - **Janelas, no Resumo do ano:** um botão troca o que a linha do tempo mostra, "Campeonatos" ou "Janelas". Na segunda visão, quantos jogos caem com a janela de contratação aberta, com ela fechada e entre as pausas, e o desempenho em cada período. Regras da conta:
   - Jogo por jogar não entra no desempenho. As datas previstas aparecem à parte: "+1 data prevista", "+3 se avançar".

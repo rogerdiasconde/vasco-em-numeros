@@ -20,6 +20,7 @@ try {
   if (guardadas && i > 0 && guardadas[i]) {
     visitadas = guardadas;
     atual = i;
+    tela.listaDeOrigem = visitadas[i].listaDeOrigem || '';
   }
 } catch (e) {}
 
@@ -95,11 +96,18 @@ function voltarPara(i) {
   for (const nome in TELA_NOVA) tela[nome] = visitadas[i][nome] ?? TELA_NOVA[nome];
 }
 
+/** Aba de Jogadores de onde a pessoa veio, direto ou passando por outras fichas e jogos: "jogadores-cartoes". */
+function listaDeOrigem({ h = '', listaDeOrigem = '' }) {
+  if (/^#(jogador|jogo)-/.test(h)) return listaDeOrigem;
+  return /^#(jogadores(-contra|-cartoes)?)(--|$)/.exec(h)?.[1] || '';
+}
+
 function irParaTelaNova() {
+  const origem = listaDeOrigem(visitadas[atual]);
   atual++;
   visitadas.length = atual;
-  visitadas[atual] = {};
-  Object.assign(tela, TELA_NOVA);
+  visitadas[atual] = { listaDeOrigem: origem };
+  Object.assign(tela, TELA_NOVA, { listaDeOrigem: origem });
   guardarNoHistorico();
 }
 

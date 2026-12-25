@@ -8,7 +8,7 @@ import './paginas/resumo-do-ano-dica.js';
 import { mostrarAtualizacao } from './navegacao/atualizado.js';
 import { abrirEndereco, desenhar } from './navegacao/tela.js';
 import { guardarNoHistorico, rolagemGuardada } from './navegacao/voltar.js';
-import { ARQUIVOS, buscarDados } from './nucleo/arquivos.js';
+import { ARQUIVOS, buscarDados, PODE_VIR_VAZIO } from './nucleo/arquivos.js';
 import { guardarMeta, jogos, marcarFalta, montarDados } from './nucleo/dados.js';
 import { $, juntarComE } from './nucleo/textos.js';
 import { desenharGraficosDasRodadas } from './paginas/rodadas-graficos.js';
@@ -28,17 +28,23 @@ const fimDoPrazo = Promise.all(
     .map(arquivo => pedidos[arquivo]),
 ).then(() => new Promise(acabar => setTimeout(acabar, PRAZO)));
 
-/** Lista onde se espera lista, e os mesmos campos nos outros. */
-const mesmoFormato = (dados, modelo) =>
-  Array.isArray(modelo)
+const temConteudo = dados => !!dados && Object.keys(dados).length > 0;
+/** Lista onde se espera lista, e os mesmos campos nos outros, com alguma coisa dentro. */
+const mesmoFormato = (dados, modelo, podeVazio) =>
+  (podeVazio || temConteudo(dados)) &&
+  (Array.isArray(modelo)
     ? Array.isArray(dados)
-    : dados && Object.keys(modelo).every(campo => dados?.[campo] && mesmoFormato(dados[campo], modelo[campo]));
+    : dados && Object.keys(modelo).every(campo => dados?.[campo] && mesmoFormato(dados[campo], modelo[campo])));
 
 async function buscarOuSeguirSem(arquivo) {
-  if (!ARQUIVOS[arquivo]) return pedidos[arquivo];
+  if (!ARQUIVOS[arquivo]) {
+    const essencial = await pedidos[arquivo];
+    if (!temConteudo(essencial)) throw new Error(`${arquivo}: vazio`);
+    return essencial;
+  }
   const [nome, vazio] = ARQUIVOS[arquivo];
   const dados = await Promise.race([pedidos[arquivo], fimDoPrazo]).catch(() => null);
-  if (mesmoFormato(dados, vazio)) return dados;
+  if (mesmoFormato(dados, vazio, PODE_VIR_VAZIO.includes(arquivo))) return dados;
   faltaram.push(nome);
   marcarFalta(arquivo);
   return vazio;

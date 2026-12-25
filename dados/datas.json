@@ -43,6 +43,7 @@
 "janelas": [
   {"inicio": "2007-08-03", "fim": "2007-08-31", "exterior": 1},
   {"inicio": "2009-08-03", "fim": "2009-08-31", "exterior": 1},
+  {"inicio": "2010-01-15", "fim": "2010-04-08", "exterior": 1},
   {"inicio": "2010-07-20", "fim": "2010-08-19", "exterior": 1},
   {"inicio": "2011-06-20", "fim": "2011-07-20", "exterior": 1},
   {"inicio": "2012-01-12", "fim": "2012-04-04", "exterior": 1},

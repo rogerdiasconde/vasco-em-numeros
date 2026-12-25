@@ -101,6 +101,20 @@ with S() as p:
     pagina.click("[data-sk=cartoes][data-so='3']")
     diretos = [linha[3] for linha in pagina.evaluate(LER_ABA)[0][2]]
     ver(diretos == sorted(diretos, reverse=True) and diretos[0] > 0, f"ordem por vermelho direto: {diretos[:5]}")
+    # recarregar mantém a ordem, e a ficha de quem também tem gol volta para os cartões
+    ordem = pagina.evaluate(LER_ABA)[0][2]
+    pagina.reload()
+    pagina.wait_for_selector("[data-sk=cartoes-tecnicos]")
+    ver(pagina.evaluate(LER_ABA)[0][2] == ordem, "a ordem se perde ao recarregar")
+    aba = pagina.url
+    pagina.locator("#m a.k[href*=JG]").first.click()
+    pagina.wait_for_selector("#m .mg a")
+    pagina.reload()
+    pagina.wait_for_selector("#m .mg a")
+    volta = pagina.get_attribute("#m .mg a", "href")
+    ver(volta == "#" + aba.split("#")[1], f"a ficha aberta pelos cartões volta para {volta}")
+    pagina.goto(aba)
+    pagina.wait_for_selector("[data-sk=cartoes-tecnicos]")
     pagina.click("#m a.k:has-text('Vanderlei Luxemburgo')")
     pagina.wait_for_selector("h1:has-text('Luxemburgo')")
     ver("t-2019" in pagina.url, "o técnico perde o filtro")
