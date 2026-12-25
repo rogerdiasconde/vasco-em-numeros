@@ -92,11 +92,11 @@ export function jogoDoEndereco(texto) {
 export const enderecoDoJogo = jogo =>
   'jogo-' + slug(jogo.m == 'Casa' ? 'Vasco x ' + jogo.a : jogo.a + ' x Vasco') + '-' + jogo.id.slice(5);
 
-// ---- jogador: só o código no fim do endereço encontra. Os filtros vêm depois
+// ---- jogador: só o código no fim do endereço encontra, também o antigo de quem tinha dois. Os filtros vêm depois
 
 export function jogadorDoEndereco(texto) {
   const codigo = /^jogador-.*?(jg\d+)$/i.exec(texto || '')?.[1].toUpperCase();
-  return jogadores[codigo] && codigo;
+  return jogadores[codigo] ? codigo : Object.keys(jogadores).find(atual => jogadores[atual].antigos?.includes(codigo));
 }
 
 export const enderecoDoJogador = (codigo, filtrosPedidos = {}) =>

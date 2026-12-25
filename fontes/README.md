@@ -6,8 +6,26 @@ De onde veio cada gol, pênalti e cartão, e o que ainda está em dúvida. O sit
 |---|---|
 | `gols.json`, `penaltis.json`, `cartoes.json` | Fontes de cada jogo |
 | `cartoes-a-confirmar.json` | Cartões que ficaram fora por falta de fonte ou por discordância. Não contam em nenhuma soma |
+| `pendencias.json` | O banco com tudo que falta ou não foi confirmado: cartões, gols, técnicos, calendário e jogos marcados |
+| `pendencias.md` | A mesma lista, para ler. Feita pelo comando: não editar |
 | `jogadores-fora-de-uso.json` | Códigos que saíram, porque a pessoa estava repetida, e o que ficou no lugar |
 | `pendencias-gols.md`, `pendencias-cartoes.md` | Dúvidas e decisões, com a outra versão, em 25/12/2026 |
+
+## Banco de pendências
+
+`pendencias.json` reúne o que está em aberto em todos os arquivos. O que já foi decidido, com a outra versão, continua em `pendencias-gols.md` e `pendencias-cartoes.md`.
+
+```bash
+python3 ferramentas/pendencias.py                       # atualiza o banco depois de mudar um dado
+python3 ferramentas/pendencias.py --proximas 10         # o que pesquisar primeiro. Aceita também --tipo
+python3 ferramentas/pendencias.py --tentativa CÓDIGO "onde procurou" "o que achou"
+```
+
+- A pendência que vem dos dados some sozinha quando o dado é preenchido. A que tem `manual` foi escrita à mão: resolvida, apagar a linha e rodar o comando.
+- O comando não muda os dados do site. Achou uma fonte? Vale o caminho de sempre: mostrar ao mantenedor e só gravar com a aprovação dele.
+- Público e renda ficaram de fora, porque não estão no site.
+- Sites pedidos pelo mantenedor, para procurar em toda pendência: [oGol](https://www.ogol.com.br/), [Transfermarkt](https://www.transfermarkt.com.br/) e Wikipédia. Na Wikipédia, abrir também a fonte que ela cita. Valem as regras de "O que entra": achar em um deles não basta quando outra fonte discorda.
+- Em 25/12/2026, o oGol recusou a leitura automática. Quando um site recusar, procurar em outro e anotar com `--tentativa`.
 
 ## Letras
 
@@ -49,6 +67,14 @@ Técnico só leva cartão desde 2019. As expulsões de antes não entram. Auxili
 **Pênalti:** duas fontes, e pelo menos uma não pode ser a NetVasco. O repetido por ordem do juiz só vale na última cobrança. A bola que o goleiro desvia na trave conta como defendida. O rebote de pênalti defendido é gol comum.
 
 **Posição:** a da ESPN é geral (Defensor, Meio-campista, Atacante) e menos segura.
+
+## Códigos juntados
+
+| Jogador | Saiu | Ficou | Por que é a mesma pessoa |
+|---|---|---|---|
+| Pablo, zagueiro de 2008 | JG1470, dos cartões | JG0214, do gol e da disputa de pênaltis | A CBF traz o mesmo atleta, com o mesmo número de cadastro, no [jogo do gol](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2008/755673) e nos três do Brasileirão em que levou cartão ([25/05](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2008/755605), [14/06](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2008/755633) e [28/06](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2008/755646)). A disputa de 12/04 e o cartão de 14/05 não estão na CBF: a [NetVasco](https://www.netvasco.com.br/futebol/estatisticas/est_jogador.php?ano=2008&jogador=166) só tem um Pablo no ano, com a soma dos dois códigos. Aprovado pelo mantenedor em 25/12/2026 |
+
+Os outros de `jogadores-fora-de-uso.json` foram juntados antes de a lista ir ao ar.
 
 ## Situação em 25/12/2026
 

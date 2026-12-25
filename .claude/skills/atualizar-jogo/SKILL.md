@@ -64,7 +64,7 @@ O endereço da planilha fica fora do repositório. Se não estiver disponível, 
 
 1. Rodar o que está em "Antes de cada envio", no `CLAUDE.md`.
 2. Ver o Início e a página do jogo, no computador e no celular.
-3. Commit no ramo de trabalho e revisão com `/revisar-dados`, até não achar problema.
+3. Commit no ramo de trabalho e revisão com `/revisar-dados`, até não achar dado errado.
 4. Envio. Abrir o pull request com o resultado, as fontes e o registro da revisão.
 5. Esperar os testes do GitHub. Se passarem, pedir a aprovação para juntar na `main`. Só juntar com o sim.
 

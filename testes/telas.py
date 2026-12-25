@@ -109,7 +109,7 @@ FOTOS = [
     ("técnicos", "tecnicos", [(CLICA, "[data-so='1']")]),
     ("estádios", "estadios", [(DIGITA, "#bs", "allianz"), (DIGITA, "#bs", "engenhao")]),
     ("temporadas", "temporadas", [(ESCOLHE, "#ctb", "2011"), (ESCOLHE, "#ctc", "Brasileirão"), (ESCOLHE, "#ctp", "m05"), (ESCOLHE, "#ctp", "n10"), (PASSA, "#g6")]),
-    ("rodadas", "rodadas", [(ESCOLHE, "#rsel", "10"), (CLICA, "[data-met=pts]"), (ESCOLHE, "#tmais", "2011"), (CLICA, "[data-zm='1']"), (CLICA, "[data-hi=t]"), (CLICA, "[data-met=pos]"), (CLICA, "#fxm"), (CLICA, "#fxm"), (CLICA, "#prox"), (PASSA, "#g1"), (CLICA, "#g1"), (PASSA, "#g2"), (CLICA, "[data-tp='2011']"), (CLICA, "footer [data-dal]")]),
+    ("rodadas", "rodadas", [(ESCOLHE, "#rsel", "10"), (CLICA, "[data-met=pts]"), (ESCOLHE, "#tmais", "2011"), (CLICA, "[data-zm='1']"), (CLICA, "[data-hi=t]"), (CLICA, "[data-met=pos]"), (CLICA, "#fxm"), (CLICA, "#fxm"), (CLICA, "#prox"), (PASSA, "#g1"), (CLICA, "#g1"), (PASSA, "#g2"), (CLICA, "[data-tp='2011']")]),
     ("recordes", "recordes", [(ESCOLHE, "[data-ch=a]", "Flamengo")]),
     ("adversário", "a-flamengo", [(CLICA, "[data-gm=g]"), (CLICA, "[data-gm=a]"), (PASSA, "#g4"), (ESCOLHE, "#cmp", "Botafogo"), (ESCOLHE, "[data-ch=c]", "Carioca")]),
     ("adversário com poucos jogos", "a-lanus", []),

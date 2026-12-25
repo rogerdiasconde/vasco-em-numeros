@@ -87,7 +87,7 @@ HTML, CSS e JavaScript puros: sem servidor próprio, sem etapa de montagem e sem
 
 ## Dados
 
-Os jogos foram conferidos com fontes independentes, como súmulas da CBF e jornais. Alguns detalhes ainda não têm uma segunda fonte, e a lista está em [docs/dados.md](docs/dados.md).
+Os jogos foram conferidos com fontes independentes, como súmulas da CBF e jornais. Alguns detalhes ainda não têm uma segunda fonte, e a lista está em [fontes/pendencias.md](fontes/pendencias.md).
 
 ## Encontrou um erro?
 

@@ -25,7 +25,6 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Cada campeonato tem a sua cor, diferente das de resultado. Casa em tom forte, fora em tom suave.
 - Técnicos: cor pela ordem de chegada no ano. Só no resumo do ano.
 - **Provisório em itálico e cinza:** data, horário, adversário, mando ou estádio ainda não definido.
-- "Cores para daltonismo" é opcional. Cor nova precisa funcionar nos dois conjuntos.
 - Tabelas de jogos com a mesma largura de coluna em todas as páginas. Nada cortado: se não couber, usar o nome curto. No celular, cada jogo ocupa três linhas, mais a dos gols.
 - Todo gráfico tem eixo, unidade e legenda. Gols feitos em branco e sofridos em cinza.
 - Termos: "gols feitos", "gols sofridos", "Campeonato", "fase" com minúscula.
@@ -120,6 +119,13 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - **Pausas e janela de contratação:** marcar só o dia em que começa e o dia em que termina. No dia 1º, mostrar o que já vinha do mês anterior.
 - **Semana livre:** joga no meio de semana (terça a quinta) e só volta no outro meio, ou joga no fim de semana (sexta a segunda) e só volta no outro. **Sequência:** jogos seguidos sem semana livre.
 - Resumo do ano embaixo: campeonatos, linha do tempo, técnicos e ritmo de jogos.
+- **Janelas, no Resumo do ano:** um botão troca o que a linha do tempo mostra, "Campeonatos" ou "Janelas". Na segunda visão, quantos jogos caem com a janela de contratação aberta, com ela fechada e entre as pausas, e o desempenho em cada período. Regras da conta:
+  - Jogo por jogar não entra no desempenho. As datas previstas aparecem à parte: "+1 data prevista", "+3 se avançar".
+  - Pausa é a Data FIFA ou a Copa em que o Brasileirão parou de fato. Se o campeonato seguiu, ela não aparece no site.
+  - O jogo disputado em uma pausa fica em "Durante as pausas".
+  - Sem a data da janela do começo do ano, o quadro mostra só da janela do meio do ano em diante e avisa.
+  - Com menos de cinco jogos, o quadro diz "Poucos jogos para comparar". O site não diz que a janela causou a mudança.
+  - Ano sem janela na base mostra só as pausas, e o botão se chama "Pausas". Sem nenhuma data, não há botão nem aviso.
 
 ## Nomes
 
@@ -133,6 +139,8 @@ Sem compromisso de data. Só entram com aprovação do mantenedor.
 
 Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), atualização automática dos resultados, com aprovação antes de publicar, elenco, substituições, arbitragem, renda e história completa (versão 2.0). Os cinco últimos estão na página Sobre como planos.
 
+**Pendentes, para retomar com um estudo do jeito certo de oferecer:** cores para daltonismo, que saíram do site em 25/12/2026, modo claro e outras opções de acessibilidade, a definir no estudo (por exemplo, letra maior, contraste mais alto e tudo reunido em um lugar só). O ponto do histórico das duas primeiras está em `arquitetura.md`, em "Versões guardadas".
+
 ## Já testado e descartado
 
-Modo claro, escudos, sigla em círculo, faixa contínua nas pausas, "data reservada", jogo fora com fundo branco, calendário por semana, técnicos em tons de cinza e 16 botões de ano no gráfico.
+Escudos, sigla em círculo, faixa contínua nas pausas, "data reservada", jogo fora com fundo branco, calendário por semana, técnicos em tons de cinza e 16 botões de ano no gráfico.

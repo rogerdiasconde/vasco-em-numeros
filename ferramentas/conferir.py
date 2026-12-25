@@ -122,7 +122,7 @@ CADASTRO = {
 }
 DATAS = {
     "pausas": ({**PERIODO, "nome": eh_texto, "curto": eh_texto, "tipo": eh_texto}, {}),
-    "janelas": (PERIODO, {}),
+    "janelas": (PERIODO, {"exterior": um_de(1)}),
     "trocasNoBrasil": (PERIODO, {}),
 }
 PREVISTO = (
@@ -484,6 +484,11 @@ def conferir_cadastro(cadastro, jogos, erro):
 
 
 def conferir_calendario(datas, temporadas, meta, jogos, hoje, erro, avisar):
+    # a parada do Brasileirão fica no fim da lista, fora da ordem
+    for lista, periodos in datas.items():
+        inicios = [p["inicio"] for p in periodos if p.get("tipo") != "parada"]
+        if inicios != sorted(inicios):
+            erro(f"datas.json, {lista}: os períodos precisam estar em ordem de data")
     for lista, periodos in datas.items():
         for p in periodos:
             if not (eh_data(p["inicio"]) and eh_data(p["fim"])) or p["inicio"] > p["fim"]:

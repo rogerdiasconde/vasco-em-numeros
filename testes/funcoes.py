@@ -58,6 +58,7 @@ with S() as p:
           go('inicio');T(P('Mais, '+n+', leva a '+i),lambda:(g.click('#mn'),W(),grupo(n).locator('a',has_text=i).click(),W(),H()==DESTINO[i])[-1])
       go('inicio');T(P('Esc fecha o Mais e volta ao botão'),lambda:(g.click('#mn'),g.keyboard.press('Escape'),W(),not g.locator('#sub').is_visible() and g.evaluate("document.activeElement.id")=='mn')[-1])
     go('inicio');T(P('rodapé leva a Sobre, com o aviso de protótipo'),lambda:(g.locator('footer a',has_text='sobre o projeto').click(),W(),H()=='sobre' and 'protótipo' in tx())[-1])
+    T(P('cores para daltonismo: sem botão, e a escolha antiga é apagada'),lambda:(g.evaluate("localStorage.setItem('dal','1')"),g.reload(),g.wait_for_selector('#m h1'),g.locator('button',has_text='daltonismo').count()==0 and g.evaluate("localStorage.getItem('dal')===null&&!document.documentElement.classList.contains('dal')"))[-1])
     # busca
     go('inicio')
     for q,e in(('flamengo 2025','a-flamengo--t-2025'),('allianz parque','e-nubank-parque'),('21/12','jogo-vasco-x-corinthians-20251221-71'),('diniz','n-fernando-diniz'),('copa do brasil 2011','c-copa-do-brasil--t-2011')):
@@ -80,6 +81,8 @@ with S() as p:
     T(P('calendário: janela, pausas e campeonato inteiro'),lambda:(g.select_option('#ca','2027'),W(),abre(),g.click('#jan'),g.click('#pau'),g.click('#int'),W(),'Janela de contratação, 04/01 a 02/03' in tx() and g.locator('.cal .pv').count()>0)[-1])
     T(P('calendário: opções ficam salvas'),lambda:(g.reload(),g.wait_for_selector('.cal'),W(),g.get_attribute('#jan','aria-pressed')=='true')[-1]);g.evaluate('localStorage.clear()')
     T(P('calendário: filtro por adversário'),lambda:(go('calendario-mes-2027-03-01'),abre(),g.select_option('[data-f=a]','Flamengo'),W(),g.locator('.cal a.d').count()==1)[-1])
+    T(P('resumo do ano: botão troca para as janelas'),lambda:(go('calendario-mes-2027-02-01'),g.click('[data-vj=janelas]'),W(),tx('#ano .ys.mx').startswith('10') and '1ª janela aberta' in tx('#ano') and g.get_attribute('[data-vj=janelas]','aria-current')=='true')[-1])
+    T(P('resumo do ano: botão volta para os campeonatos'),lambda:(g.click('[data-vj=campeonatos]'),W(),'Jogos sem folga' in tx('#ano') and 'janela aberta' not in tx('#ano'))[-1])
     T(P('calendário: lista'),lambda:(go('calendario-mes-2026-04-01'),g.locator('.seg a',has_text='Lista').click(),W(),g.locator('#m .gm:not(.h)').count()==9)[-1])
     def lista_no_mesmo_mes():
         lista=lambda:(g.locator('.seg a',has_text='Lista').click(),W())

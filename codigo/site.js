@@ -13,7 +13,6 @@ import { guardarMeta, jogos, marcarFalta, montarDados } from './nucleo/dados.js'
 import { $, juntarComE } from './nucleo/textos.js';
 import { desenharGraficosDasRodadas } from './paginas/rodadas-graficos.js';
 import { mostrarResultados } from './pecas/busca.js';
-import { marcarBotoesDeCores } from './pecas/cores.js';
 import { TENTAR_DE_NOVO } from './pecas/falta.js';
 import { desenharGraficosDoRecorte } from './pecas/graficos-do-recorte.js';
 import { ajustarMedidas } from './pecas/medidas.js';
@@ -56,8 +55,6 @@ const DEMORA = 10000;
 const avisoDeDemora = setTimeout(() => {
   $('#m').innerHTML = '<div><p>Está demorando. A internet pode estar lenta.</p>' + TENTAR_DE_NOVO + '</div>';
 }, DEMORA);
-
-marcarBotoesDeCores();
 
 // não segura a tela: se chegar depois, só completa a data
 buscarDados('meta.json')

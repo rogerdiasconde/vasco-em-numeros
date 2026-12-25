@@ -52,6 +52,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `ferramentas/conferir.py` | Confere os dados antes de cada envio |
 | `ferramentas/conferir_lances.py` | Parte do `conferir.py` que cuida dos lances, dos jogadores e das fontes |
 | `ferramentas/formatos.py` | Formatos que as duas partes usam |
+| `ferramentas/pendencias.py` | Mantém em dia `fontes/pendencias.json`, o banco do que falta confirmar |
 | `ferramentas/publicado.py` | Compara o site no ar com esta cópia, arquivo por arquivo |
 | `ferramentas/requisitos.txt` | O que instalar no Windows |
 | `ferramentas/revisao.py` | Mostra o que mudou nos dados e confere se a mudança foi revisada |
@@ -110,7 +111,6 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `busca.js` | Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Fluminense 2025) |
 | `campeonatos.js` | Campanhas, edições e posições |
 | `cartoes.js` | Quadro de cartões da página do jogo e textos dos cartões |
-| `cores.js` | Botão "Cores para daltonismo". A escolha vale antes de a tela aparecer: ver o script do index.html |
 | `filtros.js` | Botões de filtro no alto das páginas |
 | `gols.js` | Gols de um jogo: a linha embaixo do resultado, nas listas, com o botão que mostra e esconde, e os quadros da página do jogo |
 | `graficos.js` | Desenho dos gráficos de colunas e a caixinha que aparece ao apontar |
@@ -149,6 +149,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `recordes.js` | Página de recordes |
 | `recorte.js` | Página de um filtro ou de vários juntos: adversário, técnico, estádio, temporada etc |
 | `resumo-do-ano.js` | Resumo do ano, embaixo do calendário: campeonatos, linha do tempo, técnicos e ritmo de jogos |
+| `resumo-do-ano-janelas.js` | Resumo do ano, na visão "Janelas": jogos e desempenho com a janela aberta, com ela fechada e entre as pausas |
 | `resumo-do-ano-dica.js` | Caixinha da linha do tempo do Resumo do ano: o jogo ou o técnico mais perto do dedo ou do mouse |
 | `rodadas.js` | Página "Rodada a rodada" do Brasileirão. Os desenhos ficam em rodadas-linhas.js e rodadas-graficos.js |
 | `rodadas-escolhas.js` | O que a pessoa escolheu em "Rodada a rodada". A rodada vai no endereço (#rodadas-10); o resto vale enquanto o site estiver aberto |
@@ -184,8 +185,9 @@ Mudou código, estilo ou dados, criou ou apagou arquivo? Rodar `python3 ferramen
 
 ## Guardado no aparelho
 
-`dal` (cores para daltonismo), `faixas`, `inteiro`, `janela` e `pausas`. São só preferências. O site funciona quando o navegador bloqueia esse recurso.
+`faixas`, `inteiro`, `janela` e `pausas`. São só preferências. O site funciona quando o navegador bloqueia esse recurso.
 
 ## Versões guardadas
 
 - Modo claro: a primeira versão do histórico (`8f7f4c8`) tem o modo claro e o botão de troca. Hoje o site é só escuro.
+- Cores para daltonismo: o envio `38c5cc5` é o último com o botão, no rodapé e no "Mais", e com as cores, letras e traços próprios.

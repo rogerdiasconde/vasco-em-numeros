@@ -80,7 +80,7 @@ CAMPOS = {
         {"j": eh_texto, "gols": lances_por_fonte(FONTES_DOS_GOLS)},
         {**LINKS, "sumula": endereco, "rsssf": endereco, "cbf": numero_em_texto},
     ),
-    "fontes/penaltis": ({"j": eh_texto}, LINKS),
+    "fontes/penaltis": ({"j": eh_texto}, {**LINKS, "o": lista_de_textos}),
     "fontes/cartoes": (
         {"j": eh_texto, "c": lances_por_fonte(FONTES_DOS_CARTOES)},
         {"o": lista_de_textos, "u": enderecos, "cbf": numero_em_texto, "espn": numero_em_texto,
@@ -90,7 +90,7 @@ CAMPOS = {
         {"j": eh_texto, "p": eh_texto, "k": letra("A V"), "f": eh_texto, "motivo": eh_texto}, {**MINUTO, **ACRESCIMO},
     ),
 }
-JOGADOR = {"nome": eh_texto, "posicao": letra(" ".join(POSICOES)), "fontePosicao": eh_texto}, {}
+JOGADOR = {"nome": eh_texto, "posicao": letra(" ".join(POSICOES)), "fontePosicao": eh_texto}, {"antigos": lista_de_textos}
 
 
 def conferir_estrutura_dos_lances(dados, erro):
@@ -319,6 +319,10 @@ def conferir_jogadores(dados, erro):
             erro(f"jogadores.json, {codigo}: código fora de uso, não pode voltar")
         if no_lugar and no_lugar not in jogadores:
             erro(f"fontes/jogadores-fora-de-uso.json, {codigo}: {no_lugar} não está em jogadores.json")
+    for codigo, jogador in jogadores.items():
+        for antigo in jogador.get("antigos", []):
+            if fora.get(antigo) != codigo:
+                erro(f"jogadores.json, {codigo}: o antigo {antigo} não aponta para ele em fontes/jogadores-fora-de-uso.json")
     numeros = {int(codigo[2:]) for codigo in {*jogadores, *fora} if codigo[2:].isdigit()}
     for numero in sorted(set(range(1, max(numeros, default=0) + 1)) - numeros):
         erro(f"jogadores.json, JG{numero:04d}: não é de ninguém nem está em fontes/jogadores-fora-de-uso.json")
@@ -364,6 +368,12 @@ def comparar_lances(dados, antes, erro, avisar):
         elif jogadores[codigo] != velho:
             avisar(f"jogadores.json, {codigo}: mudou: era {velho['nome']}, {velho['posicao']}, ficou "
                    f"{jogadores[codigo]['nome']}, {jogadores[codigo]['posicao']}")
+    # o código que já esteve no ar continua abrindo a página de quem ficou no lugar
+    antigos = {antigo for jogador in jogadores.values() for antigo in jogador.get("antigos", [])}
+    no_ar = {*velhos, *(antigo for velho in velhos.values() for antigo in velho.get("antigos", []))}
+    for codigo in sorted(no_ar - set(jogadores) - antigos):
+        if fora.get(codigo):
+            erro(f"jogadores.json, {fora[codigo]}: falta {codigo} em antigos. O link dele quebraria")
     for codigo in antes.get("fontes/jogadores-fora-de-uso") or {}:
         if codigo not in fora:
             erro(f"fontes/jogadores-fora-de-uso.json, {codigo}: o código sumiu")
