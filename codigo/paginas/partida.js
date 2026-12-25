@@ -8,6 +8,7 @@ import { dataCompleta, diaDaSemana } from '../nucleo/datas.js';
 import { ehLinkAntigo, endereco, enderecoDoJogo, jogoDoEndereco } from '../nucleo/endereco.js';
 import { confronto, emCasa, textoDoDesfecho } from '../nucleo/jogo.js';
 import { esc, slug } from '../nucleo/textos.js';
+import { comBotaoDeGols } from '../pecas/gols.js';
 import { paginaNaoAchei } from './nao-achei.js';
 import { barraComLegenda, caixa } from '../pecas/blocos.js';
 import { quadroDosCartoes } from '../pecas/cartoes.js';
@@ -37,7 +38,8 @@ export function paginaDaPartida(texto) {
     `<h1>${confronto(jogo)}</h1></div>`,
     quadros ? `<div class="g2 two">${quadros}</div>` : '',
     `<section class="card pn"><div class="hq hqc">${dadosDoJogo(jogo)}</div></section>`,
-    '<div class="g2"><section class="card w"><h2>Confrontos anteriores</h2>',
+    '<div class="g2"><section class="card w">',
+    comBotaoDeGols('<h2>Confrontos anteriores</h2>', anteriores.slice(-5)),
     anteriores.length
       ? barraComLegenda(somar(anteriores), ateAqui) + tabelaDeJogos(anteriores.slice(-5).reverse(), SEM_FILTROS)
       : '<p class="mut">Primeiro jogo entre os dois desde 2006.</p>',

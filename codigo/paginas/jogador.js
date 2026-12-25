@@ -9,6 +9,7 @@ import { dataCompleta } from '../nucleo/datas.js';
 import { atende, endereco, enderecoDoJogador, enderecoDoJogo, filtros, jogadorDoEndereco, rotulo, tela } from '../nucleo/endereco.js';
 import { confronto } from '../nucleo/jogo.js';
 import { esc, juntarComE, plural } from '../nucleo/textos.js';
+import { comBotaoDeGols } from '../pecas/gols.js';
 import { paginaNaoAchei } from './nao-achei.js';
 import { TIPO_DO_CARTAO, quandoFoi } from '../pecas/cartoes.js';
 import { avisoDeFalta } from '../pecas/falta.js';
@@ -135,8 +136,9 @@ function blocoDeJogos(titulo, lances, maximo = Infinity) {
     jogos.length > maximo
       ? '<p style="padding-top:12px"><button id="mais" class="go">Mostrar mais 20</button></p>'
       : '';
+  const alto = comBotaoDeGols(`<h2>${titulo} (${jogos.length})</h2>`, jogos);
   return [
-    `<section class="card w" id="${BLOCO[titulo] || 'j-meta'}"><h2>${titulo} (${jogos.length})</h2>`,
+    `<section class="card w" id="${BLOCO[titulo] || 'j-meta'}">${alto}`,
     `${tabelaDeJogos(jogos.slice(0, maximo))}${mostrarMais}</section>`,
   ].join('');
 }
@@ -219,8 +221,10 @@ function blocoDosAmarelos(lances) {
     jogos.length > tela.mostradosContra
       ? '<p style="padding-top:12px"><button data-mais="mostradosContra" class="go">Mostrar mais 20</button></p>'
       : '';
+  const visiveis = jogos.slice(0, tela.mostradosContra);
+  const alto = comBotaoDeGols(`<h2>Jogos com cartão amarelo (${jogos.length})</h2>`, visiveis);
   return [
-    `<section class="card w" id="j-amarelos"><h2>Jogos com cartão amarelo (${jogos.length})</h2>`,
-    `${tabelaDeJogos(jogos.slice(0, tela.mostradosContra))}${mostrarMais}</section>`,
+    `<section class="card w" id="j-amarelos">${alto}`,
+    `${tabelaDeJogos(visiveis)}${mostrarMais}</section>`,
   ].join('');
 }

@@ -4,6 +4,7 @@ import { previstosNoFiltro } from '../calculos/agenda.js';
 import { jogos } from '../nucleo/dados.js';
 import { atende, filtros } from '../nucleo/endereco.js';
 import { $ } from '../nucleo/textos.js';
+import { comBotaoDeGols } from '../pecas/gols.js';
 import { tabelaDeJogos } from '../pecas/linhas.js';
 import { ajustarMedidas } from '../pecas/medidas.js';
 
@@ -174,7 +175,7 @@ document.addEventListener(
     }
     dia.classList.add('sl');
     const doDia = [...jogos, ...previstosNoFiltro()].filter(jogo => jogo.d == data && atende(jogo, filtros));
-    lugar.innerHTML = tabelaDeJogos(doDia, {});
+    lugar.innerHTML = comBotaoDeGols('', doDia) + tabelaDeJogos(doDia, {});
     ajustarMedidas();
   },
   true,

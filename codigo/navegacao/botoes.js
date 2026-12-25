@@ -20,6 +20,7 @@ import {
 } from '../paginas/rodadas-escolhas.js';
 import { aproximar, verTudo } from '../paginas/rodadas-linhas.js';
 import { abrirBusca, mostrarResultados } from '../pecas/busca.js';
+import { alternarGols } from '../pecas/gols.js';
 import { escolherGrafico } from '../pecas/graficos-do-recorte.js';
 import { filtrarLista, limitarLista } from '../pecas/lista-na-tela.js';
 import { ordenarPor } from '../pecas/listas.js';
@@ -86,6 +87,7 @@ const POR_ATRIBUTO = {
     $('#bgi').focus();
   },
   // listas
+  mg: (_, botao) => alternarGols(botao),
   td() {
     tela.listaInteira = true;
     limitarLista();
@@ -117,6 +119,9 @@ const POR_ATRIBUTO = {
     else aproximar(sentido > 0 ? 0.6 : 1 / 0.6);
   },
 };
+
+// sem isto, o iPhone não escurece a linha ou o botão tocado
+document.addEventListener('touchstart', () => {}, { passive: true });
 
 document.addEventListener('click', e => {
   if (abrirLinhaTocada(e.target)) return;

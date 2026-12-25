@@ -272,6 +272,8 @@ button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
 #m[data-g="p"] .gm .m a, #m[data-g="p"] .gm a.n { padding: 3px 0; padding-block: 5px; }
 #m[data-g="p"] .gm .q { grid-column: 4; grid-row: 1/3; align-self: center; }
 #m[data-g="p"] .gm .mk { grid-column: 4; grid-row: 3; font-size: 18px; }
+/* a taça é mais alta que o ✓: sem isto, a linha da final fica maior que as outras */
+#m[data-g="p"] .gm .mk.tf { margin-block: -2px; }
 .gr .ln, .go2 .ln { display: inline !important; }
 .gr .sh, .go2 .sh { display: none !important; }
 .d .ln { display: inline; }
@@ -1750,7 +1752,11 @@ header { border-bottom: 1px solid #2a2a2a; }
 /* quadradinhos de um jogo: a altura da linha toda */
 .mj a::before { content: ""; position: absolute; inset: -12px -1px; }
 
-/* gols: a linha embaixo de cada jogo e os quadros da página do jogo */
+/* gols: o botão da lista, a linha embaixo de cada jogo e os quadros da página do jogo */
+.tgl { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.tgl > :is(h2, .mut) { margin: 0; }
+.tgl button { flex: none; margin-left: auto; background: none; font-size: 14px; }
+html:not(.gols) .gls { display: none; }
 .gm > .gls {
   grid-column: 1/-1;
   white-space: normal;
@@ -1761,6 +1767,15 @@ header { border-bottom: 1px solid #2a2a2a; }
 }
 .gls b { font-weight: 400; color: var(--ink); }
 #m[data-g="p"] .gls { padding: 4px 0 0; }
+/* no computador, os gols ficam centralizados embaixo do placar. --meio vem de medidas.js */
+#m:not([data-g="p"]) .gm > .gls {
+  --vao: 14px;
+  width: calc(2 * (var(--meio) + 4 * var(--vao)));
+  min-height: 28px;
+  overflow: visible;
+}
+#m[data-g="c"] .gm > .gls { --vao: 9px; }
+#m:not([data-g="p"]) .gls .l { display: block; width: max-content; margin-inline: auto; }
 .gol { grid-template-columns: 56px minmax(0, 1fr); }
 .gol > span { white-space: normal; padding: 9px 0; font-size: 15px; }
 .gol > :first-child, .gol.ad > span, .gol small { color: var(--mut); }
@@ -1873,6 +1888,11 @@ header { border-bottom: 1px solid #2a2a2a; }
   .two:has(> :nth-child(3)) { grid-template-rows: auto 1fr; }
   .two > :nth-child(2):nth-last-child(2) { grid-row: span 2; }
 }
+
+/* resposta ao toque: a linha ou o botão escurece enquanto o dedo está nele */
+.t:not(.h):has(a):active { background: #2b2b2b; box-shadow: -10px 0 0 #2b2b2b, 10px 0 0 #2b2b2b; }
+button:not(:disabled):active, .ch:active, .go:active { background: #2b2b2b; color: var(--ink); }
+
 /* menu em grupos: no computador, a segunda linha mostra as páginas do grupo atual; no celular, todos ficam no "Mais" */
 #nav2 { background: #161616; border-top: 1px solid var(--line); }
 #nav2 > div { max-width: 1160px; margin: auto; padding: 0 16px; display: flex; gap: 26px; }

@@ -7,6 +7,7 @@ import { dataCompleta, diaDaSemana, diaMes, diaPorExtenso, diasEntre, hoje } fro
 import { endereco, enderecoDoJogo } from '../nucleo/endereco.js';
 import { duelo, emCasa, intervaloDeDatas, placar } from '../nucleo/jogo.js';
 import { esc, plural, slug } from '../nucleo/textos.js';
+import { comBotaoDeGols } from '../pecas/gols.js';
 import { mesmaDataDoAnoAnterior } from './comparar-temporadas.js';
 import { tabelaDeCampanhas } from './temporada.js';
 import { barraDeResultados, caixa, numerosGerais } from '../pecas/blocos.js';
@@ -24,13 +25,15 @@ export function paginaInicio() {
   const estreou = realizados.some(jogo => jogo.t == atual);
   const temporada = estreou ? atual : ultimo.t;
   const tecnico = ultimo.n;
+  const ultimos = realizados.slice(-5).reverse();
   const daTemporada = realizados.filter(jogo => jogo.t == temporada);
   const filtroDoAno = { t: temporada };
   const doTecnico = daTemporada.filter(jogo => jogo.n == tecnico);
   return [
     proximo ? proximoJogo(proximo) : '<h1>Visão geral</h1>',
-    '<div class="g2 two"><section class="card w"><h2>Últimos 5 jogos</h2>',
-    tabelaDeJogos(realizados.slice(-5).reverse(), SEM_FILTROS),
+    '<div class="g2 two"><section class="card w">',
+    comBotaoDeGols('<h2>Últimos 5 jogos</h2>', ultimos),
+    tabelaDeJogos(ultimos, SEM_FILTROS),
     verTodos(realizados.length, '#jogos', 'Ver todos os jogos'),
     '</section><section class="card w"><h2>Próximos 5 jogos</h2>',
     tabelaDeJogos(futuros.slice(0, 5), SEM_FILTROS),
@@ -147,7 +150,7 @@ function nesteDia() {
     `<button data-dz="" ${podeVoltar ? '' : 'disabled'}>Hoje</button>`,
     `<button data-dz="${vizinho(-1)}" aria-label="Dia anterior com jogo">‹</button>`,
     `<button data-dz="${vizinho(1)}" aria-label="Próximo dia com jogo">›</button></div>`,
-    `<p class="mut">${plural(jogos.length, 'jogo', 'jogos')} desde 2006</p>`,
+    comBotaoDeGols(`<p class="mut">${plural(jogos.length, 'jogo', 'jogos')} desde 2006</p>`, jogos),
     tabelaDeJogos(jogos.slice().reverse(), SEM_FILTROS) + '</section>',
   ].join('');
 }

@@ -17,6 +17,7 @@ import {
   tela,
 } from '../nucleo/endereco.js';
 import { esc } from '../nucleo/textos.js';
+import { comBotaoDeGols } from '../pecas/gols.js';
 import { compararTemporadas } from './comparar-temporadas.js';
 import { retrospectiva } from './temporada.js';
 import { blocosDeArtilheiros } from '../pecas/artilheiros.js';
@@ -119,9 +120,9 @@ function ultimosEProximos(lista, futuros, aguardando, soCampeonato) {
   if (quantos) {
     const nome = quantos == 1 ? 'Último jogo' : `Últimos ${Math.min(5, quantos)} jogos`;
     const todos = verTodos(quantos, endereco('jogos', filtros), `Ver todos os ${quantos} jogos`);
-    blocos.push(
-      `<section class="card w"><h2>${nome}</h2>${tabelaDeJogos(lista.slice(-5).reverse())}${todos}</section>`,
-    );
+    const ultimos = lista.slice(-5).reverse();
+    const alto = comBotaoDeGols(`<h2>${nome}</h2>`, ultimos);
+    blocos.push(`<section class="card w">${alto}${tabelaDeJogos(ultimos)}${todos}</section>`);
   }
   if (aguardando.length)
     blocos.push(`<section class="card w"><h2>Aguardando resultado</h2>${tabelaDeJogos(aguardando)}</section>`);

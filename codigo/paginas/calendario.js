@@ -14,6 +14,7 @@ import { diaMes, hoje, MESES, paraIso } from '../nucleo/datas.js';
 import { atende, filtros, NOME_DO_FILTRO, pagina, rotulo, semFiltros } from '../nucleo/endereco.js';
 import { emCasa } from '../nucleo/jogo.js';
 import { esc, plural, slug } from '../nucleo/textos.js';
+import { comBotaoDeGols } from '../pecas/gols.js';
 import { diaDeOutroMes, diaDoCalendario } from './calendario-dia.js';
 import { enderecoDoCalendario, lerCalendario } from './calendario-endereco.js';
 import {
@@ -64,7 +65,8 @@ export function paginaCalendario() {
   return [
     `<div><h1>Calendário</h1></div>${barraDoCalendario(forma, dia)}`,
     nomes ? `<p class="mut">Também filtrado por: ${nomes}</p>` : '',
-    `<section class="card">${trocaDeMes(forma, dia)}${resumoDoMes(doMes)}`,
+    `<section class="card">${trocaDeMes(forma, dia)}`,
+    forma == 'lista' ? comBotaoDeGols(resumoDoMes(doMes), doMes) : resumoDoMes(doMes),
     forma == 'lista' && !foraAplicados ? botaoFiltrosDeFora() : '',
     forma == 'lista' ? listaDoMes(doMes) : gradeDoMes(doMes, dia) + legenda(doMes, dia),
     `${folgasDoMes(mes)}${pausasDoMes(mes)}${janelasDoMes(mes)}</section>`,
