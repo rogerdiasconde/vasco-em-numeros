@@ -11,7 +11,7 @@ with S() as p:
   # largura e nomes cortados
   for w in(320,360,390,412,701,768,820,901,1000,1180,1280,1366):
     g=b.new_page(viewport={'width':w,'height':850});g.on('pageerror',lambda e:problema('ERRO',e))
-    for h in('inicio','jogos','jogos--c-libertadores','jogos--c-sul-americana','jogos--t-2009','jogos--t-2010','jogos--c-copa-do-brasil','calendario-mes-2024-04-01','adversarios','temporadas','competicoes','a-flamengo','t-2024','n-rafael-paiva','c-carioca','e-maracana','rodadas','recordes','jogadores','jogadores-contra','jogadores-cartoes','jogo-x-20191208-62','jogador-x-JG0002','penaltis','penaltis-goleiros','penaltis-cobradores','t-2024--c-brasileirao'):
+    for h in('inicio','jogos','jogos--c-libertadores','jogos--c-sul-americana','jogos--t-2009','jogos--t-2010','jogos--c-copa-do-brasil','calendario-mes-2024-04-01','adversarios','temporadas','competicoes','a-flamengo','t-2024','n-rafael-paiva','c-carioca','e-maracana','rodadas','recordes','jogadores','jogadores-contra','jogadores-cartoes','jogo-x-20191208-62','jogador-x-JG0002','penaltis','penaltis-goleiros','penaltis-cobradores','t-2024--c-brasileirao','sobre'):
       g.goto('about:blank');g.goto(U+h);g.wait_for_selector('#m h1');g.wait_for_timeout(120)
       for _ in range(3):
         if h.startswith('jogos') and g.locator('#mais').count():g.click('#mais')

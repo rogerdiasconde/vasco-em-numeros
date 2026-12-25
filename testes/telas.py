@@ -73,7 +73,7 @@ def todas_as_telas():
     jogos, cadastro, antigos = (json.loads((RAIZ / f"{n}.json").read_text(encoding="utf-8")) for n in ("jogos", "cadastro", "links-antigos"))
     listas = {"a": "times", "c": "campeonatos", "e": "estadios", "n": "tecnicos"}
     valor = lambda j, k: slug(cadastro[listas[k]][j[k]]["nome"] if k in listas else j[k]) if j.get(k) else ""
-    telas = ["inicio", "jogos", "futuros", "calendario", "adversarios", "competicoes", "tecnicos", "estadios", "temporadas", "rodadas", "recordes", "jogadores", "jogadores-contra", "jogadores-cartoes", "jogador-x-JG0002", "penaltis", "penaltis-goleiros", "penaltis-cobradores", "nada-existe"]
+    telas = ["inicio", "jogos", "futuros", "calendario", "adversarios", "competicoes", "tecnicos", "estadios", "temporadas", "rodadas", "recordes", "jogadores", "jogadores-contra", "jogadores-cartoes", "jogador-x-JG0002", "penaltis", "penaltis-goleiros", "penaltis-cobradores", "sobre", "nada-existe"]
     telas += ["jogo-x-" + j["id"][5:] for j in jogos]
     telas += ["jogo-" + a for a in list(antigos)[::40]]
     for k in "acentm":
@@ -95,7 +95,7 @@ def todas_as_telas():
 CLICA, ESCOLHE, DIGITA, TECLA, PASSA = "clica", "escolhe", "digita", "tecla", "passa"
 FOTOS = [
     ("início", "inicio", []),
-    ("menu", "inicio", [(CLICA, "#mn"), (CLICA, "#sub a >> nth=2")]),
+    ("menu", "inicio", [(CLICA, "#mn"), (CLICA, "#sub a:has-text('Estádios')")]),
     ("busca", "inicio", [(CLICA, "#lupa"), (DIGITA, "#bgi", "flamengo 2025"), (DIGITA, "#bgi", "21/12"), (DIGITA, "#bgi", "3 x 0"), (DIGITA, "#bgi", "allianz"), (DIGITA, "#bgi", "sao"), (DIGITA, "#bgi", "copa do brasil final"), (DIGITA, "#bgi", "zzzz"), (DIGITA, "#bgi", "vitoria maracana"), (TECLA, "Enter")]),
     ("jogos", "jogos", [(CLICA, "#mais"), (ESCOLHE, "[data-ch=t]", "2025"), (ESCOLHE, "[data-ch=s]", "V"), (CLICA, "[data-rm=t]"), (CLICA, "#vol")]),
     ("gols", "jogos--g-gols-pro", []),

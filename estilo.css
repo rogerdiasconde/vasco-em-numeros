@@ -33,6 +33,7 @@
   --s6: #f4f4f4;
   --mut: #a8a8a8;
   --line: #303030;
+  --topo: 52px; /* altura do que fica parado no alto */
 }
 * { box-sizing: border-box; min-width: 0; }
 body {
@@ -61,9 +62,9 @@ p { margin: 0; }
 header { color: #fff; position: sticky; top: 0; z-index: 5; }
 .bar { max-width: 1160px; margin: auto; padding: 0 16px; display: flex; align-items: center; flex-wrap: wrap; }
 .logo { display: flex; align-items: center; gap: 10px; height: 52px; }
-#nav { display: flex; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; }
-#nav a { flex: none; font-size: 15px; font-weight: 500; border-bottom: 3px solid transparent; }
-#nav a[aria-current] { border-color: #d2203a; }
+#nav { display: flex; flex: 1 1 auto; }
+#nav > a { flex: none; font-size: 15px; font-weight: 500; border-bottom: 3px solid transparent; }
+#nav > a[aria-current] { border-color: #d2203a; }
 main { max-width: 1160px; margin: auto; display: grid; }
 /* enquanto os jogos não chegam, o rodapé fica fora da tela, para não pular quando a página aparece */
 #m:not(:has(h1)) { min-height: 100vh; }
@@ -383,7 +384,7 @@ button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
   .edt .sh { display: none !important; }
 }
 
-.rk { position: sticky; top: 52px; z-index: 4; background: var(--bg); margin: 0 -16px; padding: 8px 16px; }
+.rk { position: sticky; top: var(--topo); z-index: 4; background: var(--bg); margin: 0 -16px; padding: 8px 16px; }
 
 @media (max-width: 900px) {
   .d.pv u { display: none; }
@@ -411,7 +412,7 @@ button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
     font-size: 12px;
     font-weight: 500;
   }
-  #sub a { padding: 14px 12px; font-weight: 500; border-radius: 0; }
+  #sub a { padding: 11px 12px; font-weight: 500; border-radius: 0; }
 }
 
 @media (max-width: 700px) {
@@ -439,7 +440,7 @@ h2, .ctl h2 { font-size: 21px; font-weight: 700; font-stretch: 88%; letter-spaci
 .sub { font-size: 15px; font-weight: 600; }
 .bar { gap: 0 34px; }
 .logo { font-stretch: 125%; font-weight: 800; font-size: 19px; letter-spacing: 0.02em; }
-#nav a { padding: 15px 9px 13px; }
+#nav > a { padding: 15px 9px 13px; }
 main { padding: 34px 16px 56px; gap: 44px; }
 .g2 { gap: 44px 36px; }
 .card { background: none; border-radius: 0; padding: 12px 0 0; border-top: var(--rule); }
@@ -599,7 +600,7 @@ a.d.hj > i { color: var(--ct); }
 .mg a:hover { color: var(--red); }
 .ir {
   position: sticky;
-  top: 52px;
+  top: var(--topo);
   z-index: 4;
   background: var(--bg);
   display: flex;
@@ -623,9 +624,6 @@ a.d.hj > i { color: var(--ct); }
 .ir button:hover { color: var(--red); }
 
 /* menu em duas linhas */
-@media (min-width: 901px) and (max-width: 1099px) {
-  .rk, .ir { top: 104px; }
-}
 
 @media (max-width: 700px) {
   .st b { font-size: 36px; }
@@ -713,11 +711,8 @@ button.so:hover { color: var(--red); }
 .par > .w { grid-column: auto; }
 .ir button { flex: none; }
 main > div:has(+ .seg) { margin-bottom: -22px; }
-.tb.full .gr.h { position: sticky; top: 52px; z-index: 3; background: var(--bg); }
+.tb.full .gr.h { position: sticky; top: var(--topo); z-index: 3; background: var(--bg); }
 
-@media (min-width: 901px) and (max-width: 1099px) {
-  .tb.full .gr.h { top: 104px; }
-}
 
 /* barra de baixo no lugar do menu do alto */
 @media (max-width: 900px) {
@@ -743,9 +738,9 @@ main > div:has(+ .seg) { margin-bottom: -22px; }
     position: absolute;
     inset: auto 0 100%;
     border-top: 1px solid #33363f;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
     padding: 8px;
+    max-height: calc(100vh - 60px - 48px - env(safe-area-inset-bottom));
+    overflow-y: auto;
   }
   #sub[hidden] { display: none; }
 }
@@ -873,23 +868,15 @@ main > div:has(+ .seg) { margin-bottom: -22px; }
   .cal a.d.TB { padding: 4px 1px; }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 901px) {
   .bar { flex-wrap: nowrap; }
 }
 
 @media (min-width: 901px) and (max-width: 1300px) {
   .bar { column-gap: 12px; }
-  #nav a { padding-left: 5px; padding-right: 5px; font-size: 14px; }
 }
 
-@media (min-width: 1301px) {
-  #nav a { padding-left: 6px; padding-right: 6px; }
-}
 
-@media (min-width: 901px) and (max-width: 1099px) {
-  #lupa { order: 1; }
-  #nav { order: 2; flex-basis: 100%; }
-}
 
 details.cc { margin: 4px 0 14px; }
 .cc summary { cursor: pointer; color: var(--mut); font-size: 14px; padding: 8px 0; }
@@ -1575,7 +1562,7 @@ a.qd.tc[data-tn] { border-top: 5px solid var(--k0); }
 
 footer p { padding-top: 12px; }
 #sub button[data-dal] {
-  grid-column: 1/-1;
+  width: 100%;
   text-align: left;
   background: none;
   border: 0;
@@ -1651,9 +1638,9 @@ select option, select optgroup { background-color: #1b1b1b; color: #f4f4f4; }
 select option:disabled { color: #8f8f8f; }
 header, #tab, #sub { background: #000; }
 .logo, .logo:hover, #vol, #lupa, #sub a, #sub button[data-dal] { color: #fff; }
-#vol:hover, #lupa:hover, #nav a { color: #bdbdbd; }
-#nav a:hover, #nav a[aria-current] { color: #fff; }
-#nav a[aria-current] { font-weight: 600; }
+#vol:hover, #lupa:hover, #nav a, #nav2 a { color: #bdbdbd; }
+#nav a:hover, #nav a[aria-current], #nav2 a:hover, #nav2 a[aria-current] { color: #fff; }
+:is(#nav, #nav2) a[aria-current] { font-weight: 600; }
 
 @media (max-width: 700px) {
   .d strong .ln, .d strong .sh { display: none !important; }
@@ -1885,4 +1872,35 @@ header { border-bottom: 1px solid #2a2a2a; }
 @media (min-width: 900px) {
   .two:has(> :nth-child(3)) { grid-template-rows: auto 1fr; }
   .two > :nth-child(2):nth-last-child(2) { grid-row: span 2; }
+}
+/* menu em grupos: no computador, a segunda linha mostra as páginas do grupo atual; no celular, todos ficam no "Mais" */
+#nav2 { background: #161616; border-top: 1px solid var(--line); }
+#nav2 > div { max-width: 1160px; margin: auto; padding: 0 16px; display: flex; gap: 26px; }
+#nav2 a { padding: 10px 0; font-size: 14.5px; font-weight: 500; }
+@media (min-width: 901px) {
+  body:has(#nav2:not([hidden])) { --topo: 94px; }
+}
+@media (max-width: 900px) {
+  #nav2 { display: none; }
+}
+#sub > div { display: grid; grid-template-columns: repeat(3, 1fr); padding: 7px 0 3px; }
+#sub > div + div, #sub > a { border-top: 1px solid #333; }
+#sub b { grid-column: 1/-1; padding: 0 12px; font-size: 12.5px; font-weight: 500; color: #aaa; }
+#sub > a { display: block; padding: 13px 12px; }
+
+@media (max-width: 350px) {
+  #sub > div a { padding-inline: 6px; font-size: 14.5px; }
+  #sub b, #sub > a { padding-inline: 6px; }
+}
+
+/* página Sobre: nome de um lado e explicação do outro. No celular, um embaixo do outro */
+.sob { margin: 0; }
+.sob > div { padding: 10px 0; border-top: 1px solid var(--line); }
+.sob > div:first-child { border-top: 0; }
+.sob dt { font-weight: 600; }
+.sob dd { margin: 2px 0 0; max-width: 62ch; }
+.sob a { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 701px) {
+  .sob > div { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0 24px; }
+  .sob dd { margin: 0; }
 }

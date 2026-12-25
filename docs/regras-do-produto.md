@@ -34,7 +34,8 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 - **Na tela inicial do celular:** o site tem ícone próprio, VASCO com uma linha vermelha, e abre em tela cheia. Sem internet ele não abre, de propósito: dado antigo poderia passar por atual.
 - **Arquivo que demora ou falha:** com os jogos e os nomes na mão, o site espera até 4 segundos pelos outros arquivos, abre sem eles e avisa. Sem os jogos ou os nomes, mostra o erro e o botão "Tentar de novo".
-- Menu, pela largura da janela: até 900 px, barra embaixo com Início, Jogos, Calendário, Adversários e Mais. De 901 a 1099, no alto, em duas linhas. De 1100 em diante, em uma linha. Nenhum item pode ficar escondido.
+- **Menu em cinco grupos:** Partidas (Jogos, Calendário), Campeonatos (Competições, Temporadas, Rodadas), Elenco (Jogadores, Técnicos), Confrontos (Adversários, Estádios) e Estatísticas (Recordes, Pênaltis). Início e Sobre ficam fora dos grupos. Escolha do mantenedor em 25/12/2026.
+- **Menu, pela largura da janela:** de 901 px em diante, no alto. Tocar no grupo abre a primeira página dele, com os filtros da tela. Uma segunda linha mostra as páginas do grupo atual, também nas páginas de jogo, jogador, time e outras de detalhe. Início e Sobre não têm segunda linha. Até 900 px, barra embaixo com Início, Jogos, Calendário, Adversários e Mais, que mostra os cinco grupos inteiros e Sobre o projeto. Toda página do menu fica a no máximo dois toques.
 - Botão Voltar ao lado do nome: volta à tela anterior, no mesmo ponto e com os mesmos filtros. Trocar de mês ou de rodada não conta como outra tela.
 - O nome da aba do navegador é o título da página. No Início, só o nome do site.
 - Busca geral aceita time, jogador, técnico, estádio, campeonato, ano, rodada, data e placar, combinados. Reconhece nomes antigos.
@@ -100,6 +101,8 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 **Rodadas:** a rodada escolhida vale para todos os quadros e fica no endereço (`#rodadas-10`). Melhor e pior posição citam todos os anos empatados. Até seis temporadas no gráfico. Zonas da tabela (vagas) pela média das temporadas. Série B fica fora.
 
+**Sobre:** avisa que o site é um protótipo com a base em expansão e diz, em blocos, de onde vêm os dados, o que ainda falta e os planos, sem data. Tom profissional: frases curtas, claras e precisas. Sem quantidades, que envelhecem. Abre pelo menu e pelo rodapé. Mudou uma fonte ou um limite dos dados? Rever o texto.
+
 **Comparar temporadas:** com a temporada em andamento, começa em "até a mesma data". Pontos e posição só em pontos corridos.
 
 ## Calendário
@@ -126,7 +129,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 Sem compromisso de data. Só entram com aprovação do mantenedor.
 
-Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), atualização automática dos resultados, com aprovação antes de publicar, e história completa (versão 2.0).
+Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), atualização automática dos resultados, com aprovação antes de publicar, elenco, substituições, arbitragem, renda e história completa (versão 2.0). Os cinco últimos estão na página Sobre como planos.
 
 ## Já testado e descartado
 

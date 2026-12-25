@@ -26,7 +26,7 @@ TELAS = [
     'adversarios', 'a-fluminense', 'competicoes', 'c-copa-do-brasil', 'temporadas', 't-2026', 'rodadas', 'recordes',
     'tecnicos', 'n-fernando-diniz', 'estadios', 'e-sao-januario', 'jogo-x-20260805-41', 'jogo-x-20270127-05',
     'jogadores', 'jogadores-contra', 'jogador-x-JG0002',
-    'penaltis', 'penaltis-goleiros', 'jogadores-cartoes', 'penaltis-cobradores',
+    'penaltis', 'penaltis-goleiros', 'jogadores-cartoes', 'penaltis-cobradores', 'sobre',
 ]
 FOTOS = Path(__file__).parent / 'fotos-aparelhos'
 # campo com letra menor que 16 px: o iPhone aproxima a tela sozinho ao tocar
@@ -77,6 +77,10 @@ def usar(pagina, aparelho):
         pagina.locator('#sub a', has_text='Recordes').tap()
         esperar()
         conferir(endereco() == 'recordes', f'{aparelho}: menu Mais foi para {endereco()}')
+    else:
+        pagina.locator('#nav a', has_text='Estatísticas').tap()
+        esperar()
+        conferir(endereco() == 'recordes', f'{aparelho}: o grupo Estatísticas foi para {endereco()}')
 
     pagina.tap('#lupa')
     pagina.fill('#bgi', 'fluminense 2025')

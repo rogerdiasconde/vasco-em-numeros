@@ -261,7 +261,19 @@ with S() as p:
         sobra, visivel, altura = menu.evaluate("""() => { const nav = document.querySelector('#nav');
           return [nav.scrollWidth - nav.clientWidth, !!nav.offsetHeight, document.querySelector('header').offsetHeight]; }""")
         ver(sobra <= 0 and visivel == (largura > 900), f"menu em {largura}: sobra {sobra}, à vista {visivel}")
-        ver((altura > 90) == (900 < largura < 1100), f"menu em {largura}: altura {altura}")
+        ver(altura < (100 if largura > 900 else 60), f"menu em {largura}: altura {altura}")
+        if largura > 900:
+            # o que fica parado embaixo do alto começa onde ele termina
+            topo = menu.evaluate("parseInt(getComputedStyle(document.body).getPropertyValue('--topo'))")
+            ver(0 <= altura - topo <= 3, f"menu em {largura}: o alto tem {altura}, e --topo diz {topo}")
+        else:
+            menu.click("#mn")
+            fora = menu.evaluate("""() => [...document.querySelectorAll('#sub a')]
+              .filter(a => { const r = a.getBoundingClientRect();
+                return r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight || a.scrollWidth > a.clientWidth; })
+              .map(a => a.textContent)""")
+            ver(not fora, f"menu em {largura}: fora da janela {fora}")
+            menu.click("#mn")
     ver(not erros, f"erros: {erros[:3]}")
 
 print(f"{len(com_lances)} páginas de jogador")

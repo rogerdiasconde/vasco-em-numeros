@@ -1,5 +1,6 @@
 // Campos de busca (o geral, #bgi, e o das listas, #bs) e uso do teclado.
 
+import { abrirMenuMais, menuMaisAberto } from './menu.js';
 import { $ } from '../nucleo/textos.js';
 import { abrirBusca, mostrarResultados } from '../pecas/busca.js';
 import { abrirSugestoes, filtrarLista } from '../pecas/lista-na-tela.js';
@@ -61,6 +62,10 @@ $('#bg').addEventListener('click', e => {
 
 addEventListener('keydown', e => {
   if ($('#bg').open) teclaNaBusca(e);
+  else if (e.key == 'Escape' && menuMaisAberto()) {
+    abrirMenuMais(false);
+    $('#mn').focus();
+  }
   else if (e.key == '/' && !e.target.closest('input,select,textarea')) {
     e.preventDefault();
     abrirBusca();
