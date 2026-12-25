@@ -24,6 +24,8 @@ python3 ferramentas/pendencias.py --tentativa CÓDIGO "onde procurou" "o que ach
 - A pendência que vem dos dados some sozinha quando o dado é preenchido. A que tem `manual` foi escrita à mão: resolvida, apagar a linha e rodar o comando.
 - O comando não muda os dados do site. Achou uma fonte? Vale o caminho de sempre: mostrar ao mantenedor e só gravar com a aprovação dele.
 - Público e renda ficaram de fora, porque não estão no site.
+- Sites pedidos pelo mantenedor, para procurar em toda pendência: [oGol](https://www.ogol.com.br/), [Transfermarkt](https://www.transfermarkt.com.br/) e Wikipédia. Na Wikipédia, abrir também a fonte que ela cita. Valem as regras de "O que entra": achar em um deles não basta quando outra fonte discorda.
+- Em 25/12/2026, o oGol recusou a leitura automática. Quando um site recusar, procurar em outro e anotar com `--tentativa`.
 
 ## Letras
 
