@@ -9,6 +9,7 @@ import { alternarJanela, alternarPausas } from '../paginas/calendario-pausas.js'
 import { alternarFiltros } from '../paginas/calendario.js';
 import { alternarOutrasCompeticoes } from '../paginas/competicoes.js';
 import { escolherDia } from '../paginas/inicio.js';
+import { escolherVisao } from '../paginas/resumo-do-ano-janelas.js';
 import {
   alternarFaixas,
   escolherMedida,
@@ -101,6 +102,10 @@ const POR_ATRIBUTO = {
   gm(qual) {
     escolherGrafico(qual);
     redesenhar();
+  },
+  vj(visao) {
+    escolherVisao(visao);
+    redesenhar(`[data-vj="${visao}"]`);
   },
   met(qual) {
     escolherMedida(qual);

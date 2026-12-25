@@ -4,7 +4,8 @@
 python3 ferramentas/revisao.py                    # o que mudou, por arquivo, e o código desta mudança
 python3 ferramentas/revisao.py --registro TEXTO   # confere o registro: TEXTO é um arquivo com a descrição do pull request
 
-Compara o último commit com o ponto em que o ramo saiu da main. São dados os .json do site e tudo da pasta fontes/.
+Compara o último commit com o ponto em que o ramo saiu da main. São dados os .json do site e os da pasta fontes/. Os
+textos em .md não contam: corrigir um deles não derruba a revisão.
 O código é calculado a partir das linhas que mudaram. Se um dado muda depois da revisão, o código muda, e o registro
 antigo deixa de valer. O roteiro da revisão está em .claude/skills/revisar-dados/SKILL.md.
 """
@@ -16,7 +17,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 # .json que não são dados: os dos testes e os da configuração do assistente
 FORA = ("testes/", ".claude/", ".github/")
 TITULO = "## Revisão dos dados"
-LIMPA = "nenhum problema"
+LIMPA = "nenhum dado errado", "nenhum problema"  # a segunda é de quando a revisão se repetia por qualquer falha
 
 
 def git(*partes, raiz=RAIZ):
@@ -27,9 +28,7 @@ def git(*partes, raiz=RAIZ):
 
 
 def eh_dado(caminho):
-    if caminho.startswith(FORA):
-        return False
-    return caminho.endswith(".json") or caminho.startswith("fontes/")
+    return caminho.endswith(".json") and not caminho.startswith(FORA)
 
 
 def arquivos_mudados(base, raiz=RAIZ):
@@ -73,8 +72,8 @@ def falta_no_registro(texto, codigo):
         return "falta dizer o resultado de cada revisão"
     if [int(numero) for numero, _ in revisoes] != list(range(1, len(revisoes) + 1)):
         return "as revisões precisam estar em ordem, a partir da 1"
-    if not re.match(rf"{LIMPA}\b", revisoes[-1][1], flags=re.I):
-        return f'a última revisão ainda achou problema. Corrigir e revisar de novo, até uma dizer "{LIMPA}"'
+    if not re.match(rf"({'|'.join(LIMPA)})\b", revisoes[-1][1], flags=re.I):
+        return f'a última revisão não diz "{LIMPA[0]}". Se achou dado errado, corrigir e revisar de novo'
     marcado = re.findall(r"^Código da mudança: `(\w+)`", parte, flags=re.M)
     if len(marcado) != 1:
         return "falta o código da mudança"

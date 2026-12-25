@@ -208,6 +208,7 @@ ERROS = [
     *((lambda d, lista=lista: d["cadastro"].pop(lista), f"cadastro.json: falta {lista}") for lista in ("campeonatos", "times", "estadios", "tecnicos")),
     *((lambda d, campo=campo: d["previstos"][0].pop(campo), f"falta o campo {campo}") for campo in "tcfden"),
     *((lambda d, campo=campo: d["datas"]["pausas"][0].pop(campo), f"falta o campo {campo}") for campo in ("inicio", "fim", "nome", "curto", "tipo")),
+    (lambda d: d["datas"]["janelas"].reverse(), "janelas: os períodos precisam estar em ordem de data"),
     (lambda d: d["previstos"][0].pop("se"), "falta o campo se"),
     (lambda d: d["temporadas"].update(vagas={}), "vagas: 2006 sumiu"),
     (lambda d: d["temporadas"]["serieB"].pop("2009"), "serieB: 2009 sumiu"),

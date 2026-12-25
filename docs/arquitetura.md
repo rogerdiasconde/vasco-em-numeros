@@ -148,6 +148,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `recordes.js` | Página de recordes |
 | `recorte.js` | Página de um filtro ou de vários juntos: adversário, técnico, estádio, temporada etc |
 | `resumo-do-ano.js` | Resumo do ano, embaixo do calendário: campeonatos, linha do tempo, técnicos e ritmo de jogos |
+| `resumo-do-ano-janelas.js` | Resumo do ano, na visão "Janelas": jogos e desempenho com a janela aberta, com ela fechada e entre as pausas |
 | `resumo-do-ano-dica.js` | Caixinha da linha do tempo do Resumo do ano: o jogo ou o técnico mais perto do dedo ou do mouse |
 | `rodadas.js` | Página "Rodada a rodada" do Brasileirão. Os desenhos ficam em rodadas-linhas.js e rodadas-graficos.js |
 | `rodadas-escolhas.js` | O que a pessoa escolheu em "Rodada a rodada". A rodada vai no endereço (#rodadas-10); o resto vale enquanto o site estiver aberto |

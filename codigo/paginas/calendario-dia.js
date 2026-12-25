@@ -85,9 +85,10 @@ function avisoDaJanela(data, numero) {
   return null;
 }
 
-const nomesDaPausa = ({ tipo, nome }) => {
+const nomesDaPausa = ({ tipo, nome, curto }) => {
   if (tipo == 'fifa') return ['da Data FIFA', 'FIFA'];
   if (tipo == 'parada') return ['da parada do Brasileirão', 'parada'];
+  if (nome.startsWith('Mundial')) return ['do ' + nome, curto];
   return ['da ' + nome, 'Copa'];
 };
 

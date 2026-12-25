@@ -10,7 +10,7 @@ import {
   sequenciasSemFolga,
 } from '../calculos/agenda.js';
 import { somar } from '../calculos/retrospecto.js';
-import { CAMPEONATOS, jogos, pausas, previstos } from '../nucleo/dados.js';
+import { CAMPEONATOS, jogos, previstos } from '../nucleo/dados.js';
 import { dataCompleta, diaMes, diasEntre, hoje, MESES, paraIso, somarDias } from '../nucleo/datas.js';
 import { endereco, enderecoDoJogo } from '../nucleo/endereco.js';
 import { nomeDaRodada } from '../nucleo/jogo.js';
@@ -18,6 +18,16 @@ import { esc, plural, slug } from '../nucleo/textos.js';
 import { barraDeResultados } from '../pecas/blocos.js';
 import { campanhaHtml } from '../pecas/campeonatos.js';
 import { compridoOuCurto, provisorio } from '../pecas/linhas.js';
+import {
+  barrasDosPeriodos,
+  botaoDaVisao,
+  fundoDasJanelas,
+  legendaDasJanelas,
+  mostraJanelas,
+  pausasDoAno,
+  periodosDoAno,
+  quadrosDasJanelas,
+} from './resumo-do-ano-janelas.js';
 
 export function resumoDoAno(ano) {
   const doAno = jogos.filter(jogo => jogo.t == ano);
@@ -45,13 +55,18 @@ export function resumoDoAno(ano) {
   });
 
   const fundo = fundoDaLinha(ano, escala, tecnicos);
-  const linhas = [
-    linhaDosMeses(ano, escala),
+  const periodos = mostraJanelas(ano) && periodosDoAno(ano, doAno, previstosDoAno, escala.fim);
+  const linhasDosCampeonatos = () => [
     tecnicos.length ? `<div class="yr"><span></span><div class="yt yz">${fundo}</div></div>` : '',
     ...disputados.map(campeonato => linhaDoCampeonato(campeonato, escala, fundo)),
     linhaDoRitmo(ano, sequencias, escala, fundo),
   ];
+  const linhas = [
+    linhaDosMeses(ano, escala),
+    ...(periodos ? linhasDasJanelas(ano, periodos, doAno, previstosNaTela, escala, fundo) : linhasDosCampeonatos()),
+  ];
   const legenda = [
+    ...(periodos ? legendaDasJanelas(periodos) : []),
     feitos.length &&
       '<span><i class="yg V"></i>Vitória</span><span><i class="yg E"></i>Empate</span>' +
         '<span><i class="yg D"></i>Derrota</span>',
@@ -62,8 +77,10 @@ export function resumoDoAno(ano) {
   return [
     `<section class="card" id="ano"><h2>Resumo de ${ano}</h2>`,
     `<div class="qs">${disputados.map(quadroDoCampeonato).join('')}</div>`,
+    botaoDaVisao(ano),
     `<div class="ya">${linhas.join('')}<div class="tp" hidden></div></div>`,
     `<p class="lg">${legenda.filter(Boolean).join('')}</p>`,
+    periodos ? quadrosDasJanelas(periodos) : '',
     tecnicos.length
       ? `<h3 class="sub">Técnicos</h3><div class="qs">${tecnicos.map(t => quadroDoTecnico(t, ano)).join('')}</div>`
       : '',
@@ -87,12 +104,13 @@ function criarEscala(ano, ultimoJogo) {
     inicio,
     fim,
     meses,
+    // largura da linha na tela, para o texto só aparecer onde cabe
+    pontos: innerWidth > 800 ? Math.min(innerWidth, 1160) - 32 - 140 : innerWidth - 32,
     posicao: data => ((diasEntre(inicio, data) / total) * 100).toFixed(2),
     largura: (de, ate) => (((diasEntre(de, ate) + 1) / total) * 100).toFixed(2),
   };
 }
 
-const pausasDoAno = ano => pausas.filter(pausa => pausa.inicio.slice(0, 4) == ano && pausa.tipo != 'parada');
 const comecoDoMes = (ano, i) => paraIso(new Date(ano, i, 1));
 
 /** Fundo de cada linha: faixas dos técnicos, pausas e o dia de hoje. */
@@ -131,8 +149,8 @@ function linhaDoTempo(ano, titulo, conteudo, { meses, posicao }, fundo, classe =
 
 const linkDaEdicao = ({ nome, ano }) => endereco('', { c: nome, t: ano });
 
-function linhaDoCampeonato(campeonato, escala, fundo) {
-  const marcas = campeonato.jogos.map(jogo => {
+function marcasDosJogos(doCampeonato, previstosNaTela, escala) {
+  const marcas = doCampeonato.map(jogo => {
     const data = dataCompleta(jogo.d);
     const rodada = esc(nomeDaRodada(jogo.f));
     return [
@@ -141,12 +159,31 @@ function linhaDoCampeonato(campeonato, escala, fundo) {
       `aria-label="${data}, ${esc(jogo.a)}, ${rodada}"></a>`,
     ].join('');
   });
-  const previstas = campeonato.previstosNaTela.map(({ d, f }) => {
+  const previstas = previstosNaTela.map(({ d, f }) => {
     const texto = `${dataCompleta(d)}, ${esc(f)}`;
     return `<i class="yg P" style="left:${escala.posicao(d)}%" data-t="${texto}" data-p="Data prevista"></i>`;
   });
+  return marcas.join('') + previstas.join('');
+}
+
+function linhaDoCampeonato(campeonato, escala, fundo) {
+  const marcas = marcasDosJogos(campeonato.jogos, campeonato.previstosNaTela, escala);
   const titulo = `<a class="k" href="${linkDaEdicao(campeonato)}">${esc(campeonato.nome)}</a>`;
-  return linhaDoTempo(campeonato.ano, titulo, marcas.join('') + previstas.join(''), escala, fundo, 'yj');
+  return linhaDoTempo(campeonato.ano, titulo, marcas, escala, fundo, 'yj');
+}
+
+/** Na visão "Janelas": a janela de contratação, todos os jogos juntos e os intervalos entre as pausas. */
+function linhasDasJanelas(ano, { contratacao, entrePausas }, doAno, previstosNaTela, escala, fundo) {
+  const titulo = nome => `<span class="k">${nome}</span>`;
+  const marcas = marcasDosJogos(doAno, previstosNaTela, escala);
+  const fundoDosJogos = fundoDasJanelas(contratacao, escala) + fundo;
+  return [
+    contratacao.length ? linhaDoTempo(ano, titulo('Contratação'), barrasDosPeriodos(contratacao, escala), escala, '') : '',
+    linhaDoTempo(ano, titulo('Jogos'), marcas, escala, fundoDosJogos, 'yj'),
+    entrePausas.length
+      ? linhaDoTempo(ano, titulo('Entre as pausas'), barrasDosPeriodos(entrePausas, escala), escala, fundo)
+      : '',
+  ];
 }
 
 function quadroDoCampeonato(campeonato) {
@@ -219,11 +256,9 @@ const maiorTamanho = sequencias => Math.max(...sequencias.map(sequencia => seque
 
 function linhaDoRitmo(ano, sequencias, escala, fundo) {
   const maior = maiorTamanho(sequencias);
-  // largura da linha na tela, para o número só aparecer onde cabe
-  const larguraDaLinha = innerWidth > 800 ? Math.min(innerWidth, 1160) - 32 - 140 : innerWidth - 32;
   const barras = sequencias.map(({ inicio, fim, jogos: quantos }) => {
     const largura = escala.largura(inicio, fim);
-    const cabe = quantos > 1 && largura * (larguraDaLinha / 100) > 16;
+    const cabe = quantos > 1 && largura * (escala.pontos / 100) > 16;
     const dica = `${plural(quantos, 'jogo', 'jogos')}, ${diaMes(inicio)} a ${diaMes(fim)}`;
     return [
       `<i class="ys q${quantos == maior ? ' mx' : ''}" style="left:${escala.posicao(inicio)}%;width:${largura}%" `,
