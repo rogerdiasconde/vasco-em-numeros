@@ -15,8 +15,10 @@ Antes, o jogo era "o 71º de 2025" (`2025-71`). Se um jogo que faltava entrasse 
 | Estádio | `ES` + 4 números | `ES0097` |
 | Técnico | `TE` + 4 números | `TE0092` |
 | Campeonato | `CP` + 3 números | `CP021` |
+| Jogador | `JG` + 4 números | `JG0312` |
+| Gol, pênalti perdido e cartão | código do jogo + `-G`, `-P` ou `-K` + ordem | `CRVG-20251221-71-G01` |
 
-São os mesmos da base histórica do Vasco, ainda não publicada e chamada aqui de V7. Assim, a história completa pode entrar depois sem trocar nenhum código.
+Os códigos de jogo, time, estádio, técnico e campeonato são os mesmos da base histórica do Vasco, ainda não publicada e chamada aqui de V7. Assim, a história completa pode entrar depois sem trocar nenhum código.
 
 **Criados pelo site**, porque não existiam na V7:
 
@@ -28,7 +30,8 @@ São os mesmos da base histórica do Vasco, ainda não publicada e chamada aqui 
 1. **O código nunca muda.** Data, horário, placar, mando e nome podem ser corrigidos. O código fica.
 2. **O código nunca é reaproveitado**, nem se o registro sair de uso.
 3. **Não ler informação no código.** Os números do jogo parecem uma data, mas são só um código. `CRVG-20250409-19` é de 08/04/2025, porque a data foi corrigida depois.
-4. **Cada nome fica em um lugar só**, no `cadastro.json`. O jogo guarda apenas os códigos.
+4. **O número do gol, do pênalti e do cartão é só a ordem no jogo.** Muda se entrar outro antes dele. Não usar em endereço.
+5. **Cada nome fica em um lugar só**, no `cadastro.json` ou, se for de jogador, no `jogadores.json`. O jogo guarda apenas os códigos.
 
 ## Endereço das páginas
 
@@ -72,6 +75,62 @@ Quatro listas: `campeonatos`, `times`, `estadios` e `tecnicos`. Cada código tem
 | `reconstruidoComo` | Código do estádio construído depois no mesmo lugar |
 | `fechado` | Data do último jogo oficial do estádio que fechou. Exige fonte. Depois dela, o estádio sai dos tabus |
 
+### `jogadores.json`
+
+Quem fez gol, bateu, perdeu ou defendeu pênalti, ou levou cartão pelo Vasco. Cada código tem `nome`, `posicao` e `fontePosicao`. Não é a lista de quem jogou.
+
+Cada pessoa tem um código só, mesmo que tenha jogado pelo Vasco e contra ele. Nomes se repetem: só o código diz quem é. Técnico que foi jogador tem um código de cada tipo.
+
+### `gols.json`, um gol por linha
+
+| Campo | Conteúdo |
+|---|---|
+| `g`, `j` | Código do gol e do jogo |
+| `l` | Para quem o gol contou: `V` Vasco, `A` adversário |
+| `p` | Código do autor. No gol contra, quem fez. Sem o campo: autor a confirmar |
+| `t`, `m`, `x` | Tempo (1 ou 2), minuto (1 a 90) e acréscimo. 45+2 é `m` 45 com `x` 2 |
+| `k` | `P` pênalti, `F` falta, `C` contra. Sem o campo: nenhuma fonte marcou esses tipos |
+| `s` | `U`: uma fonte só |
+
+A disputa de pênaltis não entra aqui.
+
+### `disputas.json` e `penaltis-perdidos.json`
+
+| Campo | Conteúdo |
+|---|---|
+| `c`, `j` | Código do pênalti perdido e do jogo |
+| `n` | Só na disputa: ordem da cobrança dentro do time. Não diz qual time começou |
+| `l`, `p` | Quem bateu: `V` ou `A`, e o código |
+| `r` | `G` gol, `D` defendido, `T` na trave, `X` para fora |
+| `gk` | Goleiro. No pênalti perdido, só quando ele defendeu |
+| `t`, `m`, `x` | Só no pênalti perdido, como nos gols |
+| `rb` | O rebote virou gol: 1 do próprio batedor, 2 de um companheiro |
+
+### `cartoes.json`, só do Vasco
+
+| Campo | Conteúdo |
+|---|---|
+| `c`, `j` | Código do cartão e do jogo |
+| `l` | Sempre `V` |
+| `p` | Quem levou: `JG` jogador, `TE` técnico |
+| `k` | `A` amarelo, `D` vermelho direto, `S` vermelho pelo segundo amarelo. Quem levou dois amarelos tem duas linhas: `A` e `S` |
+| `t`, `m`, `x` | Como nos gols. Sem eles: nenhuma fonte dá o minuto |
+| `q` | `intervalo` ou `pós-jogo` |
+| `s` | `U`: uma fonte só, e não oficial |
+| `td` | 1 quando o tipo do vermelho foi deduzido |
+
+### Pasta `fontes/`
+
+O site não lê. As letras e os critérios estão em `fontes/README.md`.
+
+| Arquivo | Campos |
+|---|---|
+| `gols.json` | `gols` liga as letras das fontes à ordem dos gols. `espn` e `cbf` são números. `sumula`, `netvasco` e `rsssf` são endereços, e `noticias`, uma lista deles |
+| `cartoes.json` | `c` liga as letras à ordem dos cartões. `o` é o veículo da ficha e `u`, os endereços. `c` vazio: conferido, ninguém levou cartão. Nesse caso, `sem` tem as letras das fontes, quando foram anotadas |
+| `penaltis.json` | `espn`, `netvasco` e `noticias` |
+| `cartoes-a-confirmar.json` | Como `cartoes.json`, com `k` igual a `A` ou `V` (vermelho). `f` diz quem traz o cartão, e `motivo`, por que ficou fora |
+| `jogadores-fora-de-uso.json` | O código que saiu e o que ficou no lugar. Vazio quando a pessoa saiu da lista |
+
 ## Como fazer
 
 **Ligação com a planilha:** a coluna `ID` (X) da aba BASE, na planilha "Jogos Vasco", tem o código de cada jogo. É por ela que se acha o jogo, e não pelo ano e pelo número. O código é digitado, nunca calculado por fórmula: se fosse, mudaria junto com a data.
@@ -83,6 +142,10 @@ Quatro listas: `campeonatos`, `times`, `estadios` e `tecnicos`. Cada código tem
 **Incluir um jogo:** criar `CRVG-` + a data prevista naquele momento, sem traços + `-` + o próximo número livre da temporada. Não renumerar os outros, mesmo que o jogo novo seja mais antigo. Escrever o mesmo código na coluna `ID` da planilha.
 
 **Incluir um time, estádio ou técnico:** usar o número seguinte ao maior que já existe na V7 e no cadastro do site, somados. O último da V7 é `CL0232`, `ES0197` e `TE0107`. Registrar o código novo neste documento. Time novo precisa de `sigla`.
+
+**Incluir um jogador:** o comando `atualizar.py` dá o número seguinte ao maior já usado. Antes, conferir se ele já não está na lista com outro nome.
+
+**Juntar dois códigos da mesma pessoa:** trocar o código nos lances, apagar o repetido do `jogadores.json` e registrar em `fontes/jogadores-fora-de-uso.json`.
 
 **Antes de enviar:** rodar o conferidor. O que ele barra e o que só avisa está em `dados.md`.
 

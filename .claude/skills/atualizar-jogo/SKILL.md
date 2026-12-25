@@ -24,10 +24,15 @@ Trabalhar em um ramo em dia com a `main`. Sem indicação do mantenedor, é o jo
 | Estádio | Nome do cadastro. Conferir se o jogo mudou de lugar |
 | Técnico | O titular do cargo, mesmo suspenso ou doente. Interino só entre a saída de um e a chegada do outro |
 | Pênaltis e desfecho | Só no jogo que decidiu a fase, inclusive queda na fase de grupos ou na primeira fase do Carioca |
+| Gols | Autor, minuto e tipo (pênalti, falta ou contra), dos dois times. No gol contra, o autor é quem fez |
+| Cartões | Só do Vasco, com o do técnico. Vale a súmula ou o banco da CBF. Sem eles, duas fontes, e a NetVasco não basta |
+| Pênaltis perdidos e cobranças | Quem bateu, o resultado e o goleiro |
 | Posição | Só no Brasileirão, com todos os jogos da rodada encerrados. Se ainda faltam jogos, deixar para depois e avisar |
 
 - NetVasco e SuperVasco republicam notícias: vale a fonte original citada na página, e ela precisa ser anotada. Sem fonte original, a página não conta. Duas páginas com a mesma notícia original são uma fonte só.
-- As fontes boas para cada dado estão em `docs/dados.md`.
+- As fontes boas para cada dado estão em `docs/dados.md`. As dos gols e dos cartões, com a letra de cada uma, em `fontes/README.md`.
+- A súmula traz documentos pessoais. Usar só nome, camisa, minuto e tipo do lance.
+- Gol e cartão em dúvida não seguram o placar: lançar o placar, e deixar o gol com `?` ou para depois.
 - **Fontes que discordam, ou só uma fonte:** não preencher esse dado. Dizer o que cada uma traz e perguntar.
 - Nunca deduzir nem completar de memória.
 
@@ -36,12 +41,16 @@ Trabalhar em um ramo em dia com a `main`. Sem indicação do mantenedor, é o jo
 Rodar **sem** `--gravar`:
 
 ```bash
-python3 ferramentas/atualizar.py CÓDIGO placar=2x1 tecnico="Nome"
+python3 ferramentas/atualizar.py CÓDIGO placar=2x1 tecnico="Nome" \
+  gols="V, Nome, 23; V, Nome, 80; A, Nome, 45+2, P" fontes-gols="E=número; S=endereço" \
+  cartoes="Nome, 60, A" fontes-cartoes="E=número; S"
 ```
+
+O começo de `ferramentas/atualizar.py` explica cada campo. Olhar "Quem é quem": se o último lance da pessoa é de outra época ou de outro time, confirmar se é ela. Jogador novo aparece com o código novo.
 
 Ler na planilha a linha com o mesmo código na coluna X, só A a O e Q a X, e comparar com a lista. A coluna P é pessoal: nunca ler, preencher nem citar.
 
-Apresentar em uma mensagem: o que muda no site, o que muda na planilha por coluna, as fontes com link e os avisos do conferidor. Terminar perguntando se pode gravar. Sem um sim claro para esta lista, não gravar nada.
+Apresentar em uma mensagem: o que muda no site, os gols e cartões, os jogadores novos, o que muda na planilha por coluna, as fontes com link e os avisos do conferidor. Terminar perguntando se pode gravar. Sem um sim claro para esta lista, não gravar nada.
 
 ## 4. Gravar, depois do sim
 

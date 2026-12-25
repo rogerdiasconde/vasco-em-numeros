@@ -17,7 +17,7 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 |---|---|---|
 | `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `119 de 119` |
 | `python3 testes/conferidor.py` | O conferidor recusa cada valor errado e avisa cada pendência. Não usa navegador | `Tudo certo` |
-| `python3 testes/atualizacao.py` | O comando que atualiza um jogo muda só o que foi pedido e recusa pedido errado. Não usa navegador | `Tudo certo` |
+| `python3 testes/atualizacao.py` | O comando que atualiza um jogo muda só o que foi pedido, lança gols, pênaltis e cartões e recusa pedido errado. Não usa navegador | `Tudo certo` |
 | `python3 testes/regras.py` | Confrontos anteriores e tabus iguais à lista que abrem, dia de Brasília em qualquer fuso, contagem dos futuros, próximo jogo igual em todas as páginas, previsões que saem quando o jogo entra, Brasileirão em andamento | `Tudo certo` |
 | `python3 testes/falhas.py` | Sem um arquivo secundário, ou com ele errado ou demorado, o site abre e avisa. Sem jogos ou cadastro, mostra o erro | `Tudo certo` |
 | `python3 testes/largura.py` | Tela que passa da largura e nome cortado, de 320 a 1366 px | Só `fim` |
@@ -46,4 +46,4 @@ A data fica parada em 23/12/2026 em `funcoes.py` e em `telas.py`.
 
 ## Dados fixos
 
-`funcoes.py`, `conferidor.py`, `atualizacao.py` e parte de `regras.py` usam os dados de 24/12/2026, tirados do histórico do git por `dados_fixos.py`. Assim, um resultado novo não quebra os testes. Os outros usam os dados atuais. É preciso ter o histórico completo do repositório.
+`funcoes.py`, `conferidor.py`, `atualizacao.py` e parte de `regras.py` usam os dados de 25/12/2026, tirados do histórico do git por `dados_fixos.py`. Assim, um resultado novo não quebra os testes. Os outros usam os dados atuais. É preciso ter o histórico completo do repositório.
