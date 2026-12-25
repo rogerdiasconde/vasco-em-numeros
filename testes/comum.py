@@ -22,7 +22,7 @@ class DoSite(Quieto):
         nome = self.path.split("?")[0].strip("/")
         if not (self.fixos and nome.endswith(".json")):
             return super().do_GET()
-        conteudo = ler_fixo(nome)
+        conteudo = ler_fixo(nome.removeprefix("dados/"))
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(conteudo)))

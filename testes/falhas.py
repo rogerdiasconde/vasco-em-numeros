@@ -7,17 +7,6 @@ from comum import HOJE, S, abrir, U
 import re
 import sys
 
-SECUNDARIOS = {
-    'posicoes.json': 'posições do Brasileirão',
-    'previstos.json': 'datas previstas',
-    'datas.json': 'pausas e janelas',
-    'temporadas.json': 'vagas e as posições na Série B',
-    'jogadores.json': 'nomes dos jogadores',
-    'gols.json': 'autores dos gols',
-    'disputas.json': 'disputas de pênaltis',
-    'penaltis-perdidos.json': 'pênaltis perdidos',
-    'cartoes.json': 'os cartões',
-}
 TELAS = [
     'inicio', 'jogos', 'futuros', 'calendario', 'calendario-mes-2026-07-01', 'calendario-ano-2026',
     'calendario-lista-2026-07-01', 'competicoes', 'temporadas', 'rodadas', 'recordes', 'adversarios', 'estadios',
@@ -62,6 +51,14 @@ erros = []
 
 with S() as p:
     navegador = abrir(p)
+    # os secundários e o nome de cada um no aviso, como o site registra
+    pagina = navegador.new_page()
+    pagina.goto(U + 'inicio')
+    ARQUIVOS = pagina.evaluate("import('./codigo/nucleo/arquivos.js').then(modulo => modulo.ARQUIVOS)")
+    pagina.close()
+    SECUNDARIOS = {nome: dados[0] for nome, dados in ARQUIVOS.items() if dados}
+    if {nome for nome, dados in ARQUIVOS.items() if not dados} != {'jogos.json', 'cadastro.json'}:
+        erros.append('só jogos.json e cadastro.json podem impedir o site de abrir')
     # erro do servidor que vem como JSON, e arquivo com campo faltando
     casos = [(nome, 500, '{"erro": 1}') for nome in [*SECUNDARIOS, 'jogos.json', 'meta.json']]
     casos += [('temporadas.json', 200, '{"vagas": {}}'), ('datas.json', 200, '{"pausas": {}}'), ('previstos.json', 200, 'null'), ('gols.json', 200, '{}')]

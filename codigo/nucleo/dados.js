@@ -141,28 +141,27 @@ function juntarLances(campo, lances) {
   }
 }
 
-/** Recebe o conteúdo dos arquivos, na ordem de ARQUIVOS, em site.js. */
-export function montarDados(
-  listaDeJogos, posicoes, datasPrevistas, cadastro, datas, temporadas, cadastroDeJogadores, gols, disputas, perdidos, cartoes,
-) {
+/** Recebe o conteúdo de cada arquivo de ARQUIVOS (arquivos.js), pelo nome dele. */
+export function montarDados(arquivos) {
+  const cadastro = arquivos['cadastro.json'];
   lerCadastro(cadastro);
-  ({ pausas, janelas, trocasNoBrasil } = datas);
-  vagas = temporadas.vagas;
-  posicaoNaSerieB = temporadas.serieB;
-  classificacao = posicoes;
+  ({ pausas, janelas, trocasNoBrasil } = arquivos['datas.json']);
+  vagas = arquivos['temporadas.json'].vagas;
+  posicaoNaSerieB = arquivos['temporadas.json'].serieB;
+  classificacao = arquivos['posicoes.json'];
 
-  jogos = listaDeJogos.map(jogo => trocarCodigos(jogo, cadastro)).sort((a, b) => a.d.localeCompare(b.d));
+  jogos = arquivos['jogos.json'].map(jogo => trocarCodigos(jogo, cadastro)).sort((a, b) => a.d.localeCompare(b.d));
   jogos.forEach(completarJogo);
-  jogadores = cadastroDeJogadores;
+  jogadores = arquivos['jogadores.json'];
   if (!falta()) {
-    juntarLances('gols', gols);
-    juntarLances('disputa', disputas);
-    juntarLances('perdidos', perdidos);
-    juntarLances('cartoes', cartoes);
+    juntarLances('gols', arquivos['gols.json']);
+    juntarLances('disputa', arquivos['disputas.json']);
+    juntarLances('perdidos', arquivos['penaltis-perdidos.json']);
+    juntarLances('cartoes', arquivos['cartoes.json']);
   }
   realizados = jogos.filter(jogo => jogo.s);
   marcados = jogos.filter(jogo => !jogo.s);
-  previstos = datasPrevistas.map(data => {
+  previstos = arquivos['previstos.json'].map(data => {
     const fase = nomeDaRodada(data.f);
     if (data.eCurto) nomeCurto[data.e] = data.eCurto;
     return { ...trocarCodigos(data, cadastro), f: fase, rd: fase, pj: 1 };

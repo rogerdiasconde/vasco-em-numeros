@@ -1,11 +1,29 @@
-// Busca de arquivos de dados.
+// Arquivos da pasta dados/: quais o site lê ao abrir e como busca cada um.
+
+/**
+ * Arquivo novo entra aqui e em montarDados, de dados.js. O site abre sem os secundários: cada um tem o nome para o aviso
+ * e o que usar no lugar. Os que têm null são essenciais: sem eles, não abre.
+ */
+export const ARQUIVOS = {
+  'jogos.json': null,
+  'cadastro.json': null,
+  'posicoes.json': ['as posições do Brasileirão', []],
+  'previstos.json': ['as datas previstas', []],
+  'datas.json': ['as pausas e janelas do calendário', { pausas: [], janelas: [], trocasNoBrasil: [] }],
+  'temporadas.json': ['as vagas e as posições na Série B', { vagas: {}, serieB: {} }],
+  'jogadores.json': ['os nomes dos jogadores', {}],
+  'gols.json': ['os autores dos gols', []],
+  'disputas.json': ['as disputas de pênaltis', []],
+  'penaltis-perdidos.json': ['os pênaltis perdidos', []],
+  'cartoes.json': ['os cartões', []],
+};
 
 // Este arquivo é pedido com "?v=" e a versão do site (ver o index.html). Os dados usam a mesma versão, para o navegador
 // não reaproveitar dados antigos com código novo.
 const VERSAO = new URL(import.meta.url).search;
 
 export async function buscarDados(arquivo) {
-  const resposta = await fetch(arquivo + VERSAO);
+  const resposta = await fetch('dados/' + arquivo + VERSAO);
   if (!resposta.ok) throw new Error(`${arquivo}: resposta ${resposta.status}`);
   return resposta.json();
 }

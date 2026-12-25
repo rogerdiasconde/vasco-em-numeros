@@ -19,7 +19,7 @@ defaults:
 
 jobs:
   dados:
-    name: Dados
+    name: Dados e contas
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -36,6 +36,9 @@ jobs:
         run: |
           echo '### Conferidor de dados' >> "$GITHUB_STEP_SUMMARY"
           python3 ferramentas/conferir.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Contas do site, sem navegador
+        if: ${{ !cancelled() }}
+        run: node testes/contas.mjs
       - name: Banco de pendências
         if: ${{ !cancelled() }}
         run: python3 ferramentas/pendencias.py --conferir && python3 testes/pendencias.py

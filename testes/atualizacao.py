@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ferramentas"))
 import atualizar
 from conferir_lances import ARQUIVOS_DE_LANCES
 from atualizar import Engano, aplicar, gravar, mudancas, mudancas_dos_lances, textos_dos_arquivos
-from versao import index_certo
+from versao import caminho, index_certo
 from conferir import ARQUIVOS, conferir
 from dados_fixos import dados_fixos, ler_fixo
 
@@ -233,8 +233,9 @@ def copia_do_site(pasta):
     for nome in ("estilo.css", "index.html"):
         shutil.copy(atualizar.RAIZ / nome, raiz)
     (raiz / "fontes").mkdir()
+    (raiz / "dados").mkdir()
     for nome in ARQUIVOS:
-        (raiz / f"{nome}.json").write_bytes(ler_fixo(f"{nome}.json"))
+        (raiz / caminho(nome)).write_bytes(ler_fixo(f"{nome}.json"))
     return raiz
 
 
@@ -269,7 +270,7 @@ with tempfile.TemporaryDirectory() as pasta:
     gravado = conteudo(raiz)
     ver(sum(gravado[nome] != original[nome] for nome in original) == TROCAS, "quantidade de arquivos mudados")
     ver(gravado.keys() == original.keys(), "sobrou arquivo da gravação")
-    ver(all(gravado[f"{n}.json"] == texto.encode() for n, texto in textos_dos_arquivos(novos).items()), "arquivos gravados")
+    ver(all(gravado[caminho(n)] == texto.encode() for n, texto in textos_dos_arquivos(novos).items()), "arquivos gravados")
     ver(gravado["index.html"].decode() == index_certo(raiz), "a versão do site não acompanhou a gravação")
 
 for falha in falhas:

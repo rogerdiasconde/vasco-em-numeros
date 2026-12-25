@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json`, `previstos.json`, `datas.json`, `temporadas.json`, `jogadores.json`, `gols.json`, `disputas.json` e `penaltis-perdidos.json`, troca os códigos por nomes e calcula tudo no navegador.
+O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e a pasta `dados/`, com os arquivos `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json`, `previstos.json`, `datas.json`, `temporadas.json`, `jogadores.json`, `gols.json`, `disputas.json`, `penaltis-perdidos.json` e `cartoes.json`, troca os códigos por nomes e calcula tudo no navegador.
 
 ## Caminho de uma tela
 
@@ -32,6 +32,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `index.html` | Estrutura da página, versão e lista de arquivos do código |
 | `codigo/` | Funções, descritas abaixo |
 | `estilo.css` | Visual: cores, tamanhos e posições |
+| `dados/` | Os 13 arquivos de dados que o site lê, das próximas linhas até `jogadores.json` |
 | `jogos.json` | Jogos disputados e marcados, só com códigos |
 | `cadastro.json` | Nome de cada campeonato, time, estádio e técnico, pelo código |
 | `links-antigos.json` | Liga os links do formato antigo aos códigos atuais |
@@ -80,7 +81,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 
 | Arquivo | O que faz |
 |---|---|
-| `arquivos.js` | Busca de arquivos de dados |
+| `arquivos.js` | Lista dos arquivos de dados, com o que fazer quando um falta, e a busca deles |
 | `dados.js` | Dados do site: leitura dos arquivos .json e troca dos códigos por nomes |
 | `datas.js` | Datas. Dentro do código, a data é sempre um texto "AAAA-MM-DD" |
 | `endereco.js` | Endereço das telas: #página--filtro-valor--filtro-valor |
@@ -191,7 +192,3 @@ Mudou código, estilo ou dados, criou ou apagou arquivo? Rodar `python3 ferramen
 
 - Modo claro: a primeira versão do histórico (`8f7f4c8`) tem o modo claro e o botão de troca. Hoje o site é só escuro.
 - Cores para daltonismo: o envio `38c5cc5` é o último com o botão, no rodapé e no "Mais", e com as cores, letras e traços próprios.
-
-## Melhoria sugerida
-
-- Testar os cálculos (tabus, sequências, semana livre) sem abrir o navegador.

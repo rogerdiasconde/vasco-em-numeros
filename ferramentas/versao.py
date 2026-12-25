@@ -12,14 +12,19 @@ RAIZ = Path(__file__).resolve().parent.parent
 INDEX = RAIZ / "index.html"
 
 
+def caminho(nome):
+    """Onde fica um arquivo de dados: "jogos" está em dados/jogos.json, e "fontes/gols", em fontes/gols.json."""
+    return f"{nome}.json" if "/" in nome else f"dados/{nome}.json"
+
+
 def index_certo(raiz=RAIZ, novos={}):
     """O index.html como deveria estar, com a versão e a lista de arquivos em dia.
 
-    "novos" tem o conteúdo de arquivos que ainda vão ser gravados: {"jogos.json": b"..."}.
+    "novos" tem o conteúdo de arquivos que ainda vão ser gravados: {"dados/jogos.json": b"..."}.
     """
     codigo = sorted((raiz / "codigo").rglob("*.js"))
     conteudo = hashlib.sha1()
-    for arquivo in [*codigo, raiz / "estilo.css", *sorted(raiz.glob("*.json"))]:
+    for arquivo in [*codigo, raiz / "estilo.css", *sorted((raiz / "dados").glob("*.json"))]:
         nome = arquivo.relative_to(raiz).as_posix()
         dados = novos[nome] if nome in novos else arquivo.read_bytes()
         conteudo.update(nome.encode() + b"\0" + dados + b"\0")

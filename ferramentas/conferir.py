@@ -8,16 +8,14 @@ Compara com a main do GitHub. Para comparar com outra versão: python3 ferrament
 """
 import datetime, json, re, subprocess, sys
 from collections import Counter, defaultdict
-from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from conferir_lances import ARQUIVOS_DE_LANCES, comparar_lances, conferir_estrutura_dos_lances, conferir_lances
 from formatos import (
     conferir_campos, eh_data, eh_horario, eh_numero, eh_posicao, eh_texto, eh_texto_ou_vazio, lista_de_textos, um_de,
 )
-from versao import INDEX, index_certo
+from versao import INDEX, RAIZ, caminho, index_certo
 
-RAIZ = Path(__file__).resolve().parent.parent
 ARQUIVOS = ("jogos", "cadastro", "links-antigos", "previstos", "posicoes", "datas", "temporadas", "meta", *ARQUIVOS_DE_LANCES)
 
 OBRIGATORIOS = {"id", "t", "c", "f", "d", "h", "m", "a", "e", "n"}
@@ -615,7 +613,14 @@ def conferir(dados, antes, hoje):
 
 
 def ler_dados():
-    return {nome: json.loads((RAIZ / f"{nome}.json").read_text(encoding="utf-8")) for nome in ARQUIVOS}
+    return {nome: json.loads((RAIZ / caminho(nome)).read_text(encoding="utf-8")) for nome in ARQUIVOS}
+
+
+def arquivos_sem_conferencia(raiz=RAIZ):
+    """Arquivos de dados que ninguém confere: os de dados/ que faltam em ARQUIVOS, e os soltos na raiz, que o site não lê."""
+    conhecidos = {raiz / caminho(nome) for nome in ARQUIVOS}
+    achados = {*raiz.glob("*.json"), *(raiz / "dados").rglob("*.json")} - conhecidos
+    return sorted(arquivo.relative_to(raiz).as_posix() for arquivo in achados)
 
 
 def git(*partes):
@@ -633,8 +638,13 @@ def versao_anterior(pedida=None):
 def ler_anterior(versao):
     antes = {}
     for nome in ARQUIVOS:
-        resposta = git("show", f"{versao}:{nome}.json") if versao else None
-        antes[nome] = json.loads(resposta.stdout) if resposta and resposta.returncode == 0 else None
+        antes[nome] = None
+        # até 25/12/2026, os dados ficavam soltos na raiz
+        for lugar in (caminho(nome), f"{nome}.json") if versao else ():
+            resposta = git("show", f"{versao}:{lugar}")
+            if resposta.returncode == 0:
+                antes[nome] = json.loads(resposta.stdout)
+                break
     # antes dos códigos fixos, os jogos não tinham como ser comparados
     if antes["jogos"] and not str(antes["jogos"][0].get("id", "")).startswith("CRVG-"):
         antes["jogos"] = None
@@ -653,9 +663,13 @@ def main():
     if pedida and not versao:
         sys.exit(f"A versão {pedida} não existe.")
     dados = ler_dados()
-    erros, avisos = conferir(dados, ler_anterior(versao), hoje_no_brasil())
+    antes = ler_anterior(versao)
+    erros, avisos = conferir(dados, antes, hoje_no_brasil())
+    if versao:
+        avisos += [f"{caminho(nome)}: não existe em {versao}, então nada foi comparado" for nome in ARQUIVOS if antes[nome] is None]
     if index_certo() != INDEX.read_text(encoding="utf-8"):
         erros.append("a versão do site está atrasada: rode python3 ferramentas/versao.py")
+    erros += [f"{nome}: arquivo de dados fora do lugar ou que o conferidor não conhece" for nome in arquivos_sem_conferencia()]
 
     jogos = dados["jogos"]
     feitos = [j for j in jogos if type(j.get("gp")) is int and type(j.get("gc")) is int]

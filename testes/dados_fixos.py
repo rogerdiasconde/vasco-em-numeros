@@ -11,12 +11,14 @@ VERSAO = "1f2ea2b1f0ad2e7fab1e9d0c5d5a9d9462648e2e"
 
 @functools.cache
 def ler_fixo(arquivo):
-    resposta = subprocess.run(
-        ["git", "show", f"{VERSAO}:{arquivo}"], cwd=Path(__file__).resolve().parent, capture_output=True
-    )
-    if resposta.returncode:
-        sys.exit(f"Não achei {arquivo} em {VERSAO[:7]}. O repositório precisa estar com o histórico completo.")
-    return resposta.stdout
+    # Até 25/12/2026, os dados ficavam na raiz
+    for lugar in (f"dados/{arquivo}", arquivo):
+        resposta = subprocess.run(
+            ["git", "show", f"{VERSAO}:{lugar}"], cwd=Path(__file__).resolve().parent, capture_output=True
+        )
+        if not resposta.returncode:
+            return resposta.stdout
+    sys.exit(f"Não achei {arquivo} em {VERSAO[:7]}. O repositório precisa estar com o histórico completo.")
 
 
 def dados_fixos(arquivo):
