@@ -19,6 +19,7 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 | `python3 testes/conferidor.py` | O conferidor recusa cada valor errado e avisa cada pendência. Não usa navegador | `Tudo certo` |
 | `python3 testes/atualizacao.py` | O comando que atualiza um jogo muda só o que foi pedido, lança gols, pênaltis e cartões e recusa pedido errado. Não usa navegador | `Tudo certo` |
 | `python3 testes/pendencias.py` | O banco de pendências acha o que falta nos dados, tira o que foi resolvido e guarda as anotações. Não usa navegador | `Tudo certo` |
+| `python3 testes/revisao.py` | Mudança nos dados só passa com revisão registrada, terminada sem problema e feita depois da última alteração. Não usa navegador | `Tudo certo` |
 | `python3 testes/regras.py` | Confrontos anteriores e tabus iguais à lista que abrem, dia de Brasília em qualquer fuso, contagem dos futuros, próximo jogo igual em todas as páginas, previsões que saem quando o jogo entra, jogos por janela e entre as pausas, Brasileirão em andamento | `Tudo certo` |
 | `python3 testes/falhas.py` | Sem um arquivo secundário, ou com ele errado ou demorado, o site abre, avisa e não mostra conta pela metade. Sem jogos ou cadastro, mostra o erro. Se demoram, oferece tentar de novo | `Tudo certo` |
 | `python3 testes/gols.py` | Gols, pênaltis perdidos e disputas iguais aos dados em todos os jogos, na lista e na página do jogo, e autor que falta | `Tudo certo` |
@@ -42,6 +43,8 @@ O aparelho simulado não mostra a barra do navegador, o teclado cobrindo a tela 
 A cada pull request, o GitHub roda o conferidor e todos os testes, menos `telas.py`, em quatro partes ao mesmo tempo: dados e site, Firefox, Safari, e ferramentas no Windows. As fotos do iPhone e do iPad simulados ficam 7 dias na página da execução, em "Artifacts". O roteiro está em `.github/workflows/testes.yml`. Ele só lê o repositório: não junta, não publica e não altera nada. O resultado do conferidor, com os avisos, aparece no resumo da execução. Para rodar sem pull request: aba Actions, "Testes", "Run workflow".
 
 As versões do Playwright, do axe e das ações do GitHub são fixas no roteiro. Atualizar de tempos em tempos, em um pull request próprio.
+
+Outro roteiro, `.github/workflows/revisao.yml`, barra o pull request que muda dados sem a revisão registrada na descrição. Ele roda de novo quando a descrição é editada.
 
 ## Comparação de telas
 

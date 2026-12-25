@@ -111,6 +111,10 @@ Fase nova de um campeonato: acrescentar em `FASES`, no conferidor, e em `ORDEM_D
 
 Aviso não é erro: mostrar ao mantenedor, que decide. Para comparar com outra versão: `python3 ferramentas/conferir.py código-do-commit`.
 
+## A revisão
+
+Toda mudança nos dados é revisada antes de entrar na `main`, sem o mantenedor pedir. A revisão abre as fontes de novo, procura o que está errado, o que falta e o que sobra, e se repete até uma não achar nada. O conferidor pega valor impossível. A revisão pega valor possível e errado. O roteiro está em `.claude/skills/revisar-dados/SKILL.md`, e `python3 ferramentas/revisao.py` mostra o que mudou.
+
 ## O que rever de tempos em tempos
 
 | Dado | Onde | Quando |
