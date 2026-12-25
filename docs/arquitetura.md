@@ -54,12 +54,15 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `ferramentas/formatos.py` | Formatos que as duas partes usam |
 | `ferramentas/publicado.py` | Compara o site no ar com esta cópia, arquivo por arquivo |
 | `ferramentas/requisitos.txt` | O que instalar no Windows |
+| `ferramentas/revisao.py` | Mostra o que mudou nos dados e confere se a mudança foi revisada |
 | `ferramentas/versao.py` | Atualiza a versão dos arquivos no `index.html` |
 | `testes/` | Testes do site no navegador |
 | `.github/workflows/testes.yml` | Testes automáticos do GitHub, a cada pull request |
+| `.github/workflows/revisao.yml` | Barra o pull request que muda dados sem revisão |
 | `docs/` | Documentação. `docs/imagens/` tem as imagens do README |
 | `LICENSE` | Licença do código (MIT) |
 | `.claude/skills/atualizar-jogo/` | Roteiro da atualização depois de cada jogo, para o assistente de código |
+| `.claude/skills/revisar-dados/` | Roteiro da revisão de toda mudança nos dados |
 | `CLAUDE.md` | Regras de trabalho para o assistente de código (Claude Code) |
 
 ## Pasta `codigo/`

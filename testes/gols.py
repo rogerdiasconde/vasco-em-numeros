@@ -62,7 +62,8 @@ LER_JOGOS = """async codigos => {
     location.hash = 'jogo-x-' + codigo;
     await mudou;
     const textos = seletor => [...document.querySelectorAll(seletor)].map(e => e.textContent);
-    telas[codigo] = { gols: textos('#m .gol'), cobrancas: textos('#m .cob:not(.h)'), alto: textos('#m h2').slice(0, 2) };
+    const times = [...document.querySelectorAll('#m .gol small a[href^="#a-"]')].map(e => e.textContent);
+    telas[codigo] = { times, gols: textos('#m .gol'), cobrancas: textos('#m .cob:not(.h)'), alto: textos('#m h2').slice(0, 2) };
   }
   return telas;
 }"""
@@ -105,7 +106,7 @@ with S() as p:
         codigo = "CRVG-" + codigo
         rival = TIMES[JOGOS[codigo]["a"]]["nome"]
         lances = [(l["t"], l["m"], l.get("x", 0), "r" not in l, l) for l in GOLS[codigo] + PERDIDOS[codigo]]
-        esperado = []
+        esperado, times = [], []
         for *_, l in sorted(lances, key=lambda lance: lance[:4]):
             detalhe = TIPO.get(l.get("k"))
             if "r" in l:
@@ -113,9 +114,10 @@ with S() as p:
             time = rival if l["l"] == "A" else ""
             if l.get("k") == "C":  # o time de quem fez, que não é o que ganhou o gol
                 time = "Vasco" if l["l"] == "A" else rival
-            detalhes = ", ".join(filter(None, [time, detalhe]))
-            esperado.append(minuto(l) + NOMES[l["p"]] + (" " + detalhes if detalhes else ""))
+            times += [rival] if time == rival else []
+            esperado.append(minuto(l) + NOMES[l["p"]] + (" " + detalhe if detalhe else "") + time)
         ver(tela["gols"] == esperado, f"{codigo}, página: {tela['gols']} em vez de {esperado}")
+        ver(tela["times"] == times, f"{codigo}: links do adversário {tela['times']} em vez de {times}")
         lados = {lado: [c for c in DISPUTAS[codigo] if c["l"] == lado] for lado in "VA"}
         cobrancas = []
         for i in range(max(map(len, lados.values()))):
