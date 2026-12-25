@@ -4,6 +4,8 @@
 
 A planilha "Jogos Vasco", aba BASE, é a fonte principal. O site não lê a planilha: cada mudança é levada para os `.json`. A ligação é pela coluna `ID` (X). Gols, pênaltis e cartões não estão na planilha: ficam só no repositório.
 
+Tudo o que falta ou não foi confirmado está em `fontes/pendencias.md`.
+
 | Arquivo | Origem |
 |---|---|
 | `jogos.json` | Planilha. Campos descritos em `identificadores.md` |
@@ -56,7 +58,7 @@ Só entra período com começo e fim em fonte. **Pausa é só a que parou o Bras
 | Datas FIFA | 2013 a 2017 | Calendário da FIFA, [edição de abril de 2014](https://www.qfa.qa/wp-content/uploads/2014/08/FIFA-Calendar-2013-18.pdf) |
 | Datas FIFA | 2018 e 2019 | Calendário da FIFA, [2018 a 2024](https://kassiesa.net/uefa/files/2018-24-fifa-calendar.pdf) |
 | Datas FIFA | 2020 a 2022 | Calendário da FIFA, [edição de janeiro de 2022](https://www.fas.org.sg/wp-content/uploads/2023/11/FIFA-International-Match-Calendar_EN-Mens.pdf), com as datas da Conmebol |
-| Datas FIFA | 2023 a 2026 | Calendário da FIFA, [2023 a 2030](https://www.fas.org.sg/wp-content/uploads/2024/07/Mens-International-Match-Calendar-2023-2030_EN-19122023.pdf). 2025 e 2026: também o [Lance](https://www.lance.com.br/lancepedia/todas-as-datas-fifa-ate-2030-calendario-completo-dos-jogos.html) |
+| Datas FIFA | 2023 a 2027 | Calendário da FIFA, [2023 a 2030](https://www.fas.org.sg/wp-content/uploads/2024/07/Mens-International-Match-Calendar-2023-2030_EN-19122023.pdf). 2025 e 2026: também o [Lance](https://www.lance.com.br/lancepedia/todas-as-datas-fifa-ate-2030-calendario-completo-dos-jogos.html) |
 | Copas do Mundo de 2006, 2010, 2014, 2018 e 2026, Copa das Confederações de 2013 e Copa América de 2019 | 2006 a 2026 | Páginas de cada torneio na Wikipédia. As de 2013, 2014, 2018 e 2019 também estão nos calendários da FIFA |
 | Mundial de Clubes. O Brasileirão voltou no penúltimo dia | 2025 | [Wikipédia](https://en.wikipedia.org/wiki/2025_FIFA_Club_World_Cup) |
 | Janela do meio do ano | 2007 | [A Tarde](https://atarde.com.br/esportes/kleber-deve-chegar-ao-santos-mas-so-joga-mes-que-vem-50435) |

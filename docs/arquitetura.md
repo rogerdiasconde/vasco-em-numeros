@@ -51,6 +51,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `ferramentas/conferir.py` | Confere os dados antes de cada envio |
 | `ferramentas/conferir_lances.py` | Parte do `conferir.py` que cuida dos lances, dos jogadores e das fontes |
 | `ferramentas/formatos.py` | Formatos que as duas partes usam |
+| `ferramentas/pendencias.py` | Mantém em dia `fontes/pendencias.json`, o banco do que falta confirmar |
 | `ferramentas/publicado.py` | Compara o site no ar com esta cópia, arquivo por arquivo |
 | `ferramentas/requisitos.txt` | O que instalar no Windows |
 | `ferramentas/revisao.py` | Mostra o que mudou nos dados e confere se a mudança foi revisada |

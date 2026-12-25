@@ -2,13 +2,14 @@
 
 Feito por `ferramentas/pendencias.py`, a partir de `pendencias.json`. Não editar à mão.
 
-São 811 pendências. Prioridade 1 é a mais alta.
+São 829 pendências. Prioridade 1 é a mais alta.
 
 | Prioridade | O que falta | Quantas | O que resolve |
 |---|---|---|---|
 | 1 | Cartão em dúvida, fora do site | 30 | Registro oficial, ou duas fontes que concordam, uma delas fora da NetVasco |
+| 1 | Código de jogador em dúvida | 3 | Fonte que diga quem é. A mesma pessoa: juntar os códigos. Outra pessoa: código novo |
 | 1 | Dado com uma fonte só | 32 | Outra fonte independente |
-| 2 | Dado sem a fonte escrita no projeto | 27 | Achar a fonte e anotar em docs/dados.md |
+| 2 | Dado sem a fonte escrita no projeto | 29 | Achar a fonte e anotar em docs/dados.md |
 | 2 | Janela de contratação sem data | 21 | Fonte com a abertura e o fechamento |
 | 2 | Dúvida no calendário | 8 | Fonte com as datas, ou que diga se o Brasileirão parou |
 | 2 | Técnico sem segunda fonte | 4 | Outra fonte que diga quem comandou o time |
@@ -16,7 +17,7 @@ São 811 pendências. Prioridade 1 é a mais alta.
 | 3 | Documento oficial não encontrado | 3 | O documento da entidade que organizou o jogo |
 | 3 | Cartão sem minuto | 405 | Fonte com o minuto |
 | 3 | Jogo sem cartão do Vasco, sem a fonte anotada | 73 | Anotar em fontes/cartoes.json, no campo sem, a fonte que mostra o jogo sem cartão |
-| 3 | Jogador com a posição geral ou deduzida | 142 | Fonte com a posição exata |
+| 3 | Jogador com a posição geral ou deduzida | 155 | Fonte com a posição exata |
 | 3 | O que pode faltar sem dar para saber em que jogo | 4 | Reler as reportagens dos jogos antigos |
 | 3 | Data reservada, sem adversário | 8 | Sorteio ou tabela da competição |
 | 3 | Jogo marcado sem dia, horário ou estádio | 40 | Tabela detalhada da CBF ou da Ferj |
@@ -54,6 +55,12 @@ São 811 pendências. Prioridade 1 é a mais alta.
 - 03/04/2012, Vasco 2 x 1 Alianza Lima: Romulo, amarelo. Motivo: a reportagem da época cobriu o jogo e não traz.
 - 22/07/2025, Vasco 1 x 1 Independiente del Valle: Fernando Diniz, amarelo. Motivo: a tabela da NetVasco cobriu o jogo e não traz.
 
+## Código de jogador em dúvida: 3
+
+- 14/11/2010, Vasco 1 x 1 São Paulo: o amarelo aos 90 está com o Jéferson errado. É de Jefferson Silva, meia, que ainda não tem código. A súmula e a CBF (jogo 756678) só têm Jeferson da Costa da Silva. Falta o mantenedor aprovar a correção.
+- Gustavo, do Palmeiras (2007) e do Vasco (2010): códigos JG0166 e JG1481. O do Palmeiras é Gustavo Franchin Schiavolin, na CBF. A Wikipédia diz que ele foi emprestado ao Vasco em 2010, mas a notícia que ela cita não abriu. Falta uma segunda fonte.
+- Nilson, do Icasa (2014) e do Vasco (2010): códigos JG0636 e JG1485. A CBF traz o mesmo atleta nos dois times, com o mesmo número de cadastro: jogo 802902 da Série B de 2014, e 756400 e 756470 da Série A de 2010. Falta o mantenedor aprovar a junção.
+
 ## Dado com uma fonte só: 32
 
 - 28/02/2007, Vasco 6 x 0 Fast-AM: pênaltis, só com a NetVasco.
@@ -89,13 +96,15 @@ São 811 pendências. Prioridade 1 é a mais alta.
 - 2025: datas de começo e fim, Mundial de Clubes. Só a Wikipédia.
 - 2026: datas de começo e fim, Copa do Mundo. Só a Wikipédia.
 
-## Dado sem a fonte escrita no projeto: 27
+## Dado sem a fonte escrita no projeto: 29
 
 - 2027: datas da Copa do Mundo Feminina. O documento só diz que vem dos calendários da FIFA e da CBF.
 - 2027: as duas janelas de contratação. O documento só diz que vem dos calendários da FIFA e da CBF.
 - 2027: jogos marcados e datas reservadas. O documento só diz que vem da CBF e da Conmebol.
 - 2027: parada do Brasileirão, de 17/06 a 27/07. O documento só diz que vem dos calendários da FIFA e da CBF.
 - 2027: período de trocas dentro do Brasil. O documento só diz que vem dos calendários da FIFA e da CBF.
+- Nabi Abi Chedid: último jogo em 20/04/2025. CNN Brasil e Portal Tela, sem o link anotado.
+- Olímpico Monumental: último jogo em 17/02/2013. Site do Grêmio e Jornal do Comércio, sem o link anotado.
 - Horário, rodada ou fase e desfecho dos jogos realizados. A tabela de docs/dados.md conta a segunda fonte só do placar, do mando, do estádio e do técnico.
 - 2009: 1º lugar do Vasco na Série B.
 - 2014: 3º lugar do Vasco na Série B.
@@ -156,10 +165,10 @@ São 811 pendências. Prioridade 1 é a mais alta.
 
 ## Técnico sem segunda fonte: 4
 
-- 03 e 06/03/2021: Diogo Siston. O mantenedor já decidiu manter este nome. Falta só a segunda fonte.
-- 14 e 19/01/2023: Emílio Faro. O mantenedor já decidiu manter este nome. Falta só a segunda fonte.
-- 18 e 21/01/2024: William Batista. O mantenedor já decidiu manter este nome. Falta só a segunda fonte.
-- 11, 16 e 19/01/2025: Ramon Cardoso. O mantenedor já decidiu manter este nome. Falta só a segunda fonte.
+- 03 e 06/03/2021: Diogo Siston. O mantenedor já decidiu manter este nome. Falta só a segunda fonte. O documento diz que faltam 4, sem dizer quais: este foi deduzido.
+- 14 e 19/01/2023: Emílio Faro. O mantenedor já decidiu manter este nome. Falta só a segunda fonte. O documento diz que faltam 4, sem dizer quais: este foi deduzido.
+- 18 e 21/01/2024: William Batista. O mantenedor já decidiu manter este nome. Falta só a segunda fonte. O documento diz que faltam 4, sem dizer quais: este foi deduzido.
+- 11, 16 e 19/01/2025: Ramon Cardoso. O mantenedor já decidiu manter este nome. Falta só a segunda fonte. O documento diz que faltam 4, sem dizer quais: este foi deduzido.
 
 ## Vermelho com o tipo deduzido: 14
 
@@ -192,7 +201,7 @@ Por ano: 2006 (79), 2007 (61), 2008 (43), 2009 (57), 2010 (46), 2011 (50), 2012 
 
 Por ano: 2006 (4), 2007 (3), 2008 (2), 2009 (1), 2010 (3), 2011 (6), 2012 (8), 2013 (4), 2014 (5), 2015 (3), 2016 (2), 2017 (2), 2018 (3), 2019 (7), 2020 (2), 2021 (4), 2022 (1), 2023 (3), 2024 (2), 2025 (3), 2026 (5).
 
-## Jogador com a posição geral ou deduzida: 142
+## Jogador com a posição geral ou deduzida: 155
 
 Lista completa em `pendencias.json`.
 

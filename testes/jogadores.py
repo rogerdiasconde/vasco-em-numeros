@@ -147,9 +147,17 @@ with S() as p:
     pagina.wait_for_selector("#m .gol a")
     pagina.click("#m .gol a:has-text('Galdames')")
     pagina.wait_for_selector("h1:has-text('Galdames')")
-    pagina.goto(U + "jogador-pablo-JG1470--t-2008")
-    pagina.wait_for_selector("#m h1:has-text('Pablo')")
-    ver(pagina.url.endswith("jogador-pablo-JG0214--t-2008"), f"código antigo do jogador: {pagina.url}")
+
+    # o código antigo de quem tinha dois abre a página de quem ficou, com os filtros
+    com_antigo = {**JOGADORES, vegetti: {**JOGADORES[vegetti], "antigos": ["JG9998"]}}
+    outra = navegador.new_page()
+    outra.route("**/jogadores.json*", lambda pedido: pedido.fulfill(json=com_antigo))
+    outra.goto(U + "jogador-vegetti-JG9998--t-2025")
+    outra.wait_for_selector("#m h1:has-text('Vegetti')")
+    endereco = outra.evaluate("location.hash")
+    ver(endereco == f"#jogador-vegetti-{vegetti}--t-2025", f"código antigo do jogador: {endereco}")
+    outra.close()
+
     pagina.goto(U + "jogador-ninguem-JG9999")
     pagina.wait_for_selector("#m h1")
     ver("undefined" not in pagina.inner_text("#m"), "código que não existe")

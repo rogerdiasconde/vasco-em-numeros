@@ -24,7 +24,7 @@ TIPOS = {
     "cartoes-do-jogo": (1, "Jogo sem os cartões", "Registro oficial ou duas fontes com os cartões do Vasco"),
     "gols-do-jogo": (1, "Jogo sem todos os gols", "Duas fontes com autor e minuto"),
     "autor-do-gol": (1, "Gol sem autor", "Duas fontes com o autor"),
-    "jogador-repetido": (1, "Mesmo nome, no mesmo time e ano, com dois códigos", "Fonte que diga se é a mesma pessoa. Se for, juntar os códigos"),
+    "jogador-repetido": (1, "Código de jogador em dúvida", "Fonte que diga quem é. A mesma pessoa: juntar os códigos. Outra pessoa: código novo"),
     "fonte-unica": (1, "Dado com uma fonte só", "Outra fonte independente"),
     "sem-fonte-anotada": (2, "Dado sem a fonte escrita no projeto", "Achar a fonte e anotar em docs/dados.md"),
     "janela-que-falta": (2, "Janela de contratação sem data", "Fonte com a abertura e o fechamento"),
@@ -40,7 +40,7 @@ TIPOS = {
     "jogo-marcado": (3, "Jogo marcado sem dia, horário ou estádio", "Tabela detalhada da CBF ou da Ferj"),
 }
 CARTAO = {"A": "amarelo", "D": "vermelho direto", "S": "vermelho pelo segundo amarelo", "V": "vermelho"}
-POSICOES_GERAIS = ("Defensor", "Meio-campista")
+POSICOES_GERAIS = ("Defensor", "Meio-campista", "Lateral")
 MES_DO_MEIO_DO_ANO = 6
 DO_VASCO = ("netvasco.com", "supervasco.com")  # republicam notícias: sozinhos, não contam
 NA_LISTA = 60  # tipo com mais itens que isso aparece na lista para ler só com o total por ano
