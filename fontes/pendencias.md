@@ -98,7 +98,7 @@ São 827 pendências. Prioridade 1 é a mais alta.
 
 - 2027: datas da Copa do Mundo Feminina. O documento só diz que vem dos calendários da FIFA e da CBF.
 - 2027: as duas janelas de contratação. O documento só diz que vem dos calendários da FIFA e da CBF.
-- 2027: jogos marcados e datas reservadas, menos os do Carioca. O Carioca vem da tabela da Ferj. Dos outros, o documento só diz que vem da CBF e da Conmebol.
+- 2027: jogos marcados e datas reservadas, menos os do Carioca. O Carioca bate com a tabela da Ferj, menos o intervalo da 6ª rodada: ela marca 07/02, a confirmar, e o site diz 06 ou 07/02. Dos outros, o documento só diz que vem da CBF e da Conmebol.
 - 2027: parada do Brasileirão, de 17/06 a 27/07. O documento só diz que vem dos calendários da FIFA e da CBF.
 - 2027: período de trocas dentro do Brasil. O documento só diz que vem dos calendários da FIFA e da CBF.
 - Nabi Abi Chedid: último jogo em 20/04/2025. CNN Brasil e Portal Tela, sem o link anotado.

@@ -20,7 +20,7 @@ const FONTES = [
     '<a href="#rodadas">Classificação</a>',
     `Posição do Vasco por rodada na Série A, adaptada do ${fora('https://github.com/adaoduque/Brasileirao_Dataset', 'Brasileirao_Dataset')}, de Adão Duque.`,
   ],
-  ['<a href="#calendario">Calendário</a>', 'Calendários oficiais da CBF, da Conmebol e da FIFA.'],
+  ['<a href="#calendario">Calendário</a>', 'Calendários oficiais da CBF, da Ferj, da Conmebol e da FIFA.'],
 ];
 
 const LIMITES = [
