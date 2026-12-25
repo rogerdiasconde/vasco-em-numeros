@@ -114,7 +114,7 @@ Aviso não é erro: mostrar ao mantenedor, que decide. Para comparar com outra v
 
 ## A revisão
 
-Toda mudança nos dados é revisada antes de entrar na `main`, sem o mantenedor pedir. A revisão abre as fontes de novo, procura o que está errado, o que falta e o que sobra, e se repete até uma não achar nada. O conferidor pega valor impossível. A revisão pega valor possível e errado. O roteiro está em `.claude/skills/revisar-dados/SKILL.md`, e `python3 ferramentas/revisao.py` mostra o que mudou.
+Toda mudança nos dados é revisada antes de entrar na `main`, sem o mantenedor pedir. A revisão abre as fontes de novo, procura o que está errado, o que falta e o que sobra, e se repete enquanto achar dado errado: valor errado, que falta, que sobra ou sem fonte. Falha só de anotação ou de documento é corrigida e registrada, sem revisar tudo de novo. O conferidor pega valor impossível. A revisão pega valor possível e errado. O roteiro está em `.claude/skills/revisar-dados/SKILL.md`, e `python3 ferramentas/revisao.py` mostra o que mudou.
 
 ## O que rever de tempos em tempos
 

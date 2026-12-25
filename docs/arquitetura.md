@@ -109,7 +109,6 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `busca.js` | Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Fluminense 2025) |
 | `campeonatos.js` | Campanhas, edições e posições |
 | `cartoes.js` | Quadro de cartões da página do jogo e textos dos cartões |
-| `cores.js` | Botão "Cores para daltonismo". A escolha vale antes de a tela aparecer: ver o script do index.html |
 | `filtros.js` | Botões de filtro no alto das páginas |
 | `gols.js` | Gols de um jogo: a linha embaixo do resultado, nas listas, com o botão que mostra e esconde, e os quadros da página do jogo |
 | `graficos.js` | Desenho dos gráficos de colunas e a caixinha que aparece ao apontar |
@@ -184,11 +183,12 @@ Mudou código, estilo ou dados, criou ou apagou arquivo? Rodar `python3 ferramen
 
 ## Guardado no aparelho
 
-`dal` (cores para daltonismo), `faixas`, `inteiro`, `janela` e `pausas`. São só preferências. O site funciona quando o navegador bloqueia esse recurso.
+`faixas`, `inteiro`, `janela` e `pausas`. São só preferências. O site funciona quando o navegador bloqueia esse recurso.
 
 ## Versões guardadas
 
 - Modo claro: a primeira versão do histórico (`8f7f4c8`) tem o modo claro e o botão de troca. Hoje o site é só escuro.
+- Cores para daltonismo: o envio `38c5cc5` é o último com o botão, no rodapé e no "Mais", e com as cores, letras e traços próprios.
 
 ## Melhoria sugerida
 

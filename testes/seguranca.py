@@ -21,7 +21,7 @@ ATAQUES = [
 COMECOS = ("", "a-", "c-", "jogo-", "t-", "calendario-mes-", "adversarios--u-", "a-flamengo--c-", "rodadas--", "a-flamengo--l-")
 # a página em branco, aberta entre um teste e outro, não tem armazenamento
 ERRO_ESPERADO = "Access is denied for this document"
-ADULTERAR = """for (const k of ['tema', 'dal', 'faixas', 'pausas', 'janela'])
+ADULTERAR = """for (const k of ['tema', 'faixas', 'pausas', 'janela'])
   localStorage.setItem(k, '"><img src=x onerror=window.__x=1>')"""
 SITUACAO = """[!!window.__x, document.querySelector('#m')?.innerText.length || 0, !!document.querySelector('#m img')]"""
 

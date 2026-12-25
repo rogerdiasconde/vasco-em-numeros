@@ -22,7 +22,6 @@ import { desenharGraficosDasRodadas } from '../paginas/rodadas-graficos.js';
 import { paginaRodadas } from '../paginas/rodadas.js';
 import { paginaSobre } from '../paginas/sobre.js';
 import { montarAtalhos } from '../pecas/blocos.js';
-import { marcarBotoesDeCores } from '../pecas/cores.js';
 import { desenharGraficosDoRecorte } from '../pecas/graficos-do-recorte.js';
 import { descreverTabelas } from '../pecas/leitor-de-tela.js';
 import { filtrarLista, ordenarLista } from '../pecas/lista-na-tela.js';
@@ -71,7 +70,6 @@ export function desenhar() {
   $('#m').innerHTML = conteudoDaPagina();
   lembrarFiltros();
   desenharMenu();
-  marcarBotoesDeCores();
   // daqui para baixo, o que depende da página já estar na tela
   desenharGraficosDasRodadas();
   desenharGraficosDoRecorte();

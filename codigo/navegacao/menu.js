@@ -13,8 +13,6 @@ const ICONES = {
   Adversários: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
 };
 const ICONE_MAIS = '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>';
-const ICONE_CORES =
-  '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
 
 const inicio = () => ({ nome: 'Início', link: '#inicio', atual: pagina == 'inicio' });
 const sobre = nome => ({ nome, link: '#sobre', atual: pagina == 'sobre' });
@@ -90,8 +88,7 @@ function barraDoCelular(grupos) {
       ({ nome, link, atual }) => `<a href="${link}" ${marca(atual)}>${desenho(ICONES[nome])}<span>${nome}</span></a>`,
     ),
     `<button id="mn" aria-expanded="false" aria-controls="sub" ${marca(temAtual(noMais))}>`,
-    `${desenho(ICONE_MAIS)}<span>Mais</span></button><div id="sub" hidden>${grupos.map(doGrupo).join('')}${linkSimples(sobre('Sobre o projeto'))}`,
-    `<button data-dal>${desenho(ICONE_CORES)}Cores para daltonismo</button></div>`,
+    `${desenho(ICONE_MAIS)}<span>Mais</span></button><div id="sub" hidden>${grupos.map(doGrupo).join('')}${linkSimples(sobre('Sobre o projeto'))}</div>`,
   ].join('');
 }
 
