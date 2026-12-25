@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Atualiza um jogo nos arquivos do site: resultado, ou data, horário e estádio confirmados.
+"""Atualiza um jogo nos arquivos do site: resultado, gols, pênaltis e cartões, ou data, horário e estádio confirmados.
 
 Sem --gravar, nada é alterado: mostra o que mudaria no site e na planilha, já conferido.
 
@@ -16,6 +16,22 @@ Campos, todos opcionais:
   hora=21:30         horário de Brasília
   posicao=9          no Brasileirão, posição na rodada do jogo. Em jogo adiado, uma para cada rodada
                      já registrada dali em diante: posicao=12:9,13:8
+
+Lances, só em jogo com placar. Cada campo troca todos os lances daquele tipo no jogo:
+  gols="V, Nome, 23; A, Nome, 45+2, P; V, ?, 80"
+                     V Vasco ou A adversário: quem ganhou o gol. P pênalti, F falta, C contra. ? é autor a confirmar
+  cartoes="Nome, 23, A; Nome, intervalo, D"
+                     só do Vasco. A amarelo, D vermelho direto, S pelo segundo amarelo. Também pós-jogo, ou sem o
+                     minuto. Se ninguém levou: cartoes=nenhum
+  disputa="V, Nome, G; A, Nome, D" goleiros="do Vasco, do adversário"
+                     na ordem. G gol, D defendido, T trave, X para fora
+  perdidos="V, Nome, 72, D, Goleiro"
+                     pênalti perdido no jogo. No fim, "rebote 1" se o próprio marcou, ou "rebote 2" se foi um companheiro
+  fontes-gols="S=endereço; E=número", fontes-cartoes="F=Veículo endereço; O=número", fontes-penaltis="E=número; I=endereço"
+                     obrigatórias. As letras estão em fontes/README.md. Se só parte traz o lance, terminar com @ e as
+                     letras: "V, Nome, 23, @ES"
+  jogadores="Nome, Posição, Fonte da posição"
+                     quem ainda não está em jogadores.json. Nome repetido: usar o código no lugar do nome
 """
 import copy, datetime, difflib, json, os, re, shutil, sys, tempfile
 
@@ -23,9 +39,11 @@ from conferir import (
     DESFECHOS, RAIZ, SERIE_A, conferir, eh_data, eh_horario, hoje_no_brasil, ler_anterior, ler_dados, mostrar,
     motivo_para_sair, versao_anterior,
 )
+from conferir_lances import LISTAS
+from lancar import CAMPOS_DE_LANCES, Engano, lancar, mudancas_dos_lances
 from versao import index_certo
 
-CAMPOS = ("placar", "penaltis", "desfecho", "tecnico", "estadio", "data", "hora", "posicao")
+CAMPOS = ("placar", "penaltis", "desfecho", "tecnico", "estadio", "data", "hora", "posicao", *CAMPOS_DE_LANCES)
 # ordem dos campos de um jogo, igual à do arquivo
 ORDEM = ("id", "t", "c", "f", "d", "h", "m", "a", "e", "n", "gp", "gc", "p", "k", "j")
 NOMES = {
@@ -35,10 +53,6 @@ NOMES = {
 # colunas da aba BASE. As que são fórmula mudam sozinhas
 COLUNAS = {"d": "F", "h": "H", "e": "N", "n": "Q", "gp": "K", "gc": "L", "k": "W"}
 NA_PLANILHA = {"C": "Classificado", "X": "Eliminado", "T": "Campeão", "W": "Vice"}
-
-
-class Engano(Exception):
-    """Pedido que não dá para atender. A mensagem vai para a tela."""
 
 
 def codigo_de(nome, lista, tipo):
@@ -122,6 +136,7 @@ def aplicar(dados, codigo, pedido, hoje):
     mudar_jogo(jogo, pedido, novos["cadastro"])
     if "posicao" in pedido:
         mudar_posicoes(novos, jogo, pedido["posicao"])
+    lancar(novos, codigo, pedido)
     previstos = novos["previstos"]
     novos["previstos"] = [p for p in previstos if not motivo_para_sair(p, novos["jogos"], previstos)]
     novos["meta"]["atualizado"] = hoje
@@ -192,7 +207,11 @@ def linhas(itens, separadores):
 
 def textos_dos_arquivos(dados):
     jogos = [{campo: j[campo] for campo in ORDEM if campo in j} for j in dados["jogos"]]
+    compacto = lambda item: json.dumps(item, ensure_ascii=False, separators=(",", ":"))
+    fichas = lambda itens: "{\n" + ",\n".join(f'"{codigo}":{compacto(item)}' for codigo, item in itens.items()) + "\n}\n"
     return {
+        **{nome: linhas(dados[nome], (",", ":")) + "\n" for nome in LISTAS},
+        "jogadores": fichas(dados["jogadores"]),
         "jogos": linhas(jogos, (",", ":")) + "\n",
         "previstos": linhas(dados["previstos"], (",", ":")) + "\n",
         "posicoes": linhas(dados["posicoes"], (", ", ": ")),
@@ -208,16 +227,18 @@ def gravar(dados, raiz=RAIZ):
     novos = {f"{nome}.json": texto.encode() for nome, texto in textos_dos_arquivos(dados).items()}
     novos["index.html"] = index_certo(raiz, novos).encode()
     antes = {nome: (raiz / nome).read_bytes() for nome in novos}
+    novos = {nome: conteudo for nome, conteudo in novos.items() if conteudo != antes[nome]}
+    preparado = lambda nome: os.path.join(pasta, nome.replace("/", "-"))
     pasta = tempfile.mkdtemp(prefix=".gravando-", dir=raiz)
     trocados = []
     try:
         for nome, conteudo in novos.items():
-            shutil.copymode(raiz / nome, shutil.copy(raiz / nome, pasta))
-            with open(os.path.join(pasta, nome), "wb") as arquivo:
+            shutil.copymode(raiz / nome, shutil.copy(raiz / nome, preparado(nome)))
+            with open(preparado(nome), "wb") as arquivo:
                 arquivo.write(conteudo)
         for nome in novos:
             trocados.append(nome)
-            os.replace(os.path.join(pasta, nome), raiz / nome)
+            os.replace(preparado(nome), raiz / nome)
     except BaseException as falha:
         for nome in trocados:
             (raiz / nome).write_bytes(antes[nome])
@@ -271,9 +292,12 @@ def main(textos):
     novos = aplicar(dados, codigo, ler_pedido(resto), hoje)
     site, planilha = mudancas(dados, novos, codigo)
     print(nome_do_jogo(next(j for j in novos["jogos"] if j["id"] == codigo), novos["cadastro"]), f"({codigo})")
-    if not site:
+    lances, pessoas = mudancas_dos_lances(dados, novos, codigo)
+    if not site and not lances:
         raise Engano("Nada muda: os dados já estão assim")
     mostrar("No site", site)
+    mostrar("Gols, pênaltis e cartões, que ainda não aparecem no site", lances)
+    mostrar("Quem é quem. Conferir se é a mesma pessoa", pessoas)
     mostrar("Na planilha, por coluna, na linha com este ID", planilha)
     erros, avisos = conferir(novos, ler_anterior(versao_anterior()), hoje)
     mostrar(f"{len(avisos)} aviso(s), para o mantenedor olhar", avisos)

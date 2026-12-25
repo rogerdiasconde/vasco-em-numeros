@@ -7,7 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ferramentas"))
 import atualizar
-from atualizar import Engano, aplicar, gravar, mudancas, textos_dos_arquivos
+from conferir_lances import ARQUIVOS_DE_LANCES
+from atualizar import Engano, aplicar, gravar, mudancas, mudancas_dos_lances, textos_dos_arquivos
 from versao import index_certo
 from conferir import ARQUIVOS, conferir
 from dados_fixos import dados_fixos, ler_fixo
@@ -45,7 +46,9 @@ ver({**jogo(DADOS, CARIOCA), "n": "TE0106", "gp": 2, "gc": 1} == jogo(novos, CAR
 ver([j for j in novos["jogos"] if j["id"] != CARIOCA] == [j for j in DADOS["jogos"] if j["id"] != CARIOCA], "outro jogo mudou")
 ver(novos["posicoes"] == DADOS["posicoes"] and novos["previstos"] == DADOS["previstos"], "mudou outro arquivo")
 ver(novos["meta"]["atualizado"] == "2027-01-14", "data da atualização")
-ver(conferir(novos, DADOS, "2027-01-14") == ([], []), "o conferidor não aceitou o resultado simples")
+ver(all(novos[nome] == DADOS[nome] for nome in ARQUIVOS_DE_LANCES), "o placar mudou os gols ou os cartões")
+erros, avisos = conferir(novos, DADOS, "2027-01-14")
+ver(not erros and [a.split(": ")[1][:5] for a in avisos] == ["falta", "falta"], f"gols e cartões pendentes: {erros} {avisos}")
 site, planilha = mudancas(DADOS, novos, CARIOCA)
 ver([p.split(",")[0] for p in planilha] == ["Q", "K", "L", "V"], f"colunas da planilha: {planilha}")
 
@@ -120,8 +123,107 @@ recusa("a rodada 1 apareceu duas vezes, com 4 e 9", BRASILEIRAO, **{**completo, 
 novos = aplicar(DADOS, ultimo, {"placar": "0x0", "posicao": "37:9,38:10"}, "2026-12-24")
 ver([p["pos"] for p in novos["posicoes"][-2:]] == [9, 10], "duas rodadas diferentes continuam valendo")
 
+# gols, pênaltis e cartões
+FONTES = "E=4001; S=https://exemplo.com/sumula.pdf; I=https://exemplo.com/a https://exemplo.com/b"
+LANCES = {
+    "gols": "V, Vegetti, 80; A, Fulano de Teste, 45+2, P; V, ?, 23, @EI", "fontes-gols": FONTES,
+    "cartoes": "Léo Jardim, 30, A; Léo Jardim, 88, S; Pedro Emanuel, intervalo, A; Vegetti, 90+1, A, @F",
+    "fontes-cartoes": "S; F=Lance https://exemplo.com/a", "jogadores": "Fulano de Teste, Meia, ESPN",
+}
+completo = {"placar": "2x1", **TECNICO, **LANCES}
+novos = aplicar(DADOS, CARIOCA, completo, "2027-01-14")
+do_jogo = lambda dados, nome: [item for item in dados[nome] if item["j"] == CARIOCA]
+base = {"j": CARIOCA}
+ver(do_jogo(novos, "gols") == [
+    {"g": CARIOCA + "-G01", **base, "l": "V", "t": 1, "m": 23},
+    {"g": CARIOCA + "-G02", **base, "l": "A", "p": "JG1561", "t": 1, "m": 45, "x": 2, "k": "P"},
+    {"g": CARIOCA + "-G03", **base, "l": "V", "p": "JG1114", "t": 2, "m": 80},
+], f"gols: {do_jogo(novos, 'gols')}")
+ver(do_jogo(novos, "fontes/gols") == [{
+    **base, "espn": "4001", "sumula": "https://exemplo.com/sumula.pdf",
+    "noticias": ["https://exemplo.com/a", "https://exemplo.com/b"], "gols": {"EI": [1], "EIS": [2, 3]},
+}], f"fontes dos gols: {do_jogo(novos, 'fontes/gols')}")
+ver(do_jogo(novos, "cartoes") == [
+    {"c": CARIOCA + "-K01", **base, "l": "V", "p": "JG1363", "k": "A", "t": 1, "m": 30},
+    {"c": CARIOCA + "-K02", **base, "l": "V", "p": "JG1363", "k": "S", "t": 2, "m": 88},
+    {"c": CARIOCA + "-K03", **base, "l": "V", "p": "TE0106", "k": "A", "q": "intervalo"},
+    {"c": CARIOCA + "-K04", **base, "l": "V", "p": "JG1114", "k": "A", "t": 2, "m": 90, "x": 1, "s": "U"},
+], f"cartões: {do_jogo(novos, 'cartoes')}")
+ver(novos["jogadores"]["JG1561"] == {"nome": "Fulano de Teste", "posicao": "Meia", "fontePosicao": "ESPN"}, "jogador novo")
+for nome in ("gols", "cartoes", "fontes/gols", "fontes/cartoes"):
+    ver([i for i in novos[nome] if i["j"] != CARIOCA] == DADOS[nome], f"{nome}: outro jogo mudou")
+erros, avisos = conferir(novos, DADOS, "2027-01-14")
+ver(not erros and len(avisos) == 1 and "autor a confirmar" in avisos[0], f"o conferidor não aceitou os lances: {erros} {avisos}")
+lances, pessoas = mudancas_dos_lances(DADOS, novos, CARIOCA)
+ver("entra: gol do Madureira: Fulano de Teste, 45+2', de pênalti. Fontes: E, I, S" in lances, f"lista dos gols: {lances}")
+ver("entra: cartão vermelho pelo segundo amarelo: Léo Jardim, 88'. Fontes: F, S" in lances, f"lista dos cartões: {lances}")
+ver("Fulano de Teste: JG1561, Meia, jogador novo" in pessoas and any("pelo Vasco" in p for p in pessoas), f"pessoas: {pessoas}")
+ver(mudancas_dos_lances(DADOS, aplicar(DADOS, CARIOCA, {"placar": "2x1"}, "2027-01-14"), CARIOCA) == ([], []), "lance sem pedido")
+
+# o autor que faltava entra depois, e o resto não muda
+certo = {**LANCES, "gols": LANCES["gols"].replace("?", "Philippe Coutinho")}
+certo.pop("jogadores")
+depois = aplicar(novos, CARIOCA, certo, "2027-01-15")
+ver(depois["cartoes"] == novos["cartoes"] and len(depois["gols"]) == len(novos["gols"]), "a correção repetiu lances")
+ver(mudancas_dos_lances(novos, depois, CARIOCA)[0] == [
+    "sai: gol do Vasco: autor a confirmar, 23'. Fontes: E, I", "entra: gol do Vasco: Philippe Coutinho, 23'. Fontes: E, I",
+], "a correção de um autor")
+# jogo antigo: a correção fica no mesmo lugar da lista
+antigo = DADOS["gols"][0]["j"]
+mesmo = "V, JG0001, 7; V, JG0002, 63; V, JG0003, 68; A, JG0004, 75"
+ver(aplicar(DADOS, antigo, {"gols": mesmo, "fontes-gols": FONTES}, "2027-01-14")["gols"] == DADOS["gols"], "a ordem dos jogos mudou")
+
+# ninguém levou cartão, e 0x0 sem nada a lançar
+novos = aplicar(DADOS, CARIOCA, {"placar": "0x0", **TECNICO, "cartoes": "nenhum", "fontes-cartoes": "O=832262"}, "2027-01-14")
+ver(do_jogo(novos, "fontes/cartoes") == [{**base, "c": {}, "sem": "O", "cbf": "832262"}], "ninguém levou cartão")
+ver(conferir(novos, DADOS, "2027-01-14") == ([], []), "o conferidor não aceitou o 0x0 completo")
+
+# disputa e pênalti perdido em jogo
+disputa = {
+    "gols": "V, Vegetti, 10; A, JG0004, 70", "fontes-gols": FONTES, "cartoes": "nenhum", "fontes-cartoes": "S",
+    "disputa": "V, Vegetti, G; V, Philippe Coutinho, D; A, JG0004, G; A, JG0274, G", "goleiros": "Léo Jardim, JG1391",
+    "perdidos": "A, JG0004, 60, D, Léo Jardim, rebote 2; V, Vegetti, 90+3, X", "fontes-penaltis": "E=4001; I=https://exemplo.com/a",
+}
+mata_mata = {"placar": "1x1", "penaltis": "1x2", "desfecho": "X", "hora": "21:30", "estadio": "São Januário", **TECNICO, **disputa}
+novos = aplicar(com_copa, copa["id"], mata_mata, "2027-02-25")
+erros, avisos = conferir(novos, com_copa, "2027-02-25")
+ver(not erros and not [a for a in avisos if "json, " + copa["id"] in a], f"o conferidor não aceitou a disputa: {erros} {avisos}")
+ver([(c["n"], c["l"], c["r"], c["gk"]) for c in novos["disputas"] if c["j"] == copa["id"]]
+    == [(1, "V", "G", "JG1391"), (2, "V", "D", "JG1391"), (1, "A", "G", "JG1363"), (2, "A", "G", "JG1363")], "cobranças")
+ver([(p["r"], p.get("gk"), p.get("rb"), p.get("x")) for p in novos["penaltis-perdidos"] if p["j"] == copa["id"]]
+    == [("D", "JG1363", 2, None), ("X", None, None, 3)], "pênaltis perdidos")
+
+com = {"placar": "1x0", "fontes-gols": FONTES}
+recusa("só entram em jogo com placar", gols="V, Vegetti, 23", **{"fontes-gols": FONTES})
+recusa("falta a fonte", placar="1x0", gols="V, Vegetti, 23")
+recusa('5 pessoas com o nome "Gabriel"', **{**com, "gols": "V, Gabriel, 23"})
+recusa("- Vegetti: JG1114", **{**com, "gols": "V, Vegeti, 23"})
+recusa("JG9999 não existe", **{**com, "gols": "V, JG9999, 23"})
+recusa("não está em jogadores.json", **{**com, "gols": "V, Pedro Emanuel, 23"})
+recusa("escreva como V, Nome, 23", **{**com, "gols": "Vegetti, 23"})
+recusa("escreva como 23 ou 45+2", **{**com, "gols": "V, Vegetti, 23min"})
+recusa("use P (pênalti)", **{**com, "gols": "V, Vegetti, 23, Z"})
+recusa("use só as letras", **{**com, "gols": "V, Vegetti, 23, @D"})
+recusa("não conheço a fonte Z", placar="1x0", gols="V, Vegetti, 23", **{"fontes-gols": "Z=1"})
+recusa("a fonte E apareceu duas vezes", placar="1x0", gols="V, Vegetti, 23", **{"fontes-gols": "E=1; E=2"})
+recusa("precisa de um endereço", placar="1x0", gols="V, Vegetti, 23", **{"fontes-gols": "E; S"})
+recusa("O tipo é A (amarelo)", placar="1x0", cartoes="Vegetti, 23", **{"fontes-cartoes": "S=https://exemplo.com/s.pdf"})
+recusa("cada fonte precisa do endereço", placar="1x0", cartoes="nenhum", **{"fontes-cartoes": "S"})
+recusa("só vale junto com cartoes", placar="1x0", **{"fontes-cartoes": "S"})
+recusa("falta goleiros", placar="1x0", disputa="V, Vegetti, G", **{"fontes-penaltis": "E=1"})
+recusa("NetVasco sozinha", placar="1x0", perdidos="V, Vegetti, 23, X", **{"fontes-penaltis": "N=https://exemplo.com"})
+recusa("escreva como V, Nome, 72, X", placar="1x0", perdidos="V, Vegetti, 23, D", **{"fontes-penaltis": "E=1"})
+recusa("use Goleiro, Zagueiro", **{**com, "gols": "V, Zé, 23", "jogadores": "Zé, Ponta, ESPN"})
+# placar que não bate com os gols, e gol só com a NetVasco: o conferidor barra
+for pedido, texto in (({**com, "placar": "2x0"}, "mas os gols somam 1x0"),
+                      ({**com, "fontes-gols": "N=https://exemplo.com"}, "só tem a NetVasco como fonte")):
+    erros, _ = conferir(aplicar(DADOS, CARIOCA, {**TECNICO, "gols": "V, Vegetti, 23", "cartoes": "nenhum", "fontes-cartoes": "O=1", **pedido}, "2027-01-14"), DADOS, "2027-01-14")
+    ver(any(texto in erro for erro in erros), f"passou: {texto}")
+
 # gravação: tudo ou nada
-novos = aplicar(DADOS, CARIOCA, {"placar": "2x1", **TECNICO}, "2027-01-14")
+novos = aplicar(DADOS, CARIOCA, completo, "2027-01-14")
+# mudam jogos, meta, gols, cartoes, jogadores, as duas fontes e o index.html
+TROCAS = 8
 trocar = os.replace
 
 
@@ -130,6 +232,7 @@ def copia_do_site(pasta):
     shutil.copytree(atualizar.RAIZ / "codigo", raiz / "codigo")
     for nome in ("estilo.css", "index.html"):
         shutil.copy(atualizar.RAIZ / nome, raiz)
+    (raiz / "fontes").mkdir()
     for nome in ARQUIVOS:
         (raiz / f"{nome}.json").write_bytes(ler_fixo(f"{nome}.json"))
     return raiz
@@ -142,7 +245,7 @@ def conteudo(raiz):
 with tempfile.TemporaryDirectory() as pasta:
     raiz = copia_do_site(pasta)
     original = conteudo(raiz)
-    for falha_em in range(1, 6):
+    for falha_em in range(1, TROCAS + 1):
         for tipo in (OSError(28, "disco cheio"), KeyboardInterrupt()):
             vezes = 0
 
@@ -164,6 +267,7 @@ with tempfile.TemporaryDirectory() as pasta:
             ver(conteudo(raiz) == original, f"falha na troca {falha_em}: os arquivos não voltaram ao que eram")
     gravar(novos, raiz)
     gravado = conteudo(raiz)
+    ver(sum(gravado[nome] != original[nome] for nome in original) == TROCAS, "quantidade de arquivos mudados")
     ver(gravado.keys() == original.keys(), "sobrou arquivo da gravação")
     ver(all(gravado[f"{n}.json"] == texto.encode() for n, texto in textos_dos_arquivos(novos).items()), "arquivos gravados")
     ver(gravado["index.html"].decode() == index_certo(raiz), "a versão do site não acompanhou a gravação")
