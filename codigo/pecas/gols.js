@@ -3,7 +3,7 @@
 import { goleiroDaDisputa, nomeDoJogador } from '../nucleo/dados.js';
 import { enderecoDoJogador, semFiltros } from '../nucleo/endereco.js';
 import { esc, juntarComE } from '../nucleo/textos.js';
-import { provisorio, tabela } from './linhas.js';
+import { linkDoFiltro, provisorio, tabela } from './linhas.js';
 
 // o espaço &nbsp; mantém o minuto na mesma linha do nome
 const TIPO_CURTO = { P: '&nbsp;(p)', F: '&nbsp;(f)', C: '&nbsp;(c)' };
@@ -59,8 +59,11 @@ export function linhaDosGols(jogo, base) {
 // ---- na página do jogo
 
 /** O time de quem fez. O do Vasco só aparece no gol contra, que vale para o outro lado. */
-const timeDoLance = (lance, jogo) =>
-  lance.k == 'C' ? (lance.l == 'V' ? esc(jogo.a) : 'Vasco') : lance.l == 'A' && esc(jogo.a);
+function timeDoLance(lance, jogo) {
+  const doAdversario = lance.k == 'C' ? lance.l == 'V' : lance.l == 'A';
+  if (doAdversario) return linkDoFiltro('a', jogo.a, {});
+  return lance.k == 'C' && 'Vasco';
+}
 
 /** Gols e pênaltis perdidos, em ordem. O perdido vem antes do gol do mesmo minuto, que pode ser o rebote. */
 export function quadroDosGols(jogo) {
