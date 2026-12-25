@@ -612,8 +612,10 @@ def ler_dados():
 
 
 def arquivos_sem_conferencia(raiz=RAIZ):
-    """Arquivos de dados/ que ninguém confere: faltam em ARQUIVOS e nas regras deste conferidor."""
-    return sorted({arquivo.stem for arquivo in (raiz / "dados").glob("*.json")} - set(ARQUIVOS))
+    """Arquivos de dados que ninguém confere: os de dados/ que faltam em ARQUIVOS, e os soltos na raiz, que o site não lê."""
+    conhecidos = {raiz / caminho(nome) for nome in ARQUIVOS}
+    achados = {*raiz.glob("*.json"), *(raiz / "dados").rglob("*.json")} - conhecidos
+    return sorted(arquivo.relative_to(raiz).as_posix() for arquivo in achados)
 
 
 def git(*partes):
@@ -656,10 +658,13 @@ def main():
     if pedida and not versao:
         sys.exit(f"A versão {pedida} não existe.")
     dados = ler_dados()
-    erros, avisos = conferir(dados, ler_anterior(versao), hoje_no_brasil())
+    antes = ler_anterior(versao)
+    erros, avisos = conferir(dados, antes, hoje_no_brasil())
+    if versao:
+        avisos += [f"{caminho(nome)}: não existe em {versao}, então nada foi comparado" for nome in ARQUIVOS if antes[nome] is None]
     if index_certo() != INDEX.read_text(encoding="utf-8"):
         erros.append("a versão do site está atrasada: rode python3 ferramentas/versao.py")
-    erros += [f"dados/{nome}.json: arquivo que o conferidor não conhece" for nome in arquivos_sem_conferencia()]
+    erros += [f"{nome}: arquivo de dados fora do lugar ou que o conferidor não conhece" for nome in arquivos_sem_conferencia()]
 
     jogos = dados["jogos"]
     feitos = [j for j in jogos if type(j.get("gp")) is int and type(j.get("gc")) is int]

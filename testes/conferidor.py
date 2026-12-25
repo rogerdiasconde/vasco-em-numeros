@@ -348,14 +348,15 @@ erros, avisos = resultado(mudar(FINAL_2018, gp=10, gc=11))
 if not any("10 gols. Está certo?" in a for a in avisos) or not all("gols somam 0x1" in e for e in erros):
     falhas.append(f"dez gols: {erros[:3]} {avisos[:3]}")
 
-# arquivo novo em dados/ não pode ir ao ar sem conferência
+# arquivo novo em dados/, ou solto na raiz, não pode ir ao ar sem conferência
 if arquivos_sem_conferencia():
     falhas.append(f"arquivos que o conferidor não conhece: {arquivos_sem_conferencia()}")
 with tempfile.TemporaryDirectory() as pasta:
     (Path(pasta) / "dados").mkdir()
     for nome in ("jogos", "novidade"):
         (Path(pasta) / "dados" / f"{nome}.json").touch()
-    if arquivos_sem_conferencia(Path(pasta)) != ["novidade"]:
+    (Path(pasta) / "datas.json").touch()
+    if arquivos_sem_conferencia(Path(pasta)) != ["dados/novidade.json", "datas.json"]:
         falhas.append("o arquivo que o conferidor não conhece não foi apontado")
 
 print(f"{len(ERROS)} erros e {len(AVISOS)} avisos simulados")

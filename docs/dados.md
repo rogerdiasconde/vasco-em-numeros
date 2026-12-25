@@ -66,7 +66,7 @@ Se o Vasco cair na fase de grupos ou na primeira fase do Carioca, marcar "Elimin
 | Minuto impossível, gols fora da ordem, pênalti defendido sem goleiro, cobrador que repete antes dos outros, pessoa nos dois times do mesmo jogo | Lance de jogo antigo, nome ou posição de jogador diferente da `main` |
 | Cartões demais para a mesma pessoa, segundo amarelo sem o primeiro, técnico com cartão antes de 2019 | Jogador novo com o nome de outro |
 | Lance sem fonte, só com a NetVasco, ou com fonte única sem a marca | Jogador sem nenhum lance |
-| Arquivo em `dados/` que o conferidor não conhece | |
+| Arquivo em `dados/` que o conferidor não conhece, ou arquivo de dados solto na raiz | Arquivo de dados que não existe na versão comparada |
 | Lances de um jogo que somem, código de jogador que some, volta ou fica sem dono | |
 
 Fase nova de um campeonato: acrescentar em `FASES`, no conferidor, e em `ORDEM_DAS_FASES`, em `codigo/calculos/campanha.js`.
