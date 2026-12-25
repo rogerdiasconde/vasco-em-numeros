@@ -41,7 +41,7 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 | `python3 testes/jogadores.py` | Artilheiros somando o placar, também nas outras páginas e nos recordes, a página de cada jogador, a volta para a lista, endereço errado, nomes iguais, busca, e o menu, com o "Mais" aberto, dentro da janela de 320 a 1600 px | `Tudo certo` |
 | `python3 testes/cartoes.py` | Cartões iguais aos dados em todos os jogos, na aba de Jogadores, com filtro, e na página do jogador | `Tudo certo` |
 | `python3 testes/penaltis.py` | Disputas, goleiros e cobradores iguais aos dados, com filtro e em todas as ordens | `Tudo certo` |
-| `python3 testes/largura.py` | Tela que passa da largura e nome cortado, de 320 a 1366 px | Só `fim` |
+| `python3 testes/largura.py` | Tela que passa da largura e nome ou minuto cortado, de 320 a 1366 px | Só `fim` |
 | `python3 testes/seguranca.py` | Código malicioso no endereço, na busca e no armazenamento | `Tudo certo` |
 | `python3 testes/acessibilidade.py` | Contraste, tamanho dos botões e tabelas para o leitor de tela | `Tudo certo`. Os 3 avisos conhecidos, dos quadradinhos do "Mês a mês", estão explicados no próprio teste |
 | `python3 testes/aparelhos.py` | iPhones e iPad simulados no motor do Safari: 28 telas em 6 tamanhos, menu, busca, filtro, calendário, Voltar e link antigo. Com `NAVEGADOR=chromium`, celulares e tablets Android, em 4 tamanhos. Guarda fotos em `testes/fotos-aparelhos/` | `Tudo certo` |

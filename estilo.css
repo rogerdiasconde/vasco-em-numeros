@@ -1710,6 +1710,8 @@ html:not(.gols) .gls { display: none; }
 .gol { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 12px; }
 .gol > span { white-space: normal; padding: 9px 0; font-size: 15px; }
 .gol > :first-child, .gol small { color: var(--mut); }
+/* 90+10' passa um pouco da coluna e usa o espaço até o nome, sem cortar */
+.gol > :first-child, .crt > :first-child { overflow: visible; }
 .gol small, .cob small { font-size: 13px; }
 .cob { grid-template-columns: minmax(0, 1fr) 22px 22px minmax(0, 1fr); gap: 0 10px; }
 .cob > span { white-space: normal; padding: 8px 0; }
