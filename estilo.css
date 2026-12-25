@@ -1858,3 +1858,31 @@ header { border-bottom: 1px solid #2a2a2a; }
 }
 
 .nac { gap: 24px; justify-content: flex-start; }
+
+/* cartões */
+.crt { grid-template-columns: 44px 11px minmax(0, 1fr); gap: 0 12px; align-items: center; }
+.crt > span { white-space: normal; padding: 9px 0; font-size: 15px; }
+.crt > :first-child, .crt small { color: var(--mut); }
+.crt small { font-size: 13px; }
+.crt a { position: relative; z-index: 1; padding-block: 5px; }
+.ct1 { width: 10px; height: 14px; border-radius: 1px; }
+.ct1.am { background: var(--E); }
+.ct1.vm { background: var(--D); }
+.pct { grid-template-columns: minmax(0, 1fr) repeat(3, 100px); }
+.pct > * { font-size: 15px; }
+.pct .k { display: block; white-space: normal; }
+.pct small { display: block; font-size: 13px; color: var(--mut); }
+.pct:not(.h) { padding: 8px 0; }
+.pct > :nth-child(n + 2) { text-align: right; }
+.pct.h > .cel { font-size: 12.5px; }
+.pct.grp > * { padding-bottom: 2px; font-size: 12.5px; }
+.pct.grp > :nth-child(3) { grid-column: 3 / 5; margin-left: 24px; text-align: center; border-bottom: 1px solid var(--n2); }
+@media (max-width: 700px) {
+  .pct { grid-template-columns: minmax(0, 1fr) 52px 52px 50px; }
+  .pct.grp > :nth-child(3) { margin-left: 6px; }
+}
+/* três quadros no computador: gols e cartões de um lado, a disputa do outro */
+@media (min-width: 900px) {
+  .two:has(> :nth-child(3)) { grid-template-rows: auto 1fr; }
+  .two > :nth-child(2):nth-last-child(2) { grid-row: span 2; }
+}

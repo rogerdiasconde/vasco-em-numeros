@@ -5,7 +5,7 @@
 //   gp e gc gols feitos e sofridos, p pênaltis, k desfecho do mata-mata, j datas possíveis.
 // Ao carregar, ele ganha mais alguns:
 //   s resultado (V, E ou D), só em jogo realizado; rd nome da rodada; u estado ou país do adversário;
-//   gols, disputa e perdidos (pênaltis perdidos em jogo): listas em ordem, só quando há.
+//   gols, disputa, perdidos (pênaltis perdidos em jogo) e cartoes: listas em ordem, só quando há.
 // As datas previstas têm os mesmos campos e pj, que as diferencia de um jogo; se, quando depende de o Vasco avançar.
 
 import { valorDe } from './endereco.js';
@@ -72,6 +72,7 @@ export const sigla = time => siglaDoTime[time];
 const LISTAS_DO_CADASTRO = { c: 'campeonatos', a: 'times', e: 'estadios', n: 'tecnicos' };
 
 function lerCadastro(cadastro) {
+  tecnicos = cadastro.tecnicos;
   for (const [campo, lista] of Object.entries(LISTAS_DO_CADASTRO)) {
     nomeAntigo[campo] = {};
     for (const item of Object.values(cadastro[lista])) {
@@ -114,11 +115,14 @@ export const falta = (...arquivos) => ['jogadores.json', ...arquivos].some(arqui
 
 /** Por código: { nome, posicao }. */
 export let jogadores = {};
-/** Jogos com gol, pênalti perdido, cobrança, defesa ou disputa no gol do jogador: Map do código para o conjunto de jogos. */
+/** Jogos com gol, pênalti perdido, cobrança, defesa, disputa no gol ou cartão do jogador: Map do código para o conjunto de jogos. */
 const jogosPorJogador = new Map();
 export const jogadorEstaNo = (jogo, codigo) => !!jogosPorJogador.get(codigo)?.has(jogo);
 export const jogadoresComLances = () => [...jogosPorJogador.keys()];
 export const nomeDoJogador = codigo => jogadores[codigo]?.nome || '';
+let tecnicos = {};
+/** Jogador (JG) ou técnico (TE), que também leva cartão. */
+export const nomeDaPessoa = codigo => nomeDoJogador(codigo) || tecnicos[codigo]?.nome || '';
 
 /** Quem defendia o gol do Vasco ('V') ou do adversário ('A') na disputa. */
 export const goleiroDaDisputa = (jogo, lado) => jogo.disputa.find(cobranca => cobranca.l != lado)?.gk;
@@ -130,7 +134,7 @@ function juntarLances(campo, lances) {
     if (!jogo) continue;
     (jogo[campo] ||= []).push(lance);
     for (const codigo of [lance.p, lance.gk]) {
-      if (!codigo) continue;
+      if (!codigo?.startsWith('JG')) continue;
       if (!jogosPorJogador.has(codigo)) jogosPorJogador.set(codigo, new Set());
       jogosPorJogador.get(codigo).add(jogo);
     }
@@ -139,7 +143,7 @@ function juntarLances(campo, lances) {
 
 /** Recebe o conteúdo dos arquivos, na ordem de ARQUIVOS, em site.js. */
 export function montarDados(
-  listaDeJogos, posicoes, datasPrevistas, cadastro, datas, temporadas, cadastroDeJogadores, gols, disputas, perdidos,
+  listaDeJogos, posicoes, datasPrevistas, cadastro, datas, temporadas, cadastroDeJogadores, gols, disputas, perdidos, cartoes,
 ) {
   lerCadastro(cadastro);
   ({ pausas, janelas, trocasNoBrasil } = datas);
@@ -154,6 +158,7 @@ export function montarDados(
     juntarLances('gols', gols);
     juntarLances('disputa', disputas);
     juntarLances('perdidos', perdidos);
+    juntarLances('cartoes', cartoes);
   }
   realizados = jogos.filter(jogo => jogo.s);
   marcados = jogos.filter(jogo => !jogo.s);

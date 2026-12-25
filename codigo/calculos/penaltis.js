@@ -1,6 +1,6 @@
 // Pênaltis em jogo e em disputa: quem cobrou, quem defendeu e quem levou.
 
-import { falta, jogadores } from '../nucleo/dados.js';
+import { falta, nomeDaPessoa } from '../nucleo/dados.js';
 
 /**
  * Todas as cobranças, como { jogo, lance, emDisputa, fez }. O gol de pênalti em jogo vem dos gols, e o perdido, dos
@@ -82,7 +82,7 @@ export function placarDas(lances) {
 
 /** Do maior ao menor na coluna (ou o contrário). Iguais: o "desempate" e, por fim, a ordem alfabética. */
 export function ordenar(lista, valor, sentido, desempate) {
-  const nome = ({ codigo }) => jogadores[codigo].nome;
+  const nome = ({ codigo }) => nomeDaPessoa(codigo);
   const alfabetica = (a, b) => nome(a).localeCompare(nome(b), 'pt');
   if (!valor) return [...lista].sort((a, b) => alfabetica(a, b) * sentido);
   return [...lista].sort((a, b) => (valor(a) - valor(b)) * sentido || desempate(b) - desempate(a) || alfabetica(a, b));

@@ -21,6 +21,7 @@ def ver(certo, texto):
 
 JOGADORES = dados_fixos("jogadores.json")
 JOGOS = {j["id"]: j for j in dados_fixos("jogos.json") if "gp" in j}
+CARTOES = dados_fixos("cartoes.json")
 GOLS, DISPUTAS, PERDIDOS = (dados_fixos(nome) for nome in ("gols.json", "disputas.json", "penaltis-perdidos.json"))
 TIMES = {codigo: time["nome"] for codigo, time in dados_fixos("cadastro.json")["times"].items()}
 nome = lambda codigo: JOGADORES[codigo]["nome"]
@@ -111,6 +112,9 @@ with S() as p:
         if lance["r"] == "D":
             certo[lance["gk"]]["lances"] += 1
             certo[lance["gk"]]["defendeu"] += 1
+    for cartao in CARTOES:
+        if cartao["p"] in certo:
+            certo[cartao["p"]]["amarelos" if cartao["k"] == "A" else "expulsoes"] += 1
     com_lances = [c for c, conta in certo.items() if conta]
     telas = pagina.evaluate(LER_JOGADORES, [f"jogador-x-{c.lower()}" for c in com_lances])
     for codigo, tela in zip(com_lances, telas.values()):
@@ -124,6 +128,7 @@ with S() as p:
         ver(all(total == conta[principal] for total in tela["somas"]), f"{codigo}: tabelas somam {tela['somas']}")
         ver(tela["jogos"] == [len(jogos_de[codigo, onde]) for onde in ("V", "A", "meta")], f"{codigo}: jogos {tela['jogos']}")
         ver(soma("no gol") == len(jogos_de[codigo, "no gol"]), f"{codigo}: disputas no gol {quadros}")
+        ver(soma("amarelo") == conta["amarelos"] and soma("expuls") == conta["expulsoes"], f"{codigo}: cartões {quadros}")
         ver(tela["penaltis"] == conta["lances"] and not tela["estranho"], f"{codigo}: {tela['penaltis']} lances")
     ver(len(telas) == len(com_lances), "faltou página de jogador")
 

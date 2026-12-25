@@ -1,6 +1,7 @@
 // Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Fluminense 2025).
 
 import { golsDeTodos, golsDoJogador, posicaoDe, timesDosGols } from '../calculos/artilharia.js';
+import { cartoesDosJogos } from '../calculos/cartoes.js';
 import { ESTADOS, jogadores, jogadoresComLances, jogos, lugarDe, lugarPorExtenso, nomeCurto, nomesDeBusca, realizados } from '../nucleo/dados.js';
 import { atende, endereco, enderecoDoJogador, enderecoDoJogo, NOME_DO_FILTRO, rotulo, semFiltros, valorDe } from '../nucleo/endereco.js';
 import { confronto, quando } from '../nucleo/jogo.js';
@@ -86,20 +87,21 @@ function procurarNoIndice(palavras) {
   return achados.sort((a, b) => b.nota - a.nota || IMPORTANCIA[a.filtro] - IMPORTANCIA[b.filtro] || b.total - a.total);
 }
 
-/** "60 gols pelo Vasco e 2 gols contra o Vasco, por Juventude". O clube separa quem tem o mesmo nome. */
-function golsNoRecorte(filtros) {
+/** "60 gols pelo Vasco e 2 gols contra o Vasco, por Juventude". O clube separa quem tem o mesmo nome. Sem gol, os cartões. */
+function lancesDoJogador(filtros) {
   const doRecorte = realizados.filter(jogo => atende(jogo, filtros));
   const [pelo, contra] = ['V', 'A'].map(lado => golsDoJogador(filtros.j, doRecorte, lado));
   const dosDois = [
     pelo.length && plural(pelo.length, 'gol', 'gols') + ' pelo Vasco',
     contra.length && `${plural(contra.length, 'gol', 'gols')} contra o Vasco, por ${juntarComE(timesDosGols(contra))}`,
   ];
-  return dosDois.filter(Boolean).join(' e ');
+  const cartoes = cartoesDosJogos(doRecorte).filter(({ cartao }) => cartao.p == filtros.j).length;
+  return dosDois.filter(Boolean).join(' e ') || (cartoes ? plural(cartoes, 'cartão', 'cartões') : '');
 }
 
 /** "69 jogos". Os futuros só entram quando ainda não houve nenhum. */
 function contagem(filtros) {
-  if (filtros.j) return golsNoRecorte(filtros);
+  if (filtros.j) return lancesDoJogador(filtros);
   const achados = jogos.filter(jogo => atende(jogo, filtros));
   const feitos = achados.filter(jogo => jogo.s).length;
   return feitos ? plural(feitos, 'jogo', 'jogos') : plural(achados.length, 'jogo por vir', 'jogos por vir');

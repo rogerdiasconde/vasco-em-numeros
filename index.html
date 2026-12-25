@@ -13,14 +13,14 @@
 <script>
 // A versão no endereço faz o navegador buscar tudo de novo quando algo muda. Quem preenche a versão e a lista é
 // ferramentas/versao.py. Aqui, os arquivos do código são pedidos todos de uma vez, sem esperar um chamar o outro.
-const VERSAO = 'ae365477';
+const VERSAO = '2727c3c8';
 const CODIGO = {
   'codigo': 'site',
-  'codigo/calculos': 'agenda artilharia campanha penaltis periodos retrospecto',
+  'codigo/calculos': 'agenda artilharia campanha cartoes penaltis periodos retrospecto',
   'codigo/navegacao': 'atualizado botoes busca-e-teclado campos menu tela voltar',
   'codigo/nucleo': 'arquivos dados datas endereco jogo preferencias textos',
-  'codigo/paginas': 'calendario-dia calendario-endereco calendario-pausas calendario-proximos calendario-toque calendario comparar-temporadas competicoes inicio jogador jogadores jogos lista nao-achei partida penaltis recordes recorte resumo-do-ano-dica resumo-do-ano rodadas-escolhas rodadas-graficos rodadas-linhas rodadas temporada',
-  'codigo/pecas': 'artilheiros blocos busca campeonatos cores falta filtros gols graficos-do-recorte graficos jogo-a-jogo leitor-de-tela linhas lista-na-tela listas medidas painel tabus-e-fatos',
+  'codigo/paginas': 'calendario-dia calendario-endereco calendario-pausas calendario-proximos calendario-toque calendario comparar-temporadas competicoes inicio jogador jogadores-cartoes jogadores jogos lista nao-achei partida penaltis recordes recorte resumo-do-ano-dica resumo-do-ano rodadas-escolhas rodadas-graficos rodadas-linhas rodadas temporada',
+  'codigo/pecas': 'artilheiros blocos busca campeonatos cartoes cores falta filtros gols graficos-do-recorte graficos jogo-a-jogo leitor-de-tela linhas lista-na-tela listas medidas painel tabela-de-jogadores tabus-e-fatos',
 };
 // navegador antigo não entende este mapa: abre os mesmos arquivos, sem a versão
 if (window.HTMLScriptElement?.supports?.('importmap')) {
@@ -32,7 +32,7 @@ if (window.HTMLScriptElement?.supports?.('importmap')) {
   for (const arquivo of arquivos) novo('link', { rel: 'modulepreload', href: comVersao(arquivo) });
 }
 </script>
-<link rel="stylesheet" href="estilo.css?v=ae365477">
+<link rel="stylesheet" href="estilo.css?v=2727c3c8">
 <script>
 // antes de a tela aparecer, para as cores não mudarem na frente da pessoa
 try {

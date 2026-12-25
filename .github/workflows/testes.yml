@@ -66,6 +66,9 @@ jobs:
       - name: Jogadores
         if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
         run: python3 testes/jogadores.py
+      - name: Cartões
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: python3 testes/cartoes.py
       - name: Página de pênaltis
         if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
         run: python3 testes/penaltis.py

@@ -41,7 +41,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `temporadas.json` | Cortes de vaga do Brasileirão e posição final na Série B, por ano |
 | `meta.json` | Data da última atualização dos dados |
 | `gols.json`, `disputas.json`, `penaltis-perdidos.json` | Lances de cada jogo, só com códigos |
-| `cartoes.json` | Cartões do Vasco em cada jogo. O site ainda não lê |
+| `cartoes.json` | Cartões do Vasco em cada jogo |
 | `jogadores.json` | Nome e posição de cada jogador, pelo código |
 | `fontes/` | Fontes e pendências dos lances. Não são do site |
 | `archivo.woff2` | Fonte Archivo |
@@ -91,6 +91,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `agenda.js` | Próximos jogos, datas previstas e ritmo de jogos |
 | `artilharia.js` | Quem fez os gols: artilheiros, gols de um jogador e posição |
 | `penaltis.js` | Cobranças em jogo e em disputa: contas de goleiros e cobradores |
+| `cartoes.js` | Cartões de uma lista de jogos e a conta de cada pessoa |
 | `campanha.js` | Até onde o Vasco foi em cada campeonato |
 | `periodos.js` | Pedaços de temporada, para comparar um ano com outro na mesma altura |
 | `retrospecto.js` | Contas com uma lista de jogos realizados |
@@ -104,6 +105,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `blocos.js` | Blocos que várias páginas usam |
 | `busca.js` | Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Fluminense 2025) |
 | `campeonatos.js` | Campanhas, edições e posições |
+| `cartoes.js` | Quadro de cartões da página do jogo e textos dos cartões |
 | `cores.js` | Botão "Cores para daltonismo". A escolha vale antes de a tela aparecer: ver o script do index.html |
 | `filtros.js` | Botões de filtro no alto das páginas |
 | `gols.js` | Gols de um jogo: a linha embaixo do resultado, nas listas, e os quadros da página do jogo |
@@ -116,6 +118,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `listas.js` | A tabela das listas: adversários, técnicos, estádios, temporadas |
 | `medidas.js` | Medidas que o estilo sozinho não resolve: larguras das colunas de jogos, quadradinhos e linha do ano |
 | `painel.js` | O painel do alto das páginas com filtro: retrospecto, gols, aproveitamento e próximo jogo |
+| `tabela-de-jogadores.js` | Tabela de pessoas com números e ordem à escolha: goleiros, cobradores e cartões |
 | `tabus-e-fatos.js` | Os blocos "Tabus" e "Fique sabendo" |
 
 ### Páginas
@@ -131,8 +134,9 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `comparar-temporadas.js` | Bloco "Comparar temporadas" e a frase "Na mesma data" da página inicial |
 | `competicoes.js` | Página de competições, com um bloco para cada campeonato |
 | `inicio.js` | Página inicial: próximo jogo, últimos, futuros, neste dia, temporada e técnico |
-| `jogador.js` | Página de um jogador: gols, tabelas, jogos e pênaltis |
-| `jogadores.js` | Artilheiros pelo Vasco (`#jogadores`) e contra o Vasco (`#jogadores-contra`) |
+| `jogador.js` | Página de um jogador: gols, tabelas, jogos, pênaltis e cartões |
+| `jogadores.js` | Artilheiros do Vasco (`#jogadores`) e dos gols sofridos (`#jogadores-contra`), e as abas |
+| `jogadores-cartoes.js` | Aba "Cartões" da página de jogadores |
 | `penaltis.js` | Disputas (`#penaltis`), goleiros (`#penaltis-goleiros`) e cobradores (`#penaltis-cobradores`) |
 | `jogos.js` | Páginas de jogos realizados e de jogos futuros |
 | `lista.js` | Páginas de lista: adversários, técnicos, estádios, temporadas e competições (com filtro) |

@@ -34,6 +34,7 @@ const PAGINAS = {
   recordes: paginaRecordes,
   jogadores: paginaJogadores,
   'jogadores-contra': paginaJogadores,
+  'jogadores-cartoes': paginaJogadores,
   penaltis: paginaPenaltis,
   'penaltis-goleiros': paginaPenaltis,
   'penaltis-cobradores': paginaPenaltis,

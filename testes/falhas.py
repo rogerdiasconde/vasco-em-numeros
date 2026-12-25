@@ -16,29 +16,32 @@ SECUNDARIOS = {
     'gols.json': 'autores dos gols',
     'disputas.json': 'disputas de pênaltis',
     'penaltis-perdidos.json': 'pênaltis perdidos',
+    'cartoes.json': 'os cartões',
 }
 TELAS = [
     'inicio', 'jogos', 'futuros', 'calendario', 'calendario-mes-2026-07-01', 'calendario-ano-2026',
     'calendario-lista-2026-07-01', 'competicoes', 'temporadas', 'rodadas', 'recordes', 'adversarios', 'estadios',
     'tecnicos', 'a-bahia', 'c-brasileirao', 'c-serie-b', 'c-carioca', 't-2009', 't-2024', 't-2026',
     't-2024--c-brasileirao', 't-2009--c-serie-b', 'c-brasileirao--f-10-rodada', 'c-brasileirao--f-38-rodada',
-    'jogo-x-20261202-69', 'jogo-x-20261108-64', 'jogo-x-20060201-05', 'jogadores', 'jogadores-contra--t-2010',
+    'jogo-x-20261202-69', 'jogo-x-20261108-64', 'jogo-x-20060201-05', 'jogadores', 'jogadores-contra--t-2010', 'jogadores-cartoes',
     'jogador-x-JG0002', 'penaltis', 'penaltis-goleiros', 'penaltis-cobradores--t-2025',
     'jogos--d-2026-07-10',
 ]
+CARTOES = 'Não consegui carregar todos os cartões'
 # sem o arquivo, a página não pode mostrar uma conta feita com o que sobrou
 GOLS, PENALTIS = 'Não consegui carregar os autores dos gols', 'Não consegui carregar todos os pênaltis'
-JOGADOR, COBRANCAS = 'Não consegui carregar todos os gols e pênaltis', 'Não consegui carregar as cobranças'
+JOGADOR, COBRANCAS = 'Não consegui carregar todos os gols, pênaltis e cartões', 'Não consegui carregar as cobranças'
 SEM_CONTA = {
     'gols.json': {'jogadores--t-2025': GOLS, 'penaltis-goleiros': PENALTIS, 'penaltis-cobradores': PENALTIS, 'jogador-vegetti-JG1114': JOGADOR},
     'disputas.json': {'penaltis': COBRANCAS, 'penaltis-goleiros': PENALTIS, 'penaltis-cobradores': PENALTIS, 'jogador-vegetti-JG1114': JOGADOR},
     'penaltis-perdidos.json': {'penaltis-goleiros': PENALTIS, 'penaltis-cobradores': PENALTIS, 'jogador-vegetti-JG1114': JOGADOR},
+    'cartoes.json': {'jogadores-cartoes': CARTOES, 'jogador-vegetti-JG1114': JOGADOR},
     'jogadores.json': {
-        'jogadores--t-2025': GOLS, 'penaltis': COBRANCAS, 'penaltis-goleiros': PENALTIS, 'penaltis-cobradores': PENALTIS,
+        'jogadores--t-2025': GOLS, 'jogadores-cartoes': CARTOES, 'penaltis': COBRANCAS, 'penaltis-goleiros': PENALTIS, 'penaltis-cobradores': PENALTIS,
         'jogador-vegetti-JG1114': JOGADOR,
     },
 }
-NUMEROS_FALSOS = re.compile(r'\d+ de \d+|\d+ gols|Nenhum')
+NUMEROS_FALSOS = re.compile(r'\d+ de \d+|\d+ gols|\d+ amarelo|Nenhum')
 PERCORRER = """async telas => {
   const erros = [];
   let atual = '';
@@ -137,6 +140,8 @@ with S() as p:
                 erros.append(f'sem {arquivo}, {tela}: {texto[:200]!r}')
             if tela == 'penaltis' and '22 disputas, 12 vencidas' not in texto:
                 erros.append(f'sem {arquivo}: a lista de disputas não saiu com os placares')
+        if arquivo == 'cartoes.json':
+            continue
         # a internet volta: os números certos, no mesmo endereço
         pagina.goto('about:blank')
         pagina.goto(U + 'penaltis-cobradores--m-casa')
