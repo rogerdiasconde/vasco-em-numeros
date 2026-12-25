@@ -26,6 +26,19 @@ TELAS = [
     'jogador-x-JG0002', 'penaltis', 'penaltis-goleiros', 'penaltis-cobradores--t-2025',
     'jogos--d-2026-07-10',
 ]
+# sem o arquivo, a página não pode mostrar uma conta feita com o que sobrou
+GOLS, PENALTIS = 'Não consegui carregar os autores dos gols', 'Não consegui carregar todos os pênaltis'
+JOGADOR, COBRANCAS = 'Não consegui carregar todos os gols e pênaltis', 'Não consegui carregar as cobranças'
+SEM_CONTA = {
+    'gols.json': {'jogadores--t-2025': GOLS, 'penaltis-goleiros': PENALTIS, 'penaltis-cobradores': PENALTIS, 'jogador-vegetti-JG1114': JOGADOR},
+    'disputas.json': {'penaltis': COBRANCAS, 'penaltis-goleiros': PENALTIS, 'penaltis-cobradores': PENALTIS, 'jogador-vegetti-JG1114': JOGADOR},
+    'penaltis-perdidos.json': {'penaltis-goleiros': PENALTIS, 'penaltis-cobradores': PENALTIS, 'jogador-vegetti-JG1114': JOGADOR},
+    'jogadores.json': {
+        'jogadores--t-2025': GOLS, 'penaltis': COBRANCAS, 'penaltis-goleiros': PENALTIS, 'penaltis-cobradores': PENALTIS,
+        'jogador-vegetti-JG1114': JOGADOR,
+    },
+}
+NUMEROS_FALSOS = re.compile(r'\d+ de \d+|\d+ gols|Nenhum')
 PERCORRER = """async telas => {
   const erros = [];
   let atual = '';
@@ -111,6 +124,47 @@ with S() as p:
             erros.append(f'sem {arquivo}: aviso "{aviso}"')
         erros += [f'sem {arquivo}: {erro}' for erro in pagina.evaluate(PERCORRER, TELAS)]
         contexto.close()
+
+    for arquivo, telas in SEM_CONTA.items():
+        pagina = navegador.new_page()
+        pagina.route(re.compile('/' + re.escape(arquivo)), lambda rota: rota.fulfill(status=404, body='não achei'))
+        for tela, aviso in telas.items():
+            pagina.goto('about:blank')
+            pagina.goto(U + tela)
+            pagina.wait_for_selector('#m h1')
+            texto = pagina.inner_text('#m')
+            if aviso not in texto or NUMEROS_FALSOS.search(texto):
+                erros.append(f'sem {arquivo}, {tela}: {texto[:200]!r}')
+            if tela == 'penaltis' and '22 disputas, 12 vencidas' not in texto:
+                erros.append(f'sem {arquivo}: a lista de disputas não saiu com os placares')
+        # a internet volta: os números certos, no mesmo endereço
+        pagina.goto('about:blank')
+        pagina.goto(U + 'penaltis-cobradores--m-casa')
+        pagina.wait_for_selector('#rec')
+        pagina.unroute_all()
+        pagina.click('#rec')
+        pagina.wait_for_selector('.pco')
+        if 'm-casa' not in pagina.url or not re.search(r'Gols: \d+ de \d+ em jogo', pagina.inner_text('#m')):
+            erros.append(f'{arquivo} voltou: não mostrou a conta com o filtro')
+        pagina.close()
+    # jogos ou cadastro que não responde: depois de um tempo, o botão. Se chegar, a tela abre sozinha
+    for arquivo in ['jogos.json', 'cadastro.json']:
+        presas = []
+        pagina = navegador.new_page()
+        pagina.clock.install()
+        pagina.route(re.compile('/' + re.escape(arquivo)), presas.append)
+        pagina.goto(U + 't-2025', wait_until='load')
+        pagina.wait_for_function("document.querySelector('#m').innerText.includes('Carregando')")
+        pagina.clock.run_for(11000)
+        if 'Está demorando' not in pagina.inner_text('#m') or not pagina.locator('#rec').count():
+            erros.append(f'{arquivo} demora: "{pagina.inner_text("#m")}"')
+        for rota in presas:
+            rota.continue_()
+        pagina.wait_for_selector('#m h1')
+        pagina.clock.run_for(11000)
+        if 'Está demorando' in pagina.inner_text('#m') or '2025' not in pagina.inner_text('#m h1'):
+            erros.append(f'{arquivo} demora e chega: a tela não abriu')
+        pagina.close()
 
 for erro in erros:
     print(' X', erro)

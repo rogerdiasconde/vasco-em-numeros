@@ -1,6 +1,6 @@
 // Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Fluminense 2025).
 
-import { golsDoJogador, posicaoDe, timesDosGols } from '../calculos/artilharia.js';
+import { golsDeTodos, golsDoJogador, posicaoDe, timesDosGols } from '../calculos/artilharia.js';
 import { ESTADOS, jogadores, jogadoresComLances, jogos, lugarDe, lugarPorExtenso, nomeCurto, nomesDeBusca, realizados } from '../nucleo/dados.js';
 import { atende, endereco, enderecoDoJogador, enderecoDoJogo, NOME_DO_FILTRO, rotulo, semFiltros, valorDe } from '../nucleo/endereco.js';
 import { confronto, quando } from '../nucleo/jogo.js';
@@ -41,8 +41,10 @@ function montarIndice() {
       itens.push({ filtro, valor, total, outrosNomes, nomes: nomes.map(simplificar) });
     }
   }
+  const gols = golsDeTodos(realizados);
   for (const codigo of jogadoresComLances()) {
-    const total = golsDoJogador(codigo, realizados, 'V').length * 100 + golsDoJogador(codigo, realizados, 'A').length;
+    const { pelo, contra } = gols.get(codigo) || { pelo: 0, contra: 0 };
+    const total = pelo * 100 + contra;
     itens.push({ filtro: 'j', valor: codigo, total, outrosNomes: [], nomes: [simplificar(jogadores[codigo].nome)] });
   }
   return itens;

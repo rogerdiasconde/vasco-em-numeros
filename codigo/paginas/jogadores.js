@@ -1,9 +1,10 @@
 // Página dos artilheiros: pelo Vasco (#jogadores) e contra o Vasco (#jogadores-contra).
 
 import { artilheiros, ehContra, golsDosJogos, posicaoDe, quantosDoTipo, timesDosGols } from '../calculos/artilharia.js';
-import { jogadores, realizados } from '../nucleo/dados.js';
+import { falta, jogadores, realizados } from '../nucleo/dados.js';
 import { atende, endereco, enderecoDoJogador, filtros, pagina, tela } from '../nucleo/endereco.js';
 import { esc, juntarComE, plural } from '../nucleo/textos.js';
+import { avisoDeFalta } from '../pecas/falta.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { compridoOuCurto, tabela } from '../pecas/linhas.js';
 
@@ -19,6 +20,7 @@ export function paginaJogadores() {
     aba('jogadores', 'Pelo Vasco', !contra) + aba('jogadores-contra', 'Contra o Vasco', contra) + '</div>',
     barraDeFiltros(['t', 'c', 'a', 'm']),
   ].join('');
+  if (falta('gols.json')) return alto + avisoDeFalta('os autores dos gols');
   const gols = golsDosJogos(lista, lado);
   if (!gols.length) return alto + '<p>Nenhum gol neste recorte.</p>';
 

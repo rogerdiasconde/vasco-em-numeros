@@ -12,6 +12,19 @@ export const ehContra = ({ gol }) => gol.k == 'C';
 export const golsDoJogador = (codigo, jogos, lado) =>
   golsDosJogos(jogos, lado).filter(lance => lance.gol.p == codigo && !ehContra(lance));
 
+/** Por código: { pelo, contra }, com os gols de cada um nos dois lados. Lê os jogos uma vez só. */
+export function golsDeTodos(jogos) {
+  const porJogador = new Map();
+  for (const { gols = [] } of jogos) {
+    for (const { p, k, l } of gols) {
+      if (!p || k == 'C') continue;
+      if (!porJogador.has(p)) porJogador.set(p, { pelo: 0, contra: 0 });
+      porJogador.get(p)[l == 'V' ? 'pelo' : 'contra']++;
+    }
+  }
+  return porJogador;
+}
+
 export const quantosDoTipo = (lances, tipo) => lances.filter(({ gol }) => gol.k == tipo).length;
 
 /** Os times pelos quais marcou contra o Vasco, na ordem. */

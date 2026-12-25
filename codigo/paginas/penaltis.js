@@ -1,11 +1,12 @@
 // Página de pênaltis: disputas (#penaltis), goleiros (#penaltis-goleiros) e cobradores (#penaltis-cobradores).
 
-import { cobradores, cobrancas, goleiros, ordenar, placarDas, venceuADisputa } from '../calculos/penaltis.js';
-import { jogadores, realizados } from '../nucleo/dados.js';
+import { cobradores, cobrancas, goleiros, ordenar, placarDas, teveDisputa, venceuADisputa } from '../calculos/penaltis.js';
+import { ARQUIVOS_DOS_LANCES, falta, jogadores, realizados } from '../nucleo/dados.js';
 import { atende, endereco, enderecoDoJogador, enderecoDoJogo, filtros, pagina, tela } from '../nucleo/endereco.js';
 import { dataCompleta } from '../nucleo/datas.js';
 import { faseCompleta } from '../nucleo/jogo.js';
 import { esc, juntarComE, plural } from '../nucleo/textos.js';
+import { avisoDeFalta } from '../pecas/falta.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { compridoOuCurto, pontoDoCampeonato, tabela } from '../pecas/linhas.js';
 import { botaoDeOrdem, ordemAtual } from '../pecas/listas.js';
@@ -22,11 +23,14 @@ export function paginaPenaltis() {
     ([nome, [texto]]) =>
       `<a href="${endereco(nome, filtros)}" ${nome == pagina ? 'aria-current="true"' : ''}>${texto}</a>`,
   );
+  // as disputas saem mesmo assim, com os placares, que estão nos jogos
+  const semDados = pagina != 'penaltis' && falta(...ARQUIVOS_DOS_LANCES);
   return [
     `<div><h1>Pênaltis</h1>${filtros.t ? '' : '<p class="mut">Em jogos e em disputas, desde 2006</p>'}</div>`,
     `<div class="seg" role="group" aria-label="O que mostrar">${abas.join('')}</div>`,
-    barraDeFiltros(['t', 'c', 'a', 'm']),
-    ABAS[pagina][1](lista) || '<p>Nenhum pênalti neste recorte.</p>',
+    semDados
+      ? avisoDeFalta('todos os pênaltis')
+      : barraDeFiltros(['t', 'c', 'a', 'm']) + (ABAS[pagina][1](lista) || '<p>Nenhum pênalti neste recorte.</p>'),
   ].join('');
 }
 
@@ -35,9 +39,10 @@ export function paginaPenaltis() {
 const deQuantos = ({ feitos, batidos }) => `${feitos} de ${batidos}`;
 
 function blocoDasDisputas(lista) {
-  const jogos = lista.filter(jogo => jogo.disputa).reverse();
+  const jogos = lista.filter(teveDisputa).reverse();
   if (!jogos.length) return '<p>Nenhuma disputa neste recorte.</p>';
   const vencidas = jogos.filter(venceuADisputa).length;
+  const semCobrancas = falta('disputas.json');
   const [vasco, adversarios] = ['V', 'A'].map(
     lado => placarDas(cobrancas(jogos).filter(({ lance }) => lance.l == lado)).emDisputa,
   );
@@ -53,8 +58,8 @@ function blocoDasDisputas(lista) {
   });
   return [
     `<section class="card w"><h2>${plural(jogos.length, 'disputa', 'disputas')}, ${plural(vencidas, 'vencida', 'vencidas')}</h2>`,
-    `<p class="mut">Gols nas cobranças: Vasco ${deQuantos(vasco)}, adversários ${deQuantos(adversarios)}</p>`,
-    `${tabela('', linhas.join(''))}</section>`,
+    semCobrancas ? '' : `<p class="mut">Gols nas cobranças: Vasco ${deQuantos(vasco)}, adversários ${deQuantos(adversarios)}</p>`,
+    `${tabela('', linhas.join(''))}</section>${semCobrancas ? avisoDeFalta('as cobranças') : ''}`,
   ].join('');
 }
 

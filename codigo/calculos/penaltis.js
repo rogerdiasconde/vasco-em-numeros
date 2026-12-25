@@ -1,6 +1,6 @@
 // Pênaltis em jogo e em disputa: quem cobrou, quem defendeu e quem levou.
 
-import { jogadores } from '../nucleo/dados.js';
+import { falta, jogadores } from '../nucleo/dados.js';
 
 /**
  * Todas as cobranças, como { jogo, lance, emDisputa, fez }. O gol de pênalti em jogo vem dos gols, e o perdido, dos
@@ -12,6 +12,9 @@ export const cobrancas = jogos =>
     ...(jogo.perdidos || []).map(lance => ({ jogo, lance, fez: false })),
     ...(jogo.disputa || []).map(lance => ({ jogo, lance, fez: lance.r == 'G', emDisputa: true })),
   ]);
+
+/** Com as cobranças ou, se elas não carregaram, só com o placar. */
+export const teveDisputa = jogo => !!(falta('disputas.json') ? jogo.p : jogo.disputa);
 
 /** jogo.p é "gols do Vasco x gols do adversário". */
 export function venceuADisputa(jogo) {
