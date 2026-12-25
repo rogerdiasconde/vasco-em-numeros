@@ -1,11 +1,19 @@
 ---
 name: revisar-dados
-description: Revisa do zero uma mudança nos dados do site e repete até não achar problema. Usar sempre, sem o mantenedor pedir, antes de juntar na main qualquer mudança em arquivo .json ou na pasta fontes/, inclusive de formato, de arquivo ou de pasta.
+description: Revisa do zero uma mudança nos dados do site e repete enquanto achar dado errado. Usar sempre, sem o mantenedor pedir, antes de juntar na main qualquer mudança em arquivo .json de dados, inclusive os da pasta fontes/ e de formato, de arquivo ou de pasta.
 ---
 
 # Revisar uma mudança nos dados
 
-Decisão do mantenedor em 25/12/2026: toda mudança nos dados é revisada antes de ir ao ar, sem ele pedir. Se a revisão acha problema, corrige-se e revisa-se de novo. **Só termina quando uma revisão inteira não acha nada.**
+Decisões do mantenedor em 25/12/2026: toda mudança nos dados é revisada antes de ir ao ar, sem ele pedir. Se a revisão acha dado errado, corrige-se e revisa-se tudo de novo. **Só termina quando uma revisão inteira não acha dado errado.**
+
+| Dado errado: revisar tudo de novo | Falha de anotação: corrigir e registrar, sem repetir |
+|---|---|
+| Valor errado, que falta ou que sobra em um arquivo de dados | Texto de documento errado ou incompleto |
+| Dado sem fonte, ou com fonte que não diz aquilo | Observação ou motivo que faltava |
+| Conteúdo perdido na mudança de formato, arquivo ou pasta | Link que saiu do ar, se outra fonte anotada confirma o dado |
+
+Na dúvida entre os dois, é dado errado.
 
 ## 1. Preparar
 
@@ -36,13 +44,14 @@ Ler antes: `CLAUDE.md`, `docs/dados.md`, `docs/identificadores.md` e `fontes/REA
 
 Muitos registros: conferir todos por programa, contra a fonte. Se só der para abrir uma parte, dizer quantos foram abertos e quantos não. Fonte que não abre não confirma nada: procurar outra. Sem outra, o dado conta como problema.
 
-Resposta do agente: cada problema com arquivo, código, valor no site, valor na fonte e link. E o que não deu para conferir.
+Resposta do agente: cada problema, dizendo se é dado errado ou falha de anotação, com arquivo, código, valor no site, valor na fonte e link. E o que não deu para conferir.
 
 ## 3. Corrigir e repetir
 
 - Verificar cada problema apontado. O que não se confirma não é problema: anotar o motivo no resultado daquela revisão.
-- Problema confirmado: corrigir, fazer o commit e **voltar ao passo 2 com um agente novo**, revisando tudo, e não só a correção. Terceira, quarta, quantas forem precisas.
+- Dado errado confirmado: corrigir, fazer o commit e **voltar ao passo 2 com um agente novo**, revisando tudo, e não só a correção. Terceira, quarta, quantas forem precisas.
 - Correção que traz valor fora da lista aprovada, ou fontes que discordam: mostrar ao mantenedor antes de gravar.
+- Só falha de anotação: corrigir, dizer no registro o que foi e seguir para o passo 4. Se a correção foi em um `.json`, o código da mudança é outro: conferir com `git diff` que nenhum valor mudou e registrar o código novo.
 - O mesmo problema em duas revisões seguidas: parar de remendar e procurar a causa.
 
 ## 4. Registrar
@@ -52,13 +61,13 @@ Na descrição do pull request, com o código mostrado por `ferramentas/revisao.
 ```markdown
 ## Revisão dos dados
 
-- Revisão 1: 2 problemas, corrigidos. O que era cada um.
-- Revisão 2: nenhum problema. O que foi conferido.
+- Revisão 1: 2 dados errados, corrigidos. O que era cada um.
+- Revisão 2: nenhum dado errado. O que foi conferido. Falhas de anotação corrigidas, se houve.
 
 Código da mudança: `0123456789ab`
 ```
 
-Atualizar a descrição antes de enviar o commit. O GitHub recusa o pull request que muda dados se falta o registro, se a última revisão achou problema ou se um dado mudou depois dela. Ele confere o registro, não a qualidade da revisão: nunca escrever uma revisão que não foi feita.
+Atualizar a descrição antes de enviar o commit. O GitHub recusa o pull request que muda dados se falta o registro, se a última revisão não diz "nenhum dado errado" ou se um dado mudou depois dela. Ele confere o registro, não a qualidade da revisão: nunca escrever uma revisão que não foi feita.
 
 ## 5. Contar ao mantenedor
 

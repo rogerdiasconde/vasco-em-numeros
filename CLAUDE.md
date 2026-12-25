@@ -23,7 +23,7 @@ Site estático com os jogos oficiais do time principal do Vasco desde 2006. Ende
 5. **Nenhum link antigo pode quebrar.** `links-antigos.json` está fechado.
 6. **Nada privado no repositório:** endereço da planilha, senha, chave, e-mail ou link de documento. Isso fica em `CLAUDE.local.md`, que o git ignora.
 7. **Tudo o que entra na `main` vai para o ar.** O GitHub Pages publica a `main`. Trabalhar em outro ramo, abrir um pull request e só juntar com aprovação do mantenedor. Todo conteúdo enviado deve ser tratado como público.
-8. **Toda mudança nos dados passa por revisão automática antes de entrar na `main`.** Vale para dado novo, correção, formato, arquivo e pasta. Não esperar o mantenedor pedir. Achou problema, corrige e revisa tudo de novo, até uma revisão não achar nada. Roteiro: `/revisar-dados`. O GitHub barra o pull request sem ela.
+8. **Toda mudança nos dados passa por revisão automática antes de entrar na `main`.** Vale para dado novo, correção, formato, arquivo e pasta. Não esperar o mantenedor pedir. Achou dado errado, corrige e revisa tudo de novo, até uma revisão não achar nenhum. Falha só de anotação ou de documento é corrigida sem repetir. Roteiro: `/revisar-dados`. O GitHub barra o pull request sem ela.
 
 ## Jeito de trabalhar
 

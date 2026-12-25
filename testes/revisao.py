@@ -21,11 +21,12 @@ def registro(*revisoes, codigo="abc123", titulo="## Revisão dos dados"):
     return "\n".join(["Texto do pedido.", "", titulo, "", *linhas, "", f"Código da mudança: `{codigo}`", "", "Fim."])
 
 
-LIMPA = "nenhum problema. Conferidos os 3 cartões."
-BOM = registro((1, "2 problemas, corrigidos."), (2, LIMPA))
+LIMPA = "nenhum dado errado. Conferidos os 3 cartões. Corrigida uma observação."
+BOM = registro((1, "2 dados errados, corrigidos."), (2, LIMPA))
 for nome, texto in {
     "duas revisões": BOM,
-    "uma revisão": registro((1, "Nenhum problema.")),
+    "uma revisão": registro((1, "Nenhum dado errado.")),
+    "texto antigo": registro((1, "nenhum problema.")),
     "quebra de linha do Windows": BOM.replace("\n", "\r\n"),
 }.items():
     ver(falta_no_registro(texto, "abc123") is None, f"recusou um registro certo: {nome}")
@@ -34,8 +35,8 @@ for nome, texto in {
     "sem a parte": registro((1, LIMPA), titulo="## Outra"),
     "parte repetida": BOM + "\n" + BOM,
     "sem resultado": registro(),
-    "a última achou problema": registro((1, LIMPA), (2, "1 problema, corrigido.")),
-    "não é nenhum": registro((1, "quase nenhum problema")),
+    "a última achou dado errado": registro((1, LIMPA), (2, "1 dado errado, corrigido.")),
+    "não é nenhum": registro((1, "quase nenhum dado errado")),
     "fora de ordem": registro((2, LIMPA), (1, LIMPA)),
     "pulou uma": registro((1, "1 problema."), (3, LIMPA)),
     "outro código": registro((1, LIMPA), codigo="def456"),
@@ -44,7 +45,7 @@ for nome, texto in {
     ver(falta_no_registro(texto, "abc123"), f"aceitou um registro errado: {nome}")
 
 for caminho, certo in {
-    "jogos.json": True, "dados/jogos.json": True, "fontes/gols.json": True, "fontes/pendencias-gols.md": True,
+    "jogos.json": True, "dados/jogos.json": True, "fontes/gols.json": True, "fontes/pendencias-gols.md": False,
     "testes/package.json": False, ".claude/settings.json": False, "codigo/site.js": False, "docs/dados.md": False,
 }.items():
     ver(eh_dado(caminho) is certo, f"é dado? {caminho}")
