@@ -613,7 +613,7 @@
 "JG0633":{"nome":"Ricardinho","posicao":"Meia","fontePosicao":"Transfermarkt"},
 "JG0634":{"nome":"Dimba","posicao":"Atacante","fontePosicao":"Transfermarkt"},
 "JG0635":{"nome":"Jhon Cley","posicao":"Meia","fontePosicao":"NetVasco"},
-"JG0636":{"nome":"Nilson","posicao":"Atacante","fontePosicao":"NetVasco"},
+"JG0636":{"nome":"Nilson","posicao":"Atacante","fontePosicao":"NetVasco","antigos":["JG1485"]},
 "JG0637":{"nome":"Marquinhos","posicao":"Meia","fontePosicao":"Transfermarkt"},
 "JG0639":{"nome":"Paulinho Guará","posicao":"Atacante","fontePosicao":"ESPN"},
 "JG0640":{"nome":"Vitinho","posicao":"Atacante","fontePosicao":"ESPN"},
@@ -1435,7 +1435,6 @@
 "JG1482":{"nome":"Geovane Maranhão","posicao":"Atacante","fontePosicao":"NetVasco"},
 "JG1483":{"nome":"Rafael Carioca","posicao":"Volante","fontePosicao":"NetVasco"},
 "JG1484":{"nome":"Élder Granja","posicao":"Lateral-direito","fontePosicao":"NetVasco"},
-"JG1485":{"nome":"Nilson","posicao":"Atacante","fontePosicao":"NetVasco"},
 "JG1486":{"nome":"Irrazábal","posicao":"Lateral-direito","fontePosicao":"NetVasco"},
 "JG1487":{"nome":"Jadson Viera","posicao":"Zagueiro","fontePosicao":"NetVasco"},
 "JG1488":{"nome":"Diego Rosa","posicao":"Meia","fontePosicao":"NetVasco"},
@@ -1509,5 +1508,6 @@
 "JG1557":{"nome":"Lucas Oliveira","posicao":"Zagueiro","fontePosicao":"NetVasco"},
 "JG1558":{"nome":"Lukas Zuccarello","posicao":"Meia","fontePosicao":"NetVasco"},
 "JG1559":{"nome":"Garré","posicao":"Atacante","fontePosicao":"NetVasco"},
-"JG1560":{"nome":"João Vitor","posicao":"Lateral-direito","fontePosicao":"NetVasco"}
+"JG1560":{"nome":"João Vitor","posicao":"Lateral-direito","fontePosicao":"NetVasco"},
+"JG1561":{"nome":"Jefferson Silva","posicao":"Meia","fontePosicao":"NetVasco"}
 }
