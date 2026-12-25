@@ -16,6 +16,7 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 | Comando | Confere | Esperado |
 |---|---|---|
 | `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `160 de 160` |
+| `node testes/contas.mjs` | As contas do site, sem navegador: tabus, sequências, semana livre, períodos e campanhas. Precisa do Node 22 ou mais novo | `fail 0` |
 | `python3 testes/conferidor.py` | O conferidor recusa cada valor errado e avisa cada pendência. Não usa navegador | `Tudo certo` |
 | `python3 testes/atualizacao.py` | O comando que atualiza um jogo muda só o que foi pedido, lança gols, pênaltis e cartões e recusa pedido errado. Não usa navegador | `Tudo certo` |
 | `python3 testes/regras.py` | Confrontos anteriores e tabus iguais à lista que abrem, dia de Brasília em qualquer fuso, contagem dos futuros, próximo jogo igual em todas as páginas, previsões que saem quando o jogo entra, Brasileirão em andamento | `Tudo certo` |
@@ -38,7 +39,7 @@ O aparelho simulado não mostra a barra do navegador, o teclado cobrindo a tela 
 
 ## No GitHub
 
-A cada pull request, o GitHub roda o conferidor e todos os testes, menos `telas.py`, em quatro partes ao mesmo tempo: dados e site, Firefox, Safari, e ferramentas no Windows. As fotos do iPhone e do iPad simulados ficam 7 dias na página da execução, em "Artifacts". O roteiro está em `.github/workflows/testes.yml`. Ele só lê o repositório: não junta, não publica e não altera nada. O resultado do conferidor, com os avisos, aparece no resumo da execução. Para rodar sem pull request: aba Actions, "Testes", "Run workflow".
+A cada pull request, o GitHub roda o conferidor e todos os testes, menos `telas.py`, em sete partes ao mesmo tempo: dados e contas, site em duas partes, Firefox, Safari, iPhone e iPad simulados, e ferramentas no Windows. Teste novo do site entra na lista `testes` de uma das partes, no roteiro. As fotos do iPhone e do iPad simulados ficam 7 dias na página da execução, em "Artifacts". O roteiro está em `.github/workflows/testes.yml`. Ele só lê o repositório: não junta, não publica e não altera nada. O resultado do conferidor, com os avisos, aparece no resumo da execução. Para rodar sem pull request: aba Actions, "Testes", "Run workflow".
 
 As versões do Playwright, do axe e das ações do GitHub são fixas no roteiro. Atualizar de tempos em tempos, em um pull request próprio.
 
@@ -50,4 +51,4 @@ A data fica parada em 23/12/2026 em `funcoes.py` e em `telas.py`.
 
 ## Dados fixos
 
-`funcoes.py`, `conferidor.py`, `atualizacao.py`, `gols.py`, `jogadores.py`, `cartoes.py`, `penaltis.py` e parte de `regras.py` usam os dados de 25/12/2026, tirados do histórico do git por `dados_fixos.py`. Assim, um resultado novo não quebra os testes. Os outros usam os dados atuais. É preciso ter o histórico completo do repositório.
+`contas.mjs`, `funcoes.py`, `conferidor.py`, `atualizacao.py`, `gols.py`, `jogadores.py`, `cartoes.py`, `penaltis.py` e parte de `regras.py` usam os dados de 25/12/2026, tirados do histórico do git por `dados_fixos.py`. Assim, um resultado novo não quebra os testes. Os outros usam os dados atuais. É preciso ter o histórico completo do repositório.

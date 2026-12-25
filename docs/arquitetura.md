@@ -186,7 +186,3 @@ Mudou código, estilo ou dados, criou ou apagou arquivo? Rodar `python3 ferramen
 ## Versões guardadas
 
 - Modo claro: a primeira versão do histórico (`8f7f4c8`) tem o modo claro e o botão de troca. Hoje o site é só escuro.
-
-## Melhoria sugerida
-
-- Testar os cálculos (tabus, sequências, semana livre) sem abrir o navegador.

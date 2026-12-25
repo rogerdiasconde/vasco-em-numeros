@@ -47,6 +47,7 @@ python3 ferramentas/versao.py     # se mudou código, estilo ou dados: atualiza 
 python3 ferramentas/conferir.py   # dados: precisa terminar em "Tudo certo". Mostrar os avisos ao mantenedor
 python3 testes/conferidor.py      # se mexeu no conferidor
 python3 testes/atualizacao.py     # se mexeu no comando que atualiza um jogo
+node testes/contas.mjs            # se mexeu em codigo/calculos ou codigo/nucleo: precisa terminar com "fail 0"
 python3 testes/funcoes.py         # precisa passar em todos
 python3 testes/regras.py          # precisa terminar em "Tudo certo"
 python3 testes/falhas.py          # precisa terminar em "Tudo certo"
