@@ -375,7 +375,7 @@ def textos_claros(navegador):
 
 def janelas_e_pausas(pagina):
     """Em cada ano com datas, os quadros somam todos os jogos, e a janela aberta tem os jogos daquelas datas. Sem datas, não há botão."""
-    jogos, datas = (json.loads((RAIZ / f'{nome}.json').read_text(encoding='utf-8')) for nome in ('jogos', 'datas'))
+    jogos, datas = (json.loads((RAIZ / 'dados' / f'{nome}.json').read_text(encoding='utf-8')) for nome in ('jogos', 'datas'))
     anos = sorted({j['t'] for j in jogos})
     com_datas = 0
     for ano in anos:
