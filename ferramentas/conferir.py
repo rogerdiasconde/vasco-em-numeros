@@ -611,6 +611,11 @@ def ler_dados():
     return {nome: json.loads((RAIZ / caminho(nome)).read_text(encoding="utf-8")) for nome in ARQUIVOS}
 
 
+def arquivos_sem_conferencia(raiz=RAIZ):
+    """Arquivos de dados/ que ninguém confere: faltam em ARQUIVOS e nas regras deste conferidor."""
+    return sorted({arquivo.stem for arquivo in (raiz / "dados").glob("*.json")} - set(ARQUIVOS))
+
+
 def git(*partes):
     return subprocess.run(["git", *partes], cwd=RAIZ, capture_output=True)
 
@@ -654,6 +659,7 @@ def main():
     erros, avisos = conferir(dados, ler_anterior(versao), hoje_no_brasil())
     if index_certo() != INDEX.read_text(encoding="utf-8"):
         erros.append("a versão do site está atrasada: rode python3 ferramentas/versao.py")
+    erros += [f"dados/{nome}.json: arquivo que o conferidor não conhece" for nome in arquivos_sem_conferencia()]
 
     jogos = dados["jogos"]
     feitos = [j for j in jogos if type(j.get("gp")) is int and type(j.get("gc")) is int]

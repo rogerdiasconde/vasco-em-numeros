@@ -77,7 +77,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 
 | Arquivo | O que faz |
 |---|---|
-| `arquivos.js` | Busca de arquivos de dados |
+| `arquivos.js` | Lista dos arquivos de dados, com o que fazer quando um falta, e a busca deles |
 | `dados.js` | Dados do site: leitura dos arquivos .json e troca dos códigos por nomes |
 | `datas.js` | Datas. Dentro do código, a data é sempre um texto "AAAA-MM-DD" |
 | `endereco.js` | Endereço das telas: #página--filtro-valor--filtro-valor |
