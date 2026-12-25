@@ -10,7 +10,7 @@ Site estático com os jogos oficiais do time principal do Vasco desde 2006. Ende
 |---|---|
 | Tela, texto, navegação ou cor | `docs/regras-do-produto.md` |
 | Código | `docs/arquitetura.md` |
-| Qualquer arquivo `.json` | `docs/identificadores.md` e `docs/dados.md` |
+| Qualquer arquivo `.json` | `docs/identificadores.md` e `docs/dados.md`. Gols, pênaltis e cartões: também `fontes/README.md` |
 | Resultado ou data de um jogo | Usar o roteiro `/atualizar-jogo` |
 
 ## Regras que não podem ser quebradas

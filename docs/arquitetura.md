@@ -40,10 +40,16 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | `datas.json` | Pausas, janelas de contratação e período de trocas no Brasil |
 | `temporadas.json` | Cortes de vaga do Brasileirão e posição final na Série B, por ano |
 | `meta.json` | Data da última atualização dos dados |
+| `gols.json`, `disputas.json`, `penaltis-perdidos.json`, `cartoes.json` | Lances de cada jogo, só com códigos. O site ainda não lê |
+| `jogadores.json` | Nome e posição de cada jogador, pelo código. O site ainda não lê |
+| `fontes/` | Fontes e pendências dos lances. Não são do site |
 | `archivo.woff2` | Fonte Archivo |
 | `site.webmanifest`, `icones/` | Nome e ícones para a tela inicial do celular e a aba. O desenho sai de `ferramentas/icone.py` |
 | `ferramentas/atualizar.py` | Atualiza um jogo nos dados do site, depois de mostrar o que muda |
+| `ferramentas/lancar.py` | Parte do `atualizar.py` que lança gols, pênaltis, cartões e jogadores novos |
 | `ferramentas/conferir.py` | Confere os dados antes de cada envio |
+| `ferramentas/conferir_lances.py` | Parte do `conferir.py` que cuida dos lances, dos jogadores e das fontes |
+| `ferramentas/formatos.py` | Formatos que as duas partes usam |
 | `ferramentas/publicado.py` | Compara o site no ar com esta cópia, arquivo por arquivo |
 | `ferramentas/requisitos.txt` | O que instalar no Windows |
 | `ferramentas/versao.py` | Atualiza a versão dos arquivos no `index.html` |

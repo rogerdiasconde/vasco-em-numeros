@@ -11,10 +11,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from conferir_lances import ARQUIVOS_DE_LANCES, comparar_lances, conferir_estrutura_dos_lances, conferir_lances
+from formatos import (
+    conferir_campos, eh_data, eh_horario, eh_numero, eh_posicao, eh_texto, eh_texto_ou_vazio, lista_de_textos, um_de,
+)
 from versao import INDEX, index_certo
 
 RAIZ = Path(__file__).resolve().parent.parent
-ARQUIVOS = ("jogos", "cadastro", "links-antigos", "previstos", "posicoes", "datas", "temporadas", "meta")
+ARQUIVOS = ("jogos", "cadastro", "links-antigos", "previstos", "posicoes", "datas", "temporadas", "meta", *ARQUIVOS_DE_LANCES)
 
 OBRIGATORIOS = {"id", "t", "c", "f", "d", "h", "m", "a", "e", "n"}
 CAMPOS = OBRIGATORIOS | {"gp", "gc", "p", "k", "j"}
@@ -37,21 +41,6 @@ def hoje_no_brasil():
 
 
 # ---- formatos
-
-
-def eh_data(texto):
-    try:
-        return datetime.date.fromisoformat(texto).isoformat() == texto
-    except (TypeError, ValueError):
-        return False
-
-
-def eh_horario(texto):
-    return bool(re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", texto))
-
-
-def eh_numero(valor, minimo, maximo=None):
-    return type(valor) is int and valor >= minimo and (maximo is None or valor <= maximo)
 
 
 def intervalo(texto, ano):
@@ -116,26 +105,6 @@ def conferir_fase(onde, item, cadastro, erro, prevista=False):
 # ---- estrutura: campos obrigatórios, opcionais e o tipo de cada um
 
 
-def eh_texto(valor):
-    return isinstance(valor, str) and bool(valor.strip())
-
-
-def eh_texto_ou_vazio(valor):
-    return isinstance(valor, str)
-
-
-def eh_posicao(valor):
-    return type(valor) is int
-
-
-def um_de(*valores):
-    return lambda valor: type(valor) is int and valor in valores
-
-
-def lista_de_textos(valor):
-    return isinstance(valor, list) and all(map(eh_texto, valor))
-
-
 def nomes_de_busca(valor):
     """[{"nome": "Ituiutaba", "antigo": true}]. "antigo" só aparece quando é verdadeiro."""
     return isinstance(valor, list) and all(
@@ -163,22 +132,6 @@ PREVISTO = (
     {"jg": um_de(1, 2), "eCurto": eh_texto},
 )
 VAGA = {"libertadores": eh_posicao}, {"sulAmericana": eh_posicao}
-
-
-def conferir_campos(onde, item, campos, erro):
-    obrigatorios, opcionais = campos
-    if not isinstance(item, dict):
-        erro(f"{onde}: deveria ter os campos {', '.join(obrigatorios)}")
-        return
-    for campo in obrigatorios:
-        if campo not in item:
-            erro(f"{onde}: falta o campo {campo}")
-    for campo, valor in item.items():
-        serve = obrigatorios.get(campo) or opcionais.get(campo)
-        if not serve:
-            erro(f"{onde}: campo que não pode existir: {campo}")
-        elif not serve(valor):
-            erro(f"{onde}, {campo}: valor vazio ou do tipo errado: {json.dumps(valor, ensure_ascii=False)}")
 
 
 def conferir_listas(arquivo, conteudo, listas, tipo, erro):
@@ -216,6 +169,7 @@ def conferir_estrutura(dados, erro):
     conferir_campos("meta.json", dados["meta"], ({"atualizado": eh_texto}, {}), erro)
     if not isinstance(dados["links-antigos"], dict):
         erro("links-antigos.json: deveria ligar cada endereço antigo a um jogo")
+    conferir_estrutura_dos_lances(dados, erro)
 
 
 # ---- conferências. Cada uma recebe os dados e as funções que anotam erro e aviso
@@ -646,7 +600,9 @@ def conferir(dados, antes, hoje):
     for antigo, novo in dados["links-antigos"].items():
         if novo not in ids:
             erro(f"links-antigos.json, {antigo}: aponta para um jogo que não existe: {novo}")
+    conferir_lances(dados, somaveis, erro, avisar)
     comparar(dados, antes, erro, avisar)
+    comparar_lances(dados, antes, erro, avisar)
     return erros, avisos
 
 
@@ -700,6 +656,7 @@ def main():
     feitos = [j for j in jogos if type(j.get("gp")) is int and type(j.get("gc")) is int]
     v, e = sum(j["gp"] > j["gc"] for j in feitos), sum(j["gp"] == j["gc"] for j in feitos)
     print(f"{len(jogos)} jogos: {len(feitos)} realizados ({v} V, {e} E, {len(feitos) - v - e} D) e {len(jogos) - len(feitos)} marcados")
+    print(f"{len(dados['gols'])} gols, {len(dados['cartoes'])} cartões e {len(dados['jogadores'])} jogadores")
     print(f"Comparado com {versao}." if versao else "Sem versão anterior para comparar.")
     mostrar(f"{len(avisos)} aviso(s), para o mantenedor olhar", avisos)
     mostrar(f"{len(erros)} problema(s)", erros)

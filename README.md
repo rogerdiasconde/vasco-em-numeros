@@ -51,7 +51,8 @@ HTML, CSS e JavaScript puros: sem servidor próprio, sem etapa de montagem e sem
 | `index.html`, `estilo.css` | Estrutura e visual |
 | `codigo/` | Funções do site |
 | `icones/`, `site.webmanifest` | Ícone na tela inicial do celular |
-| `*.json` | Jogos, nomes, classificação e datas |
+| `*.json` | Jogos, nomes, classificação, datas, gols, pênaltis e cartões |
+| `fontes/` | De onde veio cada gol, pênalti e cartão |
 | `ferramentas/` | Conferir os dados, atualizar um jogo e conferir a publicação |
 | `testes/` | Testes dos dados e do site |
 | `docs/` | Documentação |
@@ -79,7 +80,7 @@ O código usa a [licença MIT](LICENSE). A classificação (`posicoes.json`) e a
 
 ## Créditos
 
-- Classificação do Brasileirão adaptada do [Brasileirao_Dataset](https://github.com/adaoduque/Brasileirao_Dataset), de Adão Duque, com licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
+- Classificação do Brasileirão adaptada do [Brasileirao_Dataset](https://github.com/adaoduque/Brasileirao_Dataset), de Adão Duque, com licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br). Também serviu para conferir gols e cartões.
 - Fonte [Archivo](https://github.com/Omnibus-Type/Archivo), da Omnibus-Type, com licença SIL Open Font License 1.1.
 
 Projeto independente, sem vínculo com o Club de Regatas Vasco da Gama.

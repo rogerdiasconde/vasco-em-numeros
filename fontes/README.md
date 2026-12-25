@@ -1,0 +1,60 @@
+# Fontes dos gols, pênaltis e cartões
+
+De onde veio cada gol, pênalti e cartão, e o que ainda está em dúvida. O site não lê esta pasta. Os campos de cada arquivo estão em `docs/identificadores.md`.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `gols.json`, `penaltis.json`, `cartoes.json` | Fontes de cada jogo |
+| `cartoes-a-confirmar.json` | Cartões que ficaram fora por falta de fonte ou por discordância. Não contam em nenhuma soma |
+| `jogadores-fora-de-uso.json` | Códigos que saíram, porque a pessoa estava repetida, e o que ficou no lugar |
+| `pendencias-gols.md`, `pendencias-cartoes.md` | Dúvidas e decisões, com a outra versão, em 25/12/2026 |
+
+## Letras
+
+`{"ES": [1, 2]}` quer dizer que o 1º e o 2º lances do jogo estão nas fontes E e S.
+
+| Letra | Fonte | Gols | Cartões |
+|---|---|---|---|
+| S | Súmula oficial, da CBF ou da Ferj | Sim | Sim |
+| O | Banco de jogos do site da CBF. `cbf` é o número do jogo nele | Sim | Sim |
+| E | ESPN. `espn` é o número do jogo nela | Sim | Sim |
+| N | NetVasco. Nos cartões, só a tabela por jogador | Sim | Sim |
+| I | Imprensa, com o endereço. Várias páginas contam como uma fonte só, porque muitas repetem a mesma agência | Sim | Sim |
+| D | Brasileirao_Dataset, de Adão Duque (CC BY 4.0) | Sim | Sim |
+| R | RSSSF | Sim | Não |
+| B | Bola na Área | Sim | Não |
+| F | Ficha publicada com a reportagem do jogo. O veículo está em `o` | Não | Sim |
+| M | Cópia aberta dos dados do Transfermarkt | Não | Sim |
+| A | Acervos de clubes e de pesquisadores | Não | Sim |
+
+As súmulas digitalizadas de 2006 a 2017 estão no arquivo da NetVasco, mas o documento é o oficial. **A súmula traz documentos pessoais: usar só nome, camisa, minuto e tipo do lance.** O mesmo vale para o endereço das fotos dos atletas no site da CBF.
+
+## O que entra
+
+**Gol:** duas fontes. Quando discordam do autor, vale a súmula, salvo se a ESPN e o relato do lance concordam entre si. Os casos estão em `pendencias-gols.md`.
+
+**Minuto:** pode variar até 3 entre as fontes. Vale o da ESPN, salvo quando a súmula ou a reportagem mostra outro. No Carioca, a diferença chega a 5 depois da parada técnica, porque o relógio oficial para e o da ESPN continua.
+
+**Falta, pênalti e contra:** sem a marca, nenhuma fonte disse que foi. O número real de gols de falta pode ser maior, principalmente nos jogos antigos.
+
+**Cartão,** nesta ordem:
+
+1. Com registro oficial, vale o registro oficial: a súmula ou, sem ela, o banco da CBF.
+2. Sem ele, valem duas fontes que concordam, e pelo menos uma não pode ser a NetVasco.
+3. Uma fonte só entra, marcada com `s`, quando nenhuma outra cobre o jogo. A NetVasco sozinha nunca entra.
+4. Se as fontes discordam, vai para `cartoes-a-confirmar.json`.
+
+Técnico só leva cartão desde 2019. As expulsões de antes não entram. Auxiliar só entra se dirigia o time no jogo. Só estão os cartões do Vasco.
+
+**Pênalti:** o repetido por ordem do juiz só vale na última cobrança. A bola que o goleiro desvia na trave conta como defendida. O rebote de pênalti defendido é gol comum.
+
+**Posição:** a da ESPN é geral (Defensor, Meio-campista, Atacante) e menos segura.
+
+## Situação em 25/12/2026
+
+| Dado | Total | Com registro oficial | Com uma fonte só |
+|---|---|---|---|
+| Gols | 3.434: 1.873 do Vasco e 1.561 sofridos | 2.924 | Nenhum |
+| Cartões do Vasco | 3.675: 3.444 amarelos, 126 vermelhos diretos e 105 pelo segundo amarelo | 3.343 | 22 |
+
+Dos cartões, 427 estão sem minuto, porque nenhuma fonte o traz ou porque saíram no intervalo ou depois do jogo. Em 13 vermelhos, o tipo foi deduzido. Outros 35 cartões, de 26 jogos, estão a confirmar.

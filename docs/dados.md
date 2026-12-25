@@ -2,7 +2,7 @@
 
 ## Origem
 
-A planilha "Jogos Vasco", aba BASE, é a fonte principal. O site não lê a planilha: cada mudança é levada para os `.json`. A ligação é pela coluna `ID` (X).
+A planilha "Jogos Vasco", aba BASE, é a fonte principal. O site não lê a planilha: cada mudança é levada para os `.json`. A ligação é pela coluna `ID` (X). Gols, pênaltis e cartões não estão na planilha: ficam só no repositório.
 
 | Arquivo | Origem |
 |---|---|
@@ -12,6 +12,7 @@ A planilha "Jogos Vasco", aba BASE, é a fonte principal. O site não lê a plan
 | `datas.json` | Calendários da FIFA e da CBF. `pausas` tem `tipo`: `fifa`, `copa` ou `parada` (do Brasileirão). `janelas` são as de contratação. `trocasNoBrasil` é o período em que quem jogou um estadual ainda pode trocar de clube no país |
 | `temporadas.json` | `vagas`: última posição do Brasileirão com vaga na Libertadores e na Sul-Americana. `serieB`: posição final do Vasco na Série B |
 | `meta.json` | Data da última atualização, mostrada no site |
+| `gols.json`, `disputas.json`, `penaltis-perdidos.json`, `cartoes.json`, `jogadores.json` | Súmulas, banco da CBF, ESPN e imprensa. A fonte de cada lance está na pasta `fontes/`. O site ainda não usa |
 
 **Posição por rodada:** a classificação "na rodada N" conta todos os jogos das rodadas 1 a N, mesmo os disputados depois. Vale só para a Série A.
 
@@ -31,7 +32,15 @@ python3 ferramentas/atualizar.py CÓDIGO placar=2x1 tecnico="Nome"             #
 python3 ferramentas/atualizar.py CÓDIGO placar=2x1 tecnico="Nome" --gravar    # grava, depois da aprovação
 ```
 
-Ele muda `jogos.json`, `posicoes.json`, `previstos.json`, `meta.json` e a versão do site, e lista o que preencher em cada coluna da planilha. Não acessa a planilha. Campo ou rodada repetidos no mesmo pedido são recusados. Se o conferidor achar erro, nada é gravado. A gravação é de tudo ou nada: se falhar no meio, os arquivos voltam ao que eram. Placar de jogo com data a confirmar exige a `data`. Serve também para confirmar data, horário e estádio de jogo marcado. Todos os campos estão no começo do arquivo.
+Gols, pênaltis e cartões entram pelo mesmo comando, cada tipo com as suas fontes:
+
+```bash
+python3 ferramentas/atualizar.py CÓDIGO gols="V, Nome, 23; A, Nome, 45+2, P" fontes-gols="E=número; S=endereço"
+```
+
+Se o nome é de mais de uma pessoa, ou de ninguém, o comando não escolhe: mostra os parecidos. No fim, diz quem é cada um, para notar um nome trocado. Eles podem entrar depois do placar: enquanto faltam, o conferidor avisa. Autor em dúvida entra como `?`.
+
+Ele muda `jogos.json`, `posicoes.json`, `previstos.json`, `meta.json`, os arquivos dos lances e a versão do site, e lista o que preencher em cada coluna da planilha. Não acessa a planilha. Campo ou rodada repetidos no mesmo pedido são recusados. Se o conferidor achar erro, nada é gravado. A gravação é de tudo ou nada: se falhar no meio, os arquivos voltam ao que eram. Placar de jogo com data a confirmar exige a `data`. Serve também para confirmar data, horário e estádio de jogo marcado. Todos os campos estão no começo do arquivo.
 
 Na planilha, dia, resultado, pontos, tipo e status são fórmulas: não preencher. Jogo novo, time, estádio ou técnico novo: seguir `identificadores.md`.
 
@@ -53,6 +62,11 @@ Se o Vasco cair na fase de grupos ou na primeira fase do Carioca, marcar "Elimin
 | Fase que o site não conhece naquele campeonato, ou escrita de outro jeito | Vaga, posição na Série B ou período do calendário diferente da `main` |
 | Campo ou lista que falta, sobra, está vazio ou é do tipo errado. Ano que some de `temporadas.json` | |
 | Data prevista com campeonato, estádio ou data errada | Data prevista que já pode sair de `previstos.json` |
+| Gols que não somam o placar, cobranças que não somam a disputa | Jogo sem os gols, a disputa ou os cartões, e gol com autor a confirmar |
+| Minuto impossível, gols fora da ordem, pênalti defendido sem goleiro | Lance de jogo antigo, nome ou posição de jogador diferente da `main` |
+| Cartões demais para a mesma pessoa, segundo amarelo sem o primeiro, técnico com cartão antes de 2019 | Jogador novo com o nome de outro |
+| Lance sem fonte, só com a NetVasco, ou com fonte única sem a marca | Jogador sem nenhum lance |
+| Lances de um jogo que somem, código de jogador que some, volta ou fica sem dono | |
 
 Fase nova de um campeonato: acrescentar em `FASES`, no conferidor, e em `ORDEM_DAS_FASES`, em `codigo/calculos/campanha.js`.
 
@@ -72,7 +86,7 @@ Aviso não é erro: mostrar ao mantenedor, que decide. Para comparar com outra v
 
 O nome só muda quando o titular sai do cargo. Suspensão, doença ou expulsão não contam. O interino aparece só entre a saída de um técnico e a chegada do outro. Há nove jogos de exceção, listados na situação da conferência.
 
-## Situação da conferência (24/12/2026)
+## Situação da conferência (25/12/2026)
 
 São 1.326 jogos disputados e 44 marcados.
 
@@ -82,7 +96,11 @@ São 1.326 jogos disputados e 44 marcados.
 | Mando | 1.326 |
 | Estádio | 1.326 |
 | Passagens de técnico | 68 de 72 |
-| Pênaltis | As 22 disputas têm placar |
+| Pênaltis | As 22 disputas têm placar e as 215 cobranças |
+| Gols | 3.434 de 3.434 |
+| Cartões do Vasco | 3.653 de 3.675, contando o registro oficial. Outros 35 estão a confirmar |
+
+O que ficou em dúvida nos gols e nos cartões está em [`fontes/`](../fontes/README.md).
 
 **Decidido pelo mantenedor em 24/12/2026:** nestes nove jogos, o titular já estava contratado, mas fica o nome de quem comandou o time. É uma exceção à regra do técnico. Não mudar.
 
@@ -117,7 +135,8 @@ Os horários fora do Brasileirão antes de 2013 foram conferidos com a ESPN, os 
 |---|---|---|
 | [Súmulas da CBF](https://github.com/BrazilianFootball/Data) (CC BY 4.0) | Séries A e B e Copa do Brasil desde 2013 | O técnico da súmula é quem estava no banco |
 | [Brasileirao_Dataset](https://github.com/adaoduque/Brasileirao_Dataset) (CC BY 4.0) | Série A | Erra alguns horários e estádios |
-| ESPN | Placar, data, horário | Horário com uma hora de erro em 2008, 2010 e no horário de verão de 2009. Costuma pôr o estádio do mandante |
+| [Banco de jogos da CBF](https://www.cbf.com.br/) | Gols e cartões: Série A, Série B e Copa do Brasil | A resposta às vezes vem vazia: repetir antes de concluir que não há |
+| ESPN | Placar, data, horário, gols e, desde 2014, cartões | Horário com uma hora de erro em 2008, 2010 e no horário de verão de 2009. Costuma pôr o estádio do mandante |
 | RSSSF | Carioca e torneios continentais | Mando pode seguir só o local |
 | Jornal de Brasília, Lance, Gazeta Esportiva | Ficha do jogo | Horário anunciado antes pode ter mudado |
 | NetVasco e SuperVasco | Achar notícias da época | Republicam notícias. Vale a fonte original citada na página, e ela precisa ser anotada. Sem fonte original, não conta: a NetVasco é a origem da planilha. Duas páginas com a mesma notícia original são uma fonte só |

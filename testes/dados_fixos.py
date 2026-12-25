@@ -1,4 +1,4 @@
-"""Dados de 24/12/2026, tirados do histórico do git, para os testes que esperam números e jogos certos.
+"""Dados de 25/12/2026, tirados do histórico do git, para os testes que esperam números e jogos certos.
 
 Sem isso, cada resultado novo quebraria os testes. Os dados atuais são conferidos por ferramentas/conferir.py e
 pelos outros testes. Se um campo dos arquivos mudar de formato, trocar VERSAO, HOJE (em comum.py) e os números esperados.
@@ -6,7 +6,7 @@ pelos outros testes. Se um campo dos arquivos mudar de formato, trocar VERSAO, H
 import functools, json, subprocess, sys
 from pathlib import Path
 
-VERSAO = "f444ce3b8e09c67487aa3c91592a7f7197ce9e12"
+VERSAO = "6085e4cad4f875ce2a661861164d2da2e1f34ba6"
 
 
 @functools.cache
