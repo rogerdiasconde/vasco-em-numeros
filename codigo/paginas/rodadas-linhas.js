@@ -163,9 +163,6 @@ function eixos({ porPosicao, de, ate, largura, altura, passo, valores, x, y }) {
 
 const rodadasDoTrecho = ({ de, ate }) => Array.from({ length: ate - de + 1 }, (_, i) => de + i);
 
-/** Para quem escolheu "Cores para daltonismo", cada cor tem também um tipo de traço. */
-const TRACOS = ['', '9 4', '', '2 4', '9 3 2 3', ''];
-
 function linhaDaTemporada(quadro, temporada) {
   const { de, x, y, valorEm } = quadro;
   const fim = ultimaRodada(temporada, quadro.ate);
@@ -174,12 +171,10 @@ function linhaDaTemporada(quadro, temporada) {
   const caminho = rodadasDoTrecho({ de, ate: fim }).map(
     (n, i) => `${i ? 'L' : 'M'}${x(n).toFixed(1)} ${y(valorEm(temporada, n)).toFixed(1)}`,
   );
-  const daltonismo = document.documentElement.classList.contains('dal');
   return [
     `<g${emFoco && temporada != emFoco ? ' class="apg"' : ''}><path d="${caminho.join('')}" fill="none" `,
     `stroke="var(--s${cor})" stroke-width="${temporada == emFoco ? 3.5 : 2}" `,
-    daltonismo ? `stroke-dasharray="${TRACOS[cor - 1]}"` : '',
-    ` stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(fim)}" cy="${y(valorEm(temporada, fim))}" `,
+    `stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(fim)}" cy="${y(valorEm(temporada, fim))}" `,
     `r="4.5" fill="var(--s${cor})" stroke="var(--card)" stroke-width="2"/></g>`,
   ].join('');
 }

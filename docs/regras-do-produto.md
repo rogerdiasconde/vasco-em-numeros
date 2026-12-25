@@ -25,7 +25,6 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Cada campeonato tem a sua cor, diferente das de resultado. Casa em tom forte, fora em tom suave.
 - Técnicos: cor pela ordem de chegada no ano. Só no resumo do ano.
 - **Provisório em itálico e cinza:** data, horário, adversário, mando ou estádio ainda não definido.
-- "Cores para daltonismo" é opcional. Cor nova precisa funcionar nos dois conjuntos.
 - Tabelas de jogos com a mesma largura de coluna em todas as páginas. Nada cortado: se não couber, usar o nome curto. No celular, cada jogo ocupa três linhas, mais a dos gols.
 - Todo gráfico tem eixo, unidade e legenda. Gols feitos em branco e sofridos em cinza.
 - Termos: "gols feitos", "gols sofridos", "Campeonato", "fase" com minúscula.
@@ -133,6 +132,8 @@ Sem compromisso de data. Só entram com aprovação do mantenedor.
 
 Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), atualização automática dos resultados, com aprovação antes de publicar, elenco, substituições, arbitragem, renda e história completa (versão 2.0). Os cinco últimos estão na página Sobre como planos.
 
+**Pendentes, para retomar com um estudo do jeito certo de oferecer:** cores para daltonismo, que saíram do site em 25/12/2026, modo claro e outras opções de acessibilidade, a definir no estudo (por exemplo, letra maior, contraste mais alto e tudo reunido em um lugar só). O ponto do histórico das duas primeiras está em `arquitetura.md`, em "Versões guardadas".
+
 ## Já testado e descartado
 
-Modo claro, escudos, sigla em círculo, faixa contínua nas pausas, "data reservada", jogo fora com fundo branco, calendário por semana, técnicos em tons de cinza e 16 botões de ano no gráfico.
+Escudos, sigla em círculo, faixa contínua nas pausas, "data reservada", jogo fora com fundo branco, calendário por semana, técnicos em tons de cinza e 16 botões de ano no gráfico.
