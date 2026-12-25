@@ -91,7 +91,7 @@ export const listaCompleta = (filtro, somas) =>
 const ordens = {};
 export const ordemDaLista = filtro => ordens[filtro];
 /** Coluna que ordena a lista quando ela abre. Sem nada aqui, é a 1. */
-const COLUNA_INICIAL = { t: 0, goleiros: 8, 'goleiros-contra': 3, cobradores: 3, 'cobradores-contra': 3 };
+const COLUNA_INICIAL = { t: 0, cartoes: 1, 'cartoes-tecnicos': 1, goleiros: 8, 'goleiros-contra': 3, cobradores: 3, 'cobradores-contra': 3 };
 export const ordemAtual = filtro => ordens[filtro] || { coluna: COLUNA_INICIAL[filtro] ?? 1, sentido: -1 };
 
 /** Tocar na mesma coluna inverte. */

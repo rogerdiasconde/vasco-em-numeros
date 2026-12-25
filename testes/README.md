@@ -22,6 +22,7 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 | `python3 testes/falhas.py` | Sem um arquivo secundário, ou com ele errado ou demorado, o site abre, avisa e não mostra conta pela metade. Sem jogos ou cadastro, mostra o erro. Se demoram, oferece tentar de novo | `Tudo certo` |
 | `python3 testes/gols.py` | Gols, pênaltis perdidos e disputas iguais aos dados em todos os jogos, na lista e na página do jogo, e autor que falta | `Tudo certo` |
 | `python3 testes/jogadores.py` | Artilheiros somando o placar, também nas outras páginas e nos recordes, a página de cada jogador, a volta para a lista, endereço errado, nomes iguais, busca, e o menu inteiro à vista de 320 a 1600 px | `Tudo certo` |
+| `python3 testes/cartoes.py` | Cartões iguais aos dados em todos os jogos, na aba de Jogadores, com filtro, e na página do jogador | `Tudo certo` |
 | `python3 testes/penaltis.py` | Disputas, goleiros e cobradores iguais aos dados, com filtro e em todas as ordens | `Tudo certo` |
 | `python3 testes/largura.py` | Tela que passa da largura e nome cortado, de 320 a 1366 px | Só `fim` |
 | `python3 testes/seguranca.py` | Código malicioso no endereço, na busca e no armazenamento | `Tudo certo` |
@@ -49,4 +50,4 @@ A data fica parada em 23/12/2026 em `funcoes.py` e em `telas.py`.
 
 ## Dados fixos
 
-`funcoes.py`, `conferidor.py`, `atualizacao.py`, `gols.py`, `jogadores.py`, `penaltis.py` e parte de `regras.py` usam os dados de 25/12/2026, tirados do histórico do git por `dados_fixos.py`. Assim, um resultado novo não quebra os testes. Os outros usam os dados atuais. É preciso ter o histórico completo do repositório.
+`funcoes.py`, `conferidor.py`, `atualizacao.py`, `gols.py`, `jogadores.py`, `cartoes.py`, `penaltis.py` e parte de `regras.py` usam os dados de 25/12/2026, tirados do histórico do git por `dados_fixos.py`. Assim, um resultado novo não quebra os testes. Os outros usam os dados atuais. É preciso ter o histórico completo do repositório.

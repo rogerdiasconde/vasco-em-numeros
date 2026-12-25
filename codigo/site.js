@@ -30,6 +30,7 @@ const ARQUIVOS = [
   'gols.json',
   'disputas.json',
   'penaltis-perdidos.json',
+  'cartoes.json',
 ];
 
 /** O site abre sem estes arquivos: nome para o aviso e o que usar no lugar. Sem jogos ou cadastro, não abre. */
@@ -42,6 +43,7 @@ const SECUNDARIOS = {
   'gols.json': ['os autores dos gols', []],
   'disputas.json': ['as disputas de pênaltis', []],
   'penaltis-perdidos.json': ['os pênaltis perdidos', []],
+  'cartoes.json': ['os cartões', []],
 };
 const faltaram = [];
 

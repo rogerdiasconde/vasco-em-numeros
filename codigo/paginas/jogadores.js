@@ -1,25 +1,31 @@
-// Página dos artilheiros: pelo Vasco (#jogadores) e contra o Vasco (#jogadores-contra).
+// Página dos artilheiros: do Vasco (#jogadores) e dos gols sofridos (#jogadores-contra). Cartões: #jogadores-cartoes.
 
 import { artilheiros, ehContra, golsDosJogos, posicaoDe, quantosDoTipo, timesDosGols } from '../calculos/artilharia.js';
 import { falta, jogadores, realizados } from '../nucleo/dados.js';
 import { atende, endereco, enderecoDoJogador, filtros, pagina, tela } from '../nucleo/endereco.js';
 import { esc, juntarComE, plural } from '../nucleo/textos.js';
+import { blocosDosCartoes } from './jogadores-cartoes.js';
 import { avisoDeFalta } from '../pecas/falta.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { compridoOuCurto, tabela } from '../pecas/linhas.js';
 
 export function paginaJogadores() {
+  const cartoes = pagina == 'jogadores-cartoes';
   const contra = pagina == 'jogadores-contra';
   const lado = contra ? 'A' : 'V';
   const lista = realizados.filter(jogo => atende(jogo, filtros));
   const aba = (nome, texto, atual) =>
     `<a href="${endereco(nome, filtros)}" ${atual ? 'aria-current="true"' : ''}>${texto}</a>`;
+  const assunto = cartoes ? 'Cartões do Vasco' : 'Gols';
   const alto = [
-    `<div><h1>Jogadores</h1><p class="mut">Gols${filtros.t ? '' : ' desde 2006'}, sem contar disputa de pênaltis</p></div>`,
-    '<div class="seg" role="group" aria-label="De quem são os gols">',
-    aba('jogadores', 'Pelo Vasco', !contra) + aba('jogadores-contra', 'Contra o Vasco', contra) + '</div>',
+    `<div><h1>Jogadores</h1><p class="mut">${assunto}${filtros.t ? '' : ' desde 2006'}${cartoes ? '' : ', sem contar disputa de pênaltis'}</p></div>`,
+    '<div class="seg" role="group" aria-label="O que mostrar">',
+    aba('jogadores', 'Gols do Vasco', !contra && !cartoes) +
+      aba('jogadores-contra', 'Gols sofridos', contra) +
+      aba('jogadores-cartoes', 'Cartões', cartoes) + '</div>',
     barraDeFiltros(['t', 'c', 'a', 'm']),
   ].join('');
+  if (cartoes) return alto + blocosDosCartoes(lista);
   if (falta('gols.json')) return alto + avisoDeFalta('os autores dos gols');
   const gols = golsDosJogos(lista, lado);
   if (!gols.length) return alto + '<p>Nenhum gol neste recorte.</p>';

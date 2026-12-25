@@ -1,15 +1,15 @@
 // Página de pênaltis: disputas (#penaltis), goleiros (#penaltis-goleiros) e cobradores (#penaltis-cobradores).
 
-import { cobradores, cobrancas, goleiros, ordenar, placarDas, teveDisputa, venceuADisputa } from '../calculos/penaltis.js';
-import { ARQUIVOS_DOS_LANCES, falta, jogadores, realizados } from '../nucleo/dados.js';
-import { atende, endereco, enderecoDoJogador, enderecoDoJogo, filtros, pagina, tela } from '../nucleo/endereco.js';
+import { cobradores, cobrancas, goleiros, placarDas, teveDisputa, venceuADisputa } from '../calculos/penaltis.js';
+import { ARQUIVOS_DOS_LANCES, falta, realizados } from '../nucleo/dados.js';
+import { atende, endereco, enderecoDoJogo, filtros, pagina } from '../nucleo/endereco.js';
 import { dataCompleta } from '../nucleo/datas.js';
 import { faseCompleta } from '../nucleo/jogo.js';
 import { esc, juntarComE, plural } from '../nucleo/textos.js';
 import { avisoDeFalta } from '../pecas/falta.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { compridoOuCurto, pontoDoCampeonato, tabela } from '../pecas/linhas.js';
-import { botaoDeOrdem, ordemAtual } from '../pecas/listas.js';
+import { tabelaDeJogadores } from '../pecas/tabela-de-jogadores.js';
 
 const ABAS = {
   penaltis: ['Disputas', blocoDasDisputas],
@@ -65,7 +65,7 @@ function blocoDasDisputas(lista) {
 
 // ---- goleiros e cobradores: tabelas com ordem à escolha
 
-/** Colunas: [título, título curto, nome por extenso, valor, texto na tela]. A do nome vem antes e não está aqui. */
+/** Colunas: ver tabela-de-jogadores.js. */
 const DOS_GOLEIROS = [
   ['Disputas', 'Disp.', 'disputas', g => g.disputas],
   ['Vencidas', 'Venc.', 'disputas vencidas', g => g.vencidas],
@@ -87,29 +87,6 @@ const DOS_COBRADORES = [
   ['Gols', 'Gols', 'total de gols', c => c.feitos],
   ['Perdidos', 'Perd.', 'total de perdidos', c => c.perdidos],
 ];
-
-/** "chave" identifica a tabela na ordem escolhida. "limite" é quem guarda, em "tela", quantas linhas aparecem. */
-function tabelaDeJogadores({ chave, classe, quem, colunas, lista, desempate, limite, comTimes, grupos = '' }) {
-  const { coluna, sentido } = ordemAtual(chave);
-  const ordenada = ordenar(lista, coluna && colunas[coluna - 1][3], sentido, desempate);
-  const cabecalho = colunas.map(([titulo, curto, nome], i) =>
-    botaoDeOrdem(chave, i + 1, curto ? compridoOuCurto(titulo, curto) : titulo, nome),
-  );
-  const linhas = ordenada.slice(0, tela[limite]).map(jogador => {
-    const times = comTimes && !filtros.a ? `<small>${esc(juntarComE(jogador.times))}</small>` : '';
-    const celulas = colunas.map(([, , , valor, texto]) => `<span>${texto ? texto(jogador) : valor(jogador)}</span>`);
-    return [
-      `<div class="t ${classe}"><span><a class="k" href="${enderecoDoJogador(jogador.codigo, filtros)}">`,
-      `${esc(jogadores[jogador.codigo].nome)}</a>${times}</span>${celulas.join('')}</div>`,
-    ].join('');
-  });
-  const mostrarMais =
-    lista.length > tela[limite]
-      ? `<p style="padding-top:12px"><button data-mais="${limite}" class="go">Mostrar mais 20</button></p>`
-      : '';
-  const alto = `<div class="t ${classe} h">${botaoDeOrdem(chave, 0, quem, 'nome')}${cabecalho.join('')}</div>`;
-  return tabela(grupos + alto, linhas.join('')) + mostrarMais;
-}
 
 const GRUPOS = [
   '<div class="t pgl h grp"><span></span><span>Em disputas</span>',

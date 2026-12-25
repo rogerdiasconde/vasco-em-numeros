@@ -52,6 +52,7 @@ python3 testes/regras.py          # precisa terminar em "Tudo certo"
 python3 testes/falhas.py          # precisa terminar em "Tudo certo"
 python3 testes/gols.py            # precisa terminar em "Tudo certo"
 python3 testes/jogadores.py       # precisa terminar em "Tudo certo"
+python3 testes/cartoes.py         # precisa terminar em "Tudo certo"
 python3 testes/penaltis.py        # precisa terminar em "Tudo certo"
 python3 testes/largura.py         # precisa mostrar só "fim"
 python3 testes/seguranca.py       # se mexeu em busca, endereço ou armazenamento

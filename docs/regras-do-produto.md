@@ -5,7 +5,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 ## Escopo
 
 - Só estatísticas do Vasco, sem login. Jogos oficiais do time principal desde 2006, sem amistosos.
-- Fora desta versão: presença, contas, páginas de outros clubes, placar ao vivo, cartões, escudos e compartilhar no WhatsApp.
+- Fora desta versão: presença, contas, páginas de outros clubes, placar ao vivo, cartões dos adversários, escudos e compartilhar no WhatsApp.
 - Custo zero, com hospedagem gratuita no GitHub Pages. O site pede aos buscadores para não aparecer nos resultados (`noindex`).
 - Todo tabu ou recorde vale desde 2006, e isso precisa estar claro. Estádio que fechou ou deu lugar a outro não tem tabu depois disso, nem na página dele. Se todos os jogos foram empates, o texto é "empates seguidos".
 
@@ -21,7 +21,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 ## Visual
 
 - Só escuro, com um fundo único. Fonte Archivo. Minimalista, sem caixas arredondadas, sombras ou faixa transversal. Links sem sublinhado vermelho.
-- Verde, amarelo e vermelho são vitória, empate e derrota. Exceção: início e fim de pausa e de janela.
+- Verde, amarelo e vermelho são vitória, empate e derrota. Exceções: início e fim de pausa e de janela, e a cor do cartão, sempre com o tipo do vermelho por escrito.
 - Cada campeonato tem a sua cor, diferente das de resultado. Casa em tom forte, fora em tom suave.
 - Técnicos: cor pela ordem de chegada no ano. Só no resumo do ano.
 - **Provisório em itálico e cinza:** data, horário, adversário, mando ou estádio ainda não definido.
@@ -55,7 +55,9 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 **Partida:** logo abaixo do placar, os gols em ordem, com os pênaltis perdidos na mesma sequência, e a disputa de pênaltis, cobrança a cobrança, com o Vasco à esquerda. No gol contra, o time ao lado do nome é o de quem fez: "Vasco, gol contra". Depois, quadrinhos de data, campeonato, estádio, técnico, mata-mata, pênaltis e placar somado. O placar somado só aparece no mata-mata de dois jogos já disputados, com o Vasco primeiro, o link para o outro jogo e, se houve igualdade, o desempate: pênaltis, gols fora de casa ou melhor campanha. "Melhor campanha" só entra com fonte. Tabus do confronto. Jogo anterior e próximo. Os números de "Confrontos anteriores" e os tabus abrem só os jogos até a véspera, com o filtro "Antes de". "Ver todo o confronto" abre o histórico completo.
 
-**Jogadores:** artilheiros pelo Vasco e contra o Vasco, com gols, de pênalti e de falta, e filtros de temporada, campeonato, adversário e mando. Regras da conta:
+**Cartões na página do jogo:** um quadro com os do Vasco, em ordem, com minuto, cor e nome. O vermelho diz se foi direto ou pelo segundo amarelo, e o técnico aparece como técnico. Sem minuto nas fontes, o lugar fica vazio, ou diz "no intervalo" ou "depois do jogo". Jogo sem cartão não tem o quadro.
+
+**Jogadores:** três abas: "Gols do Vasco", "Gols sofridos" e "Cartões". As duas primeiras têm os artilheiros, com gols, de pênalti e de falta. Em todas, filtros de temporada, campeonato, adversário e mando. Regras da conta:
 
 - Só gols desde 2006, em jogos oficiais. Disputa de pênaltis não entra.
 - Gol contra não conta para ninguém e aparece à parte. A frase do alto soma tudo, diz de qual lado foram os gols contra e fecha com o placar.
@@ -63,7 +65,14 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Posição em seis grupos. "Defensor" e "Meio-campista" são gerais demais e não aparecem.
 - "Gols de 2023 a 2025" são os anos dos gols, não o tempo no clube.
 
-**Jogador:** uma página por código, com as contas pelo Vasco e contra o Vasco separadas. Total, pênaltis, faltas, por temporada, campeonato e adversário, os jogos em que marcou, os pênaltis em disputa, perdidos e defendidos (no alto, os perdidos em jogo e em disputa ficam separados) e, se goleiro, as disputas em que esteve no gol. Tocar em uma linha das tabelas soma o filtro. "‹ Jogadores" volta à lista com os mesmos filtros, do lado em que a pessoa marcou. Nome igual se separa pela posição ou pelo clube. Não há jogos disputados, média nem assistências, porque a base só sabe quem marcou.
+**Cartões, na página Jogadores:** só os do Vasco, com amarelos, vermelhos pelo segundo amarelo e vermelhos diretos. Regras da conta:
+
+- Quem é expulso pelo segundo amarelo conta um amarelo e um "2º amarelo".
+- Os cartões a confirmar ficam de fora, e a página avisa que um cartão pode faltar.
+- Técnicos em tabela separada, desde 2019, quando passaram a levar cartão. O nome abre a página do técnico.
+- Não há média por jogo: a base não sabe quem jogou.
+
+**Jogador:** uma página por código, com as contas pelo Vasco e contra o Vasco separadas. Total, pênaltis, faltas, por temporada, campeonato e adversário, os jogos em que marcou, os pênaltis em disputa, perdidos e defendidos (no alto, os perdidos em jogo e em disputa ficam separados) e, se goleiro, as disputas em que esteve no gol. Pelo Vasco, também os cartões amarelos e as expulsões, com os jogos. Quem só levou cartão também tem página. Tocar em uma linha das tabelas soma o filtro. "‹ Jogadores" volta à lista com os mesmos filtros, na aba em que a pessoa aparece. Nome igual se separa pela posição ou pelo clube. Não há jogos disputados, média nem assistências, porque a base só sabe quem marcou ou levou cartão.
 
 **Artilheiros em outras páginas:** temporada, adversário, técnico, estádio e campeonato mostram os seis primeiros do Vasco, com os filtros da tela. Com adversário, também os dele. "Ver os N artilheiros" abre Jogadores já filtrado. Com um jogo só, o bloco não aparece.
 
