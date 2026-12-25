@@ -23,6 +23,7 @@ import { paginaRodadas } from '../paginas/rodadas.js';
 import { montarAtalhos } from '../pecas/blocos.js';
 import { marcarBotoesDeCores } from '../pecas/cores.js';
 import { desenharGraficosDoRecorte } from '../pecas/graficos-do-recorte.js';
+import { descreverTabelas } from '../pecas/leitor-de-tela.js';
 import { filtrarLista, ordenarLista } from '../pecas/lista-na-tela.js';
 import { ajustarMedidas } from '../pecas/medidas.js';
 
@@ -74,6 +75,7 @@ export function desenhar() {
   desenharComparacao();
   mostrarAtualizacao();
   ordenarLista();
+  descreverTabelas();
   montarAtalhos();
   ajustarMedidas();
   atualizarVoltar();

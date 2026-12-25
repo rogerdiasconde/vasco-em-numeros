@@ -25,7 +25,7 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 | `python3 testes/penaltis.py` | Disputas, goleiros e cobradores iguais aos dados, com filtro e em todas as ordens | `Tudo certo` |
 | `python3 testes/largura.py` | Tela que passa da largura e nome cortado, de 320 a 1366 px | Só `fim` |
 | `python3 testes/seguranca.py` | Código malicioso no endereço, na busca e no armazenamento | `Tudo certo` |
-| `python3 testes/acessibilidade.py` | Contraste e tamanho dos botões | `Tudo certo`. Os 3 avisos conhecidos, dos quadradinhos do "Mês a mês", estão explicados no próprio teste |
+| `python3 testes/acessibilidade.py` | Contraste, tamanho dos botões e tabelas para o leitor de tela | `Tudo certo`. Os 3 avisos conhecidos, dos quadradinhos do "Mês a mês", estão explicados no próprio teste |
 | `python3 testes/aparelhos.py` | iPhones e iPad simulados no motor do Safari: 26 telas em 6 tamanhos, menu, busca, filtro, calendário, Voltar e link antigo. Com `NAVEGADOR=chromium`, celulares e tablets Android, em 4 tamanhos. Guarda fotos em `testes/fotos-aparelhos/` | `Tudo certo` |
 | `python3 testes/telas.py` | Mudança no código sem mudança na tela: compara mais de 4 mil telas e 200 fotos com a versão da `main` | `Nenhuma diferença` |
 

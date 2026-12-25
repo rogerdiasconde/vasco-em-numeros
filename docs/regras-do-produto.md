@@ -41,6 +41,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Filtros no topo: tocar no nome troca, tocar no × tira. O número ao lado de cada opção, e na busca, conta só jogos realizados. Sem nenhum, a busca diz quantos estão por vir. Em Futuros, conta os futuros.
 - **Endereço errado:** a tela diz o que não foi achado (página, jogo ou jogador) e oferece a busca e o Início. Se sobra um filtro válido, a página dele abre. Link antigo de jogo continua abrindo o jogo.
 - **Link de lista:** diz quantos e o quê: "Ver os 26 artilheiros", "Ver as 21 temporadas".
+- **Leitor de tela:** nas tabelas de números, cada valor é lido com o nome da coluna, e a coluna em ordem diz se vai do maior ao menor ou ao contrário.
 - **Crédito no rodapé:** "Classificação adaptada de Adão Duque (CC BY 4.0)", com link para a base e para a licença. Fica em todas as páginas enquanto a classificação vier dessa base.
 - **Arquivo que não carrega:** a página que depende dele mostra o aviso e "Tentar de novo" no lugar dos números. Nunca uma conta feita só com o que chegou.
 
