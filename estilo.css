@@ -1776,9 +1776,10 @@ html:not(.gols) .gls { display: none; }
 }
 #m[data-g="c"] .gm > .gls { --vao: 9px; }
 #m:not([data-g="p"]) .gls .l { display: block; width: max-content; margin-inline: auto; }
-.gol { grid-template-columns: 56px minmax(0, 1fr); }
+/* o time fica à direita, longe do nome, para não parecer sobrenome */
+.gol { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 12px; }
 .gol > span { white-space: normal; padding: 9px 0; font-size: 15px; }
-.gol > :first-child, .gol.ad > span, .gol small { color: var(--mut); }
+.gol > :first-child, .gol small { color: var(--mut); }
 .gol small, .cob small { font-size: 13px; }
 .cob { grid-template-columns: minmax(0, 1fr) 22px 22px minmax(0, 1fr); gap: 0 10px; }
 .cob > span { white-space: normal; padding: 8px 0; }
