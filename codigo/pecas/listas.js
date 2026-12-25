@@ -90,7 +90,9 @@ export const listaCompleta = (filtro, somas) =>
 
 const ordens = {};
 export const ordemDaLista = filtro => ordens[filtro];
-const ordemAtual = filtro => ordens[filtro] || { coluna: filtro == 't' ? 0 : 1, sentido: -1 };
+/** Coluna que ordena a lista quando ela abre. Sem nada aqui, é a 1. */
+const COLUNA_INICIAL = { t: 0, goleiros: 8, 'goleiros-contra': 3, cobradores: 3, 'cobradores-contra': 3 };
+export const ordemAtual = filtro => ordens[filtro] || { coluna: COLUNA_INICIAL[filtro] ?? 1, sentido: -1 };
 
 /** Tocar na mesma coluna inverte. */
 export function ordenarPor(filtro, coluna) {
@@ -108,18 +110,22 @@ const COLUNAS = [
   ['Aprov.', 'aproveitamento'],
 ];
 
+/** Título de coluna que ordena a lista. "nome" é o que o leitor de tela diz. */
+export function botaoDeOrdem(lista, i, titulo, nome) {
+  const { coluna, sentido } = ordemAtual(lista);
+  const atual = coluna == i;
+  const seta = atual ? `<i>${sentido < 0 ? '▾' : '▴'}</i>` : '';
+  return [
+    `<button class="so" data-so="${i}" data-sk="${lista}" title="Ordenar por ${nome}" `,
+    `aria-label="Ordenar por ${nome}" ${atual ? 'aria-current="true"' : ''}>${titulo}${seta}</button>`,
+  ].join('');
+}
+
 function cabecalhoComOrdem(filtro) {
-  const { coluna, sentido } = ordemAtual(filtro);
   const comCampanhas = mostraCampanhas(filtro);
-  const botoes = COLUNAS.map(([titulo, nome], i) => {
-    const atual = coluna == i;
-    const texto = i == 0 && filtro == 't' ? 'Ano' : titulo;
-    const seta = atual ? `<i>${sentido < 0 ? '▾' : '▴'}</i>` : '';
-    return [
-      `<button class="so" data-so="${i}" data-sk="${filtro}" title="Ordenar por ${nome}" `,
-      `aria-label="Ordenar por ${nome}" ${atual ? 'aria-current="true"' : ''}>${texto}${seta}</button>`,
-    ].join('');
-  });
+  const botoes = COLUNAS.map(([titulo, nome], i) =>
+    botaoDeOrdem(filtro, i, i == 0 && filtro == 't' ? 'Ano' : titulo, nome),
+  );
   const campanhas = comCampanhas ? CAMPANHAS_DO_ANO.map(([nome]) => `<span class="cp4">${nome}</span>`) : [];
   return `<div class="t gr h${comCampanhas ? ' g9' : ''}">${[...botoes, ...campanhas].join('')}</div>`;
 }

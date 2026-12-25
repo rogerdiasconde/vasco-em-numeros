@@ -59,7 +59,15 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Posição em seis grupos. "Defensor" e "Meio-campista" são gerais demais e não aparecem.
 - "Gols de 2023 a 2025" são os anos dos gols, não o tempo no clube.
 
-**Jogador:** uma página por código, com as contas pelo Vasco e contra o Vasco separadas. Total, pênaltis, faltas, por temporada, campeonato e adversário, os jogos em que marcou e os pênaltis em disputa, perdidos e defendidos. Tocar em uma linha das tabelas soma o filtro. Nome igual se separa pela posição ou pelo clube. Não há jogos disputados, média nem assistências, porque a base só sabe quem marcou.
+**Jogador:** uma página por código, com as contas pelo Vasco e contra o Vasco separadas. Total, pênaltis, faltas, por temporada, campeonato e adversário, os jogos em que marcou, os pênaltis em disputa, perdidos e defendidos e, se goleiro, as disputas em que esteve no gol. Tocar em uma linha das tabelas soma o filtro. Nome igual se separa pela posição ou pelo clube. Não há jogos disputados, média nem assistências, porque a base só sabe quem marcou.
+
+**Pênaltis:** três abas, com filtros de temporada, campeonato, adversário e mando.
+
+- **Disputas:** da mais nova à mais antiga, com o placar do Vasco primeiro. Tocar abre o jogo, com cada cobrança.
+- **Goleiros:** os do Vasco, com disputas, vencidas, cobranças, sofridos, para fora ou na trave, defesas nas disputas, defesas em jogo e total. No celular, cobranças e para fora ficam de fora por falta de espaço. Dos adversários, só quem defendeu.
+- **Cobradores:** do Vasco e adversários, com jogo e disputa separados. "22 de 26" são os gols e as cobranças.
+- Tocar no título de uma coluna ordena, e tocar de novo inverte.
+- Não há percentual de defesas em jogo: quando o pênalti entrou, a base não diz quem era o goleiro. E um pênalti perdido em jogo antigo pode faltar, se nenhuma fonte o citou. A página avisa.
 
 **Jogos:** realizados ou futuros, com filtros sempre à mão. Marca de mata-mata só no jogo que decidiu: tique, xis (também para vice) ou troféu no jogo que garantiu o título. Taça Guanabara e Taça Rio não têm marca.
 

@@ -101,6 +101,9 @@ with S() as p:
         if "k" in gol:
             certo[gol["p"]][onde + gol["k"]] += 1
         jogos_de[gol["p"], onde].add(gol["j"])
+    for lance in DISPUTAS:
+        certo[lance["gk"]]["no gol"] += 1
+        jogos_de[lance["gk"], "no gol"].add(lance["j"])
     for lance in PERDIDOS + DISPUTAS:
         certo[lance["p"]]["lances"] += 1
         if lance["r"] != "G":
@@ -120,6 +123,7 @@ with S() as p:
         ver(soma("defendido") == conta["defendeu"] and soma("perdido") == conta["perdeu"], f"{codigo}: pênaltis {quadros}")
         ver(all(total == conta[principal] for total in tela["somas"]), f"{codigo}: tabelas somam {tela['somas']}")
         ver(tela["jogos"] == [len(jogos_de[codigo, onde]) for onde in ("V", "A", "meta")], f"{codigo}: jogos {tela['jogos']}")
+        ver(soma("no gol") == len(jogos_de[codigo, "no gol"]), f"{codigo}: disputas no gol {quadros}")
         ver(tela["penaltis"] == conta["lances"] and not tela["estranho"], f"{codigo}: {tela['penaltis']} lances")
     ver(len(telas) == len(com_lances), "faltou página de jogador")
 
@@ -163,8 +167,12 @@ with S() as p:
 
     # menu inteiro à vista em qualquer janela
     menu = navegador.new_page()
-    menu.goto(U + "jogadores")
+    # com o botão Voltar à vista, que toma espaço
+    menu.goto(U + "jogos")
     menu.wait_for_selector("#m h1")
+    menu.goto(U + "competicoes")
+    menu.wait_for_selector("h1:has-text('Competições')")
+    ver(menu.is_visible("#vol"), "menu medido sem o botão Voltar")
     for largura in (320, 390, 700, 701, 900, 901, 1000, 1099, 1100, 1140, 1200, 1279, 1280, 1300, 1301, 1339, 1340, 1366, 1600):
         menu.set_viewport_size({"width": largura, "height": 800})
         sobra, visivel, altura = menu.evaluate("""() => { const nav = document.querySelector('#nav');

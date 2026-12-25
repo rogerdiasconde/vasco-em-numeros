@@ -2,6 +2,7 @@
 
 import { campeonatoInteiro } from '../calculos/agenda.js';
 import { ORDEM_DAS_FASES } from '../calculos/campanha.js';
+import { cobrancas } from '../calculos/penaltis.js';
 import { separar } from '../calculos/retrospecto.js';
 import { CAMPEONATOS, jogos, marcados, realizados } from '../nucleo/dados.js';
 import { atende, filtros, jogadorDoEndereco, NOME_DO_FILTRO, pagina, rotulo, semFiltros, valorDe } from '../nucleo/endereco.js';
@@ -21,6 +22,8 @@ function jogosDaPagina() {
   if (pagina == 'futuros') return marcados;
   const jogador = jogadorDoEndereco(pagina);
   if (jogador) return realizados.filter(jogo => atende(jogo, { j: jogador }));
+  if (pagina == 'penaltis') return realizados.filter(jogo => jogo.disputa);
+  if (pagina.startsWith('penaltis')) return realizados.filter(jogo => cobrancas([jogo]).length);
   const soRealizados = pagina == 'jogos' || pagina == 'recordes' || pagina.startsWith('jogadores') || filtros.s || filtros.g;
   return soRealizados ? realizados : jogos;
 }

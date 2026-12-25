@@ -12,6 +12,7 @@ import { paginaJogos } from '../paginas/jogos.js';
 import { paginaDoJogador } from '../paginas/jogador.js';
 import { paginaJogadores } from '../paginas/jogadores.js';
 import { paginaDeLista } from '../paginas/lista.js';
+import { paginaPenaltis } from '../paginas/penaltis.js';
 import { paginaDaPartida } from '../paginas/partida.js';
 import { paginaRecordes } from '../paginas/recordes.js';
 import { paginaDoRecorte } from '../paginas/recorte.js';
@@ -31,6 +32,9 @@ const PAGINAS = {
   recordes: paginaRecordes,
   jogadores: paginaJogadores,
   'jogadores-contra': paginaJogadores,
+  penaltis: paginaPenaltis,
+  'penaltis-goleiros': paginaPenaltis,
+  'penaltis-cobradores': paginaPenaltis,
 };
 
 function conteudoDaPagina() {

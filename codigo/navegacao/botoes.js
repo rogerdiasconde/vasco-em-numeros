@@ -90,6 +90,10 @@ const POR_ATRIBUTO = {
     limitarLista();
   },
   so: ordenarColuna,
+  mais(limite) {
+    tela[limite] += 20;
+    redesenhar();
+  },
   // gráficos
   gm(qual) {
     escolherGrafico(qual);
@@ -164,7 +168,7 @@ function ordenarColuna(coluna, botao) {
     $('#bs').value = buscado;
     filtrarLista();
   }
-  focar(`[data-so="${coluna}"]`);
+  focar(`[data-sk="${botao.dataset.sk}"][data-so="${coluna}"]`);
 }
 
 function mudarRodada(distancia, botao) {
