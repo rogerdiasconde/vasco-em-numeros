@@ -2,15 +2,15 @@
 
 Feito por `ferramentas/pendencias.py`, a partir de `pendencias.json`. Não editar à mão.
 
-São 811 pendências. Prioridade 1 é a mais alta.
+São 812 pendências. Prioridade 1 é a mais alta.
 
 | Prioridade | O que falta | Quantas | O que resolve |
 |---|---|---|---|
 | 1 | Cartão em dúvida, fora do site | 30 | Registro oficial, ou duas fontes que concordam, uma delas fora da NetVasco |
 | 1 | Mesmo nome, no mesmo time e ano, com dois códigos | 1 | Fonte que diga se é a mesma pessoa. Se for, juntar os códigos |
-| 1 | Dado com uma fonte só | 30 | Outra fonte independente |
+| 1 | Dado com uma fonte só | 32 | Outra fonte independente |
 | 2 | Dado sem a fonte escrita no projeto | 27 | Achar a fonte e anotar em docs/dados.md |
-| 2 | Janela de contratação sem data | 22 | Fonte com a abertura e o fechamento |
+| 2 | Janela de contratação sem data | 21 | Fonte com a abertura e o fechamento |
 | 2 | Dúvida no calendário | 8 | Fonte com as datas, ou que diga se o Brasileirão parou |
 | 2 | Técnico sem segunda fonte | 4 | Outra fonte que diga quem comandou o time |
 | 2 | Vermelho com o tipo deduzido | 14 | Fonte que diga se foi direto ou pelo segundo amarelo |
@@ -59,7 +59,7 @@ São 811 pendências. Prioridade 1 é a mais alta.
 
 - Pablo, do Vasco de 2008: códigos JG0214 e JG1470.
 
-## Dado com uma fonte só: 30
+## Dado com uma fonte só: 32
 
 - 28/02/2007, Vasco 6 x 0 Fast-AM: pênaltis, só com a NetVasco.
 - 20/04/2006, Vasco 1 x 0 Criciúma: gol de Ramon Menezes, de falta. Só o Pelé.net escreve que foi de falta.
@@ -83,9 +83,11 @@ São 811 pendências. Prioridade 1 é a mais alta.
 - 2007: janela do meio do ano. Só A Tarde.
 - 2009: janela do meio do ano. Só a Federação Paranaense, com aviso da CBF.
 - 2011: janela do meio do ano. Só o DOL.
+- 2012: janela do começo do ano. Só o DOL.
 - 2014: janela do meio do ano, dia da abertura. Só a Wikipédia. O fechamento está também no Terra.
 - 2016: janela do meio do ano. Só o Superesportes.
 - 2018: janela do meio do ano, dia da abertura. Só o DOL. O fechamento está também no Goal.
+- 2022: as duas janelas. Só a ESPN.
 - 2006: datas de começo e fim, Copa do Mundo. Só a Wikipédia.
 - 2007: parada do Brasileirão na Data FIFA de novembro. Só A Tarde.
 - 2010: datas de começo e fim, Copa do Mundo. Só a Wikipédia.
@@ -122,7 +124,7 @@ São 811 pendências. Prioridade 1 é a mais alta.
 - 2025: última posição com vaga na Libertadores e na Sul-Americana.
 - 2026: última posição com vaga na Libertadores e na Sul-Americana.
 
-## Janela de contratação sem data: 22
+## Janela de contratação sem data: 21
 
 - 2006: janela do começo do ano.
 - 2006: janela do meio do ano.
@@ -133,7 +135,6 @@ São 811 pendências. Prioridade 1 é a mais alta.
 - 2010: janela do começo do ano.
 - 2010: janela do meio do ano.
 - 2011: janela do começo do ano.
-- 2012: janela do começo do ano.
 - 2013: janela do começo do ano.
 - 2013: janela do meio do ano. Fechou em 20/07, sem fonte da abertura.
 - 2014: janela do começo do ano.
