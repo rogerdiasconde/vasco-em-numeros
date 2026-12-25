@@ -78,7 +78,7 @@ Quatro listas: `campeonatos`, `times`, `estadios` e `tecnicos`. Cada código tem
 
 ### `jogadores.json`
 
-Quem fez gol, bateu, perdeu ou defendeu pênalti, ou levou cartão pelo Vasco. Cada código tem `nome`, `posicao` e `fontePosicao`. Não é a lista de quem jogou.
+Quem fez gol, bateu, perdeu ou defendeu pênalti, ou levou cartão pelo Vasco. Cada código tem `nome`, `posicao` e `fontePosicao`. `antigos` só aparece em quem já teve outro código no ar: o link com ele abre a mesma página. Não é a lista de quem jogou.
 
 Cada pessoa tem um código só, mesmo que tenha jogado pelo Vasco e contra ele. Nomes se repetem: só o código diz quem é. Técnico que foi jogador tem um código de cada tipo.
 
@@ -128,8 +128,9 @@ O site não lê. As letras e os critérios estão em `fontes/README.md`.
 |---|---|
 | `gols.json` | `gols` liga as letras das fontes à ordem dos gols. `espn` e `cbf` são números. `sumula`, `netvasco` e `rsssf` são endereços, e `noticias`, uma lista deles |
 | `cartoes.json` | `c` liga as letras à ordem dos cartões. `o` é o veículo da ficha e `u`, os endereços. `c` vazio: conferido, ninguém levou cartão. Nesse caso, `sem` tem as letras das fontes, quando foram anotadas |
-| `penaltis.json` | `espn`, `netvasco` e `noticias` |
+| `penaltis.json` | `espn`, `netvasco` e `noticias`. `o` é o veículo de origem, quando a notícia foi republicada pela NetVasco |
 | `cartoes-a-confirmar.json` | Como `cartoes.json`, com `k` igual a `A` ou `V` (vermelho). `f` diz quem traz o cartão, e `motivo`, por que ficou fora |
+| `pendencias.json` | `id`, que não muda, `tipo` e `texto`. `j`, `p` ou `ano` diz de que jogo, pessoa ou ano é. `nota` é o que já se sabe, e `tentativas`, as pesquisas feitas (`em`, `onde`, `resultado`). `manual` = 1: escrita à mão. Os tipos e as prioridades estão em `ferramentas/pendencias.py` |
 | `jogadores-fora-de-uso.json` | O código que saiu e o que ficou no lugar. Vazio quando a pessoa saiu da lista |
 
 ## Como fazer
@@ -146,7 +147,7 @@ O site não lê. As letras e os critérios estão em `fontes/README.md`.
 
 **Incluir um jogador:** o comando `atualizar.py` dá o número seguinte ao maior já usado. Antes, conferir se ele já não está na lista com outro nome.
 
-**Juntar dois códigos da mesma pessoa:** trocar o código nos lances, apagar o repetido do `jogadores.json` e registrar em `fontes/jogadores-fora-de-uso.json`.
+**Juntar dois códigos da mesma pessoa:** trocar o código nos lances, apagar o repetido do `jogadores.json`, registrar em `fontes/jogadores-fora-de-uso.json` e, se ele já esteve no ar, pôr em `antigos` de quem ficou. Exige fonte que mostre ser a mesma pessoa, anotada em `fontes/README.md`.
 
 **Antes de enviar:** rodar o conferidor. O que ele barra e o que só avisa está em `dados.md`.
 
