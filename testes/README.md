@@ -15,16 +15,17 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 
 | Comando | Confere | Esperado |
 |---|---|---|
-| `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `119 de 119` |
+| `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `120 de 120` |
 | `python3 testes/conferidor.py` | O conferidor recusa cada valor errado e avisa cada pendência. Não usa navegador | `Tudo certo` |
 | `python3 testes/atualizacao.py` | O comando que atualiza um jogo muda só o que foi pedido, lança gols, pênaltis e cartões e recusa pedido errado. Não usa navegador | `Tudo certo` |
 | `python3 testes/regras.py` | Confrontos anteriores e tabus iguais à lista que abrem, dia de Brasília em qualquer fuso, contagem dos futuros, próximo jogo igual em todas as páginas, previsões que saem quando o jogo entra, Brasileirão em andamento | `Tudo certo` |
 | `python3 testes/falhas.py` | Sem um arquivo secundário, ou com ele errado ou demorado, o site abre e avisa. Sem jogos ou cadastro, mostra o erro | `Tudo certo` |
 | `python3 testes/gols.py` | Gols, pênaltis perdidos e disputas iguais aos dados em todos os jogos, na lista e na página do jogo, e autor que falta | `Tudo certo` |
+| `python3 testes/jogadores.py` | Artilheiros somando o placar, a página de cada jogador, nomes iguais, busca, e o menu inteiro à vista de 320 a 1600 px | `Tudo certo` |
 | `python3 testes/largura.py` | Tela que passa da largura e nome cortado, de 320 a 1366 px | Só `fim` |
 | `python3 testes/seguranca.py` | Código malicioso no endereço, na busca e no armazenamento | `Tudo certo` |
 | `python3 testes/acessibilidade.py` | Contraste e tamanho dos botões | `Tudo certo`. Os 3 avisos conhecidos, dos quadradinhos do "Mês a mês", estão explicados no próprio teste |
-| `python3 testes/aparelhos.py` | iPhones e iPad simulados no motor do Safari: 20 telas em 6 tamanhos, menu, busca, filtro, calendário, Voltar e link antigo. Com `NAVEGADOR=chromium`, celulares e tablets Android, em 4 tamanhos. Guarda fotos em `testes/fotos-aparelhos/` | `Tudo certo` |
+| `python3 testes/aparelhos.py` | iPhones e iPad simulados no motor do Safari: 23 telas em 6 tamanhos, menu, busca, filtro, calendário, Voltar e link antigo. Com `NAVEGADOR=chromium`, celulares e tablets Android, em 4 tamanhos. Guarda fotos em `testes/fotos-aparelhos/` | `Tudo certo` |
 | `python3 testes/telas.py` | Mudança no código sem mudança na tela: compara mais de 4 mil telas e 200 fotos com a versão da `main` | `Nenhuma diferença` |
 
 Todos encerram com falha quando acham problema.
@@ -47,4 +48,4 @@ A data fica parada em 23/12/2026 em `funcoes.py` e em `telas.py`.
 
 ## Dados fixos
 
-`funcoes.py`, `conferidor.py`, `atualizacao.py`, `gols.py` e parte de `regras.py` usam os dados de 25/12/2026, tirados do histórico do git por `dados_fixos.py`. Assim, um resultado novo não quebra os testes. Os outros usam os dados atuais. É preciso ter o histórico completo do repositório.
+`funcoes.py`, `conferidor.py`, `atualizacao.py`, `gols.py`, `jogadores.py` e parte de `regras.py` usam os dados de 25/12/2026, tirados do histórico do git por `dados_fixos.py`. Assim, um resultado novo não quebra os testes. Os outros usam os dados atuais. É preciso ter o histórico completo do repositório.

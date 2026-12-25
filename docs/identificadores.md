@@ -44,6 +44,7 @@ O endereço do jogo tem uma parte para as pessoas e uma para o site:
 
 - Só o código encontra o jogo. Se o texto estiver errado ou antigo, o jogo certo abre, e o site corrige o endereço.
 - Links do formato antigo (`#jogo-2025-71`) continuam abrindo, pela lista de `links-antigos.json`. Ela está fechada: não se acrescenta nem se apaga nada.
+- O jogador segue a mesma regra: em `#jogador-vegetti-JG1114`, só o código conta. Assim, nomes iguais não se misturam.
 - Times, estádios, técnicos e campeonatos usam o nome no endereço (`#a-fluminense`). Quando um nome muda, o anterior vai para `antes`, no cadastro, e o link antigo continua abrindo.
 
 ## Arquivos

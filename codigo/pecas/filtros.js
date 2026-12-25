@@ -4,7 +4,7 @@ import { campeonatoInteiro } from '../calculos/agenda.js';
 import { ORDEM_DAS_FASES } from '../calculos/campanha.js';
 import { separar } from '../calculos/retrospecto.js';
 import { CAMPEONATOS, jogos, marcados, realizados } from '../nucleo/dados.js';
-import { atende, filtros, NOME_DO_FILTRO, pagina, rotulo, semFiltros, valorDe } from '../nucleo/endereco.js';
+import { atende, filtros, jogadorDoEndereco, NOME_DO_FILTRO, pagina, rotulo, semFiltros, valorDe } from '../nucleo/endereco.js';
 import { esc } from '../nucleo/textos.js';
 
 const NOME_NO_BOTAO = {
@@ -19,7 +19,9 @@ const NOME_NO_BOTAO = {
 
 function jogosDaPagina() {
   if (pagina == 'futuros') return marcados;
-  const soRealizados = pagina == 'jogos' || pagina == 'recordes' || filtros.s || filtros.g;
+  const jogador = jogadorDoEndereco(pagina);
+  if (jogador) return realizados.filter(jogo => atende(jogo, { j: jogador }));
+  const soRealizados = pagina == 'jogos' || pagina == 'recordes' || pagina.startsWith('jogadores') || filtros.s || filtros.g;
   return soRealizados ? realizados : jogos;
 }
 

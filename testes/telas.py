@@ -73,7 +73,7 @@ def todas_as_telas():
     jogos, cadastro, antigos = (json.loads((RAIZ / f"{n}.json").read_text(encoding="utf-8")) for n in ("jogos", "cadastro", "links-antigos"))
     listas = {"a": "times", "c": "campeonatos", "e": "estadios", "n": "tecnicos"}
     valor = lambda j, k: slug(cadastro[listas[k]][j[k]]["nome"] if k in listas else j[k]) if j.get(k) else ""
-    telas = ["inicio", "jogos", "futuros", "calendario", "adversarios", "competicoes", "tecnicos", "estadios", "temporadas", "rodadas", "recordes", "nada-existe"]
+    telas = ["inicio", "jogos", "futuros", "calendario", "adversarios", "competicoes", "tecnicos", "estadios", "temporadas", "rodadas", "recordes", "jogadores", "jogadores-contra", "jogador-x-JG0002", "nada-existe"]
     telas += ["jogo-x-" + j["id"][5:] for j in jogos]
     telas += ["jogo-" + a for a in list(antigos)[::40]]
     for k in "acentm":

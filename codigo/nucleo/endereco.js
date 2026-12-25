@@ -1,7 +1,7 @@
 // Endereço das telas: #página--filtro-valor--filtro-valor. As letras dos filtros estão em docs/arquitetura.md.
 
 import { buscarDados } from './arquivos.js';
-import { estadiosJuntos, ESTADOS, jogos, nomeAntigo, nomePorEndereco } from './dados.js';
+import { estadiosJuntos, ESTADOS, jogadores, jogadorEstaNo, jogos, nomeAntigo, nomePorEndereco } from './dados.js';
 import { dataCompleta, diaDaSemana, ehData } from './datas.js';
 import { slug } from './textos.js';
 
@@ -22,6 +22,7 @@ export const NOME_DO_FILTRO = {
   d: 'dia',
   u: 'estado ou país',
   l: 'data limite',
+  j: 'jogador',
 };
 export const RESULTADOS = { V: 'Vitórias', E: 'Empates', D: 'Derrotas' };
 
@@ -44,6 +45,7 @@ export function rotulo(filtro, valor) {
   if (filtro == 'd') return diaDaSemana(valor) + ', ' + dataCompleta(valor);
   if (filtro == 'l') return 'Antes de ' + dataCompleta(valor);
   if (filtro == 'u') return ESTADOS[valor] || valor;
+  if (filtro == 'j') return jogadores[valor].nome;
   return valor;
 }
 
@@ -67,6 +69,7 @@ export function semFiltros(origem, ...tirar) {
 export const atende = (jogo, pedidos) =>
   Object.entries(pedidos).every(([filtro, valor]) => {
     if (filtro == 'l') return jogo.d < valor;
+    if (filtro == 'j') return jogadorEstaNo(jogo, valor);
     if (filtro == 'g') return (valor == 'Gols pró' ? jogo.gp : jogo.gc) > 0;
     if (filtro == 'e' && estadiosJuntos[valor]) return estadiosJuntos[valor].includes(jogo.e);
     return valorDe(jogo, filtro) == valor;
@@ -81,6 +84,16 @@ export function jogoDoEndereco(texto) {
 
 export const enderecoDoJogo = jogo =>
   'jogo-' + slug(jogo.m == 'Casa' ? 'Vasco x ' + jogo.a : jogo.a + ' x Vasco') + '-' + jogo.id.slice(5);
+
+// ---- jogador: só o código no fim do endereço encontra. Os filtros vêm depois
+
+export function jogadorDoEndereco(texto) {
+  const codigo = /^jogador-.*?(jg\d+)$/i.exec(texto || '')?.[1].toUpperCase();
+  return jogadores[codigo] && codigo;
+}
+
+export const enderecoDoJogador = (codigo, filtrosPedidos = {}) =>
+  endereco(`jogador-${slug(jogadores[codigo].nome)}-${codigo}`, filtrosPedidos);
 
 // Link do formato antigo (jogo-2025-71): a lista de links-antigos.json diz qual é o jogo. Só é buscada se precisar.
 let linksAntigos = null;
@@ -101,12 +114,19 @@ function carregarLinksAntigos(aoChegar) {
     });
 }
 
-/** Troca a página no endereço, sem criar outra tela no histórico. */
+/** Troca a página no endereço, sem criar outra tela no histórico. Os filtros ficam. */
 export function trocarPagina(nova) {
   pagina = nova;
   try {
-    history.replaceState(history.state, '', '#' + pagina);
+    history.replaceState(history.state, '', endereco(pagina, filtros));
   } catch (e) {}
+}
+
+/** Quando o nome do jogador mudou ou está errado: o código é que vale. */
+function corrigirEnderecoDoJogador() {
+  const codigo = jogadorDoEndereco(pagina);
+  const certo = codigo && enderecoDoJogador(codigo).slice(1);
+  if (certo && pagina != certo) trocarPagina(certo);
 }
 
 /** Quando o texto do jogo está errado ou é antigo. */
@@ -137,6 +157,9 @@ export function lerEndereco(aoChegar) {
     else pagina = pagina || parte;
   }
   if (ehLinkAntigo(pagina) && !linksAntigos) carregarLinksAntigos(aoChegar);
-  else corrigirEnderecoDoJogo();
+  else {
+    corrigirEnderecoDoJogo();
+    corrigirEnderecoDoJogador();
+  }
   if (!pagina && !Object.keys(filtros).length) pagina = 'inicio';
 }

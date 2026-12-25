@@ -34,10 +34,10 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 - **Na tela inicial do celular:** o site tem ícone próprio, VASCO com uma linha vermelha, e abre em tela cheia. Sem internet ele não abre, de propósito: dado antigo poderia passar por atual.
 - **Arquivo que demora ou falha:** com os jogos e os nomes na mão, o site espera até 4 segundos pelos outros arquivos, abre sem eles e avisa. Sem os jogos ou os nomes, mostra o erro e o botão "Tentar de novo".
-- Barra no topo e, no celular, também embaixo: Início, Jogos, Calendário, Adversários e Mais.
+- Menu, pela largura da janela: até 900 px, barra embaixo com Início, Jogos, Calendário, Adversários e Mais. De 901 a 1099, no alto, em duas linhas. De 1100 em diante, em uma linha. Nenhum item pode ficar escondido.
 - Botão Voltar ao lado do nome: volta à tela anterior, no mesmo ponto e com os mesmos filtros. Trocar de mês ou de rodada não conta como outra tela.
 - O nome da aba do navegador é o título da página. No Início, só o nome do site.
-- Busca geral aceita time, técnico, estádio, campeonato, ano, rodada, data e placar, combinados. Reconhece nomes antigos.
+- Busca geral aceita time, jogador, técnico, estádio, campeonato, ano, rodada, data e placar, combinados. Reconhece nomes antigos.
 - Filtros no topo: tocar no nome troca, tocar no × tira. O número ao lado de cada opção, e na busca, conta só jogos realizados. Sem nenhum, a busca diz quantos estão por vir. Em Futuros, conta os futuros.
 - **Crédito no rodapé:** "Classificação adaptada de Adão Duque (CC BY 4.0)", com link para a base e para a licença. Fica em todas as páginas enquanto a classificação vier dessa base.
 
@@ -47,9 +47,19 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 **Páginas de estatística** (adversário, técnico, estádio, campeonato, temporada, rodada), nesta ordem: números gerais, últimos jogos, próximos, tabus e "Fique sabendo", gráficos, tabelas, comparação. Com atalhos fixos no alto.
 
-**Gols nas listas:** uma linha embaixo de cada jogo, em todas as listas, com os gols dos dois times: Vasco primeiro, em branco, e adversário em cinza. Os gols do mesmo jogador ficam juntos. "(p)" é pênalti, "(f)" é falta, e "(c)" é contra. O gol contra fica no time que ganhou o gol, com o nome de quem fez. O 0 × 0 não tem linha. Jogo sem os autores aparece só com o placar, e o gol em dúvida, com "autor a confirmar". Os nomes ainda não são links, porque não há página de jogador: a linha abre o jogo.
+**Gols nas listas:** uma linha embaixo de cada jogo, em todas as listas, com os gols dos dois times: Vasco primeiro, em branco, e adversário em cinza. Os gols do mesmo jogador ficam juntos. "(p)" é pênalti, "(f)" é falta, e "(c)" é contra. O gol contra fica no time que ganhou o gol, com o nome de quem fez. O 0 × 0 não tem linha. Jogo sem os autores aparece só com o placar, e o gol em dúvida, com "autor a confirmar". No computador, cada nome abre o jogador, com os filtros da tela. No celular, a linha é fina demais para acertar um nome, e o toque abre o jogo. Na página do jogo, os nomes são links nos dois.
 
 **Partida:** logo abaixo do placar, os gols em ordem, com os pênaltis perdidos na mesma sequência, e a disputa de pênaltis, cobrança a cobrança, com o Vasco à esquerda. Depois, quadrinhos de data, campeonato, estádio, técnico, mata-mata, pênaltis e placar somado. O placar somado só aparece no mata-mata de dois jogos já disputados, com o Vasco primeiro, o link para o outro jogo e, se houve igualdade, o desempate: pênaltis, gols fora de casa ou melhor campanha. "Melhor campanha" só entra com fonte. Tabus do confronto. Jogo anterior e próximo. Os números de "Confrontos anteriores" e os tabus abrem só os jogos até a véspera, com o filtro "Antes de". "Ver todo o confronto" abre o histórico completo.
+
+**Jogadores:** artilheiros pelo Vasco e contra o Vasco, com gols, de pênalti e de falta, e filtros de temporada, campeonato, adversário e mando. Regras da conta:
+
+- Só gols desde 2006, em jogos oficiais. Disputa de pênaltis não entra.
+- Gol contra não conta para ninguém e aparece à parte. A frase do alto soma tudo e fecha com o placar.
+- Empatados têm o mesmo lugar, em ordem alfabética.
+- Posição em seis grupos. "Defensor" e "Meio-campista" são gerais demais e não aparecem.
+- "Gols de 2023 a 2025" são os anos dos gols, não o tempo no clube.
+
+**Jogador:** uma página por código, com as contas pelo Vasco e contra o Vasco separadas. Total, pênaltis, faltas, por temporada, campeonato e adversário, os jogos em que marcou e os pênaltis em disputa, perdidos e defendidos. Tocar em uma linha das tabelas soma o filtro. Nome igual se separa pela posição ou pelo clube. Não há jogos disputados, média nem assistências, porque a base só sabe quem marcou.
 
 **Jogos:** realizados ou futuros, com filtros sempre à mão. Marca de mata-mata só no jogo que decidiu: tique, xis (também para vice) ou troféu no jogo que garantiu o título. Taça Guanabara e Taça Rio não têm marca.
 

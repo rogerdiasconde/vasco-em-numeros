@@ -1,0 +1,149 @@
+// Página de um jogador: gols pelo Vasco e contra, por temporada, campeonato e adversário, e os jogos.
+
+import { ehContra, golsDoJogador, golsDosJogos, posicaoDe, quantosDoTipo, timesDosGols } from '../calculos/artilharia.js';
+import { separar } from '../calculos/retrospecto.js';
+import { jogadores, realizados } from '../nucleo/dados.js';
+import { dataCompleta } from '../nucleo/datas.js';
+import { atende, enderecoDoJogador, enderecoDoJogo, filtros, jogadorDoEndereco, rotulo, tela } from '../nucleo/endereco.js';
+import { confronto } from '../nucleo/jogo.js';
+import { esc, juntarComE, plural } from '../nucleo/textos.js';
+import { paginaInicio } from './inicio.js';
+import { barraDeFiltros } from '../pecas/filtros.js';
+import { PERDIDO } from '../pecas/gols.js';
+import { linhaDupla, pontoDoCampeonato, tabela, tabelaDeJogos } from '../pecas/linhas.js';
+
+export function paginaDoJogador(texto) {
+  const codigo = jogadorDoEndereco(texto);
+  if (!codigo) return paginaInicio();
+  const lista = realizados.filter(jogo => atende(jogo, { ...filtros, j: codigo }));
+  const pelo = golsDoJogador(codigo, lista, 'V');
+  const contra = golsDoJogador(codigo, lista, 'A');
+  const naPropriaMeta = ['V', 'A'].flatMap(lado =>
+    golsDosJogos(lista, lado).filter(lance => ehContra(lance) && lance.gol.p == codigo),
+  );
+  const penaltis = lancesDePenalti(codigo, lista);
+  const conteudo = [
+    numeros(pelo, contra, penaltis),
+    tabelasDosGols(codigo, pelo.length ? pelo : contra),
+    blocoDeJogos('Jogos em que marcou pelo Vasco', pelo, tela.mostrados),
+    blocoDeJogos('Jogos em que marcou contra o Vasco', contra),
+    blocoDeJogos('Gol contra', naPropriaMeta),
+    blocoDePenaltis(penaltis),
+  ].join('');
+  return [
+    '<div><nav class="mg"><a href="#jogadores">‹ Jogadores</a></nav>',
+    `<h1>${esc(jogadores[codigo].nome)}</h1><p class="mut">${apresentacao(codigo, contra)}</p></div>`,
+    barraDeFiltros(['t', 'c', 'a', 'm']),
+    conteudo || '<p>Nenhum gol neste recorte.</p>',
+  ].join('');
+}
+
+function apresentacao(codigo, contra) {
+  const times = timesDosGols(contra);
+  return [
+    posicaoDe(codigo),
+    times.length && `Contra o Vasco, marcou por ${esc(juntarComE(times))}`,
+    !filtros.t && 'Dados desde 2006',
+  ]
+    .filter(Boolean)
+    .join('. ');
+}
+
+/** Quadrinhos do alto. Tocar desce até a lista daquela conta. */
+function numeros(pelo, contra, penaltis) {
+  const defesas = penaltis.filter(({ defendeu }) => defendeu).length;
+  const perdidos = penaltis.filter(({ defendeu, lance }) => !defendeu && lance.r != 'G').length;
+  const doisLados = pelo.length && contra.length;
+  const doTipo = (lances, lado) => [
+    [quantosDoTipo(lances, 'P'), 'de pênalti' + lado, lances],
+    [quantosDoTipo(lances, 'F'), 'de falta' + lado, lances],
+  ];
+  const quadros = [
+    [pelo.length, plural(pelo.length, 'gol', 'gols').replace(/^\d+ /, '') + ' pelo Vasco', 'pelo'],
+    ...doTipo(pelo, '').map(([n, texto]) => [n, texto, 'pelo']),
+    [contra.length, plural(contra.length, 'gol', 'gols').replace(/^\d+ /, '') + ' contra o Vasco', 'contra'],
+    ...(doisLados ? [] : doTipo(contra, '').map(([n, texto]) => [n, texto, 'contra'])),
+    [defesas, defesas == 1 ? 'pênalti defendido' : 'pênaltis defendidos', 'penaltis'],
+    [perdidos, perdidos == 1 ? 'pênalti perdido' : 'pênaltis perdidos', 'penaltis'],
+  ].filter(([numero]) => numero);
+  if (!quadros.length) return '';
+  const botoes = quadros.map(
+    ([numero, texto, bloco]) => `<button class="hb" data-ir="j-${bloco}"><b>${numero}</b><span>${texto}</span></button>`,
+  );
+  return `<section class="card pn"><div class="hq hqc nj">${botoes.join('')}</div></section>`;
+}
+
+// ---- tabelas: tocar em uma linha soma o filtro
+
+const MAXIMO_DE_LINHAS = 10;
+
+function tabelasDosGols(codigo, lances) {
+  const blocos = [
+    ['Por temporada', 't'],
+    ['Por campeonato', 'c'],
+    ['Por adversário', 'a'],
+  ].map(([titulo, filtro]) => {
+    const grupos = [...separar(lances, ({ jogo }) => jogo[filtro])];
+    // com uma linha só, repetiria o total
+    if (grupos.length < 2) return '';
+    grupos.sort(([a, x], [b, y]) => (filtro == 't' ? b - a : y.length - x.length || a.localeCompare(b, 'pt')));
+    const visiveis = filtro == 'a' ? grupos.slice(0, MAXIMO_DE_LINHAS) : grupos;
+    const linhas = visiveis.map(([valor, dele]) => {
+      const ponto = filtro == 'c' ? pontoDoCampeonato(valor) : '';
+      const link = enderecoDoJogador(codigo, { ...filtros, [filtro]: valor });
+      return `<div class="t gj"><a class="k" href="${link}">${ponto}${esc(rotulo(filtro, valor))}</a><span>${dele.length}</span></div>`;
+    });
+    const nota =
+      visiveis.length < grupos.length
+        ? `<p class="mut nt">Os ${MAXIMO_DE_LINHAS} primeiros de ${grupos.length} adversários.</p>`
+        : '';
+    return `<section class="card"><h2>${titulo}</h2>${tabela('', linhas.join(''))}${nota}</section>`;
+  });
+  const conteudo = blocos.join('');
+  return conteudo && `<div class="g2 tres">${conteudo}</div>`;
+}
+
+// ---- jogos
+
+const BLOCO = { 'Jogos em que marcou pelo Vasco': 'j-pelo', 'Jogos em que marcou contra o Vasco': 'j-contra' };
+
+function blocoDeJogos(titulo, lances, maximo = Infinity) {
+  const jogos = [...new Set(lances.map(({ jogo }) => jogo))].reverse();
+  if (!jogos.length) return '';
+  const mostrarMais =
+    jogos.length > maximo
+      ? '<p style="padding-top:12px"><button id="mais" class="go">Mostrar mais 20</button></p>'
+      : '';
+  return [
+    `<section class="card w" id="${BLOCO[titulo] || 'j-meta'}"><h2>${titulo} (${jogos.length})</h2>`,
+    `${tabelaDeJogos(jogos.slice(0, maximo))}${mostrarMais}</section>`,
+  ].join('');
+}
+
+// ---- pênaltis: em disputa, perdidos em jogo e defendidos. O gol de pênalti em jogo já está nos gols
+
+function lancesDePenalti(codigo, jogos) {
+  const lances = jogos.flatMap(jogo => [
+    ...(jogo.perdidos || []).map(lance => ({ jogo, lance })),
+    ...(jogo.disputa || []).map(lance => ({ jogo, lance, emDisputa: true })),
+  ]);
+  return lances
+    .filter(({ lance }) => lance.p == codigo || (lance.gk == codigo && lance.r == 'D'))
+    .map(item => ({ ...item, defendeu: item.lance.p != codigo }))
+    .reverse();
+}
+
+function blocoDePenaltis(lances) {
+  if (!lances.length) return '';
+  const linhas = lances.map(({ jogo, lance, emDisputa, defendeu }) => {
+    const link = `<a class="k" href="#${enderecoDoJogo(jogo)}">${confronto(jogo)}</a>`;
+    let titulo = lance.r == 'G' ? 'Fez' : `Perdeu, ${PERDIDO[lance.r]}`;
+    if (defendeu) titulo = `Defendeu o de ${esc(jogadores[lance.p].nome)}`;
+    const quando = emDisputa ? 'Na disputa' : `Aos ${lance.m}${lance.x ? '+' + lance.x : ''}'`;
+    return linhaDupla(titulo, link, `${quando}, ${esc(jogo.c)}`, dataCompleta(jogo.d));
+  });
+  return [
+    '<section class="card w" id="j-penaltis"><h2>Pênaltis <small>em disputas, perdidos e defendidos</small></h2>',
+    `${tabela('', linhas.join(''))}</section>`,
+  ].join('');
+}

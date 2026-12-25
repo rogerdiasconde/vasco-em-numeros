@@ -1,0 +1,180 @@
+"""Artilheiros e página do jogador: os totais fecham com o placar, e nomes iguais não se misturam.
+
+Rodar: python3 testes/jogadores.py
+Precisa de: pip install playwright && playwright install chromium
+"""
+import re
+import sys
+from collections import Counter, defaultdict
+
+from comum import S, U, abrir, usar_dados_fixos
+from dados_fixos import dados_fixos
+
+usar_dados_fixos()
+falhas = []
+
+
+def ver(certo, texto):
+    if not certo:
+        falhas.append(texto)
+
+
+JOGADORES = dados_fixos("jogadores.json")
+JOGOS = {j["id"]: j for j in dados_fixos("jogos.json") if "gp" in j}
+GOLS, DISPUTAS, PERDIDOS = (dados_fixos(nome) for nome in ("gols.json", "disputas.json", "penaltis-perdidos.json"))
+TIMES = {codigo: time["nome"] for codigo, time in dados_fixos("cadastro.json")["times"].items()}
+nome = lambda codigo: JOGADORES[codigo]["nome"]
+codigo_de = lambda texto: next(c for c, j in JOGADORES.items() if j["nome"] == texto)
+
+
+def tabela(lado, jogos):
+    """Lugar, código, gols, de pênalti e de falta, contados sem usar o código do site."""
+    contas = defaultdict(Counter)
+    for gol in GOLS:
+        if gol["l"] == lado and gol.get("k") != "C" and gol["j"] in jogos:
+            contas[gol["p"]]["gols"] += 1
+            contas[gol["p"]][gol.get("k")] += 1
+    return {
+        codigo: (1 + sum(outra["gols"] > conta["gols"] for outra in contas.values()), conta["gols"], conta["P"], conta["F"])
+        for codigo, conta in contas.items()
+    }
+
+
+LER_LISTA = """() => [...document.querySelectorAll('#m .art:not(.h)')].map(linha => {
+  const [lugar, , gols, penaltis, faltas] = [...linha.children].map(e => +e.textContent);
+  return [linha.querySelector('.k').hash.match(/JG\\d+/)[0], lugar, gols, penaltis, faltas];
+})"""
+LER_JOGADORES = """async enderecos => {
+  const telas = {};
+  for (const endereco of enderecos) {
+    const mudou = new Promise(ok => addEventListener('hashchange', () => setTimeout(ok), { once: true }));
+    location.hash = endereco;
+    await mudou;
+    const m = document.querySelector('#m');
+    telas[endereco] = {
+      hash: location.hash.slice(1), titulo: m.querySelector('h1').textContent,
+      quadros: Object.fromEntries([...m.querySelectorAll('.nj .hb')].map(q => [q.children[1].textContent, +q.children[0].textContent])),
+      somas: [...m.querySelectorAll('.tres .card')].filter(c => !c.querySelector('.nt'))
+        .map(c => [...c.querySelectorAll('.gj > span')].reduce((soma, e) => soma + +e.textContent, 0)),
+      jogos: ['j-pelo', 'j-contra', 'j-meta'].map(id => +(m.querySelector('#' + id + ' h2')?.textContent.match(/\\((\\d+)\\)$/)?.[1] || 0)),
+      penaltis: m.querySelectorAll('#j-penaltis .t').length, estranho: /undefined|NaN|null/.test(m.innerHTML),
+    };
+  }
+  return telas;
+}"""
+
+with S() as p:
+    navegador = abrir(p)
+    erros = []
+    pagina = navegador.new_page(viewport={"width": 1280, "height": 900})
+    pagina.on("pageerror", lambda erro: erros.append(str(erro)))
+    casos = [
+        ("jogadores", "V", lambda j: True),
+        ("jogadores-contra", "A", lambda j: True),
+        ("jogadores--t-2008", "V", lambda j: j["t"] == "2008"),
+        ("jogadores--a-fluminense--m-casa", "V", lambda j: TIMES[j["a"]] == "Fluminense" and j["m"] == "Casa"),
+        ("jogadores-contra--a-flamengo", "A", lambda j: TIMES[j["a"]] == "Flamengo"),
+    ]
+    for endereco, lado, filtro in casos:
+        jogos = {codigo for codigo, j in JOGOS.items() if filtro(j)}
+        pagina.goto(U + endereco)
+        pagina.wait_for_selector("#m .art")
+        while pagina.locator("#mais").count():
+            pagina.evaluate("for (let i = 0; i < 5; i++) document.querySelector('#mais')?.click()")
+        lista = pagina.evaluate(LER_LISTA)
+        certa = tabela(lado, jogos)
+        ver({c: tuple(resto) for c, *resto in lista} == certa and len(lista) == len(certa), f"{endereco}: contas diferentes")
+        ver([linha[2] for linha in lista] == sorted((linha[2] for linha in lista), reverse=True), f"{endereco}: fora de ordem")
+        # o total da frase fecha com o placar
+        placar = sum(JOGOS[codigo]["gp" if lado == "V" else "gc"] for codigo in jogos)
+        numeros = [int(n) for n in re.findall(r"(\d+) (?:gols?\b|de \d+ jogador|contra)", pagina.inner_text("#m .card .mut"))]
+        ver(numeros[0] == placar == sum(numeros[1:]), f"{endereco}: {numeros}, e o placar soma {placar}")
+
+    # todas as páginas de jogador
+    certo = {c: Counter() for c in JOGADORES}
+    jogos_de = defaultdict(set)
+    for gol in GOLS:
+        if "p" not in gol:
+            continue
+        onde = "meta" if gol.get("k") == "C" else gol["l"]
+        certo[gol["p"]][onde] += 1
+        if "k" in gol:
+            certo[gol["p"]][onde + gol["k"]] += 1
+        jogos_de[gol["p"], onde].add(gol["j"])
+    for lance in PERDIDOS + DISPUTAS:
+        certo[lance["p"]]["lances"] += 1
+        if lance["r"] != "G":
+            certo[lance["p"]]["perdeu"] += 1
+        if lance["r"] == "D":
+            certo[lance["gk"]]["lances"] += 1
+            certo[lance["gk"]]["defendeu"] += 1
+    com_lances = [c for c, conta in certo.items() if conta]
+    telas = pagina.evaluate(LER_JOGADORES, [f"jogador-x-{c.lower()}" for c in com_lances])
+    for codigo, tela in zip(com_lances, telas.values()):
+        conta, quadros = certo[codigo], tela["quadros"]
+        soma = lambda trecho: sum(n for texto, n in quadros.items() if re.search(trecho, texto))
+        ver(tela["titulo"] == nome(codigo) and tela["hash"].endswith("-" + codigo), f"{codigo}: {tela['titulo']}, {tela['hash']}")
+        ver(soma("pelo Vasco") == conta["V"] and soma("contra o Vasco") == conta["A"], f"{codigo}: gols {quadros}")
+        principal = "V" if conta["V"] else "A"
+        ver(soma("de pênalti") == conta[principal + "P"] and soma("de falta") == conta[principal + "F"], f"{codigo}: tipos {quadros}")
+        ver(soma("defendido") == conta["defendeu"] and soma("perdido") == conta["perdeu"], f"{codigo}: pênaltis {quadros}")
+        ver(all(total == conta[principal] for total in tela["somas"]), f"{codigo}: tabelas somam {tela['somas']}")
+        ver(tela["jogos"] == [len(jogos_de[codigo, onde]) for onde in ("V", "A", "meta")], f"{codigo}: jogos {tela['jogos']}")
+        ver(tela["penaltis"] == conta["lances"] and not tela["estranho"], f"{codigo}: {tela['penaltis']} lances")
+    ver(len(telas) == len(com_lances), "faltou página de jogador")
+
+    # filtros, links e endereço que não existe
+    vegetti = codigo_de("Vegetti")
+    pagina.goto(U + f"jogador-x-{vegetti}--t-2025")
+    pagina.wait_for_selector("h1:has-text('Vegetti')")
+    em_2025 = sum(g.get("p") == vegetti and g.get("k") != "C" and JOGOS[g["j"]]["t"] == "2025" for g in GOLS)
+    ver(pagina.inner_text("#m .nj .hb >> nth=0").startswith(str(em_2025)), "Vegetti em 2025")
+    opcoes = pagina.locator("[data-ch=c] option").all_inner_texts()
+    ver(len(opcoes) > 2 and "Libertadores" not in " ".join(opcoes), f"filtro de campeonato mostra onde não marcou: {opcoes}")
+    pagina.locator("#m .gls a", has_text="Vegetti").first.click()
+    ver(vegetti in pagina.url and "t-2025" in pagina.url, "o nome na lista perde o filtro")
+    pagina.goto(U + "jogo-x-20240218-09")
+    pagina.wait_for_selector("#m .gol a")
+    pagina.click("#m .gol a:has-text('Galdames')")
+    pagina.wait_for_selector("h1:has-text('Galdames')")
+    pagina.goto(U + "jogador-ninguem-JG9999")
+    pagina.wait_for_selector("#m h1")
+    ver("undefined" not in pagina.inner_text("#m"), "código que não existe")
+
+    # busca: acha o jogador, combina com o ano e não passa na frente do time
+    pagina.click("#lupa")
+    for busca, primeiro in (("nene", "Nenê"), ("vegetti 2025", "Vegetti, 2025"), ("fluminense", "Vasco × Fluminense")):
+        pagina.fill("#bgi", busca)
+        achado = pagina.locator("#bgr a b").first.inner_text()
+        ver(achado == primeiro, f"busca {busca}: {achado}")
+    pagina.fill("#bgi", "juninho")
+    detalhes = pagina.locator("#bgr a").all_inner_texts()
+    ver(len(set(detalhes)) == len(detalhes) > 3, f"nomes iguais sem diferença: {detalhes}")
+    pagina.close()
+
+    # no celular, tocar no nome dentro da lista abre o jogo
+    celular = navegador.new_context(viewport={"width": 390, "height": 844}, has_touch=True).new_page()
+    celular.goto(U + "jogos")
+    celular.wait_for_selector("#m .gls a")
+    alvo = celular.locator("#m .gls a").first.bounding_box()
+    celular.touchscreen.tap(alvo["x"] + 5, alvo["y"] + alvo["height"] / 2)
+    celular.wait_for_timeout(200)
+    ver("#jogo-" in celular.url, f"toque no nome abriu {celular.url}")
+
+    # menu inteiro à vista em qualquer janela
+    menu = navegador.new_page()
+    menu.goto(U + "jogadores")
+    menu.wait_for_selector("#m h1")
+    for largura in (320, 390, 700, 701, 900, 901, 1000, 1099, 1100, 1140, 1200, 1279, 1280, 1300, 1301, 1339, 1340, 1366, 1600):
+        menu.set_viewport_size({"width": largura, "height": 800})
+        sobra, visivel, altura = menu.evaluate("""() => { const nav = document.querySelector('#nav');
+          return [nav.scrollWidth - nav.clientWidth, !!nav.offsetHeight, document.querySelector('header').offsetHeight]; }""")
+        ver(sobra <= 0 and visivel == (largura > 900), f"menu em {largura}: sobra {sobra}, à vista {visivel}")
+        ver((altura > 90) == (900 < largura < 1100), f"menu em {largura}: altura {altura}")
+    ver(not erros, f"erros: {erros[:3]}")
+
+print(f"{len(com_lances)} páginas de jogador")
+for falha in falhas[:20]:
+    print(" X", falha)
+print(f"{len(falhas)} falha(s)" if falhas else "Tudo certo")
+sys.exit(bool(falhas))

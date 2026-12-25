@@ -63,6 +63,9 @@ jobs:
       - name: Gols e pênaltis
         if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
         run: python3 testes/gols.py
+      - name: Jogadores
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: python3 testes/jogadores.py
       - name: Largura das telas
         if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
         run: python3 testes/largura.py

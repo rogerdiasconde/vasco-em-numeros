@@ -142,7 +142,7 @@ function abrirLinhaTocada(alvo) {
 
 function descerAte(id) {
   // altura do que fica parado no alto da tela
-  const alto = innerWidth > 700 ? 122 : 112;
+  const alto = innerWidth > 700 ? $('header').offsetHeight + 70 : 112;
   scrollTo({
     top: document.getElementById(id).getBoundingClientRect().top + scrollY - alto,
     behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth',

@@ -2,32 +2,38 @@
 
 import { separar } from '../calculos/retrospecto.js';
 import { goleiroDaDisputa, nomeDoJogador } from '../nucleo/dados.js';
+import { enderecoDoJogador, semFiltros } from '../nucleo/endereco.js';
 import { esc, juntarComE } from '../nucleo/textos.js';
 import { provisorio, tabela } from './linhas.js';
 
 // o espaço &nbsp; mantém o minuto na mesma linha do nome
 const TIPO_CURTO = { P: '&nbsp;(p)', F: '&nbsp;(f)', C: '&nbsp;(c)' };
 const TIPO = { P: 'pênalti', F: 'falta', C: 'contra' };
-const PERDIDO = { D: 'defendido', T: 'na trave', X: 'para fora' };
+export const PERDIDO = { D: 'defendido', T: 'na trave', X: 'para fora' };
 
-const autor = lance => (lance.p ? esc(nomeDoJogador(lance.p)) : provisorio(true, 'autor a confirmar'));
+const linkDoJogador = (codigo, base = {}) =>
+  `<a href="${enderecoDoJogador(codigo, base)}">${esc(nomeDoJogador(codigo))}</a>`;
+const autor = (lance, base) => (lance.p ? linkDoJogador(lance.p, base) : provisorio(true, 'autor a confirmar'));
 /** 45+2' */
 const minuto = lance => `${lance.m}${lance.x ? '+' + lance.x : ''}'`;
 
 // ---- nas listas
 
 /** "Vegetti 68' (p), 82'": os gols do mesmo jogador ficam juntos. */
-function autoresDoTime(gols) {
+function autoresDoTime(gols, base) {
   const porAutor = separar(gols, gol => gol.p || '');
   return [...porAutor.values()]
-    .map(dele => `${autor(dele[0])}&nbsp;${dele.map(gol => minuto(gol) + (TIPO_CURTO[gol.k] || '')).join(', ')}`)
+    .map(dele => `${autor(dele[0], base)}&nbsp;${dele.map(gol => minuto(gol) + (TIPO_CURTO[gol.k] || '')).join(', ')}`)
     .join(', ');
 }
 
 /** Vasco em branco e adversário em cinza. Vazio no 0 × 0 e no jogo que ainda não tem os autores. */
-export function linhaDosGols(jogo) {
+export function linhaDosGols(jogo, base) {
   if (!jogo.gols) return '';
-  const [vasco, adversario] = ['V', 'A'].map(lado => autoresDoTime(jogo.gols.filter(gol => gol.l == lado)));
+  const doRecorte = semFiltros(base, 'd', 'f', 'g', 'l', 's');
+  const [vasco, adversario] = ['V', 'A'].map(lado =>
+    autoresDoTime(jogo.gols.filter(gol => gol.l == lado), doRecorte),
+  );
   const partes = [vasco && `<b>${vasco}</b>`, adversario && `<span>${adversario}</span>`];
   return `<span class="gls">${partes.filter(Boolean).join(' · ')}</span>`;
 }
@@ -42,7 +48,7 @@ export function quadroDosGols(jogo) {
   lances.sort((a, b) => relogio(a) - relogio(b));
   const linhas = lances.map(lance => {
     const doVasco = lance.l == 'V';
-    const goleiro = lance.gk ? ' por ' + esc(nomeDoJogador(lance.gk)) : '';
+    const goleiro = lance.gk ? ' por ' + linkDoJogador(lance.gk) : '';
     const detalhes = [
       !doVasco && esc(jogo.a),
       lance.r ? `pênalti perdido, ${PERDIDO[lance.r]}${goleiro}` : TIPO[lance.k],
@@ -64,7 +70,7 @@ export function quadroDaDisputa(jogo) {
   const [vasco, adversario] = [doLado('V'), doLado('A')];
   const nome = cobranca =>
     cobranca
-      ? `<span>${esc(nomeDoJogador(cobranca.p))}${cobranca.r == 'G' ? '' : ` <small>${PERDIDO[cobranca.r]}</small>`}</span>`
+      ? `<span>${linkDoJogador(cobranca.p)}${cobranca.r == 'G' ? '' : ` <small>${PERDIDO[cobranca.r]}</small>`}</span>`
       : '<span></span>';
   const marca = cobranca => {
     if (!cobranca) return '<span></span>';
@@ -76,7 +82,7 @@ export function quadroDaDisputa(jogo) {
     return `<div class="t cob">${nome(dele)}${marca(dele)}${marca(doOutro)}${nome(doOutro)}</div>`;
   });
   const cabecalho = `<div class="t cob h"><span>Vasco</span><span></span><span></span><span>${esc(jogo.a)}</span></div>`;
-  const goleiros = juntarComE(['V', 'A'].map(lado => esc(nomeDoJogador(goleiroDaDisputa(jogo, lado)))));
+  const goleiros = juntarComE(['V', 'A'].map(lado => linkDoJogador(goleiroDaDisputa(jogo, lado))));
   return [
     `<section class="card"><h2>Disputa de pênaltis <small>${jogo.p.replace('x', ' × ')}</small></h2>`,
     `${tabela(cabecalho, linhas.join(''))}<p class="mut nt">Goleiros: ${goleiros}.</p></section>`,

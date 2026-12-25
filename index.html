@@ -13,13 +13,13 @@
 <script>
 // A versão no endereço faz o navegador buscar tudo de novo quando algo muda. Quem preenche a versão e a lista é
 // ferramentas/versao.py. Aqui, os arquivos do código são pedidos todos de uma vez, sem esperar um chamar o outro.
-const VERSAO = '9c470815';
+const VERSAO = '6620c1dc';
 const CODIGO = {
   'codigo': 'site',
-  'codigo/calculos': 'agenda campanha periodos retrospecto',
+  'codigo/calculos': 'agenda artilharia campanha periodos retrospecto',
   'codigo/navegacao': 'atualizado botoes busca-e-teclado campos menu tela voltar',
   'codigo/nucleo': 'arquivos dados datas endereco jogo preferencias textos',
-  'codigo/paginas': 'calendario-dia calendario-endereco calendario-pausas calendario-proximos calendario-toque calendario comparar-temporadas competicoes inicio jogos lista partida recordes recorte resumo-do-ano-dica resumo-do-ano rodadas-escolhas rodadas-graficos rodadas-linhas rodadas temporada',
+  'codigo/paginas': 'calendario-dia calendario-endereco calendario-pausas calendario-proximos calendario-toque calendario comparar-temporadas competicoes inicio jogador jogadores jogos lista partida recordes recorte resumo-do-ano-dica resumo-do-ano rodadas-escolhas rodadas-graficos rodadas-linhas rodadas temporada',
   'codigo/pecas': 'blocos busca campeonatos cores filtros gols graficos-do-recorte graficos jogo-a-jogo linhas lista-na-tela listas medidas painel tabus-e-fatos',
 };
 // navegador antigo não entende este mapa: abre os mesmos arquivos, sem a versão
@@ -32,7 +32,7 @@ if (window.HTMLScriptElement?.supports?.('importmap')) {
   for (const arquivo of arquivos) novo('link', { rel: 'modulepreload', href: comVersao(arquivo) });
 }
 </script>
-<link rel="stylesheet" href="estilo.css?v=9c470815">
+<link rel="stylesheet" href="estilo.css?v=6620c1dc">
 <script>
 // antes de a tela aparecer, para as cores não mudarem na frente da pessoa
 try {
