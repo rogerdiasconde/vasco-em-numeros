@@ -1748,3 +1748,25 @@ header { border-bottom: 1px solid #2a2a2a; }
 
 /* quadradinhos de um jogo: a altura da linha toda */
 .mj a::before { content: ""; position: absolute; inset: -12px -1px; }
+
+/* gols: a linha embaixo de cada jogo e os quadros da página do jogo */
+.gm > .gls {
+  grid-column: 1/-1;
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--mut);
+  padding-bottom: 10px;
+}
+.gls b { font-weight: 400; color: var(--ink); }
+#m[data-g="p"] .gls { padding: 4px 0 0; }
+.gol { grid-template-columns: 56px minmax(0, 1fr); }
+.gol > span { white-space: normal; padding: 9px 0; font-size: 15px; }
+.gol > :first-child, .gol.ad > span, .gol small { color: var(--mut); }
+.gol small, .cob small { font-size: 13px; }
+.cob { grid-template-columns: minmax(0, 1fr) 22px 22px minmax(0, 1fr); gap: 0 10px; }
+.cob > span { white-space: normal; padding: 8px 0; }
+.cob:not(.h) > span { font-size: 15px; }
+.cob small { color: var(--mut); }
+.cob > :first-child { text-align: right; }
+.nt { margin-top: 10px; }

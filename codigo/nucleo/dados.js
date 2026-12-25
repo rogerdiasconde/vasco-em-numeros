@@ -4,7 +4,8 @@
 //   t temporada, c campeonato, f fase, d data, h horário, m mando, a adversário, e estádio, n técnico,
 //   gp e gc gols feitos e sofridos, p pênaltis, k desfecho do mata-mata, j datas possíveis.
 // Ao carregar, ele ganha mais alguns:
-//   s resultado (V, E ou D), só em jogo realizado; rd nome da rodada; u estado ou país do adversário.
+//   s resultado (V, E ou D), só em jogo realizado; rd nome da rodada; u estado ou país do adversário;
+//   gols, disputa e perdidos (pênaltis perdidos em jogo): listas em ordem, só quando há.
 // As datas previstas têm os mesmos campos e pj, que as diferencia de um jogo; se, quando depende de o Vasco avançar.
 
 import { valorDe } from './endereco.js';
@@ -102,8 +103,26 @@ function completarJogo(jogo) {
   if ('gp' in jogo) jogo.s = jogo.gp > jogo.gc ? 'V' : jogo.gp < jogo.gc ? 'D' : 'E';
 }
 
+// ---- gols e pênaltis
+
+let jogadores = {};
+export const nomeDoJogador = codigo => jogadores[codigo]?.nome || '';
+
+/** Quem defendia o gol do Vasco ('V') ou do adversário ('A') na disputa. */
+export const goleiroDaDisputa = (jogo, lado) => jogo.disputa.find(cobranca => cobranca.l != lado)?.gk;
+
+function juntarLances(campo, lances) {
+  const porCodigo = new Map(jogos.map(jogo => [jogo.id, jogo]));
+  for (const lance of lances) {
+    const jogo = porCodigo.get(lance.j);
+    if (jogo) (jogo[campo] ||= []).push(lance);
+  }
+}
+
 /** Recebe o conteúdo dos arquivos, na ordem de ARQUIVOS, em site.js. */
-export function montarDados(listaDeJogos, posicoes, datasPrevistas, cadastro, datas, temporadas) {
+export function montarDados(
+  listaDeJogos, posicoes, datasPrevistas, cadastro, datas, temporadas, cadastroDeJogadores, gols, disputas, perdidos,
+) {
   lerCadastro(cadastro);
   ({ pausas, janelas, trocasNoBrasil } = datas);
   vagas = temporadas.vagas;
@@ -112,6 +131,13 @@ export function montarDados(listaDeJogos, posicoes, datasPrevistas, cadastro, da
 
   jogos = listaDeJogos.map(jogo => trocarCodigos(jogo, cadastro)).sort((a, b) => a.d.localeCompare(b.d));
   jogos.forEach(completarJogo);
+  jogadores = cadastroDeJogadores;
+  // sem os nomes, os lances não dizem nada
+  if (Object.keys(jogadores).length) {
+    juntarLances('gols', gols);
+    juntarLances('disputa', disputas);
+    juntarLances('perdidos', perdidos);
+  }
   realizados = jogos.filter(jogo => jogo.s);
   marcados = jogos.filter(jogo => !jogo.s);
   previstos = datasPrevistas.map(data => {

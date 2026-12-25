@@ -12,13 +12,17 @@ SECUNDARIOS = {
     'previstos.json': 'datas previstas',
     'datas.json': 'pausas e janelas',
     'temporadas.json': 'vagas e as posições na Série B',
+    'jogadores.json': 'nomes dos jogadores',
+    'gols.json': 'autores dos gols',
+    'disputas.json': 'disputas de pênaltis',
+    'penaltis-perdidos.json': 'pênaltis perdidos',
 }
 TELAS = [
     'inicio', 'jogos', 'futuros', 'calendario', 'calendario-mes-2026-07-01', 'calendario-ano-2026',
     'calendario-lista-2026-07-01', 'competicoes', 'temporadas', 'rodadas', 'recordes', 'adversarios', 'estadios',
     'tecnicos', 'a-bahia', 'c-brasileirao', 'c-serie-b', 'c-carioca', 't-2009', 't-2024', 't-2026',
     't-2024--c-brasileirao', 't-2009--c-serie-b', 'c-brasileirao--f-10-rodada', 'c-brasileirao--f-38-rodada',
-    'jogo-x-20261202-69', 'jogos--d-2026-07-10',
+    'jogo-x-20261202-69', 'jogo-x-20261108-64', 'jogo-x-20060201-05', 'jogos--d-2026-07-10',
 ]
 PERCORRER = """async telas => {
   const erros = [];
@@ -42,7 +46,7 @@ with S() as p:
     navegador = abrir(p)
     # erro do servidor que vem como JSON, e arquivo com campo faltando
     casos = [(nome, 500, '{"erro": 1}') for nome in [*SECUNDARIOS, 'jogos.json', 'meta.json']]
-    casos += [('temporadas.json', 200, '{"vagas": {}}'), ('datas.json', 200, '{"pausas": {}}'), ('previstos.json', 200, 'null')]
+    casos += [('temporadas.json', 200, '{"vagas": {}}'), ('datas.json', 200, '{"pausas": {}}'), ('previstos.json', 200, 'null'), ('gols.json', 200, '{}')]
     for arquivo, status, corpo in casos:
         pagina = navegador.new_page()
         pagina.route(re.compile('/' + re.escape(arquivo)), lambda rota: rota.fulfill(status=status, body=corpo))

@@ -6,6 +6,7 @@ import { dataCompleta, diaDaSemana } from '../nucleo/datas.js';
 import { endereco, enderecoDoJogo, filtros, RESULTADOS } from '../nucleo/endereco.js';
 import { confronto, DESFECHOS, emCasa, faseCompleta, horario, textoDoDesfecho } from '../nucleo/jogo.js';
 import { esc, slug } from '../nucleo/textos.js';
+import { linhaDosGols } from './gols.js';
 
 export const compridoOuCurto = (comprido, curto) =>
   `<span class="ln">${comprido}</span><span class="sh">${curto}</span>`;
@@ -143,7 +144,7 @@ function linhaDeJogo(jogo, base = filtros) {
     celula(faseCompleta(jogo), linkDaRodada(jogo, base, true)),
     (jogo.e ? celula(jogo.e, linkDoFiltro('e', jogo.e, base, nomeComCurto(jogo.e))) : A_DEFINIR) + '</span>',
     jogo.s ? `<span class="q ${jogo.s}" title="${RESULTADOS[jogo.s]}">${jogo.s}</span>` : '<span class="q"></span>',
-    marcaDoDesfecho(jogo) + '</div>',
+    marcaDoDesfecho(jogo) + linhaDosGols(jogo) + '</div>',
   ].join('');
 }
 

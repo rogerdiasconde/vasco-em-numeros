@@ -60,6 +60,9 @@ jobs:
       - name: Arquivo que não carrega
         if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
         run: python3 testes/falhas.py
+      - name: Gols e pênaltis
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
+        run: python3 testes/gols.py
       - name: Largura das telas
         if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
         run: python3 testes/largura.py
