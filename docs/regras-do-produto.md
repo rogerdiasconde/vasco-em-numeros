@@ -25,7 +25,6 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Cada campeonato tem a sua cor, diferente das de resultado. Casa em tom forte, fora em tom suave.
 - Técnicos: cor pela ordem de chegada no ano. Só no resumo do ano.
 - **Provisório em itálico e cinza:** data, horário, adversário, mando ou estádio ainda não definido.
-- "Cores para daltonismo" é opcional. Cor nova precisa funcionar nos dois conjuntos.
 - Tabelas de jogos com a mesma largura de coluna em todas as páginas. Nada cortado: se não couber, usar o nome curto. No celular, cada jogo ocupa três linhas, mais a dos gols.
 - Todo gráfico tem eixo, unidade e legenda. Gols feitos em branco e sofridos em cinza.
 - Termos: "gols feitos", "gols sofridos", "Campeonato", "fase" com minúscula.
@@ -117,7 +116,8 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - **Data não confirmada:** mostrar uma só, quarta ou domingo, com "a confirmar", também no resumo do ano. Data prevista não tem mando nem adversário: "a definir".
 - **Próximo jogo:** é o mesmo em todas as páginas. Com data a confirmar, vale até o último dia possível. Depois disso, sem placar, o jogo aparece como "aguardando resultado" e sai da contagem dos futuros. O dia de hoje é sempre o de Brasília.
 - **"Campeonato inteiro":** mostra datas previstas até a final, com borda pontilhada. Somem quando o Vasco é eliminado ou quando os jogos reais entram. No mata-mata, um jogo marcado ocupa a data prevista mais perto dele, e a do outro jogo continua até ele ser marcado. Copa do Brasil: só as duas primeiras datas de cada fase.
-- **Conflitos de datas:** o quadro embaixo do calendário lista os do ano, com ou sem "Campeonato inteiro", e o dia leva "!". Só entra o par em que nenhum dos dias possíveis respeita o intervalo: até 2 dias de distância, ou 3 quando os horários marcados não dão as horas. Se a CBF ainda pode escolher um dia que serve, não é conflito. Some quando o jogo ganha data nova.
+- **Conflitos de datas:** o quadro embaixo do calendário lista os do ano, com ou sem "Campeonato inteiro", e o dia leva "!". Só entra o par em que nenhum dos dias possíveis respeita o intervalo: até 2 dias de distância, ou 3 quando os horários marcados não dão as horas. Some quando o jogo ganha data nova.
+- **Datas apertadas:** quando a CBF ainda pode escolher um dia que serve, mas nem todos servem. O quadro mostra só as do mês e diz que dias não cabem juntos, e o dia leva "?".
 - **Intervalo mínimo:** 66 horas entre o fim previsto de um jogo e o começo do outro ([Manual de Competições da CBF de 2026, item 2.3.1](https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/Manual_de_Competicoes_CBF_2026_f5b02a4e04.pdf)). Rever quando sair o de 2027. Entre dois jogos do Carioca, 60 ([regulamento geral da Ferj de 2026, artigo 16](https://www.tjdrj.org.br/wp-content/uploads/2026/08/RGC-FERJ-2026.pdf)). Cada jogo conta 2 horas. Quando a data bate com a da Conmebol, a CBF adia o jogo do Brasileirão ([Conselho Técnico de 2027](https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/campeonato-brasileiro-serie-a/conselho-tecnico-cbf-apresenta-novidades-do-brasileirao-de-2027)).
 - **Pausas e janela de contratação:** marcar só o dia em que começa e o dia em que termina. No dia 1º, mostrar o que já vinha do mês anterior.
 - **Semana livre:** joga no meio de semana (terça a quinta) e só volta no outro meio, ou joga no fim de semana (sexta a segunda) e só volta no outro. **Sequência:** jogos seguidos sem semana livre.
@@ -135,6 +135,8 @@ Sem compromisso de data. Só entram com aprovação do mantenedor.
 
 Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), atualização automática dos resultados, com aprovação antes de publicar, elenco, substituições, arbitragem, renda e história completa (versão 2.0). Os cinco últimos estão na página Sobre como planos.
 
+**Pendentes, para retomar com um estudo do jeito certo de oferecer:** cores para daltonismo, que saíram do site em 25/12/2026, modo claro e outras opções de acessibilidade, a definir no estudo (por exemplo, letra maior, contraste mais alto e tudo reunido em um lugar só). O ponto do histórico das duas primeiras está em `arquitetura.md`, em "Versões guardadas".
+
 ## Já testado e descartado
 
-Modo claro, escudos, sigla em círculo, faixa contínua nas pausas, "data reservada", jogo fora com fundo branco, calendário por semana, técnicos em tons de cinza e 16 botões de ano no gráfico.
+Escudos, sigla em círculo, faixa contínua nas pausas, "data reservada", jogo fora com fundo branco, calendário por semana, técnicos em tons de cinza e 16 botões de ano no gráfico.

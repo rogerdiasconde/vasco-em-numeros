@@ -1,7 +1,8 @@
-// "Conflitos de datas": jogos e datas previstas que não cabem com o intervalo mínimo entre partidas.
+// "Conflitos de datas" e "Datas apertadas": jogos e datas previstas que não cabem, ou que só cabem em parte dos dias,
+// com o intervalo mínimo entre partidas.
 
 import { INTERVALO_MINIMO } from '../calculos/conflitos.js';
-import { dataCurta } from '../nucleo/datas.js';
+import { dataCurta, MESES } from '../nucleo/datas.js';
 import { enderecoDoJogo } from '../nucleo/endereco.js';
 import { confronto, faseCompleta, intervaloDeDatas } from '../nucleo/jogo.js';
 import { esc, plural } from '../nucleo/textos.js';
@@ -10,7 +11,7 @@ import { enderecoDoCalendario } from './calendario-endereco.js';
 
 /** Os do ano que está na tela, em qualquer mês. */
 export function quadroDosConflitos(conflitos, ano) {
-  const doAno = conflitos.filter(({ antes }) => antes.d.startsWith(ano));
+  const doAno = conflitos.filter(({ antes, apertado }) => !apertado && antes.d.startsWith(ano));
   if (!doAno.length) return '';
   const nota =
     `Entre o fim de um jogo e o começo do outro, a CBF exige ${INTERVALO_MINIMO} horas. Quando as datas batem com ` +
@@ -22,13 +23,34 @@ export function quadroDosConflitos(conflitos, ano) {
   ].join('');
 }
 
-function linhaDoConflito({ antes, depois, minimo, maximo, horas }) {
+/** São muitas no ano: só as do mês que está na tela. */
+export function quadroDosApertados(conflitos, mes) {
+  const doMes = conflitos.filter(
+    ({ antes, depois, apertado }) => apertado && [antes, depois].some(jogo => jogo.d.startsWith(mes)),
+  );
+  if (!doMes.length) return '';
+  const nota = `As ${INTERVALO_MINIMO} horas entre os jogos só cabem se a rodada não cair nos dias indicados.`;
+  return [
+    `<section class="card" id="apertados"><h2>Datas apertadas em ${MESES[+mes.slice(5) - 1].toLowerCase()}</h2>`,
+    tabela('', doMes.map(linhaDoConflito).join('')),
+    `<p class="mut" style="padding-top:10px">${nota}</p></section>`,
+  ].join('');
+}
+
+function linhaDoConflito(par) {
+  const { antes, depois, minimo, maximo, horas, apertado } = par;
   // jogo marcado vem antes de data prevista
   const [um, outro] = [antes, depois].sort((a, b) => (a.pj || 0) - (b.pj || 0));
   return (
-    `<div class="t cx"><span class="al">${distancia(minimo, maximo, horas)}</span>` +
+    `<div class="t cx"><span class="${apertado ? '' : 'al'}">${apertado ? diasQueNaoCabem(par) : distancia(minimo, maximo, horas)}</span>` +
     `<span>${descrever(um)}</span><span>${descrever(outro)}</span></div>`
   );
+}
+
+/** Com 2 dias de distância, só um par de dias não serve: o último de um com o primeiro do outro. */
+function diasQueNaoCabem({ antes, depois, minimo }) {
+  if (minimo < 2) return 'Só cabe em parte dos dias';
+  return `Não cabe ${dataCurta(intervaloDeDatas(antes)[1])} com ${dataCurta(intervaloDeDatas(depois)[0])}`;
 }
 
 function distancia(minimo, maximo, horas) {

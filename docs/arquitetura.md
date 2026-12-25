@@ -110,7 +110,6 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `busca.js` | Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Fluminense 2025) |
 | `campeonatos.js` | Campanhas, edições e posições |
 | `cartoes.js` | Quadro de cartões da página do jogo e textos dos cartões |
-| `cores.js` | Botão "Cores para daltonismo". A escolha vale antes de a tela aparecer: ver o script do index.html |
 | `filtros.js` | Botões de filtro no alto das páginas |
 | `gols.js` | Gols de um jogo: a linha embaixo do resultado, nas listas, com o botão que mostra e esconde, e os quadros da página do jogo |
 | `graficos.js` | Desenho dos gráficos de colunas e a caixinha que aparece ao apontar |
@@ -133,7 +132,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `calendario-dia.js` | Um dia do calendário: jogo, data prevista ou dia vazio, com os avisos de pausa e de janela |
 | `calendario-endereco.js` | Endereço do calendário: #calendario-mes-2026-05-01 ou #calendario-lista-2026-05-01, com os filtros depois |
 | `calendario-pausas.js` | Pausas do calendário e janela de contratação. As datas estão em datas.json |
-| `calendario-conflitos.js` | "Conflitos de datas": o quadro com os jogos que não cabem com o intervalo mínimo |
+| `calendario-conflitos.js` | "Conflitos de datas" e "Datas apertadas": os jogos que não cabem, ou só cabem em parte dos dias, com o intervalo mínimo |
 | `calendario-toque.js` | Gestos do calendário: arrastar para o lado troca o mês; no celular, tocar no dia mostra o jogo embaixo |
 | `comparar-temporadas.js` | Bloco "Comparar temporadas" e a frase "Na mesma data" da página inicial |
 | `competicoes.js` | Página de competições, com um bloco para cada campeonato |
@@ -184,11 +183,12 @@ Mudou código, estilo ou dados, criou ou apagou arquivo? Rodar `python3 ferramen
 
 ## Guardado no aparelho
 
-`dal` (cores para daltonismo), `faixas`, `inteiro`, `janela` e `pausas`. São só preferências. O site funciona quando o navegador bloqueia esse recurso.
+`faixas`, `inteiro`, `janela` e `pausas`. São só preferências. O site funciona quando o navegador bloqueia esse recurso.
 
 ## Versões guardadas
 
 - Modo claro: a primeira versão do histórico (`8f7f4c8`) tem o modo claro e o botão de troca. Hoje o site é só escuro.
+- Cores para daltonismo: o envio `38c5cc5` é o último com o botão, no rodapé e no "Mais", e com as cores, letras e traços próprios.
 
 ## Melhoria sugerida
 

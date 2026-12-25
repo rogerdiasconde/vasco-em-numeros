@@ -16,7 +16,7 @@ import { atende, filtros, NOME_DO_FILTRO, pagina, rotulo, semFiltros } from '../
 import { emCasa } from '../nucleo/jogo.js';
 import { esc, plural, slug } from '../nucleo/textos.js';
 import { comBotaoDeGols } from '../pecas/gols.js';
-import { quadroDosConflitos } from './calendario-conflitos.js';
+import { quadroDosApertados, quadroDosConflitos } from './calendario-conflitos.js';
 import { diaDeOutroMes, diaDoCalendario } from './calendario-dia.js';
 import { enderecoDoCalendario, lerCalendario } from './calendario-endereco.js';
 import {
@@ -73,6 +73,7 @@ export function paginaCalendario() {
     forma == 'lista' ? listaDoMes(doMes) : gradeDoMes(doMes, dia, conflitos) + legenda(doMes, dia, conflitos),
     `${folgasDoMes(mes)}${pausasDoMes(mes)}${janelasDoMes(mes)}</section>`,
     quadroDosConflitos(conflitos, dia.slice(0, 4)),
+    quadroDosApertados(conflitos, mes),
     resumoDoAno(+dia.slice(0, 4)),
   ].join('');
 }
@@ -189,7 +190,9 @@ const DIAS_DA_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 /** Semanas inteiras: começa no domingo antes do dia 1 e termina no sábado depois do último. */
 function gradeDoMes(doMes, dia, conflitos) {
-  const emConflito = new Set(conflitos.flatMap(({ antes, depois }) => [antes, depois]));
+  const jogosDe = pares => new Set(pares.flatMap(({ antes, depois }) => [antes, depois]));
+  const emConflito = jogosDe(conflitos.filter(par => !par.apertado));
+  const apertados = jogosDe(conflitos.filter(par => par.apertado));
   const [ano, mes] = dia.split('-').map(Number);
   const porDia = separar(doMes, jogo => jogo.d);
   const antes = new Date(ano, mes - 1, 1).getDay();
@@ -198,7 +201,7 @@ function gradeDoMes(doMes, dia, conflitos) {
   const dias = Array.from({ length: casas }, (_, i) => {
     const data = new Date(ano, mes - 1, 1 - antes + i);
     if (i < antes || i >= antes + diasNoMes) return diaDeOutroMes(data.getDate());
-    return diaDoCalendario(paraIso(data), porDia.get(paraIso(data)) || [], emConflito);
+    return diaDoCalendario(paraIso(data), porDia.get(paraIso(data)) || [], emConflito, apertados);
   });
   const semana = DIAS_DA_SEMANA.map(nome => `<span>${nome}</span>`);
   // #dj recebe o jogo do dia tocado, no celular
@@ -213,12 +216,14 @@ function legenda(doMes, dia, conflitos) {
     return `<a href="${link}"><i class="c-${slug(nome)}"></i>${esc(nome)} <b>${quantos}</b></a>`;
   });
   const cor = reais.length ? 'c-' + slug(reais[0].c) : '';
+  const noMes = tipo =>
+    conflitos.some(par => tipo(par) && (doMes.includes(par.antes) || doMes.includes(par.depois)));
   const notas = [
     cor && `<span><i class="${cor}"></i>Casa, tom forte</span><span><i class="${cor} fr"></i>Fora, tom suave</span>`,
     doMes.some(jogo => jogo.j) && '<span>A confirmar: dia ainda não definido</span>',
     doMes.some(jogo => jogo.pj) && '<span><i class="pt"></i>Data prevista, adversário e mando a definir</span>',
-    conflitos.some(({ antes, depois }) => doMes.includes(antes) || doMes.includes(depois)) &&
-      '<span><b>!</b> Conflito de datas</span>',
+    noMes(par => !par.apertado) && '<span><b>!</b> Conflito de datas</span>',
+    noMes(par => par.apertado) && '<span><b>?</b> Data apertada</span>',
     doMes.some(jogo => jogo.s) && '<span>Gols do Vasco primeiro</span>',
   ];
   return `<p class="lg">${[...campeonatos, ...notas].filter(Boolean).join('')}</p>`;

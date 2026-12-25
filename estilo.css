@@ -237,6 +237,7 @@ button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
   a.d.TB, a.d.pv { padding: 2px; }
   .d .mais { font-size: 0; line-height: 1; }
   .d .mais::before { content: "!"; font-size: 12px; }
+  .d .mais.ape::before { content: "?"; }
   .d b { font-size: 12px; }
   .card:has(.cal) { padding: 12px 10px; }
   .ctl h2:has(~ button) { flex: 1 1 calc(100% - 90px); font-size: 19px; }
@@ -1562,42 +1563,6 @@ a.qd.tc[data-tn] { border-top: 5px solid var(--k0); }
   .bar { column-gap: 14px !important; }
 }
 
-footer p { padding-top: 12px; }
-#sub button[data-dal] {
-  width: 100%;
-  text-align: left;
-  background: none;
-  border: 0;
-  border-top: 1px solid #333;
-  padding: 14px 12px;
-  font-size: inherit;
-  font-weight: 500;
-  min-height: 48px;
-}
-#sub button[data-dal]::after { content: "desligado"; float: right; color: #aaa; font-weight: 400; }
-#sub button[data-dal][aria-pressed="true"]::after { content: "ligado"; color: #fff; }
-.dal {
-  --V: #2b70cc;
-  --E: #ffd23f;
-  --D: #cc420c;
-  --cv: #3f8ff5;
-  --ce: #ffd23f;
-  --cd: #cc420c;
-  --s1: #2f7de0;
-  --s2: #c23a96;
-  --s3: #6fe3f2;
-  --s4: #b79bf5;
-  --s5: #ffa04d;
-}
-.dal .yg.V, .dal #ano .lg i.V, .dal .mj .V { background: var(--V); }
-.dal .mj a::after { font-size: 10.5px; font-weight: 700; }
-.dal .mj .V::after { content: "V"; }
-.dal .mj .E::after { content: "E"; }
-.dal .mj .D::after { content: "D"; }
-.dal .cal .d .pb.ini, .dal .cal .d .pb.ini :is(.ln, .sg), .dal .mk.ok { color: #7db4ff; }
-.dal .cal .d .pb.fim, .dal .cal .d .pb.fim :is(.ln, .sg), .dal .mk.no { color: #ff9257; }
-.dal .d .mk.ok, .dal .d .mk.no { color: inherit; }
-.dal :is(.cal, .lg) .c-copa-do-brasil.fr { --c: #5f1f40; }
 .bs { position: relative; }
 #bs { scroll-margin-top: 64px; }
 #bl {
@@ -1639,7 +1604,7 @@ a.d i, a.d em { color: color-mix(in srgb, var(--ct) 96%, var(--c)); }
 select option, select optgroup { background-color: #1b1b1b; color: #f4f4f4; }
 select option:disabled { color: #8f8f8f; }
 header, #tab, #sub { background: #000; }
-.logo, .logo:hover, #vol, #lupa, #sub a, #sub button[data-dal] { color: #fff; }
+.logo, .logo:hover, #vol, #lupa, #sub a { color: #fff; }
 #vol:hover, #lupa:hover, #nav a, #nav2 a { color: #bdbdbd; }
 #nav a:hover, #nav a[aria-current], #nav2 a:hover, #nav2 a[aria-current] { color: #fff; }
 :is(#nav, #nav2) a[aria-current] { font-weight: 600; }
@@ -1671,9 +1636,6 @@ header, #tab, #sub { background: #000; }
   #tab [aria-current], #tab [aria-expanded="true"] { box-shadow: inset 0 3px #d2203a; color: #fff; }
   #sub { border-top-color: #33363f; box-shadow: #0000 0 -8px 20px; }
   #sub a[aria-current] { background: #2a2d36; }
-  #sub button[data-dal] { border-top-color: #333; }
-  #sub button[data-dal]::after { color: #aaa; }
-  #sub button[data-dal][aria-pressed="true"]::after { color: #fff; }
 }
 
 .hero { color: var(--ink); border-bottom: 0; padding-bottom: 6px; }
@@ -1699,40 +1661,8 @@ header { border-bottom: 1px solid #2a2a2a; }
 .gm .prv a.dt { color: inherit; font-style: inherit; }
 .cal .d .rs small { font-style: italic; font-weight: 500; color: color-mix(in srgb, var(--ct) 80%, var(--c)); }
 .cal .d.pv .rs small, .cal .d.pv strong { font-style: italic; color: #a8a8a8; }
-[data-dal] svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  vertical-align: -4px;
-  margin-right: 8px;
-}
-.dal .c-brasileirao { --cs: #5b8cf5; }
-.dal :is(.cal, .lg) .c-brasileirao:not(.pv, .fr) { --c: #2f62d6; --ct: #fff; }
-.dal :is(.cal, .lg) .c-brasileirao.fr:not(.pv) { --c: #203973; --ct: #fff; }
-.dal .c-libertadores { --cs: #c3a6ff; }
-.dal :is(.cal, .lg) .c-libertadores:not(.pv, .fr) { --c: #c3a6ff; --ct: #000; }
-.dal :is(.cal, .lg) .c-libertadores.fr:not(.pv) { --c: #5f5080; --ct: #fff; }
-.dal .c-copa-do-brasil { --cs: #d0508f; }
-.dal :is(.cal, .lg) .c-copa-do-brasil:not(.pv, .fr) { --c: #a02a66; --ct: #fff; }
-.dal :is(.cal, .lg) .c-copa-do-brasil.fr:not(.pv) { --c: #581d3b; --ct: #fff; }
-.dal .c-sul-americana { --cs: #a5ecf5; }
-.dal :is(.cal, .lg) .c-sul-americana:not(.pv, .fr) { --c: #a5ecf5; --ct: #000; }
-.dal :is(.cal, .lg) .c-sul-americana.fr:not(.pv) { --c: #4c6c70; --ct: #fff; }
-.dal .c-carioca { --cs: #c9a052; }
-.dal :is(.cal, .lg) .c-carioca:not(.pv, .fr) { --c: #c9a052; --ct: #000; }
-.dal :is(.cal, .lg) .c-carioca.fr:not(.pv) { --c: #6c5831; --ct: #fff; }
-.dal .c-serie-b { --cs: #8c91a3; }
-.dal :is(.cal, .lg) .c-serie-b:not(.pv, .fr) { --c: #8c91a3; --ct: #000; }
-.dal :is(.cal, .lg) .c-serie-b.fr:not(.pv) { --c: #4e505a; --ct: #fff; }
-.dal :is(.yg, .lg i).V { clip-path: inset(0 0 48% 0); }
-.dal :is(.yg, .lg i).E { clip-path: inset(26% 0 26% 0); }
-.dal :is(.yg, .lg i).D { clip-path: inset(48% 0 0 0); }
 .gm .prv { padding-right: 3px; }
 .gm .m > .prv, .gm .m .prv { overflow: visible; }
-.dal .yg.V, .dal #ano .lg i.V { background: #8cc0ff; }
-.dal .yg.D, .dal #ano .lg i.D { background: #f26a2e; }
 .qd b .prv, .cinf .prv { font-style: italic; color: #969696; }
 .qd em .prv { font-style: italic; }
 #falta { max-width: 1160px; margin: 16px auto 0; padding: 0 16px; font-weight: 600; }
