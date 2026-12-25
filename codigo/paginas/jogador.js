@@ -5,10 +5,10 @@ import { venceuADisputa } from '../calculos/penaltis.js';
 import { separar } from '../calculos/retrospecto.js';
 import { ARQUIVOS_DOS_LANCES, falta, jogadores, nomeDoJogador, realizados } from '../nucleo/dados.js';
 import { dataCompleta } from '../nucleo/datas.js';
-import { atende, enderecoDoJogador, enderecoDoJogo, filtros, jogadorDoEndereco, rotulo, tela } from '../nucleo/endereco.js';
+import { atende, endereco, enderecoDoJogador, enderecoDoJogo, filtros, jogadorDoEndereco, rotulo, tela } from '../nucleo/endereco.js';
 import { confronto } from '../nucleo/jogo.js';
 import { esc, juntarComE, plural } from '../nucleo/textos.js';
-import { paginaInicio } from './inicio.js';
+import { paginaNaoAchei } from './nao-achei.js';
 import { avisoDeFalta } from '../pecas/falta.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { PERDIDO } from '../pecas/gols.js';
@@ -18,7 +18,7 @@ export function paginaDoJogador(texto) {
   const codigo = jogadorDoEndereco(texto);
   if (falta(...ARQUIVOS_DOS_LANCES))
     return `<div><h1>${esc(nomeDoJogador(codigo) || 'Jogador')}</h1></div>${avisoDeFalta('todos os gols e pênaltis')}`;
-  if (!codigo) return paginaInicio();
+  if (!codigo) return paginaNaoAchei('Jogador não encontrado');
   const lista = realizados.filter(jogo => atende(jogo, { ...filtros, j: codigo }));
   const pelo = golsDoJogador(codigo, lista, 'V');
   const contra = golsDoJogador(codigo, lista, 'A');
@@ -37,7 +37,7 @@ export function paginaDoJogador(texto) {
     blocoDePenaltis(penaltis),
   ].join('');
   return [
-    '<div><nav class="mg"><a href="#jogadores">‹ Jogadores</a></nav>',
+    `<div><nav class="mg"><a href="${endereco(pelo.length || !contra.length ? 'jogadores' : 'jogadores-contra', filtros)}">‹ Jogadores</a></nav>`,
     `<h1>${esc(jogadores[codigo].nome)}</h1><p class="mut">${apresentacao(codigo, contra)}</p></div>`,
     barraDeFiltros(['t', 'c', 'a', 'm']),
     conteudo || '<p>Nenhum gol neste recorte.</p>',
@@ -58,7 +58,10 @@ function apresentacao(codigo, contra) {
 /** Quadrinhos do alto. Tocar desce até a lista daquela conta. */
 function numeros(pelo, contra, penaltis, disputas) {
   const defesas = penaltis.filter(({ defendeu }) => defendeu).length;
-  const perdidos = penaltis.filter(({ defendeu, lance }) => !defendeu && lance.r != 'G').length;
+  const perdidos = penaltis.filter(({ defendeu, lance }) => !defendeu && lance.r != 'G');
+  const [perdidosNaDisputa, perdidosEmJogo] = [true, false].map(
+    naDisputa => perdidos.filter(({ emDisputa }) => !!emDisputa == naDisputa).length,
+  );
   const doisLados = pelo.length && contra.length;
   const doTipo = (lances, lado) => [
     [quantosDoTipo(lances, 'P'), 'de pênalti' + lado, lances],
@@ -71,7 +74,8 @@ function numeros(pelo, contra, penaltis, disputas) {
     ...(doisLados ? [] : doTipo(contra, '').map(([n, texto]) => [n, texto, 'contra'])),
     [defesas, defesas == 1 ? 'pênalti defendido' : 'pênaltis defendidos', 'penaltis'],
     [disputas.length, disputas.length == 1 ? 'disputa no gol' : 'disputas no gol', 'disputas'],
-    [perdidos, perdidos == 1 ? 'pênalti perdido' : 'pênaltis perdidos', 'penaltis'],
+    [perdidosEmJogo, perdidosEmJogo == 1 ? 'pênalti perdido em jogo' : 'pênaltis perdidos em jogo', 'penaltis'],
+    [perdidosNaDisputa, perdidosNaDisputa == 1 ? 'perdido em disputa' : 'perdidos em disputas', 'penaltis'],
   ].filter(([numero]) => numero);
   if (!quadros.length) return '';
   const botoes = quadros.map(

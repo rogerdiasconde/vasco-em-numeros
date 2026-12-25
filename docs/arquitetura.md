@@ -135,6 +135,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `penaltis.js` | Disputas (`#penaltis`), goleiros (`#penaltis-goleiros`) e cobradores (`#penaltis-cobradores`) |
 | `jogos.js` | Páginas de jogos realizados e de jogos futuros |
 | `lista.js` | Páginas de lista: adversários, técnicos, estádios, temporadas e competições (com filtro) |
+| `nao-achei.js` | Endereço que não leva a lugar nenhum: página, jogo ou jogador não encontrado |
 | `partida.js` | Página de um jogo |
 | `recordes.js` | Página de recordes |
 | `recorte.js` | Página de um filtro ou de vários juntos: adversário, técnico, estádio, temporada etc |

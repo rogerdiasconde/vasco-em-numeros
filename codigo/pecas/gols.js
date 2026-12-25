@@ -9,6 +9,7 @@ import { provisorio, tabela } from './linhas.js';
 // o espaço &nbsp; mantém o minuto na mesma linha do nome
 const TIPO_CURTO = { P: '&nbsp;(p)', F: '&nbsp;(f)', C: '&nbsp;(c)' };
 const TIPO = { P: 'pênalti', F: 'falta', C: 'contra' };
+const TIPO_NO_JOGO = { ...TIPO, C: 'gol contra' };
 export const PERDIDO = { D: 'defendido', T: 'na trave', X: 'para fora' };
 
 const linkDoJogador = (codigo, base = {}) =>
@@ -40,6 +41,10 @@ export function linhaDosGols(jogo, base) {
 
 // ---- na página do jogo
 
+/** O time de quem fez. O do Vasco só aparece no gol contra, que vale para o outro lado. */
+const timeDoLance = (lance, jogo) =>
+  lance.k == 'C' ? (lance.l == 'V' ? esc(jogo.a) : 'Vasco') : lance.l == 'A' && esc(jogo.a);
+
 /** Gols e pênaltis perdidos, em ordem. O perdido vem antes do gol do mesmo minuto, que pode ser o rebote. */
 export function quadroDosGols(jogo) {
   const lances = [...(jogo.perdidos || []), ...(jogo.gols || [])];
@@ -50,8 +55,8 @@ export function quadroDosGols(jogo) {
     const doVasco = lance.l == 'V';
     const goleiro = lance.gk ? ' por ' + linkDoJogador(lance.gk) : '';
     const detalhes = [
-      !doVasco && esc(jogo.a),
-      lance.r ? `pênalti perdido, ${PERDIDO[lance.r]}${goleiro}` : TIPO[lance.k],
+      timeDoLance(lance, jogo),
+      lance.r ? `pênalti perdido, ${PERDIDO[lance.r]}${goleiro}` : TIPO_NO_JOGO[lance.k],
     ].filter(Boolean);
     const nome = doVasco && !lance.r ? `<b>${autor(lance)}</b>` : autor(lance);
     return [

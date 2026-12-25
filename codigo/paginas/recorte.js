@@ -11,6 +11,7 @@ import {
   endereco,
   filtros,
   listaDoFiltro,
+  NOME_DA_LISTA,
   NOME_DO_FILTRO,
   rotulo,
   tela,
@@ -156,7 +157,7 @@ function detalhes(lista, emUso) {
       const todos =
         somas.length > 6
           ? `<p style="padding-top:10px"><a href="${endereco(listaDoFiltro(filtro), filtros)}" class="go">` +
-            `Ver todos os ${somas.length}</a></p>`
+            `Ver ${filtro == 'c' || filtro == 't' ? 'as' : 'os'} ${somas.length} ${NOME_DA_LISTA[filtro].toLowerCase()}</a></p>`
           : '';
       const nome = NOME_DO_FILTRO[filtro];
       return `<section class="card"><h2>Por ${nome}</h2>${tabelaDaLista(filtro, somas.slice(0, 6))}${todos}</section>`;

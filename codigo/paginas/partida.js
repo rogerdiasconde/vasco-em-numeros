@@ -8,7 +8,7 @@ import { dataCompleta, diaDaSemana } from '../nucleo/datas.js';
 import { ehLinkAntigo, endereco, enderecoDoJogo, jogoDoEndereco } from '../nucleo/endereco.js';
 import { confronto, emCasa, textoDoDesfecho } from '../nucleo/jogo.js';
 import { esc, slug } from '../nucleo/textos.js';
-import { paginaInicio } from './inicio.js';
+import { paginaNaoAchei } from './nao-achei.js';
 import { barraComLegenda, caixa } from '../pecas/blocos.js';
 import { quadroDaDisputa, quadroDosGols } from '../pecas/gols.js';
 import { linkDaRodada, linkDoFiltro, marcaDoDesfecho, provisorio, tabelaDeJogos } from '../pecas/linhas.js';
@@ -20,7 +20,7 @@ const SEM_FILTROS = {};
 export function paginaDaPartida(texto) {
   const jogo = jogoDoEndereco(texto);
   // link antigo: a lista com o jogo certo ainda está chegando
-  if (!jogo) return ehLinkAntigo(texto) ? '<p>Abrindo o jogo…</p>' : paginaInicio();
+  if (!jogo) return ehLinkAntigo(texto) ? '<p>Abrindo o jogo…</p>' : paginaNaoAchei('Jogo não encontrado');
   const i = jogos.indexOf(jogo);
   const vizinho = (outro, nome) =>
     outro ? `<a href="#${enderecoDoJogo(outro)}" title="${confronto(outro)}">${nome}</a>` : '';

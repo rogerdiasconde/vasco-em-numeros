@@ -39,6 +39,8 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - O nome da aba do navegador é o título da página. No Início, só o nome do site.
 - Busca geral aceita time, jogador, técnico, estádio, campeonato, ano, rodada, data e placar, combinados. Reconhece nomes antigos.
 - Filtros no topo: tocar no nome troca, tocar no × tira. O número ao lado de cada opção, e na busca, conta só jogos realizados. Sem nenhum, a busca diz quantos estão por vir. Em Futuros, conta os futuros.
+- **Endereço errado:** a tela diz o que não foi achado (página, jogo ou jogador) e oferece a busca e o Início. Se sobra um filtro válido, a página dele abre. Link antigo de jogo continua abrindo o jogo.
+- **Link de lista:** diz quantos e o quê: "Ver os 26 artilheiros", "Ver as 21 temporadas".
 - **Crédito no rodapé:** "Classificação adaptada de Adão Duque (CC BY 4.0)", com link para a base e para a licença. Fica em todas as páginas enquanto a classificação vier dessa base.
 - **Arquivo que não carrega:** a página que depende dele mostra o aviso e "Tentar de novo" no lugar dos números. Nunca uma conta feita só com o que chegou.
 
@@ -50,26 +52,26 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 **Gols nas listas:** uma linha embaixo de cada jogo, em todas as listas, com os gols dos dois times: Vasco primeiro, em branco, e adversário em cinza. Os gols do mesmo jogador ficam juntos. "(p)" é pênalti, "(f)" é falta, e "(c)" é contra. O gol contra fica no time que ganhou o gol, com o nome de quem fez. O 0 × 0 não tem linha. Jogo sem os autores aparece só com o placar, e o gol em dúvida, com "autor a confirmar". No computador, cada nome abre o jogador, com os filtros da tela. No celular, a linha é fina demais para acertar um nome, e o toque abre o jogo. Na página do jogo, os nomes são links nos dois.
 
-**Partida:** logo abaixo do placar, os gols em ordem, com os pênaltis perdidos na mesma sequência, e a disputa de pênaltis, cobrança a cobrança, com o Vasco à esquerda. Depois, quadrinhos de data, campeonato, estádio, técnico, mata-mata, pênaltis e placar somado. O placar somado só aparece no mata-mata de dois jogos já disputados, com o Vasco primeiro, o link para o outro jogo e, se houve igualdade, o desempate: pênaltis, gols fora de casa ou melhor campanha. "Melhor campanha" só entra com fonte. Tabus do confronto. Jogo anterior e próximo. Os números de "Confrontos anteriores" e os tabus abrem só os jogos até a véspera, com o filtro "Antes de". "Ver todo o confronto" abre o histórico completo.
+**Partida:** logo abaixo do placar, os gols em ordem, com os pênaltis perdidos na mesma sequência, e a disputa de pênaltis, cobrança a cobrança, com o Vasco à esquerda. No gol contra, o time ao lado do nome é o de quem fez: "Vasco, gol contra". Depois, quadrinhos de data, campeonato, estádio, técnico, mata-mata, pênaltis e placar somado. O placar somado só aparece no mata-mata de dois jogos já disputados, com o Vasco primeiro, o link para o outro jogo e, se houve igualdade, o desempate: pênaltis, gols fora de casa ou melhor campanha. "Melhor campanha" só entra com fonte. Tabus do confronto. Jogo anterior e próximo. Os números de "Confrontos anteriores" e os tabus abrem só os jogos até a véspera, com o filtro "Antes de". "Ver todo o confronto" abre o histórico completo.
 
 **Jogadores:** artilheiros pelo Vasco e contra o Vasco, com gols, de pênalti e de falta, e filtros de temporada, campeonato, adversário e mando. Regras da conta:
 
 - Só gols desde 2006, em jogos oficiais. Disputa de pênaltis não entra.
-- Gol contra não conta para ninguém e aparece à parte. A frase do alto soma tudo e fecha com o placar.
+- Gol contra não conta para ninguém e aparece à parte. A frase do alto soma tudo, diz de qual lado foram os gols contra e fecha com o placar.
 - Empatados têm o mesmo lugar, em ordem alfabética.
 - Posição em seis grupos. "Defensor" e "Meio-campista" são gerais demais e não aparecem.
 - "Gols de 2023 a 2025" são os anos dos gols, não o tempo no clube.
 
-**Jogador:** uma página por código, com as contas pelo Vasco e contra o Vasco separadas. Total, pênaltis, faltas, por temporada, campeonato e adversário, os jogos em que marcou, os pênaltis em disputa, perdidos e defendidos e, se goleiro, as disputas em que esteve no gol. Tocar em uma linha das tabelas soma o filtro. Nome igual se separa pela posição ou pelo clube. Não há jogos disputados, média nem assistências, porque a base só sabe quem marcou.
+**Jogador:** uma página por código, com as contas pelo Vasco e contra o Vasco separadas. Total, pênaltis, faltas, por temporada, campeonato e adversário, os jogos em que marcou, os pênaltis em disputa, perdidos e defendidos (no alto, os perdidos em jogo e em disputa ficam separados) e, se goleiro, as disputas em que esteve no gol. Tocar em uma linha das tabelas soma o filtro. "‹ Jogadores" volta à lista com os mesmos filtros, do lado em que a pessoa marcou. Nome igual se separa pela posição ou pelo clube. Não há jogos disputados, média nem assistências, porque a base só sabe quem marcou.
 
-**Artilheiros em outras páginas:** temporada, adversário, técnico, estádio e campeonato mostram os seis primeiros do Vasco, com os filtros da tela. Com adversário, também os dele. "Ver todos" abre Jogadores já filtrado. Com um jogo só, o bloco não aparece.
+**Artilheiros em outras páginas:** temporada, adversário, técnico, estádio e campeonato mostram os seis primeiros do Vasco, com os filtros da tela. Com adversário, também os dele. "Ver os N artilheiros" abre Jogadores já filtrado. Com um jogo só, o bloco não aparece.
 
-**Recordes de gols:** as cinco maiores marcas em uma temporada, com os empatados na quinta, se couberem em oito linhas, e quem fez três gols ou mais no mesmo jogo, pelo Vasco e contra, dos mais novos aos mais antigos.
+**Recordes de gols:** as cinco maiores marcas em uma temporada, com os empatados na quinta, se couberem em oito linhas, e quem fez três gols ou mais em um jogo, pelo Vasco e contra, dos mais novos aos mais antigos.
 
 **Pênaltis:** três abas, com filtros de temporada, campeonato, adversário e mando.
 
 - **Disputas:** da mais nova à mais antiga, com o placar do Vasco primeiro. Tocar abre o jogo, com cada cobrança.
-- **Goleiros:** os do Vasco, com disputas, vencidas, cobranças, sofridos, para fora ou na trave, defesas nas disputas, defesas em jogo e total. No celular, cobranças e para fora ficam de fora por falta de espaço. Dos adversários, só quem defendeu.
+- **Goleiros:** os do Vasco, com disputas, vencidas, cobranças, sofridos, para fora ou na trave, defesas nas disputas, defesas em jogo e total. Uma linha em cima dos títulos separa o que é em disputas e em jogo. No celular, cobranças e para fora ficam de fora por falta de espaço. Dos adversários, só quem defendeu.
 - **Cobradores:** do Vasco e adversários, com jogo e disputa separados. "22 de 26" são os gols e as cobranças.
 - Tocar no título de uma coluna ordena, e tocar de novo inverte.
 - Não há percentual de defesas em jogo: quando o pênalti entrou, a base não diz quem era o goleiro. E um pênalti perdido em jogo antigo pode faltar, se nenhuma fonte o citou. A página avisa.

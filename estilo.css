@@ -1839,3 +1839,14 @@ header { border-bottom: 1px solid #2a2a2a; }
   .ir { column-gap: 7px; }
   .ir button { font-size: 13px; }
 }
+
+/* goleiros: a linha que separa disputa e jogo, em cima dos títulos */
+.grp + .t.h { border-top-color: transparent; }
+.pgl.grp > * { padding-bottom: 2px; font-size: 12.5px; }
+.pgl.grp > :nth-child(2) { grid-column: 2 / 8; margin-left: 24px; text-align: center; border-bottom: 1px solid var(--n2); }
+@media (max-width: 700px) {
+  .pgl.grp > :nth-child(2) { grid-column: 2 / 6; margin-left: 6px; }
+  .pgl.grp > :nth-child(4) { display: block; }
+}
+
+.nac { gap: 24px; justify-content: flex-start; }
