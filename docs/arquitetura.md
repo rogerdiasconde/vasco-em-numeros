@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json`, `previstos.json`, `datas.json` e `temporadas.json`, troca os códigos por nomes e calcula tudo no navegador.
+O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json`, `previstos.json`, `datas.json`, `temporadas.json`, `jogadores.json`, `gols.json`, `disputas.json` e `penaltis-perdidos.json`, troca os códigos por nomes e calcula tudo no navegador.
 
 ## Caminho de uma tela
 
@@ -40,8 +40,9 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | `datas.json` | Pausas, janelas de contratação e período de trocas no Brasil |
 | `temporadas.json` | Cortes de vaga do Brasileirão e posição final na Série B, por ano |
 | `meta.json` | Data da última atualização dos dados |
-| `gols.json`, `disputas.json`, `penaltis-perdidos.json`, `cartoes.json` | Lances de cada jogo, só com códigos. O site ainda não lê |
-| `jogadores.json` | Nome e posição de cada jogador, pelo código. O site ainda não lê |
+| `gols.json`, `disputas.json`, `penaltis-perdidos.json` | Lances de cada jogo, só com códigos |
+| `cartoes.json` | Cartões do Vasco em cada jogo. O site ainda não lê |
+| `jogadores.json` | Nome e posição de cada jogador, pelo código |
 | `fontes/` | Fontes e pendências dos lances. Não são do site |
 | `archivo.woff2` | Fonte Archivo |
 | `site.webmanifest`, `icones/` | Nome e ícones para a tela inicial do celular e a aba. O desenho sai de `ferramentas/icone.py` |
@@ -101,6 +102,7 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | `campeonatos.js` | Campanhas, edições e posições |
 | `cores.js` | Botão "Cores para daltonismo". A escolha vale antes de a tela aparecer: ver o script do index.html |
 | `filtros.js` | Botões de filtro no alto das páginas |
+| `gols.js` | Gols de um jogo: a linha embaixo do resultado, nas listas, e os quadros da página do jogo |
 | `graficos.js` | Desenho dos gráficos de colunas e a caixinha que aparece ao apontar |
 | `graficos-do-recorte.js` | Gráficos das páginas com filtro: jogo a jogo, por temporada e posição final por ano |
 | `jogo-a-jogo.js` | Quadradinhos: cada coluna é um ano (ou um mês) e cada quadradinho é um jogo |
