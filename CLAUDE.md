@@ -12,6 +12,7 @@ Site estático com os jogos oficiais do time principal do Vasco desde 2006. Ende
 | Código | `docs/arquitetura.md` |
 | Qualquer arquivo `.json` | `docs/identificadores.md` e `docs/dados.md`. Gols, pênaltis e cartões: também `fontes/README.md` |
 | Resultado ou data de um jogo | Usar o roteiro `/atualizar-jogo` |
+| Qualquer dado, antes de juntar na `main` | Usar o roteiro `/revisar-dados` |
 
 ## Regras que não podem ser quebradas
 
@@ -22,6 +23,7 @@ Site estático com os jogos oficiais do time principal do Vasco desde 2006. Ende
 5. **Nenhum link antigo pode quebrar.** `links-antigos.json` está fechado.
 6. **Nada privado no repositório:** endereço da planilha, senha, chave, e-mail ou link de documento. Isso fica em `CLAUDE.local.md`, que o git ignora.
 7. **Tudo o que entra na `main` vai para o ar.** O GitHub Pages publica a `main`. Trabalhar em outro ramo, abrir um pull request e só juntar com aprovação do mantenedor. Todo conteúdo enviado deve ser tratado como público.
+8. **Toda mudança nos dados passa por revisão automática antes de entrar na `main`.** Vale para dado novo, correção, formato, arquivo e pasta. Não esperar o mantenedor pedir. Achou problema, corrige e revisa tudo de novo, até uma revisão não achar nada. Roteiro: `/revisar-dados`. O GitHub barra o pull request sem ela.
 
 ## Jeito de trabalhar
 
@@ -45,6 +47,8 @@ Abrir o `index.html` direto pelo arquivo não funciona: o navegador bloqueia a l
 ```bash
 python3 ferramentas/versao.py     # se mudou código, estilo ou dados: atualiza a versão no index.html
 python3 ferramentas/conferir.py   # dados: precisa terminar em "Tudo certo". Mostrar os avisos ao mantenedor
+python3 ferramentas/revisao.py    # se mudou dados: mostra o que revisar com /revisar-dados
+python3 testes/revisao.py         # se mexeu na conferência da revisão
 python3 testes/conferidor.py      # se mexeu no conferidor
 python3 testes/atualizacao.py     # se mexeu no comando que atualiza um jogo
 python3 testes/funcoes.py         # precisa passar em todos
