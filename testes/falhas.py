@@ -22,7 +22,8 @@ TELAS = [
     'calendario-lista-2026-07-01', 'competicoes', 'temporadas', 'rodadas', 'recordes', 'adversarios', 'estadios',
     'tecnicos', 'a-bahia', 'c-brasileirao', 'c-serie-b', 'c-carioca', 't-2009', 't-2024', 't-2026',
     't-2024--c-brasileirao', 't-2009--c-serie-b', 'c-brasileirao--f-10-rodada', 'c-brasileirao--f-38-rodada',
-    'jogo-x-20261202-69', 'jogo-x-20261108-64', 'jogo-x-20060201-05', 'jogos--d-2026-07-10',
+    'jogo-x-20261202-69', 'jogo-x-20261108-64', 'jogo-x-20060201-05', 'jogadores', 'jogadores-contra--t-2010',
+    'jogador-x-JG0002', 'jogos--d-2026-07-10',
 ]
 PERCORRER = """async telas => {
   const erros = [];

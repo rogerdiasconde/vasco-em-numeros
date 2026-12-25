@@ -1,16 +1,17 @@
 // Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Fluminense 2025).
 
-import { ESTADOS, jogos, lugarDe, lugarPorExtenso, nomeCurto, nomesDeBusca, realizados } from '../nucleo/dados.js';
-import { atende, endereco, enderecoDoJogo, NOME_DO_FILTRO, rotulo, valorDe } from '../nucleo/endereco.js';
+import { golsDoJogador, posicaoDe, timesDosGols } from '../calculos/artilharia.js';
+import { ESTADOS, jogadores, jogadoresComLances, jogos, lugarDe, lugarPorExtenso, nomeCurto, nomesDeBusca, realizados } from '../nucleo/dados.js';
+import { atende, endereco, enderecoDoJogador, enderecoDoJogo, NOME_DO_FILTRO, rotulo, semFiltros, valorDe } from '../nucleo/endereco.js';
 import { confronto, quando } from '../nucleo/jogo.js';
-import { $, esc, plural, simplificar } from '../nucleo/textos.js';
+import { $, esc, juntarComE, plural, simplificar } from '../nucleo/textos.js';
 
 const PALAVRAS_IGNORADAS = new Set(
   'x contra vs vasco no na em de do da dos das jogo jogos e o a os as pelo pela com'.split(' '),
 );
 
 /** Filtros que a busca encontra. Quanto menor o número, mais importante no desempate. */
-const IMPORTANCIA = { a: 0, c: 0, n: 1, e: 1, t: 0, m: 2, s: 2, f: 3 };
+const IMPORTANCIA = { a: 0, c: 0, n: 1, e: 1, t: 0, m: 2, s: 2, f: 3, j: 4 };
 
 const PALAVRAS_DO_RESULTADO = { V: 'vitória ganhou', E: 'empate empatou', D: 'derrota perdeu' };
 
@@ -27,7 +28,7 @@ function palavrasExtras(filtro, valor) {
 
 function montarIndice() {
   const itens = [];
-  for (const filtro in IMPORTANCIA) {
+  for (const filtro in semFiltros(IMPORTANCIA, 'j')) {
     const quantos = new Map();
     for (const jogo of jogos) {
       const valor = valorDe(jogo, filtro);
@@ -39,6 +40,10 @@ function montarIndice() {
       const nomes = [rotulo(filtro, valor), ...curto, ...outrosNomes, ...palavrasExtras(filtro, valor)];
       itens.push({ filtro, valor, total, outrosNomes, nomes: nomes.map(simplificar) });
     }
+  }
+  for (const codigo of jogadoresComLances()) {
+    const total = golsDoJogador(codigo, realizados, 'V').length * 100 + golsDoJogador(codigo, realizados, 'A').length;
+    itens.push({ filtro: 'j', valor: codigo, total, outrosNomes: [], nomes: [simplificar(jogadores[codigo].nome)] });
   }
   return itens;
 }
@@ -79,8 +84,20 @@ function procurarNoIndice(palavras) {
   return achados.sort((a, b) => b.nota - a.nota || IMPORTANCIA[a.filtro] - IMPORTANCIA[b.filtro] || b.total - a.total);
 }
 
+/** "60 gols pelo Vasco e 2 gols contra o Vasco, por Juventude". O clube separa quem tem o mesmo nome. */
+function golsNoRecorte(filtros) {
+  const doRecorte = realizados.filter(jogo => atende(jogo, filtros));
+  const [pelo, contra] = ['V', 'A'].map(lado => golsDoJogador(filtros.j, doRecorte, lado));
+  const dosDois = [
+    pelo.length && plural(pelo.length, 'gol', 'gols') + ' pelo Vasco',
+    contra.length && `${plural(contra.length, 'gol', 'gols')} contra o Vasco, por ${juntarComE(timesDosGols(contra))}`,
+  ];
+  return dosDois.filter(Boolean).join(' e ');
+}
+
 /** "69 jogos". Os futuros só entram quando ainda não houve nenhum. */
 function contagem(filtros) {
+  if (filtros.j) return golsNoRecorte(filtros);
   const achados = jogos.filter(jogo => atende(jogo, filtros));
   const feitos = achados.filter(jogo => jogo.s).length;
   return feitos ? plural(feitos, 'jogo', 'jogos') : plural(achados.length, 'jogo por vir', 'jogos por vir');
@@ -114,7 +131,8 @@ function procurarPlacar([, um, outro]) {
   return [{ aviso }, ...resultadosDeJogos(achados, 8)];
 }
 
-const linkDosFiltros = filtros => endereco(filtros.s ? 'jogos' : '', filtros);
+const linkDosFiltros = filtros =>
+  filtros.j ? enderecoDoJogador(filtros.j, semFiltros(filtros, 'j')) : endereco(filtros.s ? 'jogos' : '', filtros);
 const tituloDoFiltro = (filtro, valor) => (filtro == 'a' ? 'Vasco × ' + valor : rotulo(filtro, valor));
 
 function resultadoSimples({ filtro, valor, outroNome }) {
@@ -125,7 +143,7 @@ function resultadoSimples({ filtro, valor, outroNome }) {
     detalhe: [
       outroNome && 'antes ou também ' + outroNome,
       NOME_DO_FILTRO[filtro],
-      lugar,
+      lugar || (filtro == 'j' && posicaoDe(valor).toLowerCase()),
       contagem({ [filtro]: valor }),
     ]
       .filter(Boolean)
@@ -133,7 +151,7 @@ function resultadoSimples({ filtro, valor, outroNome }) {
   };
 }
 
-const ORDEM_NO_TITULO = ['a', 'c', 'f', 't', 'e', 'n', 'm', 's'];
+const ORDEM_NO_TITULO = ['j', 'a', 'c', 'f', 't', 'e', 'n', 'm', 's'];
 const MAXIMO_DE_PALAVRAS = 7;
 
 /** "fluminense 2025": tenta todas as divisões das palavras em filtros diferentes e fica com as que têm jogo. */
@@ -198,7 +216,7 @@ export function mostrarResultados() {
   if (!texto.trim()) {
     const botoes = EXEMPLOS.map(exemplo => `<button data-ex="${exemplo}">${exemplo}</button>`).join('');
     lugar.innerHTML =
-      '<p class="mut">Digite um time, técnico, estádio, campeonato, ano, data ou placar. Dá para juntar.</p>' +
+      '<p class="mut">Digite um time, jogador, técnico, estádio, campeonato, ano, data ou placar. Dá para juntar.</p>' +
       `<div class="exs">${botoes}</div>`;
     return;
   }

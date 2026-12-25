@@ -105,7 +105,12 @@ function completarJogo(jogo) {
 
 // ---- gols e pênaltis
 
-let jogadores = {};
+/** Por código: { nome, posicao }. */
+export let jogadores = {};
+/** Jogos com gol, pênalti perdido, cobrança em disputa ou defesa do jogador: Map do código para o conjunto de jogos. */
+const jogosPorJogador = new Map();
+export const jogadorEstaNo = (jogo, codigo) => !!jogosPorJogador.get(codigo)?.has(jogo);
+export const jogadoresComLances = () => [...jogosPorJogador.keys()];
 export const nomeDoJogador = codigo => jogadores[codigo]?.nome || '';
 
 /** Quem defendia o gol do Vasco ('V') ou do adversário ('A') na disputa. */
@@ -115,7 +120,13 @@ function juntarLances(campo, lances) {
   const porCodigo = new Map(jogos.map(jogo => [jogo.id, jogo]));
   for (const lance of lances) {
     const jogo = porCodigo.get(lance.j);
-    if (jogo) (jogo[campo] ||= []).push(lance);
+    if (!jogo) continue;
+    (jogo[campo] ||= []).push(lance);
+    for (const codigo of [lance.p, lance.r == 'D' && lance.gk]) {
+      if (!codigo) continue;
+      if (!jogosPorJogador.has(codigo)) jogosPorJogador.set(codigo, new Set());
+      jogosPorJogador.get(codigo).add(jogo);
+    }
   }
 }
 

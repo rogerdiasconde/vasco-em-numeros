@@ -144,7 +144,7 @@ function linhaDeJogo(jogo, base = filtros) {
     celula(faseCompleta(jogo), linkDaRodada(jogo, base, true)),
     (jogo.e ? celula(jogo.e, linkDoFiltro('e', jogo.e, base, nomeComCurto(jogo.e))) : A_DEFINIR) + '</span>',
     jogo.s ? `<span class="q ${jogo.s}" title="${RESULTADOS[jogo.s]}">${jogo.s}</span>` : '<span class="q"></span>',
-    marcaDoDesfecho(jogo) + linhaDosGols(jogo) + '</div>',
+    marcaDoDesfecho(jogo) + linhaDosGols(jogo, base) + '</div>',
   ].join('');
 }
 

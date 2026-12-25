@@ -9,6 +9,8 @@ import { lembrarFiltros, paginaCalendario } from '../paginas/calendario.js';
 import { desenharComparacao } from '../paginas/comparar-temporadas.js';
 import { paginaInicio } from '../paginas/inicio.js';
 import { paginaJogos } from '../paginas/jogos.js';
+import { paginaDoJogador } from '../paginas/jogador.js';
+import { paginaJogadores } from '../paginas/jogadores.js';
 import { paginaDeLista } from '../paginas/lista.js';
 import { paginaDaPartida } from '../paginas/partida.js';
 import { paginaRecordes } from '../paginas/recordes.js';
@@ -27,12 +29,15 @@ const PAGINAS = {
   jogos: paginaJogos,
   futuros: paginaJogos,
   recordes: paginaRecordes,
+  jogadores: paginaJogadores,
+  'jogadores-contra': paginaJogadores,
 };
 
 function conteudoDaPagina() {
   if (Object.hasOwn(PAGINAS, pagina)) return PAGINAS[pagina]();
   if (pagina.startsWith('calendario')) return paginaCalendario();
   if (ehRodadas(pagina)) return paginaRodadas();
+  if (pagina.startsWith('jogador-')) return paginaDoJogador(pagina);
   if (pagina.startsWith('jogo-')) return paginaDaPartida(pagina);
   if (Object.hasOwn(LISTAS, pagina)) return paginaDeLista(LISTAS[pagina]);
   return paginaDoRecorte();

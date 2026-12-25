@@ -1,0 +1,71 @@
+// Página dos artilheiros: pelo Vasco (#jogadores) e contra o Vasco (#jogadores-contra).
+
+import { artilheiros, ehContra, golsDosJogos, posicaoDe, quantosDoTipo, timesDosGols } from '../calculos/artilharia.js';
+import { jogadores, realizados } from '../nucleo/dados.js';
+import { atende, endereco, enderecoDoJogador, filtros, pagina, tela } from '../nucleo/endereco.js';
+import { esc, juntarComE, plural } from '../nucleo/textos.js';
+import { barraDeFiltros } from '../pecas/filtros.js';
+import { compridoOuCurto, tabela } from '../pecas/linhas.js';
+
+export function paginaJogadores() {
+  const contra = pagina == 'jogadores-contra';
+  const lado = contra ? 'A' : 'V';
+  const lista = realizados.filter(jogo => atende(jogo, filtros));
+  const aba = (nome, texto, atual) =>
+    `<a href="${endereco(nome, filtros)}" ${atual ? 'aria-current="true"' : ''}>${texto}</a>`;
+  const alto = [
+    `<div><h1>Jogadores</h1><p class="mut">Gols${filtros.t ? '' : ' desde 2006'}, sem contar disputa de pênaltis</p></div>`,
+    '<div class="seg" role="group" aria-label="De quem são os gols">',
+    aba('jogadores', 'Pelo Vasco', !contra) + aba('jogadores-contra', 'Contra o Vasco', contra) + '</div>',
+    barraDeFiltros(['t', 'c', 'a', 'm']),
+  ].join('');
+  const gols = golsDosJogos(lista, lado);
+  if (!gols.length) return alto + '<p>Nenhum gol neste recorte.</p>';
+
+  const todos = artilheiros(lista, lado);
+  const mostrarMais =
+    todos.length > tela.mostrados
+      ? '<p style="padding-top:12px"><button id="mais" class="go">Mostrar mais 20</button></p>'
+      : '';
+  const cabecalho = [
+    '<div class="t art h"><span></span><span>Jogador</span><span>Gols</span>',
+    `<span>${compridoOuCurto('De pênalti', 'Pên.')}</span><span>${compridoOuCurto('De falta', 'Falta')}</span></div>`,
+  ].join('');
+  const linhas = todos.slice(0, tela.mostrados).map(jogador => linhaDoArtilheiro(jogador, contra));
+  return [
+    `${alto}<section class="card w"><h2>Artilheiros</h2><p class="mut">${deQuemSaoOsGols(gols, todos.length)}</p>`,
+    `${tabela(cabecalho, linhas.join(''))}${mostrarMais}</section>`,
+  ].join('');
+}
+
+/** "1873 gols: 1839 de 289 jogadores e 34 contra". A soma sempre fecha com o placar. */
+function deQuemSaoOsGols(gols, quantosJogadores) {
+  const contra = gols.filter(ehContra).length;
+  const semAutor = gols.filter(lance => !ehContra(lance) && !lance.gol.p).length;
+  const partes = [
+    quantosJogadores && `${gols.length - contra - semAutor} de ${plural(quantosJogadores, 'jogador', 'jogadores')}`,
+    contra && `${contra} contra`,
+    semAutor && `${semAutor} com autor a confirmar`,
+  ].filter(Boolean);
+  return `${plural(gols.length, 'gol', 'gols')}: ${juntarComE(partes)}`;
+}
+
+/** "gols de 2023 a 2025" */
+function anosDosGols(lances) {
+  const [primeiro, ultimo] = [lances[0].jogo.t, lances.at(-1).jogo.t];
+  return primeiro == ultimo ? `gols em ${primeiro}` : `gols de ${primeiro} a ${ultimo}`;
+}
+
+function linhaDoArtilheiro({ codigo, lugar, lances }, contra) {
+  const detalhes = [
+    posicaoDe(codigo),
+    contra && !filtros.a && juntarComE(timesDosGols(lances)),
+    !filtros.t && anosDosGols(lances),
+  ].filter(Boolean);
+  const link = enderecoDoJogador(codigo, filtros);
+  return [
+    `<div class="t art"><span>${lugar}</span>`,
+    `<span><a class="k" href="${link}">${esc(jogadores[codigo].nome)}</a><small>${esc(detalhes.join(', '))}</small></span>`,
+    `<b>${lances.length}</b><span>${quantosDoTipo(lances, 'P')}</span><span>${quantosDoTipo(lances, 'F')}</span></div>`,
+  ].join('');
+}
