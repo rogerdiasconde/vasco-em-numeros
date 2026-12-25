@@ -35,6 +35,7 @@ const PLANOS = [
   ['Histórico completo', 'Jogos anteriores a 2006.'],
   ['Elenco', 'Jogadores de cada temporada.'],
   ['Substituições', 'Entradas e saídas em cada jogo.'],
+  ['Arbitragem', 'Quem apitou cada jogo.'],
   ['Renda', 'Valor arrecadado em cada jogo.'],
 ];
 

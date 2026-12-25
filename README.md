@@ -36,7 +36,7 @@ O menu tem cinco grupos:
 
 ## O que falta e o que vem depois
 
-Hoje o site não tem os jogos de antes de 2006, as escalações nem os cartões dos adversários. Estão nos planos, ainda sem data: a história completa do Vasco, o elenco, as substituições e a renda dos jogos.
+Hoje o site não tem os jogos de antes de 2006, as escalações nem os cartões dos adversários. Estão nos planos, ainda sem data: a história completa do Vasco, o elenco, as substituições, a arbitragem e a renda dos jogos.
 
 ## Rodar no computador
 

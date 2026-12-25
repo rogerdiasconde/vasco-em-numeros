@@ -129,7 +129,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 Sem compromisso de data. Só entram com aprovação do mantenedor.
 
-Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), atualização automática dos resultados, com aprovação antes de publicar, elenco, substituições, renda e história completa (versão 2.0). Os quatro últimos estão na página Sobre como planos.
+Comparar técnicos (cinco últimos, dez primeiros jogos, interinos opcionais), atualização automática dos resultados, com aprovação antes de publicar, elenco, substituições, arbitragem, renda e história completa (versão 2.0). Os cinco últimos estão na página Sobre como planos.
 
 ## Já testado e descartado
 
