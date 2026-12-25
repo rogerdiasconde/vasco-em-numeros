@@ -3,18 +3,21 @@
 import { ehContra, golsDoJogador, golsDosJogos, posicaoDe, quantosDoTipo, timesDosGols } from '../calculos/artilharia.js';
 import { venceuADisputa } from '../calculos/penaltis.js';
 import { separar } from '../calculos/retrospecto.js';
-import { jogadores, realizados } from '../nucleo/dados.js';
+import { ARQUIVOS_DOS_LANCES, falta, jogadores, nomeDoJogador, realizados } from '../nucleo/dados.js';
 import { dataCompleta } from '../nucleo/datas.js';
 import { atende, enderecoDoJogador, enderecoDoJogo, filtros, jogadorDoEndereco, rotulo, tela } from '../nucleo/endereco.js';
 import { confronto } from '../nucleo/jogo.js';
 import { esc, juntarComE, plural } from '../nucleo/textos.js';
 import { paginaInicio } from './inicio.js';
+import { avisoDeFalta } from '../pecas/falta.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { PERDIDO } from '../pecas/gols.js';
 import { linhaDupla, pontoDoCampeonato, tabela, tabelaDeJogos } from '../pecas/linhas.js';
 
 export function paginaDoJogador(texto) {
   const codigo = jogadorDoEndereco(texto);
+  if (falta(...ARQUIVOS_DOS_LANCES))
+    return `<div><h1>${esc(nomeDoJogador(codigo) || 'Jogador')}</h1></div>${avisoDeFalta('todos os gols e pênaltis')}`;
   if (!codigo) return paginaInicio();
   const lista = realizados.filter(jogo => atende(jogo, { ...filtros, j: codigo }));
   const pelo = golsDoJogador(codigo, lista, 'V');

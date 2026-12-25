@@ -9,11 +9,12 @@ import { mostrarAtualizacao } from './navegacao/atualizado.js';
 import { abrirEndereco, desenhar } from './navegacao/tela.js';
 import { guardarNoHistorico, rolagemGuardada } from './navegacao/voltar.js';
 import { buscarDados } from './nucleo/arquivos.js';
-import { guardarMeta, jogos, montarDados } from './nucleo/dados.js';
+import { guardarMeta, jogos, marcarFalta, montarDados } from './nucleo/dados.js';
 import { $, juntarComE } from './nucleo/textos.js';
 import { desenharGraficosDasRodadas } from './paginas/rodadas-graficos.js';
 import { mostrarResultados } from './pecas/busca.js';
 import { marcarBotoesDeCores } from './pecas/cores.js';
+import { TENTAR_DE_NOVO } from './pecas/falta.js';
 import { desenharGraficosDoRecorte } from './pecas/graficos-do-recorte.js';
 import { ajustarMedidas } from './pecas/medidas.js';
 
@@ -63,6 +64,7 @@ async function buscarOuSeguirSem(arquivo) {
   const dados = await Promise.race([pedidos[arquivo], fimDoPrazo]).catch(() => null);
   if (mesmoFormato(dados, vazio)) return dados;
   faltaram.push(nome);
+  marcarFalta(arquivo);
   return vazio;
 }
 
@@ -71,6 +73,12 @@ function avisarFalta() {
   const aviso = `Não consegui carregar ${juntarComE(faltaram)}. Recarregue a página.`;
   $('#m').insertAdjacentHTML('beforebegin', `<p id="falta" role="status">${aviso}</p>`);
 }
+
+/** Continua esperando: se os dados chegarem, a tela abre sozinha. */
+const DEMORA = 10000;
+const avisoDeDemora = setTimeout(() => {
+  $('#m').innerHTML = '<div><p>Está demorando. A internet pode estar lenta.</p>' + TENTAR_DE_NOVO + '</div>';
+}, DEMORA);
 
 marcarBotoesDeCores();
 
@@ -83,6 +91,7 @@ buscarDados('meta.json')
   .catch(() => {});
 
 Promise.all(ARQUIVOS.map(buscarOuSeguirSem))
+  .finally(() => clearTimeout(avisoDeDemora))
   .then(partes => {
     montarDados(...partes);
     guardarNoHistorico();
@@ -93,8 +102,7 @@ Promise.all(ARQUIVOS.map(buscarOuSeguirSem))
     if (rolagemGuardada()) scrollTo(0, rolagemGuardada());
   })
   .catch(() => {
-    $('#m').innerHTML =
-      '<div><p>Não consegui carregar os jogos. Confira a internet.</p><button class="go" id="rec">Tentar de novo</button></div>';
+    $('#m').innerHTML = '<div><p>Não consegui carregar os jogos. Confira a internet.</p>' + TENTAR_DE_NOVO + '</div>';
   });
 
 // a letra do site muda a largura dos textos: mede e desenha de novo quando ela chega

@@ -40,6 +40,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Busca geral aceita time, jogador, técnico, estádio, campeonato, ano, rodada, data e placar, combinados. Reconhece nomes antigos.
 - Filtros no topo: tocar no nome troca, tocar no × tira. O número ao lado de cada opção, e na busca, conta só jogos realizados. Sem nenhum, a busca diz quantos estão por vir. Em Futuros, conta os futuros.
 - **Crédito no rodapé:** "Classificação adaptada de Adão Duque (CC BY 4.0)", com link para a base e para a licença. Fica em todas as páginas enquanto a classificação vier dessa base.
+- **Arquivo que não carrega:** a página que depende dele mostra o aviso e "Tentar de novo" no lugar dos números. Nunca uma conta feita só com o que chegou.
 
 ## Páginas
 

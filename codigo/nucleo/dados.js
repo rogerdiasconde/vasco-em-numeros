@@ -105,6 +105,13 @@ function completarJogo(jogo) {
 
 // ---- gols e pênaltis
 
+/** Arquivos que não carregaram. Sem eles, a conta não pode aparecer: daria um total falso. */
+const arquivosQueFaltam = new Set();
+export const ARQUIVOS_DOS_LANCES = ['gols.json', 'disputas.json', 'penaltis-perdidos.json'];
+export const marcarFalta = arquivo => arquivosQueFaltam.add(arquivo);
+/** Falta algum destes? Sem os nomes, os lances não dizem nada, e faltam todos. */
+export const falta = (...arquivos) => ['jogadores.json', ...arquivos].some(arquivo => arquivosQueFaltam.has(arquivo));
+
 /** Por código: { nome, posicao }. */
 export let jogadores = {};
 /** Jogos com gol, pênalti perdido, cobrança, defesa ou disputa no gol do jogador: Map do código para o conjunto de jogos. */
@@ -143,8 +150,7 @@ export function montarDados(
   jogos = listaDeJogos.map(jogo => trocarCodigos(jogo, cadastro)).sort((a, b) => a.d.localeCompare(b.d));
   jogos.forEach(completarJogo);
   jogadores = cadastroDeJogadores;
-  // sem os nomes, os lances não dizem nada
-  if (Object.keys(jogadores).length) {
+  if (!falta()) {
     juntarLances('gols', gols);
     juntarLances('disputa', disputas);
     juntarLances('perdidos', perdidos);

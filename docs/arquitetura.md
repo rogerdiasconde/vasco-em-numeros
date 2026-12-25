@@ -70,7 +70,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `pecas/` | O que várias páginas usam |
 | `paginas/` | Uma parte para cada página |
 | `navegacao/` | Desenho da tela, menu, botão Voltar e resposta aos toques |
-| `site.js` | Começo: busca os dados e abre a primeira tela. Sem `jogos.json` ou `cadastro.json`, mostra o erro. Sem outro arquivo, abre e avisa o que faltou |
+| `site.js` | Começo: busca os dados e abre a primeira tela. Sem `jogos.json` ou `cadastro.json`, mostra o erro. Se eles demoram mais de 10 segundos, oferece tentar de novo e continua esperando. Sem outro arquivo, abre e avisa o que faltou |
 
 ### Núcleo
 
@@ -99,6 +99,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 
 | Arquivo | O que faz |
 |---|---|
+| `falta.js` | Aviso no lugar de uma conta que ficaria errada, porque um arquivo não carregou |
 | `artilheiros.js` | Artilheiros dentro da página de um filtro e recordes de gols |
 | `blocos.js` | Blocos que várias páginas usam |
 | `busca.js` | Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Fluminense 2025) |
