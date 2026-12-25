@@ -202,14 +202,22 @@ def conferir_perdidos(dados, erro):
                 erro(f"{onde}, gk: o goleiro entra no pênalti defendido, e só nele")
 
 
+def momento(cartao):
+    """Quando saiu, para comparar com outro do mesmo jogo. Sem minuto na fonte, None."""
+    if "q" in cartao:
+        return {"intervalo": (1, 99, 0), "pós-jogo": (3, 0, 0)}.get(cartao["q"])
+    return (cartao["t"], cartao["m"], cartao.get("x", 0)) if "t" in cartao and "m" in cartao else None
+
+
 def conferir_cartoes(dados, jogos, erro, avisar):
     por = por_jogo(dados["cartoes"])
     for codigo, cartoes in por.items():
         conferir_numeracao("cartoes", "c", "K", codigo, cartoes, erro)
-        por_pessoa = defaultdict(list)
+        por_pessoa, quando = defaultdict(list), {}
         for cartao in cartoes:
             onde = f"cartoes.json, {cartao['c']}"
             por_pessoa[cartao["p"]].append(cartao["k"])
+            quando[cartao["p"], cartao["k"]] = momento(cartao)
             if ("t" in cartao) != ("m" in cartao) or "q" in cartao and "m" in cartao:
                 erro(f"{onde}: minuto incompleto, ou junto com intervalo ou pós-jogo")
             else:
@@ -221,6 +229,9 @@ def conferir_cartoes(dados, jogos, erro, avisar):
                 erro(f"cartoes.json, {codigo}: cartões demais para {pessoa}")
             if "S" in tipos and "A" not in tipos:
                 erro(f"cartoes.json, {codigo}: segundo amarelo sem o primeiro para {pessoa}")
+            primeiro, segundo = quando.get((pessoa, "A")), quando.get((pessoa, "S"))
+            if primeiro and segundo and segundo < primeiro:
+                erro(f"cartoes.json, {codigo}: segundo amarelo antes do primeiro para {pessoa}")
     dentro = {(c["j"], c["p"], "A" if c["k"] == "A" else "V") for c in dados["cartoes"]}
     for duvida in dados["fontes/cartoes-a-confirmar"]:
         chave = duvida["j"], duvida["p"], duvida["k"]
@@ -284,6 +295,8 @@ def conferir_fontes(dados, erro):
         if not item.get("espn") and not item.get("noticias"):
             quais = "só tem a NetVasco como fonte" if "netvasco" in item else "pênaltis sem fonte"
             erro(f"fontes/penaltis.json, {item['j']}: {quais}")
+        elif sum(bool(item.get(fonte)) for fonte in ("espn", "netvasco", "noticias")) < 2:
+            erro(f"fontes/penaltis.json, {item['j']}: pênalti com uma fonte só")
     for nome in ("fontes/gols", "fontes/cartoes", "fontes/penaltis"):
         for codigo, vezes in Counter(item["j"] for item in dados[nome]).items():
             if vezes > 1:

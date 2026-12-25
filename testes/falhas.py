@@ -62,6 +62,8 @@ with S() as p:
     # erro do servidor que vem como JSON, e arquivo com campo faltando
     casos = [(nome, 500, '{"erro": 1}') for nome in [*SECUNDARIOS, 'jogos.json', 'meta.json']]
     casos += [('temporadas.json', 200, '{"vagas": {}}'), ('datas.json', 200, '{"pausas": {}}'), ('previstos.json', 200, 'null'), ('gols.json', 200, '{}')]
+    # arquivo que chega vazio: sem o aviso, a conta sairia errada. Só as datas previstas podem acabar
+    casos += [(nome, 200, '{}' if nome == 'jogadores.json' else '[]') for nome in SECUNDARIOS if nome != 'previstos.json'] + [('jogos.json', 200, '[]')]
     for arquivo, status, corpo in casos:
         pagina = navegador.new_page()
         pagina.route(re.compile('/' + re.escape(arquivo)), lambda rota: rota.fulfill(status=status, body=corpo))

@@ -88,8 +88,16 @@ export function resumoDoAno(ano) {
     '<details class="cc"><summary>Como contamos o ritmo</summary><p class="mut">Uma sequência junta jogos no meio e ',
     'no fim de semana, sem folga. A semana é livre quando o Vasco joga no meio de semana e só volta no outro meio de ',
     'semana, ou joga no fim de semana e só volta no outro. ',
-    `${campeonatoInteiro ? 'Conta também as datas previstas.' : ''}</p></details></section>`,
+    `${notaDosPrevistos(ano)}</p></details></section>`,
   ].join('');
+}
+
+/** Só em ano que ainda tem data prevista. */
+function notaDosPrevistos(ano) {
+  if (!previstosDeHojeEmDiante().some(data => data.t == ano)) return '';
+  return campeonatoInteiro
+    ? 'Conta também as datas previstas.'
+    : 'Não conta as datas previstas, que aparecem com “Campeonato inteiro” ligado.';
 }
 
 // ---- linha do tempo: posições em % da largura
@@ -275,8 +283,8 @@ function quadrosDoRitmo(sequencias) {
   const recorde = recordeSemFolga();
   const quadros = [
     [maior.jogos + ' jogos', `maior sequência sem folga, ${diaMes(maior.inicio)} a ${diaMes(maior.fim)}`],
-    [folgas.length, 'semanas livres no ano'],
-    proxima && [`${diaMes(proxima.inicio)} a ${diaMes(proxima.fim)}`, 'próxima semana livre'],
+    [folgas.length, proxima ? 'intervalos sem jogos marcados no ano' : 'semanas livres no ano'],
+    proxima && [`${diaMes(proxima.inicio)} a ${diaMes(proxima.fim)}`, 'próximo intervalo sem jogos marcados'],
     [recorde.jogos + ' jogos', 'recorde desde 2006, em ' + recorde.temporada],
   ];
   return quadros

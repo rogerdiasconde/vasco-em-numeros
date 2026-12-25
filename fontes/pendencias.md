@@ -2,15 +2,14 @@
 
 Feito por `ferramentas/pendencias.py`, a partir de `pendencias.json`. Não editar à mão.
 
-São 827 pendências. Prioridade 1 é a mais alta.
+São 825 pendências. Prioridade 1 é a mais alta.
 
 | Prioridade | O que falta | Quantas | O que resolve |
 |---|---|---|---|
 | 1 | Cartão em dúvida, fora do site | 30 | Registro oficial, ou duas fontes que concordam, uma delas fora da NetVasco |
-| 1 | Código de jogador em dúvida | 1 | Fonte que diga quem é. A mesma pessoa: juntar os códigos. Outra pessoa: código novo |
 | 1 | Dado com uma fonte só | 32 | Outra fonte independente |
 | 2 | Dado sem a fonte escrita no projeto | 29 | Achar a fonte e anotar em docs/dados.md |
-| 2 | Janela de contratação sem data | 20 | Fonte com a abertura e o fechamento |
+| 2 | Janela de contratação sem data | 19 | Fonte com a abertura e o fechamento |
 | 2 | Dúvida no calendário | 9 | Fonte com as datas, ou que diga se o Brasileirão parou |
 | 2 | Técnico sem segunda fonte | 4 | Outra fonte que diga quem comandou o time |
 | 2 | Vermelho com o tipo deduzido | 14 | Fonte que diga se foi direto ou pelo segundo amarelo |
@@ -55,10 +54,6 @@ São 827 pendências. Prioridade 1 é a mais alta.
 - 03/04/2012, Vasco 2 x 1 Alianza Lima: Romulo, amarelo. Motivo: a reportagem da época cobriu o jogo e não traz.
 - 22/07/2025, Vasco 1 x 1 Independiente del Valle: Fernando Diniz, amarelo. Motivo: a tabela da NetVasco cobriu o jogo e não traz.
 
-## Código de jogador em dúvida: 1
-
-- Gustavo, do Palmeiras (2007) e do Vasco (2010): códigos JG0166 e JG1481. O do Palmeiras é Gustavo Franchin Schiavolin, na CBF. A Wikipédia diz que ele foi emprestado ao Vasco em 2010, mas a notícia que ela cita não abriu. Falta uma segunda fonte.
-
 ## Dado com uma fonte só: 32
 
 - 20/04/2006, Vasco 1 x 0 Criciúma: gol de Ramon Menezes, de falta. Só o Pelé.net escreve que foi de falta.
@@ -81,7 +76,7 @@ São 827 pendências. Prioridade 1 é a mais alta.
 - 2026: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
 - 2007: janela do meio do ano. Só A Tarde.
 - 2009: janela do meio do ano. Só a Federação Paranaense, com aviso da CBF.
-- 2010: janela do meio do ano. Só a Tribuna do Paraná aberta, com 20/07 a 19/08. O Conjur, igual, e o PlanetaGol, com abertura em 19/07, só no resumo da busca. O mantenedor escolheu 20/07.
+- 2010: janela do começo do ano. Só a nota da CBF, de 19/07/2010, reproduzida pela Sagres: 15/01 a 08/04.
 - 2011: janela do meio do ano. Só o DOL.
 - 2012: janela do começo do ano. Só o DOL.
 - 2014: janela do meio do ano, dia da abertura. Só a Wikipédia. O fechamento está também no Terra.
@@ -126,15 +121,14 @@ São 827 pendências. Prioridade 1 é a mais alta.
 - 2025: última posição com vaga na Libertadores e na Sul-Americana.
 - 2026: última posição com vaga na Libertadores e na Sul-Americana.
 
-## Janela de contratação sem data: 20
+## Janela de contratação sem data: 19
 
 - 2006: janela do começo do ano.
-- 2006: janela do meio do ano.
+- 2006: janela do meio do ano. A NSC dá a abertura em 03/08 e o fechamento em 31/08, mas o subtítulo dela diz que o prazo acaba na sexta. Falta outra fonte.
 - 2007: janela do começo do ano.
 - 2008: janela do começo do ano.
 - 2008: janela do meio do ano. Aparece como 03 a 31/08 e como aberta em 01/08.
 - 2009: janela do começo do ano. Fechou em 08/04, sem fonte da abertura.
-- 2010: janela do começo do ano.
 - 2011: janela do começo do ano.
 - 2013: janela do começo do ano.
 - 2013: janela do meio do ano. Fechou em 20/07, sem fonte da abertura.

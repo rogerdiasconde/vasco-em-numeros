@@ -2,7 +2,7 @@
 
 /**
  * Arquivo novo entra aqui e em montarDados, de dados.js. O site abre sem os secundários: cada um tem o nome para o aviso
- * e o que usar no lugar. Os que têm null são essenciais: sem eles, não abre.
+ * e o que usar no lugar. Os que têm null são essenciais: sem eles, não abre. Arquivo vazio vale como arquivo que faltou.
  */
 export const ARQUIVOS = {
   'jogos.json': null,
@@ -17,6 +17,9 @@ export const ARQUIVOS = {
   'penaltis-perdidos.json': ['os pênaltis perdidos', []],
   'cartoes.json': ['os cartões', []],
 };
+
+/** O único que pode vir vazio: as datas saem dele conforme os jogos são marcados. */
+export const PODE_VIR_VAZIO = ['previstos.json'];
 
 // Este arquivo é pedido com "?v=" e a versão do site (ver o index.html). Os dados usam a mesma versão, para o navegador
 // não reaproveitar dados antigos com código novo.

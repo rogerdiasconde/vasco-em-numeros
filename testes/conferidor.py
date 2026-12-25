@@ -98,6 +98,11 @@ def sem_o_primeiro_amarelo(dados):
     dados["cartoes"] = [c for c in dados["cartoes"] if (c["j"], c["p"], c["k"]) != quem]
 
 
+def segundo_antes_do_primeiro(dados):
+    segundo = next(c for c in dados["cartoes"] if c["c"] == "CRVG-20060122-03-K02")
+    segundo["m"] = 1  # o primeiro amarelo saiu aos 16
+
+
 def outro_vermelho(dados):
     dados["cartoes"].append({**DIRETO, "c": DIRETO["j"] + "-K99"})
 
@@ -260,6 +265,7 @@ ERROS = [
     (lambda d: d["fontes/penaltis"].pop(0), "pênaltis sem fonte"),
     (so_as_fontes(), "pênaltis sem fonte"),
     (so_as_fontes(noticias=[]), "pênaltis sem fonte"),
+    (so_as_fontes(espn="193573"), "pênalti com uma fonte só"),
     (so_as_fontes(netvasco="https://www.netvasco.com.br/"), "só tem a NetVasco como fonte"),
     (cobrador_repetido, "bateu de novo antes dos outros"),
     (na_lista("penaltis-perdidos", DEFENDIDO, p=DADOS["penaltis-perdidos"][DEFENDIDO]["gk"]), "aparece nos dois times"),
@@ -273,6 +279,7 @@ ERROS = [
     (na_lista("cartoes", 1, p="JG0001"), "cartões demais para JG0001"),
     (outro_vermelho, "cartões demais"),
     (sem_o_primeiro_amarelo, "segundo amarelo sem o primeiro"),
+    (segundo_antes_do_primeiro, "segundo amarelo antes do primeiro para JG0001"),
     (lambda d: d["fontes/cartoes-a-confirmar"].append(AMARELO_A_CONFIRMAR), "cartão repetido ou que já entrou"),
     (tirar("fontes/cartoes-a-confirmar", 0, "motivo"), "falta o campo motivo"),
     # fontes

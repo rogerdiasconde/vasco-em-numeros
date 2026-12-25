@@ -447,6 +447,23 @@ def janelas_e_pausas(pagina):
     print(com_datas, 'anos com pausas ou janelas')
 
 
+def semanas_sem_jogo(navegador):
+    """Mês que ainda vem não promete semana livre: avisa das datas previstas até a pessoa ligar "Campeonato inteiro"."""
+    pagina = nova(navegador, '2026-12-23', None)
+    for forma in ('mes', 'lista'):
+        abrir_tela(pagina, f'calendario-{forma}-2027-02-01')
+        texto = pagina.inner_text('#m')
+        conferir('Sem jogos marcados: ' in texto and 'emana livre' not in texto, f'{forma}: fevereiro de 2027 promete semana livre')
+        conferir(re.search(r'Há \d+ datas? previstas? nesses dias', texto), f'{forma}: falta o aviso das datas previstas')
+        pagina.click('#int')
+        conferir('nesses dias' not in pagina.inner_text('#m'), f'{forma}: o aviso continua com "Campeonato inteiro" ligado')
+        pagina.click('#int')
+    abrir_tela(pagina, 'calendario-mes-2025-10-01')
+    texto = pagina.inner_text('#m')
+    conferir('Sem jogos marcados' not in texto and 'semanas livres no ano' in texto, 'mês que passou: não diz semana livre')
+    pagina.close()
+
+
 with S() as p:
     navegador = abrir(p)
     # com os dados atuais
@@ -458,6 +475,7 @@ with S() as p:
     janelas_e_pausas(pagina)
     # daqui para baixo, com dados fixos
     usar_dados_fixos()
+    semanas_sem_jogo(navegador)
     proximo_jogo(navegador)
     temporada_em_andamento(navegador)
     datas_previstas(navegador)
