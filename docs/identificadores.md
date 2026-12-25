@@ -130,6 +130,7 @@ O site não lê. As letras e os critérios estão em `fontes/README.md`.
 | `cartoes.json` | `c` liga as letras à ordem dos cartões. `o` é o veículo da ficha e `u`, os endereços. `c` vazio: conferido, ninguém levou cartão. Nesse caso, `sem` tem as letras das fontes, quando foram anotadas |
 | `penaltis.json` | `espn`, `netvasco` e `noticias` |
 | `cartoes-a-confirmar.json` | Como `cartoes.json`, com `k` igual a `A` ou `V` (vermelho). `f` diz quem traz o cartão, e `motivo`, por que ficou fora |
+| `pendencias.json` | `id`, que não muda, `tipo` e `texto`. `j`, `p` ou `ano` diz de que jogo, pessoa ou ano é. `nota` é o que já se sabe, e `tentativas`, as pesquisas feitas (`em`, `onde`, `resultado`). `manual` = 1: escrita à mão. Os tipos e as prioridades estão em `ferramentas/pendencias.py` |
 | `jogadores-fora-de-uso.json` | O código que saiu e o que ficou no lugar. Vazio quando a pessoa saiu da lista |
 
 ## Como fazer

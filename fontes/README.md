@@ -6,8 +6,24 @@ De onde veio cada gol, pênalti e cartão, e o que ainda está em dúvida. O sit
 |---|---|
 | `gols.json`, `penaltis.json`, `cartoes.json` | Fontes de cada jogo |
 | `cartoes-a-confirmar.json` | Cartões que ficaram fora por falta de fonte ou por discordância. Não contam em nenhuma soma |
+| `pendencias.json` | O banco com tudo que falta ou não foi confirmado: cartões, gols, técnicos, calendário e jogos marcados |
+| `pendencias.md` | A mesma lista, para ler. Feita pelo comando: não editar |
 | `jogadores-fora-de-uso.json` | Códigos que saíram, porque a pessoa estava repetida, e o que ficou no lugar |
 | `pendencias-gols.md`, `pendencias-cartoes.md` | Dúvidas e decisões, com a outra versão, em 25/12/2026 |
+
+## Banco de pendências
+
+`pendencias.json` reúne o que está em aberto em todos os arquivos. O que já foi decidido, com a outra versão, continua em `pendencias-gols.md` e `pendencias-cartoes.md`.
+
+```bash
+python3 ferramentas/pendencias.py                       # atualiza o banco depois de mudar um dado
+python3 ferramentas/pendencias.py --proximas 10         # o que pesquisar primeiro. Aceita também --tipo
+python3 ferramentas/pendencias.py --tentativa CÓDIGO "onde procurou" "o que achou"
+```
+
+- A pendência que vem dos dados some sozinha quando o dado é preenchido. A que tem `manual` foi escrita à mão: resolvida, apagar a linha e rodar o comando.
+- O comando não muda os dados do site. Achou uma fonte? Vale o caminho de sempre: mostrar ao mantenedor e só gravar com a aprovação dele.
+- Público e renda ficaram de fora, porque não estão no site.
 
 ## Letras
 
