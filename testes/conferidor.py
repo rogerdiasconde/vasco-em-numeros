@@ -190,6 +190,7 @@ ERROS = [
     (mudar(IDA_DA_COPA, p="4x3"), "pênaltis fora do último jogo da fase"),
     (mudar(SEMI_TG_2007, gp=2), "pênaltis sem igualdade. O saldo da fase é +1"),
     (na_lista("previstos", 0, d="2027-02-30"), "data impossível para a temporada"),
+    (na_lista("previstos", 0, j="01–02/01"), "intervalo de datas errado"),
     (na_lista("previstos", 0, jg=2), "precisa de 1 na ida e 2 na volta"),
     (lambda d: d["previstos"][1].pop("jg"), "precisa de 1 na ida e 2 na volta"),
     (na_lista("previstos", 0, c="CP999"), "campeonato desconhecido"),

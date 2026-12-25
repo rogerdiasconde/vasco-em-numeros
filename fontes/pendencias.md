@@ -2,7 +2,7 @@
 
 Feito por `ferramentas/pendencias.py`, a partir de `pendencias.json`. Não editar à mão.
 
-São 826 pendências. Prioridade 1 é a mais alta.
+São 827 pendências. Prioridade 1 é a mais alta.
 
 | Prioridade | O que falta | Quantas | O que resolve |
 |---|---|---|---|
@@ -11,7 +11,7 @@ São 826 pendências. Prioridade 1 é a mais alta.
 | 1 | Dado com uma fonte só | 32 | Outra fonte independente |
 | 2 | Dado sem a fonte escrita no projeto | 29 | Achar a fonte e anotar em docs/dados.md |
 | 2 | Janela de contratação sem data | 20 | Fonte com a abertura e o fechamento |
-| 2 | Dúvida no calendário | 8 | Fonte com as datas, ou que diga se o Brasileirão parou |
+| 2 | Dúvida no calendário | 9 | Fonte com as datas, ou que diga se o Brasileirão parou |
 | 2 | Técnico sem segunda fonte | 4 | Outra fonte que diga quem comandou o time |
 | 2 | Vermelho com o tipo deduzido | 14 | Fonte que diga se foi direto ou pelo segundo amarelo |
 | 3 | Documento oficial não encontrado | 3 | O documento da entidade que organizou o jogo |
@@ -98,7 +98,7 @@ São 826 pendências. Prioridade 1 é a mais alta.
 
 - 2027: datas da Copa do Mundo Feminina. O documento só diz que vem dos calendários da FIFA e da CBF.
 - 2027: as duas janelas de contratação. O documento só diz que vem dos calendários da FIFA e da CBF.
-- 2027: jogos marcados e datas reservadas. O documento só diz que vem da CBF e da Conmebol.
+- 2027: jogos marcados e datas reservadas, menos os do Carioca. O Carioca bate com a tabela da Ferj, menos o intervalo da 6ª rodada: ela marca 07/02, a confirmar, e o site diz 06 ou 07/02. Dos outros, o documento só diz que vem da CBF e da Conmebol.
 - 2027: parada do Brasileirão, de 17/06 a 27/07. O documento só diz que vem dos calendários da FIFA e da CBF.
 - 2027: período de trocas dentro do Brasil. O documento só diz que vem dos calendários da FIFA e da CBF.
 - Nabi Abi Chedid: último jogo em 20/04/2025. CNN Brasil e Portal Tela, sem o link anotado.
@@ -149,7 +149,7 @@ São 826 pendências. Prioridade 1 é a mais alta.
 - 2019: janela do meio do ano. Aparece como 01 a 31/07 e como 01 a 30/07.
 - 2020: janela do começo do ano. Fechou em 02/04. A abertura aparece como 01/01 e como 10/01.
 
-## Dúvida no calendário: 8
+## Dúvida no calendário: 9
 
 - 2006: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
 - 2007: Datas FIFA, sem o calendário oficial. Só a parada de novembro está no site.
@@ -159,6 +159,7 @@ São 826 pendências. Prioridade 1 é a mais alta.
 - 2011: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
 - 2012: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
 - 2012: se a folga de 28/05 a 05/06 foi uma parada por Data FIFA. O Brasileirão ficou sem jogos, mas a CBF tinha anunciado o ano sem parada. Hoje não aparece no site.
+- 2027: dias, horários e estádios do mata-mata do Carioca, e datas da Taça Rio. A tabela da Ferj de 23/12/2026 (ferj360.com.br/carioca/uploads/tabela_152.pdf) só dá o fim de semana, e o site usa o domingo. Taça Rio, fora do site: semifinais em 20-21/02 e 27-28/02, final em 06-07/03. Pela Wikipédia, joga a Taça Rio quem perde nas quartas: falta o regulamento.
 
 ## Técnico sem segunda fonte: 4
 

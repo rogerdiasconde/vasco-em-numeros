@@ -127,7 +127,7 @@ DATAS = {
 }
 PREVISTO = (
     {**dict.fromkeys("tcfd", eh_texto), "e": eh_texto_ou_vazio, "n": eh_texto_ou_vazio, "se": um_de(0, 1)},
-    {"jg": um_de(1, 2), "eCurto": eh_texto},
+    {"jg": um_de(1, 2), "eCurto": eh_texto, "j": eh_texto},
 )
 VAGA = {"libertadores": eh_posicao}, {"sulAmericana": eh_posicao}
 
@@ -453,6 +453,10 @@ def conferir_previstos(previstos, jogos, cadastro, hoje, erro, avisar):
         if not eh_data(p["d"]) or p["d"][:4] != p["t"]:
             erro(f"{onde}, d: data impossível para a temporada {p['t']}")
             continue
+        if "j" in p:
+            datas = intervalo(p["j"], p["t"])
+            if not datas or not datas[0] <= p["d"] <= datas[1]:
+                erro(f"{onde}, j: intervalo de datas errado para {p['d']}: {p['j']}")
         nome = f"{cadastro['campeonatos'][p['c']]['nome']}, {p['f']}"
         motivo = motivo_para_sair(p, jogos, previstos)
         if motivo:

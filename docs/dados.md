@@ -10,7 +10,7 @@ Tudo o que falta ou não foi confirmado está em `fontes/pendencias.md`.
 |---|---|
 | `jogos.json` | Planilha. Campos descritos em `identificadores.md` |
 | `posicoes.json` | Brasileirao_Dataset. `t` temporada, `r` rodada, `pos` posição, `pts` pontos |
-| `previstos.json` | Calendários da CBF e da Conmebol. `se` = 1 quando depende de o Vasco avançar. `jg` = 1 (ida) ou 2 (volta), só no mata-mata de dois jogos. `eCurto` é o nome curto do local, para o celular |
+| `previstos.json` | Calendários da CBF, da Conmebol e da Ferj ([tabela do Carioca de 2027, de 23/12/2026](https://ferj360.com.br/carioca/uploads/tabela_152.pdf)). `j` é o intervalo de datas, quando a tabela só dá o fim de semana. `se` = 1 quando depende de o Vasco avançar. `jg` = 1 (ida) ou 2 (volta), só no mata-mata de dois jogos. `eCurto` é o nome curto do local, para o celular |
 | `datas.json` | Calendários da FIFA e da CBF. `pausas` tem `tipo`: `fifa`, `copa` ou `parada` (do Brasileirão). `janelas` são as de contratação, com `exterior` = 1 quando só valiam para jogador vindo de fora. `trocasNoBrasil` é o período em que quem jogou um estadual ainda pode trocar de clube no país |
 | `temporadas.json` | `vagas`: última posição do Brasileirão com vaga na Libertadores e na Sul-Americana. `serieB`: posição final do Vasco na Série B |
 | `meta.json` | Data da última atualização, mostrada no site |
