@@ -145,6 +145,48 @@ with S() as p:
     pagina.wait_for_selector("#m h1")
     ver("undefined" not in pagina.inner_text("#m"), "código que não existe")
 
+    # artilheiros nas páginas de temporada, adversário etc.: os 6 primeiros, com o total e o link certos
+    paginas = [
+        ("t-2025", lambda j: j["t"] == "2025", ["V"]),
+        ("a-fluminense", lambda j: TIMES[j["a"]] == "Fluminense", ["V", "A"]),
+        ("a-ponte-preta--m-casa", lambda j: TIMES[j["a"]] == "Ponte Preta" and j["m"] == "Casa", ["V", "A"]),
+        ("t-2009--m-fora", lambda j: j["t"] == "2009" and j["m"] == "Fora", ["V"]),
+    ]
+    for endereco, filtro, lados in paginas:
+        pagina.goto(U + endereco)
+        pagina.wait_for_selector("#m .agr")
+        blocos = pagina.evaluate("""() => [...document.querySelectorAll('#m .agr')].map(b => ({
+          linhas: [...b.querySelectorAll('.gj:not(.h)')].map(l => [l.querySelector('.k').hash, +l.lastElementChild.textContent]),
+          todos: b.querySelector('.go')?.textContent, link: b.querySelector('.go')?.hash }))""")
+        ver(len(blocos) == len(lados), f"{endereco}: {len(blocos)} blocos de artilheiros")
+        for bloco, lado in zip(blocos, lados):
+            certa = tabela(lado, {codigo for codigo, j in JOGOS.items() if filtro(j)})
+            gols = sorted((conta[1] for conta in certa.values()), reverse=True)
+            lidos = {re.search(r"JG\d+", link)[0]: n for link, n in bloco["linhas"]}
+            ver([n for _, n in bloco["linhas"]] == gols[:6] and all(certa[c][1] == n for c, n in lidos.items()), f"{endereco}, {lado}: {lidos}")
+            ver(all(link.endswith("--" + endereco) for link, _ in bloco["linhas"]), f"{endereco}: link sem o filtro")
+            lista = "#jogadores" + ("" if lado == "V" else "-contra") + "--" + endereco
+            ver((bloco["todos"], bloco["link"]) == ((f"Ver todos os {len(certa)}", lista) if len(certa) > 6 else (None, None)), f"{endereco}: {bloco['todos']}")
+
+    # recordes de gols: as maiores marcas do ano, com os empatados, e três gols no mesmo jogo
+    pagina.goto(U + "recordes")
+    pagina.wait_for_selector("h2:has-text('Três gols')")
+    LER_BLOCO = """titulo => [...[...document.querySelectorAll('#m section')].find(s => s.querySelector('h2').textContent == titulo)
+      .querySelectorAll('.ln2')].map(l => [...l.children].map(e => e.textContent))"""
+    por_ano = Counter((JOGOS[g["j"]]["t"], g["p"]) for g in GOLS if g["l"] == "V" and g.get("k") != "C")
+    quinta = sorted(por_ano.values(), reverse=True)[4]
+    marcas = sorted((-n, -int(ano), nome(c)) for (ano, c), n in por_ano.items() if n >= quinta)
+    lidas = [(-int(gols.split()[0]), -int(ano), quem) for quem, gols, _, ano in pagina.evaluate(LER_BLOCO, "Mais gols em uma temporada")]
+    ver(lidas == marcas and 5 <= len(lidas) <= 8, f"mais gols em uma temporada: {lidas}")
+    for lado, titulo in (("V", "pelo Vasco"), ("A", "contra o Vasco")):
+        titulo = "Três gols no mesmo jogo " + titulo
+        no_jogo = Counter((g["j"], g["p"]) for g in GOLS if g["l"] == lado and g.get("k") != "C")
+        certos = sorted(((JOGOS[j]["d"], nome(c)) for (j, c), n in no_jogo.items() if n >= 3), reverse=True)
+        ver(len(pagina.evaluate(LER_BLOCO, titulo)) == 5, f"{titulo}: não começa com 5")
+        pagina.click(f"button:has-text('Ver todos os {len(certos)}')")
+        lidos = [("-".join(reversed(data.split("/"))), quem) for quem, _, _, data in pagina.evaluate(LER_BLOCO, titulo)]
+        ver(lidos == certos, f"{titulo}: {lidos}")
+
     # busca: acha o jogador, combina com o ano e não passa na frente do time
     pagina.click("#lupa")
     for busca, primeiro in (("nene", "Nenê"), ("vegetti 2025", "Vegetti, 2025"), ("fluminense", "Vasco × Fluminense")):

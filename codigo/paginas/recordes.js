@@ -3,6 +3,7 @@
 import { agrupar, pontos } from '../calculos/retrospecto.js';
 import { marcados, realizados } from '../nucleo/dados.js';
 import { atende, endereco, filtros } from '../nucleo/endereco.js';
+import { recordesDeGols } from '../pecas/artilheiros.js';
 import { tabelaDeSequencias } from '../pecas/blocos.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { tabela, tabelaDeJogos } from '../pecas/linhas.js';
@@ -24,6 +25,7 @@ export function paginaRecordes() {
     osCinco('Maiores vitórias', vitorias, (a, b) => saldo(b) - saldo(a) || b.gp - a.gp),
     osCinco('Maiores derrotas', derrotas, (a, b) => saldo(a) - saldo(b) || b.gc - a.gc),
     osCinco('Jogos com mais gols', lista.slice(), (a, b) => b.gp + b.gc - a.gp - a.gc),
+    recordesDeGols(lista),
     '<div class="par"><section class="card"><h2>Maiores sequências</h2>',
     `${tabelaDeSequencias(lista, atual)}</section>${filtros.t ? '' : recordesDeTemporada(lista)}</div>`,
   ].join('');

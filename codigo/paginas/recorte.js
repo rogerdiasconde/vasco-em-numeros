@@ -18,6 +18,7 @@ import {
 import { esc } from '../nucleo/textos.js';
 import { compararTemporadas } from './comparar-temporadas.js';
 import { retrospectiva } from './temporada.js';
+import { blocosDeArtilheiros } from '../pecas/artilheiros.js';
 import { avisoMesmoLugar, barraDeResultados, numerosGerais, trilha } from '../pecas/blocos.js';
 import { posicoesNaRodada, tabelaDeEdicoes } from '../pecas/campeonatos.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
@@ -139,7 +140,7 @@ function curiosidades(lista, emUso, soTemporada) {
   return blocos ? `<div class="par">${blocos}</div>` : '';
 }
 
-/** Blocos "Por competição", "Por técnico" etc., com os 6 primeiros de cada lista. */
+/** Artilheiros e blocos "Por competição", "Por técnico" etc., com os 6 primeiros de cada lista. */
 function detalhes(lista, emUso) {
   const jaApareceu = filtro => {
     if (filtros[filtro]) return true;
@@ -161,6 +162,7 @@ function detalhes(lista, emUso) {
       return `<section class="card"><h2>Por ${nome}</h2>${tabelaDaLista(filtro, somas.slice(0, 6))}${todos}</section>`;
     })
     .filter(Boolean);
+  blocos.unshift(...blocosDeArtilheiros(lista));
   const emPares = blocos.length == 4 || blocos.length == 2;
   return blocos.length ? `<div class="g2${emPares ? ' two' : ''}">${blocos.join('')}</div>` : '';
 }
