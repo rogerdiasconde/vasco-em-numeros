@@ -67,7 +67,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 **Artilheiros em outras páginas:** temporada, adversário, técnico, estádio e campeonato mostram os seis primeiros do Vasco, com os filtros da tela. Com adversário, também os dele. "Ver os N artilheiros" abre Jogadores já filtrado. Com um jogo só, o bloco não aparece.
 
-**Recordes de gols:** as cinco maiores marcas em uma temporada, com os empatados na quinta, se couberem em oito linhas, e quem fez três gols ou mais em um jogo, pelo Vasco e contra, dos mais novos aos mais antigos.
+**Recordes de gols:** as cinco maiores marcas em uma temporada, com os empatados na quinta, se couberem em oito linhas, e quem fez três gols ou mais no jogo, pelo Vasco e contra, dos mais novos aos mais antigos.
 
 **Pênaltis:** três abas, com filtros de temporada, campeonato, adversário e mando.
 

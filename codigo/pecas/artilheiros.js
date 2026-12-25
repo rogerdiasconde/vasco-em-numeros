@@ -94,7 +94,7 @@ function tresGolsNoJogo(lista, lado, deQuem, limite) {
       ? `<p style="padding-top:10px"><button data-mais="${limite}" class="go">Ver todos os ${feitos.length}</button></p>`
       : '';
   return [
-    `<section class="card"><h2>Três gols ou mais em um jogo <small>${deQuem}</small></h2>`,
+    `<section class="card"><h2>Três gols ou mais no jogo <small>${deQuem}</small></h2>`,
     `${tabela('', linhas.join(''))}${verTodos}</section>`,
   ].join('');
 }

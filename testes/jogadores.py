@@ -204,7 +204,7 @@ with S() as p:
     lidas = [(-int(gols.split()[0]), -int(ano), quem) for quem, gols, _, ano in pagina.evaluate(LER_BLOCO, "Mais gols em uma temporada")]
     ver(lidas == marcas and 5 <= len(lidas) <= 8, f"mais gols em uma temporada: {lidas}")
     for lado, titulo in (("V", "pelo Vasco"), ("A", "contra o Vasco")):
-        titulo = "Três gols ou mais em um jogo " + titulo
+        titulo = "Três gols ou mais no jogo " + titulo
         no_jogo = Counter((g["j"], g["p"]) for g in GOLS if g["l"] == lado and g.get("k") != "C")
         certos = sorted(((JOGOS[j]["d"], nome(c)) for (j, c), n in no_jogo.items() if n >= 3), reverse=True)
         ver(len(pagina.evaluate(LER_BLOCO, titulo)) == 5, f"{titulo}: não começa com 5")
