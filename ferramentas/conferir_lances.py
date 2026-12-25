@@ -80,7 +80,7 @@ CAMPOS = {
         {"j": eh_texto, "gols": lances_por_fonte(FONTES_DOS_GOLS)},
         {**LINKS, "sumula": endereco, "rsssf": endereco, "cbf": numero_em_texto},
     ),
-    "fontes/penaltis": ({"j": eh_texto}, LINKS),
+    "fontes/penaltis": ({"j": eh_texto}, {**LINKS, "o": lista_de_textos}),
     "fontes/cartoes": (
         {"j": eh_texto, "c": lances_por_fonte(FONTES_DOS_CARTOES)},
         {"o": lista_de_textos, "u": enderecos, "cbf": numero_em_texto, "espn": numero_em_texto,

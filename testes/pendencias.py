@@ -52,6 +52,8 @@ fonte = next(f for f in dados["fontes/penaltis"] if "espn" in f)
 del fonte["espn"]
 fonte["noticias"] = ["https://www.netvasco.com.br/n/1"]
 ver(codigos(dados) - antes == {f"fonte-unica:{fonte['j']}:penaltis"}, "pênalti só com a NetVasco")
+fonte["o"] = ["UOL"]
+ver(codigos(dados) == antes, "pênalti em notícia republicada, com o veículo de origem")
 
 repetidos = {codigo for codigo in antes if codigo.startswith("jogador-repetido:")}
 ver(repetidos == {"jogador-repetido:JG0214:JG1470"}, f"jogador com dois códigos: {repetidos}")

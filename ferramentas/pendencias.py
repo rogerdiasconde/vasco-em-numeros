@@ -108,7 +108,7 @@ def dos_dados(dados):
 
     for fonte in dados["fontes/penaltis"]:
         noticias = fonte.get("noticias", [])
-        if "espn" not in fonte and all(any(site in endereco for site in DO_VASCO) for endereco in noticias):
+        if "espn" not in fonte and "o" not in fonte and all(any(site in endereco for site in DO_VASCO) for endereco in noticias):
             texto = f"{nome_do_jogo(jogos[fonte['j']])}: pênaltis, só com a NetVasco"
             pendente("fonte-unica", f"{fonte['j']}:penaltis", texto, j=fonte["j"])
     for data in dados["previstos"]:

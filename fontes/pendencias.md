@@ -2,13 +2,13 @@
 
 Feito por `ferramentas/pendencias.py`, a partir de `pendencias.json`. Não editar à mão.
 
-São 829 pendências. Prioridade 1 é a mais alta.
+São 828 pendências. Prioridade 1 é a mais alta.
 
 | Prioridade | O que falta | Quantas | O que resolve |
 |---|---|---|---|
 | 1 | Cartão em dúvida, fora do site | 30 | Registro oficial, ou duas fontes que concordam, uma delas fora da NetVasco |
 | 1 | Código de jogador em dúvida | 3 | Fonte que diga quem é. A mesma pessoa: juntar os códigos. Outra pessoa: código novo |
-| 1 | Dado com uma fonte só | 32 | Outra fonte independente |
+| 1 | Dado com uma fonte só | 31 | Outra fonte independente |
 | 2 | Dado sem a fonte escrita no projeto | 29 | Achar a fonte e anotar em docs/dados.md |
 | 2 | Janela de contratação sem data | 21 | Fonte com a abertura e o fechamento |
 | 2 | Dúvida no calendário | 8 | Fonte com as datas, ou que diga se o Brasileirão parou |
@@ -61,9 +61,8 @@ São 829 pendências. Prioridade 1 é a mais alta.
 - Gustavo, do Palmeiras (2007) e do Vasco (2010): códigos JG0166 e JG1481. O do Palmeiras é Gustavo Franchin Schiavolin, na CBF. A Wikipédia diz que ele foi emprestado ao Vasco em 2010, mas a notícia que ela cita não abriu. Falta uma segunda fonte.
 - Nilson, do Icasa (2014) e do Vasco (2010): códigos JG0636 e JG1485. A CBF traz o mesmo atleta nos dois times, com o mesmo número de cadastro: jogo 802902 da Série B de 2014, e 756400 e 756470 da Série A de 2010. Falta o mantenedor aprovar a junção.
 
-## Dado com uma fonte só: 32
+## Dado com uma fonte só: 31
 
-- 28/02/2007, Vasco 6 x 0 Fast-AM: pênaltis, só com a NetVasco.
 - 20/04/2006, Vasco 1 x 0 Criciúma: gol de Ramon Menezes, de falta. Só o Pelé.net escreve que foi de falta.
 - 03/12/2020, Vasco 0 x 1 Defensa y Justicia: Juninho, amarelo. Só a ESPN dá o nome. O Sofascore confirma a quantidade de cartões. O mantenedor aprovou a entrada.
 - 2006: posição do Vasco em cada rodada do Brasileirão. Só o Brasileirao_Dataset. Os pontos já batem com os jogos.
