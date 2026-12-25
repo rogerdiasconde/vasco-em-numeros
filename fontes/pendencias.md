@@ -124,7 +124,7 @@ São 825 pendências. Prioridade 1 é a mais alta.
 ## Janela de contratação sem data: 19
 
 - 2006: janela do começo do ano.
-- 2006: janela do meio do ano.
+- 2006: janela do meio do ano. A NSC dá a abertura em 03/08 e o fechamento em 31/08, mas o subtítulo dela diz que o prazo acaba na sexta. Falta outra fonte.
 - 2007: janela do começo do ano.
 - 2008: janela do começo do ano.
 - 2008: janela do meio do ano. Aparece como 03 a 31/08 e como aberta em 01/08.
