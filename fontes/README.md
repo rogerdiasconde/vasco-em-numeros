@@ -73,8 +73,11 @@ Técnico só leva cartão desde 2019. As expulsões de antes não entram. Auxili
 | Jogador | Saiu | Ficou | Por que é a mesma pessoa |
 |---|---|---|---|
 | Pablo, zagueiro de 2008 | JG1470, dos cartões | JG0214, do gol e da disputa de pênaltis | A CBF traz o mesmo atleta, com o mesmo número de cadastro, no [jogo do gol](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2008/755673) e nos três do Brasileirão em que levou cartão ([25/05](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2008/755605), [14/06](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2008/755633) e [28/06](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2008/755646)). A disputa de 12/04 e o cartão de 14/05 não estão na CBF: a [NetVasco](https://www.netvasco.com.br/futebol/estatisticas/est_jogador.php?ano=2008&jogador=166) só tem um Pablo no ano, com a soma dos dois códigos. Aprovado pelo mantenedor em 25/12/2026 |
+| Nilson, atacante do Vasco em 2010 e do Icasa em 2014 | JG1485, dos cartões pelo Vasco | JG0636, do gol contra o Vasco | A CBF traz o mesmo atleta, com o mesmo número de cadastro, no jogo do gol, [pelo Icasa](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-b/2014/802902), e nos dois em que levou cartão pelo Vasco ([06/06/2010](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2010/756400) e [15/08/2010](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2010/756470)). Aprovado pelo mantenedor em 25/12/2026 |
 
 Os outros de `jogadores-fora-de-uso.json` foram juntados antes de a lista ir ao ar.
+
+**Dois Jeferson no Vasco de 2010:** o amarelo de 14/11/2010 é de Jefferson Silva (`JG1561`), e não do Jéferson de 2009 a 2011 (`JG0261`). A [súmula](https://www.netvasco.com.br/news/noticias16/arquivos/20170502-193533-34-.pdf) e a [CBF](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2010/756678) só trazem o primeiro, com o nome de Jeferson da Costa da Silva e a camisa 32. O nome usado e a posição vêm do [elenco de 2010 na NetVasco](https://www.netvasco.com.br/futebol/jogadores/elenco2010.shtml). Aprovado pelo mantenedor em 25/12/2026.
 
 ## Situação em 25/12/2026
 
