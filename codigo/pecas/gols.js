@@ -74,14 +74,12 @@ export function quadroDosGols(jogo) {
   const linhas = lances.map(lance => {
     const doVasco = lance.l == 'V';
     const goleiro = lance.gk ? ' por ' + linkDoJogador(lance.gk) : '';
-    const detalhes = [
-      timeDoLance(lance, jogo),
-      lance.r ? `pênalti perdido, ${PERDIDO[lance.r]}${goleiro}` : TIPO_NO_JOGO[lance.k],
-    ].filter(Boolean);
+    const detalhe = lance.r ? `pênalti perdido, ${PERDIDO[lance.r]}${goleiro}` : TIPO_NO_JOGO[lance.k];
     const nome = doVasco && !lance.r ? `<b>${autor(lance)}</b>` : autor(lance);
     return [
       `<div class="t gol${doVasco ? '' : ' ad'}"><span>${lance.m ? minuto(lance) : ''}</span>`,
-      `<span>${nome}${detalhes.length ? ` <small>${detalhes.join(', ')}</small>` : ''}</span></div>`,
+      `<span>${nome}${detalhe ? ` <small>${detalhe}</small>` : ''}</span>`,
+      `<small>${timeDoLance(lance, jogo) || ''}</small></div>`,
     ].join('');
   });
   const titulo = !jogo.gols ? 'Pênalti perdido' : 'Gols';

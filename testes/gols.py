@@ -115,8 +115,7 @@ with S() as p:
             if l.get("k") == "C":  # o time de quem fez, que não é o que ganhou o gol
                 time = "Vasco" if l["l"] == "A" else rival
             times += [rival] if time == rival else []
-            detalhes = ", ".join(filter(None, [time, detalhe]))
-            esperado.append(minuto(l) + NOMES[l["p"]] + (" " + detalhes if detalhes else ""))
+            esperado.append(minuto(l) + NOMES[l["p"]] + (" " + detalhe if detalhe else "") + time)
         ver(tela["gols"] == esperado, f"{codigo}, página: {tela['gols']} em vez de {esperado}")
         ver(tela["times"] == times, f"{codigo}: links do adversário {tela['times']} em vez de {times}")
         lados = {lado: [c for c in DISPUTAS[codigo] if c["l"] == lado] for lado in "VA"}
