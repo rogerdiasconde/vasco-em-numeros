@@ -104,6 +104,7 @@ Só entra período com começo e fim em fonte. **Pausa é só a que parou o Bras
 | Minuto impossível, gols fora da ordem, pênalti defendido sem goleiro, cobrador que repete antes dos outros, pessoa nos dois times do mesmo jogo | Lance de jogo antigo, nome ou posição de jogador diferente da `main` |
 | Cartões demais para a mesma pessoa, segundo amarelo sem o primeiro, técnico com cartão antes de 2019 | Jogador novo com o nome de outro |
 | Lance sem fonte, só com a NetVasco, ou com fonte única sem a marca | Jogador sem nenhum lance |
+| Jogador que troca de código sem o antigo guardado, o que quebraria o link | |
 | Lances de um jogo que somem, código de jogador que some, volta ou fica sem dono | |
 
 Fase nova de um campeonato: acrescentar em `FASES`, no conferidor, e em `ORDEM_DAS_FASES`, em `codigo/calculos/campanha.js`.

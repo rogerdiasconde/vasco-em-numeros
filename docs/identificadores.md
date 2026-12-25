@@ -78,7 +78,7 @@ Quatro listas: `campeonatos`, `times`, `estadios` e `tecnicos`. Cada código tem
 
 ### `jogadores.json`
 
-Quem fez gol, bateu, perdeu ou defendeu pênalti, ou levou cartão pelo Vasco. Cada código tem `nome`, `posicao` e `fontePosicao`. Não é a lista de quem jogou.
+Quem fez gol, bateu, perdeu ou defendeu pênalti, ou levou cartão pelo Vasco. Cada código tem `nome`, `posicao` e `fontePosicao`. `antigos` só aparece em quem já teve outro código no ar: o link com ele abre a mesma página. Não é a lista de quem jogou.
 
 Cada pessoa tem um código só, mesmo que tenha jogado pelo Vasco e contra ele. Nomes se repetem: só o código diz quem é. Técnico que foi jogador tem um código de cada tipo.
 
@@ -147,7 +147,7 @@ O site não lê. As letras e os critérios estão em `fontes/README.md`.
 
 **Incluir um jogador:** o comando `atualizar.py` dá o número seguinte ao maior já usado. Antes, conferir se ele já não está na lista com outro nome.
 
-**Juntar dois códigos da mesma pessoa:** trocar o código nos lances, apagar o repetido do `jogadores.json` e registrar em `fontes/jogadores-fora-de-uso.json`.
+**Juntar dois códigos da mesma pessoa:** trocar o código nos lances, apagar o repetido do `jogadores.json`, registrar em `fontes/jogadores-fora-de-uso.json` e, se ele já esteve no ar, pôr em `antigos` de quem ficou. Exige fonte que mostre ser a mesma pessoa, anotada em `fontes/README.md`.
 
 **Antes de enviar:** rodar o conferidor. O que ele barra e o que só avisa está em `dados.md`.
 

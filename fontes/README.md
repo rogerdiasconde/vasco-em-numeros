@@ -66,6 +66,14 @@ Técnico só leva cartão desde 2019. As expulsões de antes não entram. Auxili
 
 **Posição:** a da ESPN é geral (Defensor, Meio-campista, Atacante) e menos segura.
 
+## Códigos juntados
+
+| Jogador | Saiu | Ficou | Por que é a mesma pessoa |
+|---|---|---|---|
+| Pablo, zagueiro de 2008 | JG1470, dos cartões | JG0214, do gol e da disputa de pênaltis | A CBF traz o mesmo atleta, com o mesmo número de cadastro, no [jogo do gol](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2008/755673) e nos três do Brasileirão em que levou cartão ([25/05](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2008/755605), [14/06](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2008/755633) e [28/06](https://www.cbf.com.br/futebol-brasileiro/jogos/campeonato-brasileiro/serie-a/2008/755646)). A disputa de 12/04 e o cartão de 14/05 não estão na CBF: a [NetVasco](https://www.netvasco.com.br/futebol/estatisticas/est_jogador.php?ano=2008&jogador=166) só tem um Pablo no ano, com a soma dos dois códigos. Aprovado pelo mantenedor em 25/12/2026 |
+
+Os outros de `jogadores-fora-de-uso.json` foram juntados antes de a lista ir ao ar.
+
 ## Situação em 25/12/2026
 
 | Dado | Total | Com registro oficial | Com uma fonte só |

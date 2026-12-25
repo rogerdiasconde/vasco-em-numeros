@@ -2,12 +2,11 @@
 
 Feito por `ferramentas/pendencias.py`, a partir de `pendencias.json`. Não editar à mão.
 
-São 812 pendências. Prioridade 1 é a mais alta.
+São 811 pendências. Prioridade 1 é a mais alta.
 
 | Prioridade | O que falta | Quantas | O que resolve |
 |---|---|---|---|
 | 1 | Cartão em dúvida, fora do site | 30 | Registro oficial, ou duas fontes que concordam, uma delas fora da NetVasco |
-| 1 | Mesmo nome, no mesmo time e ano, com dois códigos | 1 | Fonte que diga se é a mesma pessoa. Se for, juntar os códigos |
 | 1 | Dado com uma fonte só | 32 | Outra fonte independente |
 | 2 | Dado sem a fonte escrita no projeto | 27 | Achar a fonte e anotar em docs/dados.md |
 | 2 | Janela de contratação sem data | 21 | Fonte com a abertura e o fechamento |
@@ -54,10 +53,6 @@ São 812 pendências. Prioridade 1 é a mais alta.
 - 14/03/2012, Vasco 1 x 1 Libertad: Alecsandro, amarelo. Motivo: só a tabela da NetVasco; a reportagem da época e a ficha não trazem.
 - 03/04/2012, Vasco 2 x 1 Alianza Lima: Romulo, amarelo. Motivo: a reportagem da época cobriu o jogo e não traz.
 - 22/07/2025, Vasco 1 x 1 Independiente del Valle: Fernando Diniz, amarelo. Motivo: a tabela da NetVasco cobriu o jogo e não traz.
-
-## Mesmo nome, no mesmo time e ano, com dois códigos: 1
-
-- Pablo, do Vasco de 2008: códigos JG0214 e JG1470.
 
 ## Dado com uma fonte só: 32
 
