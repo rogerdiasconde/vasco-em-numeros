@@ -8,6 +8,7 @@ import {
   semanasLivres,
   sequenciasSemFolga,
 } from '../calculos/agenda.js';
+import { conflitosDeDatas } from '../calculos/conflitos.js';
 import { separar, somar } from '../calculos/retrospecto.js';
 import { jogos } from '../nucleo/dados.js';
 import { diaMes, hoje, MESES, paraIso } from '../nucleo/datas.js';
@@ -15,6 +16,7 @@ import { atende, filtros, NOME_DO_FILTRO, pagina, rotulo, semFiltros } from '../
 import { emCasa } from '../nucleo/jogo.js';
 import { esc, plural, slug } from '../nucleo/textos.js';
 import { comBotaoDeGols } from '../pecas/gols.js';
+import { quadroDosConflitos } from './calendario-conflitos.js';
 import { diaDeOutroMes, diaDoCalendario } from './calendario-dia.js';
 import { enderecoDoCalendario, lerCalendario } from './calendario-endereco.js';
 import {
@@ -25,7 +27,6 @@ import {
   mostraPausas,
   pausasDoMes,
 } from './calendario-pausas.js';
-import { jogosProximos } from './calendario-proximos.js';
 import { resumoDoAno } from './resumo-do-ano.js';
 import { botaoCampeonatoInteiro } from '../pecas/filtros.js';
 import { tabelaDeJogos } from '../pecas/linhas.js';
@@ -61,6 +62,7 @@ export function paginaCalendario() {
     .filter(jogo => jogo.d.startsWith(mes))
     .sort((a, b) => a.d.localeCompare(b.d));
   const outrosFiltros = Object.entries(filtros).filter(([filtro]) => !'cam'.includes(filtro));
+  const conflitos = conflitosDeDatas();
   const nomes = outrosFiltros.map(([filtro, valor]) => esc(rotulo(filtro, valor))).join(', ');
   return [
     `<div><h1>Calendário</h1></div>${barraDoCalendario(forma, dia)}`,
@@ -68,9 +70,9 @@ export function paginaCalendario() {
     `<section class="card">${trocaDeMes(forma, dia)}`,
     forma == 'lista' ? comBotaoDeGols(resumoDoMes(doMes), doMes) : resumoDoMes(doMes),
     forma == 'lista' && !foraAplicados ? botaoFiltrosDeFora() : '',
-    forma == 'lista' ? listaDoMes(doMes) : gradeDoMes(doMes, dia) + legenda(doMes, dia),
+    forma == 'lista' ? listaDoMes(doMes) : gradeDoMes(doMes, dia, conflitos) + legenda(doMes, dia, conflitos),
     `${folgasDoMes(mes)}${pausasDoMes(mes)}${janelasDoMes(mes)}</section>`,
-    campeonatoInteiro ? jogosProximos(dia) : '',
+    quadroDosConflitos(conflitos, dia.slice(0, 4)),
     resumoDoAno(+dia.slice(0, 4)),
   ].join('');
 }
@@ -186,7 +188,8 @@ function listaDoMes(doMes) {
 const DIAS_DA_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 /** Semanas inteiras: começa no domingo antes do dia 1 e termina no sábado depois do último. */
-function gradeDoMes(doMes, dia) {
+function gradeDoMes(doMes, dia, conflitos) {
+  const emConflito = new Set(conflitos.flatMap(({ antes, depois }) => [antes, depois]));
   const [ano, mes] = dia.split('-').map(Number);
   const porDia = separar(doMes, jogo => jogo.d);
   const antes = new Date(ano, mes - 1, 1).getDay();
@@ -195,14 +198,14 @@ function gradeDoMes(doMes, dia) {
   const dias = Array.from({ length: casas }, (_, i) => {
     const data = new Date(ano, mes - 1, 1 - antes + i);
     if (i < antes || i >= antes + diasNoMes) return diaDeOutroMes(data.getDate());
-    return diaDoCalendario(paraIso(data), porDia.get(paraIso(data)) || []);
+    return diaDoCalendario(paraIso(data), porDia.get(paraIso(data)) || [], emConflito);
   });
   const semana = DIAS_DA_SEMANA.map(nome => `<span>${nome}</span>`);
   // #dj recebe o jogo do dia tocado, no celular
   return `<div class="cal mvm mes" style="margin-top:14px">${semana.join('')}${dias.join('')}</div><div id="dj"></div>`;
 }
 
-function legenda(doMes, dia) {
+function legenda(doMes, dia, conflitos) {
   const reais = doMes.filter(jogo => !jogo.pj);
   const campeonatos = [...separar(doMes, jogo => jogo.c)].map(([nome, lista]) => {
     const link = enderecoDoCalendario('mes', dia, { ...filtros, c: nome });
@@ -214,6 +217,8 @@ function legenda(doMes, dia) {
     cor && `<span><i class="${cor}"></i>Casa, tom forte</span><span><i class="${cor} fr"></i>Fora, tom suave</span>`,
     doMes.some(jogo => jogo.j) && '<span>A confirmar: dia ainda não definido</span>',
     doMes.some(jogo => jogo.pj) && '<span><i class="pt"></i>Data prevista, adversário e mando a definir</span>',
+    conflitos.some(({ antes, depois }) => doMes.includes(antes) || doMes.includes(depois)) &&
+      '<span><b>!</b> Conflito de datas</span>',
     doMes.some(jogo => jogo.s) && '<span>Gols do Vasco primeiro</span>',
   ];
   return `<p class="lg">${[...campeonatos, ...notas].filter(Boolean).join('')}</p>`;
