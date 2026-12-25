@@ -40,7 +40,7 @@ O aparelho simulado não mostra a barra do navegador, o teclado cobrindo a tela 
 
 ## No GitHub
 
-A cada pull request, o GitHub roda o conferidor e todos os testes, menos `telas.py`, em sete partes ao mesmo tempo: dados e contas, site em duas partes, Firefox, Safari, iPhone e iPad simulados, e ferramentas no Windows. Teste novo do site entra na lista `testes` de uma das partes, no roteiro. As fotos do iPhone e do iPad simulados ficam 7 dias na página da execução, em "Artifacts". O roteiro está em `.github/workflows/testes.yml`. Ele só lê o repositório: não junta, não publica e não altera nada. O resultado do conferidor, com os avisos, aparece no resumo da execução. Para rodar sem pull request: aba Actions, "Testes", "Run workflow".
+A cada pull request, o GitHub roda o conferidor e todos os testes, menos `telas.py`, em partes ao mesmo tempo: dados e contas, site em quatro partes no Chrome, Firefox, Safari, iPhone e iPad simulados, e ferramentas no Windows. Teste novo do site entra na lista `testes` de uma das partes do Chrome, no roteiro. A mais demorada define a espera. As fotos do iPhone e do iPad simulados ficam 7 dias na página da execução, em "Artifacts". O roteiro está em `.github/workflows/testes.yml`. Ele só lê o repositório: não junta, não publica e não altera nada. O resultado do conferidor, com os avisos, aparece no resumo da execução. Para rodar sem pull request: aba Actions, "Testes", "Run workflow".
 
 As versões do Playwright, do axe e das ações do GitHub são fixas no roteiro. Atualizar de tempos em tempos, em um pull request próprio.
 

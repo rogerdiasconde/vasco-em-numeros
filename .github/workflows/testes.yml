@@ -55,10 +55,14 @@ jobs:
       fail-fast: false # uma parte com defeito não esconde o resultado das outras
       matrix:
         include:
-          - { nome: 'Site, parte 1', navegador: chromium, testes: funcoes regras acessibilidade falhas cartoes penaltis }
-          - { nome: 'Site, parte 2', navegador: chromium, testes: largura aparelhos gols jogadores seguranca }
-          - { nome: Firefox, navegador: firefox, testes: funcoes largura }
-          - { nome: Safari, navegador: webkit, testes: funcoes largura }
+          - { nome: 'Site, parte 1', navegador: chromium, testes: largura jogadores }
+          - { nome: 'Site, parte 2', navegador: chromium, testes: funcoes gols penaltis }
+          - { nome: 'Site, parte 3', navegador: chromium, testes: aparelhos regras cartoes }
+          - { nome: 'Site, parte 4', navegador: chromium, testes: acessibilidade falhas seguranca }
+          - { nome: 'Firefox, funções', navegador: firefox, testes: funcoes }
+          - { nome: 'Firefox, largura', navegador: firefox, testes: largura }
+          - { nome: 'Safari, funções', navegador: webkit, testes: funcoes }
+          - { nome: 'Safari, largura', navegador: webkit, testes: largura }
           - { nome: iPhone e iPad simulados, navegador: webkit, testes: aparelhos }
     env:
       TZ: America/Sao_Paulo
@@ -86,6 +90,7 @@ jobs:
           for teste in ${{ matrix.testes }}; do
             echo "== $teste"
             python3 "testes/$teste.py" || falharam="$falharam $teste"
+            echo "$teste: ${SECONDS}s desde o começo"
           done
           if [ -n "$falharam" ]; then
             echo "::error::Falharam:$falharam"
