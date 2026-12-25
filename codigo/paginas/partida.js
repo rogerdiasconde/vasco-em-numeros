@@ -10,6 +10,7 @@ import { confronto, emCasa, textoDoDesfecho } from '../nucleo/jogo.js';
 import { esc, slug } from '../nucleo/textos.js';
 import { paginaInicio } from './inicio.js';
 import { barraComLegenda, caixa } from '../pecas/blocos.js';
+import { quadroDaDisputa, quadroDosGols } from '../pecas/gols.js';
 import { linkDaRodada, linkDoFiltro, marcaDoDesfecho, provisorio, tabelaDeJogos } from '../pecas/linhas.js';
 import { fatos, tabus } from '../pecas/tabus-e-fatos.js';
 
@@ -29,9 +30,11 @@ export function paginaDaPartida(texto) {
   // as listas abertas pelos números e pelos tabus param na véspera deste jogo
   const ateAqui = anteriores.length < todos.length ? { ...daqui, l: jogo.d } : daqui;
   const outrosJogos = jogos.filter(outro => outro.a == jogo.a).length > 1;
+  const quadros = quadroDosGols(jogo) + quadroDaDisputa(jogo);
   return [
     `<div><nav class="mg">${vizinho(jogos[i - 1], '‹ Jogo anterior')}${vizinho(jogos[i + 1], 'Próximo jogo ›')}</nav>`,
     `<h1>${confronto(jogo)}</h1></div>`,
+    quadros ? `<div class="g2 two">${quadros}</div>` : '',
     `<section class="card pn"><div class="hq hqc">${dadosDoJogo(jogo)}</div></section>`,
     '<div class="g2"><section class="card w"><h2>Confrontos anteriores</h2>',
     anteriores.length

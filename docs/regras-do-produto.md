@@ -5,7 +5,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 ## Escopo
 
 - Só estatísticas do Vasco, sem login. Jogos oficiais do time principal desde 2006, sem amistosos.
-- Fora desta versão: presença, contas, páginas de outros clubes, placar ao vivo, autores dos gols, escudos e compartilhar no WhatsApp.
+- Fora desta versão: presença, contas, páginas de outros clubes, placar ao vivo, cartões, escudos e compartilhar no WhatsApp.
 - Custo zero, com hospedagem gratuita no GitHub Pages. O site pede aos buscadores para não aparecer nos resultados (`noindex`).
 - Todo tabu ou recorde vale desde 2006, e isso precisa estar claro. Estádio que fechou ou deu lugar a outro não tem tabu depois disso, nem na página dele. Se todos os jogos foram empates, o texto é "empates seguidos".
 
@@ -26,7 +26,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - Técnicos: cor pela ordem de chegada no ano. Só no resumo do ano.
 - **Provisório em itálico e cinza:** data, horário, adversário, mando ou estádio ainda não definido.
 - "Cores para daltonismo" é opcional. Cor nova precisa funcionar nos dois conjuntos.
-- Tabelas de jogos com a mesma largura de coluna em todas as páginas. Nada cortado: se não couber, usar o nome curto. No celular, cada jogo ocupa três linhas.
+- Tabelas de jogos com a mesma largura de coluna em todas as páginas. Nada cortado: se não couber, usar o nome curto. No celular, cada jogo ocupa três linhas, mais a dos gols.
 - Todo gráfico tem eixo, unidade e legenda. Gols feitos em branco e sofridos em cinza.
 - Termos: "gols feitos", "gols sofridos", "Campeonato", "fase" com minúscula.
 
@@ -47,7 +47,9 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 **Páginas de estatística** (adversário, técnico, estádio, campeonato, temporada, rodada), nesta ordem: números gerais, últimos jogos, próximos, tabus e "Fique sabendo", gráficos, tabelas, comparação. Com atalhos fixos no alto.
 
-**Partida:** quadrinhos de data, campeonato, estádio, técnico, mata-mata, pênaltis e placar somado. O placar somado só aparece no mata-mata de dois jogos já disputados, com o Vasco primeiro, o link para o outro jogo e, se houve igualdade, o desempate: pênaltis, gols fora de casa ou melhor campanha. "Melhor campanha" só entra com fonte. Tabus do confronto. Jogo anterior e próximo. Os números de "Confrontos anteriores" e os tabus abrem só os jogos até a véspera, com o filtro "Antes de". "Ver todo o confronto" abre o histórico completo.
+**Gols nas listas:** uma linha embaixo de cada jogo, em todas as listas, com os gols dos dois times: Vasco primeiro, em branco, e adversário em cinza. Os gols do mesmo jogador ficam juntos. "(p)" é pênalti, "(f)" é falta, e "(c)" é contra. O gol contra fica no time que ganhou o gol, com o nome de quem fez. O 0 × 0 não tem linha. Jogo sem os autores aparece só com o placar, e o gol em dúvida, com "autor a confirmar". Os nomes ainda não são links, porque não há página de jogador: a linha abre o jogo.
+
+**Partida:** logo abaixo do placar, os gols em ordem, com os pênaltis perdidos na mesma sequência, e a disputa de pênaltis, cobrança a cobrança, com o Vasco à esquerda. Depois, quadrinhos de data, campeonato, estádio, técnico, mata-mata, pênaltis e placar somado. O placar somado só aparece no mata-mata de dois jogos já disputados, com o Vasco primeiro, o link para o outro jogo e, se houve igualdade, o desempate: pênaltis, gols fora de casa ou melhor campanha. "Melhor campanha" só entra com fonte. Tabus do confronto. Jogo anterior e próximo. Os números de "Confrontos anteriores" e os tabus abrem só os jogos até a véspera, com o filtro "Antes de". "Ver todo o confronto" abre o histórico completo.
 
 **Jogos:** realizados ou futuros, com filtros sempre à mão. Marca de mata-mata só no jogo que decidiu: tique, xis (também para vice) ou troféu no jogo que garantiu o título. Taça Guanabara e Taça Rio não têm marca.
 

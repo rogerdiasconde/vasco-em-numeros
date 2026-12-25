@@ -12,7 +12,7 @@ A planilha "Jogos Vasco", aba BASE, é a fonte principal. O site não lê a plan
 | `datas.json` | Calendários da FIFA e da CBF. `pausas` tem `tipo`: `fifa`, `copa` ou `parada` (do Brasileirão). `janelas` são as de contratação. `trocasNoBrasil` é o período em que quem jogou um estadual ainda pode trocar de clube no país |
 | `temporadas.json` | `vagas`: última posição do Brasileirão com vaga na Libertadores e na Sul-Americana. `serieB`: posição final do Vasco na Série B |
 | `meta.json` | Data da última atualização, mostrada no site |
-| `gols.json`, `disputas.json`, `penaltis-perdidos.json`, `cartoes.json`, `jogadores.json` | Súmulas, banco da CBF, ESPN e imprensa. A fonte de cada lance está na pasta `fontes/`. O site ainda não usa |
+| `gols.json`, `disputas.json`, `penaltis-perdidos.json`, `cartoes.json`, `jogadores.json` | Súmulas, banco da CBF, ESPN e imprensa. A fonte de cada lance está na pasta `fontes/`. O site ainda não usa os cartões |
 
 **Posição por rodada:** a classificação "na rodada N" conta todos os jogos das rodadas 1 a N, mesmo os disputados depois. Vale só para a Série A.
 

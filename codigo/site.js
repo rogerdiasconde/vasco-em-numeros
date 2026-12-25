@@ -18,7 +18,18 @@ import { desenharGraficosDoRecorte } from './pecas/graficos-do-recorte.js';
 import { ajustarMedidas } from './pecas/medidas.js';
 
 /** Na ordem que montarDados recebe. */
-const ARQUIVOS = ['jogos.json', 'posicoes.json', 'previstos.json', 'cadastro.json', 'datas.json', 'temporadas.json'];
+const ARQUIVOS = [
+  'jogos.json',
+  'posicoes.json',
+  'previstos.json',
+  'cadastro.json',
+  'datas.json',
+  'temporadas.json',
+  'jogadores.json',
+  'gols.json',
+  'disputas.json',
+  'penaltis-perdidos.json',
+];
 
 /** O site abre sem estes arquivos: nome para o aviso e o que usar no lugar. Sem jogos ou cadastro, não abre. */
 const SECUNDARIOS = {
@@ -26,6 +37,10 @@ const SECUNDARIOS = {
   'previstos.json': ['as datas previstas', []],
   'datas.json': ['as pausas e janelas do calendário', { pausas: [], janelas: [], trocasNoBrasil: [] }],
   'temporadas.json': ['as vagas e as posições na Série B', { vagas: {}, serieB: {} }],
+  'jogadores.json': ['os nomes dos jogadores', {}],
+  'gols.json': ['os autores dos gols', []],
+  'disputas.json': ['as disputas de pênaltis', []],
+  'penaltis-perdidos.json': ['os pênaltis perdidos', []],
 };
 const faltaram = [];
 
@@ -40,7 +55,7 @@ const fimDoPrazo = Promise.all(ARQUIVOS.filter(arquivo => !SECUNDARIOS[arquivo])
 const mesmoFormato = (dados, modelo) =>
   Array.isArray(modelo)
     ? Array.isArray(dados)
-    : Object.keys(modelo).every(campo => dados?.[campo] && mesmoFormato(dados[campo], modelo[campo]));
+    : dados && Object.keys(modelo).every(campo => dados?.[campo] && mesmoFormato(dados[campo], modelo[campo]));
 
 async function buscarOuSeguirSem(arquivo) {
   if (!SECUNDARIOS[arquivo]) return pedidos[arquivo];
