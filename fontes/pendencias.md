@@ -2,12 +2,12 @@
 
 Feito por `ferramentas/pendencias.py`, a partir de `pendencias.json`. Não editar à mão.
 
-São 828 pendências. Prioridade 1 é a mais alta.
+São 826 pendências. Prioridade 1 é a mais alta.
 
 | Prioridade | O que falta | Quantas | O que resolve |
 |---|---|---|---|
 | 1 | Cartão em dúvida, fora do site | 30 | Registro oficial, ou duas fontes que concordam, uma delas fora da NetVasco |
-| 1 | Código de jogador em dúvida | 3 | Fonte que diga quem é. A mesma pessoa: juntar os códigos. Outra pessoa: código novo |
+| 1 | Código de jogador em dúvida | 1 | Fonte que diga quem é. A mesma pessoa: juntar os códigos. Outra pessoa: código novo |
 | 1 | Dado com uma fonte só | 32 | Outra fonte independente |
 | 2 | Dado sem a fonte escrita no projeto | 29 | Achar a fonte e anotar em docs/dados.md |
 | 2 | Janela de contratação sem data | 20 | Fonte com a abertura e o fechamento |
@@ -55,11 +55,9 @@ São 828 pendências. Prioridade 1 é a mais alta.
 - 03/04/2012, Vasco 2 x 1 Alianza Lima: Romulo, amarelo. Motivo: a reportagem da época cobriu o jogo e não traz.
 - 22/07/2025, Vasco 1 x 1 Independiente del Valle: Fernando Diniz, amarelo. Motivo: a tabela da NetVasco cobriu o jogo e não traz.
 
-## Código de jogador em dúvida: 3
+## Código de jogador em dúvida: 1
 
-- 14/11/2010, Vasco 1 x 1 São Paulo: o amarelo aos 90 está com o Jéferson errado. É de Jefferson Silva, meia, que ainda não tem código. A súmula e a CBF (jogo 756678) só têm Jeferson da Costa da Silva. Falta o mantenedor aprovar a correção.
 - Gustavo, do Palmeiras (2007) e do Vasco (2010): códigos JG0166 e JG1481. O do Palmeiras é Gustavo Franchin Schiavolin, na CBF. A Wikipédia diz que ele foi emprestado ao Vasco em 2010, mas a notícia que ela cita não abriu. Falta uma segunda fonte.
-- Nilson, do Icasa (2014) e do Vasco (2010): códigos JG0636 e JG1485. A CBF traz o mesmo atleta nos dois times, com o mesmo número de cadastro: jogo 802902 da Série B de 2014, e 756400 e 756470 da Série A de 2010. Falta o mantenedor aprovar a junção.
 
 ## Dado com uma fonte só: 32
 

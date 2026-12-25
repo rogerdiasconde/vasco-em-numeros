@@ -14,8 +14,8 @@ const textoOuSigla = (texto, curto) => `<span class="ln">${texto}</span><span cl
 
 export const diaDeOutroMes = numero => `<div class="d fo"><i>${numero}</i></div>`;
 
-/** "jogos" são os jogos e datas previstas do dia. */
-export function diaDoCalendario(data, jogos) {
+/** "jogos" são os jogos e datas previstas do dia. "emConflito" e "apertados" são os de calculos/conflitos.js. */
+export function diaDoCalendario(data, jogos, emConflito, apertados) {
   const numero = +data.slice(8);
   const avisos = [avisoDaJanela(data, numero), ...avisosDePausa(data, numero)].filter(Boolean);
   const classes =
@@ -28,6 +28,11 @@ export function diaDoCalendario(data, jogos) {
   const extras = outros.map(
     ({ c, f }) => `<span class="mais" title="${esc(c)}, ${esc(f)}, na mesma data">! ${esc(c)}</span>`,
   );
+  // com outro na mesma data, o aviso já está ali
+  if (!extras.length && emConflito.has(principal))
+    extras.push('<span class="mais al" title="Outro jogo cai perto demais. Veja em Conflitos de datas">! Conflito</span>');
+  else if (!extras.length && apertados.has(principal))
+    extras.push('<span class="mais ape" title="Só cabe em parte dos dias. Veja em Datas apertadas">? Apertado</span>');
   const desenhar = principal.pj ? diaPrevisto : diaDeJogo;
   return desenhar(principal, numero, classes, avisos.map(avisoCurto).join(''), extras.join(''));
 }
