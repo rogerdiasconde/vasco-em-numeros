@@ -1854,3 +1854,12 @@ button:not(:disabled):active, .ch:active, .go:active { background: #2b2b2b; colo
   .sob > div { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0 24px; }
   .sob dd { margin: 0; }
 }
+
+/* Resumo do ano, na visão "Janelas" */
+#ano .seg { margin: 4px 0 10px; }
+.yw { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+#ano .lg i.yq { width: 14px; border: 0; background: #8a8e95; }
+#ano .lg i.yq.mx { background: var(--ink); }
+@media (min-width: 801px) {
+  .qp { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

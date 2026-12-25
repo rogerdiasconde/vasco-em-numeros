@@ -6,6 +6,8 @@ Precisa de: pip install playwright && playwright install chromium
 from comum import RAIZ, S, abrir, U, usar_dados_fixos
 from dados_fixos import dados_fixos
 import datetime
+import json
+import re
 import sys
 
 sys.path.insert(0, str(RAIZ / 'ferramentas'))
@@ -371,6 +373,44 @@ def textos_claros(navegador):
     pagina.context.close()
 
 
+def janelas_e_pausas(pagina):
+    """Em cada ano com datas, os quadros somam todos os jogos, e a janela aberta tem os jogos daquelas datas. Sem datas, não há botão."""
+    jogos, datas = (json.loads((RAIZ / f'{nome}.json').read_text(encoding='utf-8')) for nome in ('jogos', 'datas'))
+    anos = sorted({j['t'] for j in jogos})
+    com_datas = 0
+    for ano in anos:
+        abrir_tela(pagina, f'calendario-mes-{ano}-05-01')
+        do_ano = [j['d'] for j in jogos if j['t'] == ano]
+        janelas = [p for p in datas['janelas'] if p['inicio'].startswith(ano)]
+        pausas = [p for p in datas['pausas'] if p['inicio'].startswith(ano) and p['tipo'] != 'parada']
+        botao = pagina.locator('[data-vj=janelas]')
+        if not janelas and not pausas:
+            conferir(not botao.count(), f'{ano}: não tem datas e mostra o botão das janelas')
+            continue
+        com_datas += 1
+        conferir(botao.inner_text() == ('Janelas' if janelas else 'Pausas'), f'{ano}: nome errado no botão das janelas')
+        botao.click()
+        quadros = {'contratação': [], 'pausas': []}
+        for texto in pagina.locator('#ano h3:has-text("Janela de contratação") + .qs .qd').all_inner_texts():
+            quadros['contratação'].append((texto.split('\n')[0], int(re.search(r'(\d+) jogos?', texto)[1])))
+        for texto in pagina.locator('#ano .qp .qd').all_inner_texts():
+            quadros['pausas'].append((texto.split('\n')[0], int(re.search(r'(\d+) jogos?', texto)[1])))
+        for tipo, periodos in (('contratação', janelas), ('pausas', pausas)):
+            soma = sum(n for _, n in quadros[tipo])
+            contados = do_ano if periodos else []
+            if tipo == 'contratação' and periodos and periodos[0]['inicio'][5:7] > '05':
+                contados = [d for d in do_ano if d >= periodos[0]['inicio']]  # falta a janela do começo do ano
+            conferir(soma == len(contados), f'{ano}, {tipo}: os quadros somam {soma}, e o certo é {len(contados)} jogos')
+        abertas = [n for nome, n in quadros['contratação'] if 'aberta' in nome]
+        certo = [sum(p['inicio'] <= d <= p['fim'] for d in do_ano) for p in janelas]
+        conferir(abertas == certo, f'{ano}: jogos com a janela aberta: {abertas}, e o certo é {certo}')
+        nas_pausas = sum(n for nome, n in quadros['pausas'] if nome == 'Durante as pausas')
+        certo = sum(any(p['inicio'] <= d <= p['fim'] for p in pausas) for d in do_ano)
+        conferir(nas_pausas == certo, f'{ano}: jogos durante as pausas: {nas_pausas}, e o certo é {certo}')
+        conferir(not re.search('undefined|NaN', pagina.inner_text('#ano')), f'{ano}: conta quebrada na visão das janelas')
+    print(com_datas, 'anos com pausas ou janelas')
+
+
 with S() as p:
     navegador = abrir(p)
     # com os dados atuais
@@ -379,6 +419,7 @@ with S() as p:
     resultado = pagina.evaluate(CONFRONTOS)
     print(resultado['links'], 'links de confrontos anteriores e', resultado['tabus'], 'de tabus,', resultado['empates'], 'só de empates,', len(resultado['erros']), 'errados')
     conferir(resultado['links'] > 3000 and resultado['tabus'] > 2900 and resultado['empates'] >= 26 and not resultado['erros'], f"confrontos: {resultado['erros'][:3]}")
+    janelas_e_pausas(pagina)
     # daqui para baixo, com dados fixos
     usar_dados_fixos()
     proximo_jogo(navegador)
