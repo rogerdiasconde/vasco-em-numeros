@@ -53,6 +53,14 @@ del fonte["espn"]
 fonte["noticias"] = ["https://www.netvasco.com.br/n/1"]
 ver(codigos(dados) - antes == {f"fonte-unica:{fonte['j']}:penaltis"}, "pênalti só com a NetVasco")
 
+repetidos = {codigo for codigo in antes if codigo.startswith("jogador-repetido:")}
+ver(repetidos == {"jogador-repetido:JG0214:JG1470"}, f"jogador com dois códigos: {repetidos}")
+dados = copy.deepcopy(DADOS)
+for cartao in dados["cartoes"]:
+    if cartao["p"] == "JG1470":
+        cartao["p"] = "JG0214"
+ver(not any(codigo.startswith("jogador-repetido:") for codigo in codigos(dados)), "códigos juntados")
+
 # anotações ficam, e a escrita à mão só sai à mão
 primeira = {**banco[0], "nota": "ligar", "tentativas": [{"em": "2026-12-25", "onde": "A", "resultado": "B"}]}
 manual = {"id": "tecnico:teste", "tipo": "tecnico", "manual": 1, "texto": "teste"}

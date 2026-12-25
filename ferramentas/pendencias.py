@@ -10,9 +10,11 @@ escritas à mão, porque os dados não mostram a dúvida: resolvida a dúvida, a
 do site. Os campos estão em docs/identificadores.md.
 """
 import argparse, datetime, json, sys
-from collections import Counter
+from collections import Counter, defaultdict
+from itertools import combinations
 
 from conferir import RAIZ, hoje_no_brasil, ler_dados
+from conferir_lances import sem_acento
 
 BANCO = RAIZ / "fontes/pendencias.json"
 LISTA = RAIZ / "fontes/pendencias.md"
@@ -22,16 +24,17 @@ TIPOS = {
     "cartoes-do-jogo": (1, "Jogo sem os cartões", "Registro oficial ou duas fontes com os cartões do Vasco"),
     "gols-do-jogo": (1, "Jogo sem todos os gols", "Duas fontes com autor e minuto"),
     "autor-do-gol": (1, "Gol sem autor", "Duas fontes com o autor"),
+    "jogador-repetido": (1, "Mesmo nome, no mesmo time e ano, com dois códigos", "Fonte que diga se é a mesma pessoa. Se for, juntar os códigos"),
     "fonte-unica": (1, "Dado com uma fonte só", "Outra fonte independente"),
     "sem-fonte-anotada": (2, "Dado sem a fonte escrita no projeto", "Achar a fonte e anotar em docs/dados.md"),
     "janela-que-falta": (2, "Janela de contratação sem data", "Fonte com a abertura e o fechamento"),
-    "calendario": (2, "Dúvida no calendário", "Fonte que diga se o Brasileirão parou"),
+    "calendario": (2, "Dúvida no calendário", "Fonte com as datas, ou que diga se o Brasileirão parou"),
     "tecnico": (2, "Técnico sem segunda fonte", "Outra fonte que diga quem comandou o time"),
     "tipo-do-vermelho": (2, "Vermelho com o tipo deduzido", "Fonte que diga se foi direto ou pelo segundo amarelo"),
     "documento-oficial": (3, "Documento oficial não encontrado", "O documento da entidade que organizou o jogo"),
     "minuto-do-cartao": (3, "Cartão sem minuto", "Fonte com o minuto"),
     "jogo-sem-cartao": (3, "Jogo sem cartão do Vasco, sem a fonte anotada", "Anotar em fontes/cartoes.json, no campo sem, a fonte que mostra o jogo sem cartão"),
-    "posicao-do-jogador": (3, "Jogador só com a posição geral", "Fonte com a posição exata"),
+    "posicao-do-jogador": (3, "Jogador com a posição geral ou deduzida", "Fonte com a posição exata"),
     "cobertura": (3, "O que pode faltar sem dar para saber em que jogo", "Reler as reportagens dos jogos antigos"),
     "data-prevista": (3, "Data reservada, sem adversário", "Sorteio ou tabela da competição"),
     "jogo-marcado": (3, "Jogo marcado sem dia, horário ou estádio", "Tabela detalhada da CBF ou da Ferj"),
@@ -111,11 +114,28 @@ def dos_dados(dados):
     for data in dados["previstos"]:
         if not data["se"]:
             nome = f"{cadastro['campeonatos'][data['c']]['nome']}, {data['f']}"
-            pendente("data-prevista", f"{data['c']}:{data['d']}", f"{data['d'][8:]}/{data['d'][5:7]}/{data['t']}, {nome}", ano=data["t"])
+            pendente("data-prevista", f"{data['c']}:{data['d']}", f"{data['d'][8:]}/{data['d'][5:7]}/{data['d'][:4]}, {nome}", ano=data["t"])
 
     for codigo, jogador in jogadores.items():
         if jogador.get("posicao") in POSICOES_GERAIS:
             pendente("posicao-do-jogador", codigo, f"{jogador['nome']}: {jogador['posicao']}", p=codigo)
+
+    codigos_do_nome = defaultdict(set)
+    for lance in [*gols, *cartoes, *dados["disputas"], *dados["penaltis-perdidos"]]:
+        jogo = jogos[lance["j"]]
+        batedor_do_vasco = lance["l"] == "V"
+        do_vasco = batedor_do_vasco != (lance.get("k") == "C")  # no gol contra, "l" é o time que ganhou o gol
+        for codigo, pelo_vasco in ((lance.get("p"), do_vasco), (lance.get("gk"), not batedor_do_vasco)):
+            if codigo in jogadores:
+                time = "Vasco" if pelo_vasco else cadastro["times"][jogo["a"]]["nome"]
+                codigos_do_nome[sem_acento(jogadores[codigo]["nome"]), time, jogo["t"]].add(codigo)
+    pares = {}
+    for (_, time, ano), codigos in codigos_do_nome.items():
+        for par in combinations(sorted(codigos), 2):
+            pares.setdefault(par, (time, ano))
+    for (um, outro), (time, ano) in pares.items():
+        texto = f"{jogadores[um]['nome']}, do {time} de {ano}: códigos {um} e {outro}"
+        pendente("jogador-repetido", f"{um}:{outro}", texto, p=um)
 
     aberturas = [janela["inicio"] for janela in dados["datas"]["janelas"]]
     for ano in sorted({jogo["t"] for jogo in jogos.values()}):
@@ -167,7 +187,7 @@ def lista_para_ler(banco):
         if len(itens) <= NA_LISTA:
             partes.append("\n".join(f"- {item['texto']}.{' ' + item['nota'] + '.' if 'nota' in item else ''}" for item in itens))
         elif "j" in itens[0]:
-            anos = Counter(item["j"][5:9] for item in itens)
+            anos = Counter(item["texto"][6:10] for item in itens)  # o código do jogo não diz a data
             partes.append("Por ano: " + ", ".join(f"{ano} ({quantas})" for ano, quantas in sorted(anos.items())) + ".")
         else:
             partes.append("Lista completa em `pendencias.json`.")

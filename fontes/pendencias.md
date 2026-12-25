@@ -2,22 +2,23 @@
 
 Feito por `ferramentas/pendencias.py`, a partir de `pendencias.json`. Não editar à mão.
 
-São 796 pendências. Prioridade 1 é a mais alta.
+São 811 pendências. Prioridade 1 é a mais alta.
 
 | Prioridade | O que falta | Quantas | O que resolve |
 |---|---|---|---|
 | 1 | Cartão em dúvida, fora do site | 30 | Registro oficial, ou duas fontes que concordam, uma delas fora da NetVasco |
+| 1 | Mesmo nome, no mesmo time e ano, com dois códigos | 1 | Fonte que diga se é a mesma pessoa. Se for, juntar os códigos |
 | 1 | Dado com uma fonte só | 30 | Outra fonte independente |
-| 2 | Dado sem a fonte escrita no projeto | 25 | Achar a fonte e anotar em docs/dados.md |
+| 2 | Dado sem a fonte escrita no projeto | 27 | Achar a fonte e anotar em docs/dados.md |
 | 2 | Janela de contratação sem data | 22 | Fonte com a abertura e o fechamento |
-| 2 | Dúvida no calendário | 1 | Fonte que diga se o Brasileirão parou |
+| 2 | Dúvida no calendário | 8 | Fonte com as datas, ou que diga se o Brasileirão parou |
 | 2 | Técnico sem segunda fonte | 4 | Outra fonte que diga quem comandou o time |
 | 2 | Vermelho com o tipo deduzido | 14 | Fonte que diga se foi direto ou pelo segundo amarelo |
 | 3 | Documento oficial não encontrado | 3 | O documento da entidade que organizou o jogo |
 | 3 | Cartão sem minuto | 405 | Fonte com o minuto |
 | 3 | Jogo sem cartão do Vasco, sem a fonte anotada | 73 | Anotar em fontes/cartoes.json, no campo sem, a fonte que mostra o jogo sem cartão |
-| 3 | Jogador só com a posição geral | 139 | Fonte com a posição exata |
-| 3 | O que pode faltar sem dar para saber em que jogo | 2 | Reler as reportagens dos jogos antigos |
+| 3 | Jogador com a posição geral ou deduzida | 142 | Fonte com a posição exata |
+| 3 | O que pode faltar sem dar para saber em que jogo | 4 | Reler as reportagens dos jogos antigos |
 | 3 | Data reservada, sem adversário | 8 | Sorteio ou tabela da competição |
 | 3 | Jogo marcado sem dia, horário ou estádio | 40 | Tabela detalhada da CBF ou da Ferj |
 
@@ -54,6 +55,10 @@ São 796 pendências. Prioridade 1 é a mais alta.
 - 03/04/2012, Vasco 2 x 1 Alianza Lima: Romulo, amarelo. Motivo: a reportagem da época cobriu o jogo e não traz.
 - 22/07/2025, Vasco 1 x 1 Independiente del Valle: Fernando Diniz, amarelo. Motivo: a tabela da NetVasco cobriu o jogo e não traz.
 
+## Mesmo nome, no mesmo time e ano, com dois códigos: 1
+
+- Pablo, do Vasco de 2008: códigos JG0214 e JG1470.
+
 ## Dado com uma fonte só: 30
 
 - 28/02/2007, Vasco 6 x 0 Fast-AM: pênaltis, só com a NetVasco.
@@ -87,12 +92,14 @@ São 796 pendências. Prioridade 1 é a mais alta.
 - 2025: datas de começo e fim, Mundial de Clubes. Só a Wikipédia.
 - 2026: datas de começo e fim, Copa do Mundo. Só a Wikipédia.
 
-## Dado sem a fonte escrita no projeto: 25
+## Dado sem a fonte escrita no projeto: 27
 
 - 2027: datas da Copa do Mundo Feminina. O documento só diz que vem dos calendários da FIFA e da CBF.
 - 2027: as duas janelas de contratação. O documento só diz que vem dos calendários da FIFA e da CBF.
+- 2027: jogos marcados e datas reservadas. O documento só diz que vem da CBF e da Conmebol.
 - 2027: parada do Brasileirão, de 17/06 a 27/07. O documento só diz que vem dos calendários da FIFA e da CBF.
 - 2027: período de trocas dentro do Brasil. O documento só diz que vem dos calendários da FIFA e da CBF.
+- Horário, rodada ou fase e desfecho dos jogos realizados. A tabela de docs/dados.md conta a segunda fonte só do placar, do mando, do estádio e do técnico.
 - 2009: 1º lugar do Vasco na Série B.
 - 2014: 3º lugar do Vasco na Série B.
 - 2016: 3º lugar do Vasco na Série B.
@@ -140,8 +147,15 @@ São 796 pendências. Prioridade 1 é a mais alta.
 - 2019: janela do meio do ano. Aparece como 01 a 31/07 e como 01 a 30/07.
 - 2020: janela do começo do ano. Fechou em 02/04. A abertura aparece como 01/01 e como 10/01.
 
-## Dúvida no calendário: 1
+## Dúvida no calendário: 8
 
+- 2006: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
+- 2007: Datas FIFA, sem o calendário oficial. Só a parada de novembro está no site.
+- 2008: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
+- 2009: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
+- 2010: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
+- 2011: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
+- 2012: Datas FIFA, sem o calendário oficial. Nenhuma parada do Brasileirão por Data FIFA está no site.
 - 2012: se a folga de 28/05 a 05/06 foi uma parada por Data FIFA. O Brasileirão ficou sem jogos, mas a CBF tinha anunciado o ano sem parada. Hoje não aparece no site.
 
 ## Técnico sem segunda fonte: 4
@@ -182,14 +196,16 @@ Por ano: 2006 (79), 2007 (61), 2008 (43), 2009 (57), 2010 (46), 2011 (50), 2012 
 
 Por ano: 2006 (4), 2007 (3), 2008 (2), 2009 (1), 2010 (3), 2011 (6), 2012 (8), 2013 (4), 2014 (5), 2015 (3), 2016 (2), 2017 (2), 2018 (3), 2019 (7), 2020 (2), 2021 (4), 2022 (1), 2023 (3), 2024 (2), 2025 (3), 2026 (5).
 
-## Jogador só com a posição geral: 139
+## Jogador com a posição geral ou deduzida: 142
 
 Lista completa em `pendencias.json`.
 
-## O que pode faltar sem dar para saber em que jogo: 2
+## O que pode faltar sem dar para saber em que jogo: 4
 
 - Gols de falta nos jogos antigos. Só tem a marca o gol que alguma fonte descreveu como falta. O número real pode ser maior.
+- Jogadores diferentes com o mesmo nome e a mesma posição. Só os dois Rafinhas têm anotado por que são duas pessoas. Algum par pode ser a mesma pessoa em times diferentes.
 - Pênaltis perdidos nos jogos antigos. A ESPN não registra os mais antigos. Ali valem só as reportagens lidas.
+- Posição dos jogadores que só têm a da ESPN. É a fonte menos segura para posição.
 
 ## Data reservada, sem adversário: 8
 
