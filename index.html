@@ -13,7 +13,7 @@
 <script>
 // A versão no endereço faz o navegador buscar tudo de novo quando algo muda. Quem preenche a versão e a lista é
 // ferramentas/versao.py. Aqui, os arquivos do código são pedidos todos de uma vez, sem esperar um chamar o outro.
-const VERSAO = '82227f33';
+const VERSAO = '84938469';
 const CODIGO = {
   'codigo': 'site',
   'codigo/calculos': 'agenda artilharia campanha cartoes penaltis periodos retrospecto',
@@ -32,7 +32,7 @@ if (window.HTMLScriptElement?.supports?.('importmap')) {
   for (const arquivo of arquivos) novo('link', { rel: 'modulepreload', href: comVersao(arquivo) });
 }
 </script>
-<link rel="stylesheet" href="estilo.css?v=82227f33">
+<link rel="stylesheet" href="estilo.css?v=84938469">
 <script>
 // antes de a tela aparecer, para as cores não mudarem na frente da pessoa
 try {
@@ -42,7 +42,7 @@ try {
 </script>
 <script type="module">import './codigo/site.js';</script>
 </head><body>
-<header><div class="bar"><button id="vol" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg><span>Voltar</span></button><a class="logo" href="#inicio">VASCO</a><nav id="nav" aria-label="Principal"></nav><button id="lupa" aria-label="Buscar no portal" title="Buscar (tecla /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div></header>
+<header><div class="bar"><button id="vol" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg><span>Voltar</span></button><a class="logo" href="#inicio">VASCO</a><nav id="nav" aria-label="Principal"></nav><button id="lupa" aria-label="Buscar no portal" title="Buscar (tecla /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div><nav id="nav2" aria-label="Páginas do grupo" hidden></nav></header>
 <dialog id="bg" aria-label="Busca"><div class="bgt"><input id="bgi" type="search" autocomplete="off" enterkeyhint="go" placeholder="Fluminense 2025, São Januário, 3 x 0" aria-label="Buscar no portal"><button id="bgx">Fechar</button></div><div id="bgr" role="status"></div></dialog>
 <nav id="tab" aria-label="Áreas"></nav>
 <main id="m"><p>Carregando os jogos…</p></main>

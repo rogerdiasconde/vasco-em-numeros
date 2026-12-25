@@ -161,7 +161,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `botoes.js` | O que cada botão faz. Um botão é achado pelo id ou pelo atributo data-... que ele tem |
 | `busca-e-teclado.js` | Campos de busca (o geral, #bgi, e o das listas, #bs) e uso do teclado |
 | `campos.js` | O que cada campo de escolha faz |
-| `menu.js` | Os cinco grupos do menu, em `gruposDoMenu`: listas que abrem no alto (computador) e barra de baixo com o botão "Mais" (até 900 px). Página nova entra em um grupo |
+| `menu.js` | Os cinco grupos do menu, em `gruposDoMenu`: no alto, em duas linhas (computador), e na barra de baixo com o botão "Mais" (até 900 px). Página nova entra em um grupo |
 | `tela.js` | Desenha a tela pedida no endereço. Toda mudança passa por "desenhar", que refaz a página inteira |
 | `voltar.js` | Botão Voltar: guarda por onde a pessoa passou, com a rolagem e as listas abertas |
 

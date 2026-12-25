@@ -40,17 +40,23 @@ with S() as p:
       go('inicio');T(P('menu Mais leva a Sobre'),lambda:(g.click('#mn'),W(),g.locator('#sub a',has_text='Sobre').click(),W(),H()=='sobre')[-1])
     GRUPOS={'Partidas':['Jogos','Calendário'],'Campeonatos':['Competições','Temporadas','Rodadas'],'Elenco':['Jogadores','Técnicos'],'Confrontos':['Adversários','Estádios'],'Estatísticas':['Recordes','Pênaltis']}
     DESTINO={'Jogos':'jogos','Calendário':'calendario','Competições':'competicoes','Temporadas':'temporadas','Rodadas':'rodadas','Jogadores':'jogadores','Técnicos':'tecnicos','Adversários':'adversarios','Estádios':'estadios','Recordes':'recordes','Pênaltis':'penaltis'}
-    def grupo(n):return g.locator('.mgr',has_text=n) if pc else g.locator(f'#sub [role=group][aria-label="{n}"]')
-    def abre_menu(n):g.locator('.mgr > button',has_text=n).click() if pc else g.click('#mn')
-    for n,itens in GRUPOS.items():
-      go('inicio');T(P('grupo '+n+' mostra os seus itens'),lambda:(abre_menu(n),W(),[x.strip() for x in grupo(n).locator('a').all_inner_texts()]==itens and all(x.is_visible() for x in grupo(n).locator('a').all()))[-1])
-      for i in itens:
-        go('inicio');T(P(n+' leva a '+i),lambda:(abre_menu(n),W(),grupo(n).locator('a',has_text=i).click(),W(),H()==DESTINO[i] and g.locator('#m h1').count()==1 and g.locator('[data-menu][aria-expanded=true]').count()==0)[-1])
     if pc:
-      go('recordes');T(P('menu marca o grupo da página'),lambda:g.locator('.mgr > button[aria-current]').all_inner_texts()==['Estatísticas'])
-      T(P('abrir um grupo fecha o outro'),lambda:(abre_menu('Partidas'),abre_menu('Elenco'),W(),g.locator('.mli:visible').count()==1 and g.locator('.mli:visible').inner_text().startswith('Jogadores'))[-1])
-      T(P('Esc fecha o grupo e volta ao botão'),lambda:(g.keyboard.press('Escape'),W(),g.locator('.mli:visible').count()==0 and g.evaluate("document.activeElement.textContent")=='Elenco')[-1])
-      T(P('tocar fora fecha o grupo'),lambda:(abre_menu('Partidas'),g.locator('#m h1').click(),W(),g.locator('.mli:visible').count()==0)[-1])
+      for n,itens in GRUPOS.items():
+        go('inicio');T(P('grupo '+n+' abre '+itens[0]+' e mostra as páginas do grupo'),lambda:(g.locator('#nav a',has_text=n).click(),W(),H()==DESTINO[itens[0]] and g.locator('#nav2 a').all_inner_texts()==itens and g.locator('#nav2 a[aria-current]').inner_text()==itens[0] and g.locator('#nav a[aria-current]').inner_text()==n)[-1])
+        for i in itens:
+          go(DESTINO[itens[0]]);T(P(n+' leva a '+i),lambda:(g.locator('#nav2 a',has_text=i).click(),W(),H()==DESTINO[i] and g.locator('#nav2 a[aria-current]').inner_text()==i)[-1])
+      for h,n,i in(('a-fluminense','Confrontos','Adversários'),('jogo-vasco-x-corinthians-20251221-71','Partidas','Jogos'),('jogador-x-JG0002','Elenco','Jogadores'),('t-2025','Campeonatos','Temporadas'),('penaltis-goleiros','Estatísticas','Pênaltis')):
+        go(h);T(P('menu marca '+n+' e '+i+' em '+h),lambda:g.locator('#nav a[aria-current]').inner_text()==n and g.locator('#nav2 a[aria-current]').inner_text()==i)
+      go('a-fluminense');T(P('grupo mantém o filtro'),lambda:(g.locator('#nav a',has_text='Elenco').click(),W(),H()=='jogadores--a-fluminense')[-1])
+      for h in('inicio','sobre'):
+        go(h);T(P(h+' não tem segunda linha'),lambda:not g.locator('#nav2').is_visible())
+    else:
+      grupo=lambda n:g.locator(f'#sub [role=group][aria-label="{n}"]')
+      for n,itens in GRUPOS.items():
+        go('inicio');T(P('Mais mostra o grupo '+n),lambda:(g.click('#mn'),W(),grupo(n).locator('a').all_inner_texts()==itens and grupo(n).is_visible())[-1])
+        for i in itens:
+          go('inicio');T(P('Mais, '+n+', leva a '+i),lambda:(g.click('#mn'),W(),grupo(n).locator('a',has_text=i).click(),W(),H()==DESTINO[i])[-1])
+      go('inicio');T(P('Esc fecha o Mais e volta ao botão'),lambda:(g.click('#mn'),g.keyboard.press('Escape'),W(),not g.locator('#sub').is_visible() and g.evaluate("document.activeElement.id")=='mn')[-1])
     go('inicio');T(P('rodapé leva a Sobre, com o aviso de protótipo'),lambda:(g.locator('footer a',has_text='sobre o projeto').click(),W(),H()=='sobre' and 'protótipo' in tx())[-1])
     # busca
     go('inicio')

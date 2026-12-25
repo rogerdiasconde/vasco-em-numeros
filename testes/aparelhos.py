@@ -78,8 +78,7 @@ def usar(pagina, aparelho):
         esperar()
         conferir(endereco() == 'recordes', f'{aparelho}: menu Mais foi para {endereco()}')
     else:
-        pagina.locator('.mgr > button', has_text='Estatísticas').tap()
-        pagina.locator('.mli a', has_text='Recordes').tap()
+        pagina.locator('#nav a', has_text='Estatísticas').tap()
         esperar()
         conferir(endereco() == 'recordes', f'{aparelho}: o grupo Estatísticas foi para {endereco()}')
 

@@ -15,13 +15,13 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 
 | Comando | Confere | Esperado |
 |---|---|---|
-| `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `150 de 150` |
+| `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `160 de 160` |
 | `python3 testes/conferidor.py` | O conferidor recusa cada valor errado e avisa cada pendência. Não usa navegador | `Tudo certo` |
 | `python3 testes/atualizacao.py` | O comando que atualiza um jogo muda só o que foi pedido, lança gols, pênaltis e cartões e recusa pedido errado. Não usa navegador | `Tudo certo` |
 | `python3 testes/regras.py` | Confrontos anteriores e tabus iguais à lista que abrem, dia de Brasília em qualquer fuso, contagem dos futuros, próximo jogo igual em todas as páginas, previsões que saem quando o jogo entra, Brasileirão em andamento | `Tudo certo` |
 | `python3 testes/falhas.py` | Sem um arquivo secundário, ou com ele errado ou demorado, o site abre, avisa e não mostra conta pela metade. Sem jogos ou cadastro, mostra o erro. Se demoram, oferece tentar de novo | `Tudo certo` |
 | `python3 testes/gols.py` | Gols, pênaltis perdidos e disputas iguais aos dados em todos os jogos, na lista e na página do jogo, e autor que falta | `Tudo certo` |
-| `python3 testes/jogadores.py` | Artilheiros somando o placar, também nas outras páginas e nos recordes, a página de cada jogador, a volta para a lista, endereço errado, nomes iguais, busca, e o menu, com cada grupo aberto, dentro da janela de 320 a 1600 px | `Tudo certo` |
+| `python3 testes/jogadores.py` | Artilheiros somando o placar, também nas outras páginas e nos recordes, a página de cada jogador, a volta para a lista, endereço errado, nomes iguais, busca, e o menu, com o "Mais" aberto, dentro da janela de 320 a 1600 px | `Tudo certo` |
 | `python3 testes/cartoes.py` | Cartões iguais aos dados em todos os jogos, na aba de Jogadores, com filtro, e na página do jogador | `Tudo certo` |
 | `python3 testes/penaltis.py` | Disputas, goleiros e cobradores iguais aos dados, com filtro e em todas as ordens | `Tudo certo` |
 | `python3 testes/largura.py` | Tela que passa da largura e nome cortado, de 320 a 1366 px | Só `fim` |

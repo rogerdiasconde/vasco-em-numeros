@@ -29,7 +29,11 @@ const gruposDoMenu = () => [
   {
     nome: 'Partidas',
     itens: [
-      { nome: 'Jogos', link: endereco('jogos', filtros), atual: pagina == 'jogos' || pagina == 'futuros' },
+      {
+        nome: 'Jogos',
+        link: endereco('jogos', filtros),
+        atual: pagina == 'jogos' || pagina == 'futuros' || pagina.startsWith('jogo-'),
+      },
       { nome: 'Calendário', link: '#calendario', atual: pagina.startsWith('calendario') },
     ],
   },
@@ -68,16 +72,12 @@ const marca = atual => (atual ? 'aria-current="page"' : '');
 const temAtual = itens => itens.some(item => item.atual);
 const linkSimples = ({ nome, link, atual }) => `<a href="${link}" ${marca(atual)}>${nome}</a>`;
 
-/** Botão que abre a lista de id "lista". No computador, um para cada grupo; no celular, só o "Mais". */
-const botaoDeMenu = (id, lista, atual, conteudo) =>
-  `<button id="${id}" data-menu="${lista}" aria-expanded="false" aria-controls="${lista}" ${marca(atual)}>${conteudo}</button>`;
+/** No alto, o grupo é um link para a primeira página dele. */
+const linkDoGrupo = ({ nome, itens }) =>
+  `<a href="${itens[0].link}" ${temAtual(itens) ? 'aria-current="true"' : ''}>${nome}</a>`;
 
-function menuDoAlto(grupos) {
-  const doGrupo = ({ nome, itens }, i) =>
-    `<div class="mgr">${botaoDeMenu('mg' + i, 'gl' + i, temAtual(itens), nome)}` +
-    `<div id="gl${i}" class="mli" hidden>${itens.map(linkSimples).join('')}</div></div>`;
-  return linkSimples(inicio()) + grupos.map(doGrupo).join('') + linkSimples(sobre('Sobre'));
-}
+const menuDoAlto = grupos =>
+  linkSimples(inicio()) + grupos.map(linkDoGrupo).join('') + linkSimples(sobre('Sobre'));
 
 function barraDoCelular(grupos) {
   const itens = [inicio(), ...grupos.flatMap(grupo => grupo.itens)];
@@ -89,8 +89,8 @@ function barraDoCelular(grupos) {
     ...naBarra.map(
       ({ nome, link, atual }) => `<a href="${link}" ${marca(atual)}>${desenho(ICONES[nome])}<span>${nome}</span></a>`,
     ),
-    botaoDeMenu('mn', 'sub', temAtual(noMais), `${desenho(ICONE_MAIS)}<span>Mais</span>`),
-    `<div id="sub" hidden>${grupos.map(doGrupo).join('')}${linkSimples(sobre('Sobre o projeto'))}`,
+    `<button id="mn" aria-expanded="false" aria-controls="sub" ${marca(temAtual(noMais))}>`,
+    `${desenho(ICONE_MAIS)}<span>Mais</span></button><div id="sub" hidden>${grupos.map(doGrupo).join('')}${linkSimples(sobre('Sobre o projeto'))}`,
     `<button data-dal>${desenho(ICONE_CORES)}Cores para daltonismo</button></div>`,
   ].join('');
 }
@@ -99,22 +99,14 @@ export function desenharMenu() {
   const grupos = gruposDoMenu();
   $('#nav').innerHTML = menuDoAlto(grupos);
   $('#tab').innerHTML = barraDoCelular(grupos);
+  // segunda linha do alto: as páginas do grupo atual
+  const grupo = grupos.find(({ itens }) => temAtual(itens));
+  $('#nav2').hidden = !grupo;
+  $('#nav2').innerHTML = grupo ? `<div>${grupo.itens.map(linkSimples).join('')}</div>` : '';
 }
 
-const botaoAberto = () => $('[data-menu][aria-expanded="true"]');
-
-/** Fecha o que estiver aberto. Responde qual era o botão. */
-export function fecharMenu() {
-  const botao = botaoAberto();
-  if (!botao) return null;
-  botao.setAttribute('aria-expanded', 'false');
-  document.getElementById(botao.dataset.menu).hidden = true;
-  return botao;
+export function abrirMenuMais(abrir) {
+  $('#sub').hidden = !abrir;
+  $('#mn').setAttribute('aria-expanded', String(abrir));
 }
-
-/** Abre a lista do botão tocado, ou fecha, se já era ela. Só uma fica aberta. */
-export function alternarMenu(botao) {
-  if (fecharMenu() == botao) return;
-  botao.setAttribute('aria-expanded', 'true');
-  document.getElementById(botao.dataset.menu).hidden = false;
-}
+export const menuMaisAberto = () => !!$('#sub') && !$('#sub').hidden;
