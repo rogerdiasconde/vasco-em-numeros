@@ -3,7 +3,7 @@
 Cada caso muda uma cópia dos dados na memória. Nenhum arquivo é alterado e não precisa de navegador.
 Rodar: python3 testes/conferidor.py
 """
-import copy
+import pickle
 import sys
 from pathlib import Path
 
@@ -12,6 +12,7 @@ from conferir import ARQUIVOS, conferir
 from dados_fixos import dados_fixos
 
 DADOS = {nome: dados_fixos(f"{nome}.json") for nome in ARQUIVOS}
+COPIA = pickle.dumps(DADOS)  # bem mais rápido que copiar item por item
 HOJE = DADOS["meta"]["atualizado"]
 falhas = []
 
@@ -70,6 +71,47 @@ def rodada_de_2027(dados, feitas=(1,), ate=3):
             j.update(h="20:00", e="ES0146", n="TE0106", gp=1, gc=0)
     for r in range(1, ate + 1):
         dados["posicoes"].append({"t": "2027", "r": r, "pos": 5, "pts": 3 * sum(f <= r for f in feitas)})
+
+
+# ---- gols, pênaltis e cartões
+
+PRIMEIRO = "CRVG-20060115-01"  # 3x1, com quatro gols e dois cartões
+SEGUNDO_AMARELO = next(c for c in DADOS["cartoes"] if c["k"] == "S")
+DIRETO = next(c for c in DADOS["cartoes"] if c["k"] == "D")
+SEM_CARTAO = next(f for f in DADOS["fontes/cartoes"] if not f["c"])
+SO_UMA_FONTE = next(c for c in DADOS["cartoes"] if "s" in c)
+DEFENDIDO = next(i for i, p in enumerate(DADOS["penaltis-perdidos"]) if p["r"] == "D")
+AMARELO_A_CONFIRMAR = {"p": DADOS["cartoes"][0]["p"], "j": PRIMEIRO, "k": "A", "f": "N", "motivo": "teste"}
+
+
+def tirar(arquivo, i, campo):
+    return lambda dados: dados[arquivo][i].pop(campo)
+
+
+def sem_o_jogo(arquivo, codigo):
+    return lambda dados: dados.update({arquivo: [item for item in dados[arquivo] if item["j"] != codigo]})
+
+
+def sem_o_primeiro_amarelo(dados):
+    quem = SEGUNDO_AMARELO["j"], SEGUNDO_AMARELO["p"], "A"
+    dados["cartoes"] = [c for c in dados["cartoes"] if (c["j"], c["p"], c["k"]) != quem]
+
+
+def outro_vermelho(dados):
+    dados["cartoes"].append({**DIRETO, "c": DIRETO["j"] + "-K99"})
+
+
+def jogador(codigo, **campos):
+    return lambda dados: dados["jogadores"].update({codigo: {**DADOS["jogadores"]["JG0001"], **campos}})
+
+
+def jogo_novo_sem_lances(dados, **campos):
+    j = next(j for j in dados["jogos"] if j["id"] == "CRVG-20270113-01")
+    j.update(gp=1, gc=0, n="TE0106", **campos)
+
+
+def fontes_do_primeiro(arquivo, campo, fontes):
+    return lambda dados: dados[arquivo][0].update({campo: fontes})
 
 
 def dois_titulos(dados):
@@ -165,12 +207,72 @@ ERROS = [
     (lambda d: d["meta"].clear(), "falta o campo atualizado"),
     (lambda d: d["cadastro"]["times"]["CL0069"].pop("nome"), "CL0069: falta o campo nome"),
     (lambda d: d["cadastro"]["estadios"]["ES0108"]["busca"][0].update(fechado="2025-04-20"), "ES0108, busca: valor vazio ou do tipo errado"),
+    # gols
+    (lambda d: d["gols"].pop(3), "o placar é 3x1, mas os gols somam 3x0"),
+    (na_lista("gols", 3, l="V"), "o placar é 3x1, mas os gols somam 4x0"),
+    (mudar(PRIMEIRO[5:], gc=2), "o placar é 3x2, mas os gols somam 3x1"),
+    (na_lista("gols", 0, m=50), "minuto 50 não é do 1º tempo"),
+    (na_lista("gols", 0, m=200), "m: valor vazio ou do tipo errado"),
+    (na_lista("gols", 0, x=2), "acréscimo no minuto 7"),
+    (na_lista("gols", 1, m=90), "fora da ordem do relógio"),
+    (na_lista("gols", 0, g=PRIMEIRO + "-G09"), "numeração fora de ordem"),
+    (na_lista("gols", 0, k="Z"), "k: valor vazio ou do tipo errado"),
+    (na_lista("gols", 0, p="JG9999"), "JG9999 não está em jogadores.json"),
+    (na_lista("gols", 0, p="TE0106"), "TE0106 não está em jogadores.json"),
+    (na_lista("gols", 0, j="CRVG-19990101-01"), "CRVG-19990101-01: jogo que não existe"),
+    (na_lista("gols", 0, j="CRVG-" + MARCADO), "não tem placar"),
+    (na_lista("gols", 0, presente=1), "campo que não pode existir"),
+    (sem_o_jogo("gols", PRIMEIRO), f"gols.json, {PRIMEIRO}: sumiu"),
+    (lambda d: d.update(gols={}), "gols.json: deveria ser uma lista"),
+    # pênaltis
+    (na_lista("disputas", 0, r="X"), "mas as cobranças somam"),
+    (na_lista("disputas", 0, n=7), "cobranças fora de ordem"),
+    (na_lista("disputas", 0, gk="JG1311"), "mais de um goleiro contra o mesmo time"),
+    (na_lista("disputas", 0, gk="JG0001"), "não é goleiro"),
+    (mudar(SEMI_TG_2007, p=None), "cobranças em jogo sem disputa de pênaltis"),
+    (tirar("penaltis-perdidos", DEFENDIDO, "gk"), "o goleiro entra no pênalti defendido"),
+    (na_lista("penaltis-perdidos", DEFENDIDO, r="X"), "o goleiro entra no pênalti defendido"),
+    (na_lista("penaltis-perdidos", 0, c=PRIMEIRO + "-P09"), "penaltis-perdidos.json, CRVG-20060201-05: numeração"),
+    (lambda d: d["fontes/penaltis"].pop(0), "pênaltis sem fonte"),
+    # cartões
+    (na_lista("cartoes", 0, l="A"), "l: valor vazio ou do tipo errado"),
+    (na_lista("cartoes", 0, k="V"), "k: valor vazio ou do tipo errado"),
+    (tirar("cartoes", 0, "t"), "minuto incompleto"),
+    (na_lista("cartoes", 0, q="intervalo"), "minuto incompleto, ou junto com intervalo"),
+    (na_lista("cartoes", 0, p="TE0077"), "técnico não levava cartão antes de 2019"),
+    (na_lista("cartoes", 1, p="JG0001"), "cartões demais para JG0001"),
+    (outro_vermelho, "cartões demais"),
+    (sem_o_primeiro_amarelo, "segundo amarelo sem o primeiro"),
+    (lambda d: d["fontes/cartoes-a-confirmar"].append(AMARELO_A_CONFIRMAR), "cartão repetido ou que já entrou"),
+    (tirar("fontes/cartoes-a-confirmar", 0, "motivo"), "falta o campo motivo"),
+    # fontes
+    (fontes_do_primeiro("fontes/gols", "gols", {"NS": [1, 2], "EN": [3]}), f"{PRIMEIRO}-G04: sem fonte"),
+    (fontes_do_primeiro("fontes/gols", "gols", {"NS": [1, 2, 3], "EN": [3, 4]}), f"{PRIMEIRO}-G03: fonte repetida"),
+    (fontes_do_primeiro("fontes/gols", "gols", {"NS": [1, 2, 5], "EN": [3, 4]}), "fonte de um lance que não existe"),
+    (fontes_do_primeiro("fontes/gols", "gols", {"N": [1], "NS": [2, 3, 4]}), "só tem a NetVasco como fonte"),
+    (fontes_do_primeiro("fontes/gols", "gols", {"E": [1], "NS": [2, 3, 4]}), "a marca de fonte única não combina"),
+    (fontes_do_primeiro("fontes/gols", "gols", {"SE": [1, 2, 3, 4]}), "gols: valor vazio ou do tipo errado"),
+    (fontes_do_primeiro("fontes/gols", "gols", {"SZ": [1, 2, 3, 4]}), "gols: valor vazio ou do tipo errado"),
+    (fontes_do_primeiro("fontes/gols", "sumula", "sem endereço"), "sumula: valor vazio ou do tipo errado"),
+    (tirar("fontes/gols", 0, "sumula"), "falta o endereço da fonte S"),
+    (fontes_do_primeiro("fontes/cartoes", "c", {"N": [1], "FNS": [2]}), "só tem a NetVasco como fonte"),
+    (fontes_do_primeiro("fontes/cartoes", "c", {"F": [1], "FNS": [2]}), "a marca de fonte única não combina"),
+    (lambda d: next(c for c in d["cartoes"] if c["c"] == SO_UMA_FONTE["c"]).pop("s"), "a marca de fonte única não combina"),
+    (lambda d: d["fontes/cartoes"].append({**SEM_CARTAO}), "jogo repetido"),
+    # jogadores
+    (lambda d: d["jogadores"].pop("JG0001"), "JG0001: o código sumiu"),
+    (jogador("JG0335"), "JG0335: código fora de uso"),
+    (jogador("JG1570"), "JG1561: não é de ninguém"),
+    (jogador("JG1561", posicao="Ponta"), "posicao: valor vazio ou do tipo errado"),
+    (jogador("JG1561", fontePosicao=""), "fontePosicao: valor vazio"),
+    (jogador("Pelé"), "código fora do formato"),
+    (lambda d: d["fontes/jogadores-fora-de-uso"].pop("JG0335"), "JG0335: o código sumiu"),
+    (lambda d: d["fontes/jogadores-fora-de-uso"].update(JG0335="JG0201"), "JG0201 não está em jogadores.json"),
 ]
 # (o que muda, trecho esperado no aviso, dia da conferência)
 AVISOS = [
     (mudar(FINAL_2018, h="10:00"), "h: jogo antigo mudou: era 16:00, ficou 10:00", HOJE),
     (mudar(SEM_PENALTIS, k=None), "terminou sem desfecho", HOJE),
-    (mudar(FINAL_2018, gp=10, gc=11), "10 gols. Está certo?", HOJE),
     (na_lista("posicoes", 0, pos=9), "pos: mudou: era 8, ficou 9", HOJE),
     (lambda d: d["posicoes"].pop(), "a classificação vai até a 37", HOJE),
     (lambda d: rodada_de_2027(d, (1, 3), 3), "posições parciais desde a rodada 2. Sem placar: 2", "2027-12-31"),
@@ -180,11 +282,19 @@ AVISOS = [
     (lambda d: d["temporadas"]["vagas"]["2006"].update(libertadores=4), "vagas, 2006: mudou", HOJE),
     (lambda d: d["datas"]["pausas"].pop(0), "saiu ou mudou o período de 2027-03-22", HOJE),
     (lambda d: d["meta"].update(atualizado="2026-01-01"), "é antes do último resultado", HOJE),
+    # lances que ainda faltam em um jogo novo não travam o placar
+    (jogo_novo_sem_lances, "CRVG-20270113-01: faltam os autores dos gols do 1x0", "2027-01-14"),
+    (jogo_novo_sem_lances, "CRVG-20270113-01: falta dizer quem levou cartão", "2027-01-14"),
+    (tirar("gols", 0, "p"), f"{PRIMEIRO}-G01: autor a confirmar", HOJE),
+    (na_lista("gols", 0, m=8), f"gols.json, {PRIMEIRO}: mudou o que já estava registrado", HOJE),
+    (jogador("JG1561", nome="Morais"), "jogador novo com o nome de outro: Morais, igual a JG0002 (Meia)", HOJE),
+    (jogador("JG1561"), "JG1561: Ygor está sem gol, pênalti e cartão", HOJE),
+    (lambda d: d["jogadores"]["JG0001"].update(posicao="Meia"), "JG0001: mudou: era Ygor, Volante, ficou Ygor, Meia", HOJE),
 ]
 
 
 def resultado(muda, dia=HOJE):
-    dados = copy.deepcopy(DADOS)
+    dados = pickle.loads(COPIA)
     muda(dados)
     return conferir(dados, DADOS, dia)
 
@@ -209,6 +319,11 @@ for i, (muda, trecho, dia) in enumerate(AVISOS):
 _, avisos = resultado(copa_de_2027)
 if any("2027-03-03" in a for a in avisos):
     falhas.append("a data prevista da volta não pode ser apontada")
+
+# dez gols de um time: o placar precisa mudar junto com os gols, então os dois lados aparecem
+erros, avisos = resultado(mudar(FINAL_2018, gp=10, gc=11))
+if not any("10 gols. Está certo?" in a for a in avisos) or not all("gols somam 0x1" in e for e in erros):
+    falhas.append(f"dez gols: {erros[:3]} {avisos[:3]}")
 
 print(f"{len(ERROS)} erros e {len(AVISOS)} avisos simulados")
 for falha in falhas:
