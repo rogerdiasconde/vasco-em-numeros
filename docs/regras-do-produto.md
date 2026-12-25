@@ -120,6 +120,13 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 - **Pausas e janela de contratação:** marcar só o dia em que começa e o dia em que termina. No dia 1º, mostrar o que já vinha do mês anterior.
 - **Semana livre:** joga no meio de semana (terça a quinta) e só volta no outro meio, ou joga no fim de semana (sexta a segunda) e só volta no outro. **Sequência:** jogos seguidos sem semana livre.
 - Resumo do ano embaixo: campeonatos, linha do tempo, técnicos e ritmo de jogos.
+- **Janelas, no Resumo do ano:** um botão troca o que a linha do tempo mostra, "Campeonatos" ou "Janelas". Na segunda visão, quantos jogos caem com a janela de contratação aberta, com ela fechada e entre as pausas, e o desempenho em cada período. Regras da conta:
+  - Jogo por jogar não entra no desempenho. As datas previstas aparecem à parte: "+1 data prevista", "+3 se avançar".
+  - Pausa é a Data FIFA ou a Copa em que o Brasileirão parou de fato. Se o campeonato seguiu, ela não aparece no site.
+  - O jogo disputado em uma pausa fica em "Durante as pausas".
+  - Sem a data da janela do começo do ano, o quadro mostra só da janela do meio do ano em diante e avisa.
+  - Com menos de cinco jogos, o quadro diz "Poucos jogos para comparar". O site não diz que a janela causou a mudança.
+  - Ano sem janela na base mostra só as pausas, e o botão se chama "Pausas". Sem nenhuma data, não há botão nem aviso.
 
 ## Nomes
 

@@ -9,7 +9,7 @@ A planilha "Jogos Vasco", aba BASE, é a fonte principal. O site não lê a plan
 | `jogos.json` | Planilha. Campos descritos em `identificadores.md` |
 | `posicoes.json` | Brasileirao_Dataset. `t` temporada, `r` rodada, `pos` posição, `pts` pontos |
 | `previstos.json` | Calendários da CBF e da Conmebol. `se` = 1 quando depende de o Vasco avançar. `jg` = 1 (ida) ou 2 (volta), só no mata-mata de dois jogos. `eCurto` é o nome curto do local, para o celular |
-| `datas.json` | Calendários da FIFA e da CBF. `pausas` tem `tipo`: `fifa`, `copa` ou `parada` (do Brasileirão). `janelas` são as de contratação. `trocasNoBrasil` é o período em que quem jogou um estadual ainda pode trocar de clube no país |
+| `datas.json` | Calendários da FIFA e da CBF. `pausas` tem `tipo`: `fifa`, `copa` ou `parada` (do Brasileirão). `janelas` são as de contratação, com `exterior` = 1 quando só valiam para jogador vindo de fora. `trocasNoBrasil` é o período em que quem jogou um estadual ainda pode trocar de clube no país |
 | `temporadas.json` | `vagas`: última posição do Brasileirão com vaga na Libertadores e na Sul-Americana. `serieB`: posição final do Vasco na Série B |
 | `meta.json` | Data da última atualização, mostrada no site |
 | `gols.json`, `disputas.json`, `penaltis-perdidos.json`, `cartoes.json`, `jogadores.json` | Súmulas, banco da CBF, ESPN e imprensa. A fonte de cada lance está na pasta `fontes/` |
@@ -45,6 +45,44 @@ Ele muda `jogos.json`, `posicoes.json`, `previstos.json`, `meta.json`, os arquiv
 Na planilha, dia, resultado, pontos, tipo e status são fórmulas: não preencher. Jogo novo, time, estádio ou técnico novo: seguir `identificadores.md`.
 
 Se o Vasco cair na fase de grupos ou na primeira fase do Carioca, marcar "Eliminado" no último jogo da fase.
+
+## Pausas e janelas
+
+Só entra período com começo e fim em fonte. **Pausa é só a que parou o Brasileirão**: Data FIFA ou Copa em que nenhuma rodada teve metade dos jogos ou mais, conferida nas datas dos jogos de todos os times (Brasileirao_Dataset). Jogo adiado ou remarcado não conta como rodada. A data que caiu antes do começo ou depois do fim do campeonato fica de fora. Com o Vasco na Série B, vale a parada da Série A: a Série B quase sempre segue. A lista fica em ordem de data, com a parada do Brasileirão no fim. `exterior` = 1 é a janela que só valia para jogador vindo de fora: antes de 2022, a troca dentro do Brasil era livre.
+
+| Dado | Anos | Fontes |
+|---|---|---|
+| Data FIFA de novembro, nos dias dos jogos do Brasil | 2007 | [A Tarde](https://atarde.com.br/esportes/brasileirao-vai-parar-nos-jogos-das-eliminatorias-15705) |
+| Datas FIFA | 2013 a 2017 | Calendário da FIFA, [edição de abril de 2014](https://www.qfa.qa/wp-content/uploads/2014/08/FIFA-Calendar-2013-18.pdf) |
+| Datas FIFA | 2018 e 2019 | Calendário da FIFA, [2018 a 2024](https://kassiesa.net/uefa/files/2018-24-fifa-calendar.pdf) |
+| Datas FIFA | 2020 a 2022 | Calendário da FIFA, [edição de janeiro de 2022](https://www.fas.org.sg/wp-content/uploads/2023/11/FIFA-International-Match-Calendar_EN-Mens.pdf), com as datas da Conmebol |
+| Datas FIFA | 2023 a 2026 | Calendário da FIFA, [2023 a 2030](https://www.fas.org.sg/wp-content/uploads/2024/07/Mens-International-Match-Calendar-2023-2030_EN-19122023.pdf). 2025 e 2026: também o [Lance](https://www.lance.com.br/lancepedia/todas-as-datas-fifa-ate-2030-calendario-completo-dos-jogos.html) |
+| Copas do Mundo de 2006, 2010, 2014, 2018 e 2026, Copa das Confederações de 2013 e Copa América de 2019 | 2006 a 2026 | Páginas de cada torneio na Wikipédia. As de 2013, 2014, 2018 e 2019 também estão nos calendários da FIFA |
+| Mundial de Clubes. O Brasileirão voltou no penúltimo dia | 2025 | [Wikipédia](https://en.wikipedia.org/wiki/2025_FIFA_Club_World_Cup) |
+| Janela do meio do ano | 2007 | [A Tarde](https://atarde.com.br/esportes/kleber-deve-chegar-ao-santos-mas-so-joga-mes-que-vem-50435) |
+| Janela do meio do ano | 2009 | [Federação Paranaense, com aviso da CBF](https://federacaopr.com.br/destaque/cbf-informa-fechamento-da-janela-de-transferencias-internacionais/) |
+| Janela do meio do ano | 2011 | [DOL](https://dol.com.br/esporte/esporte-brasil/noticia-150787-cbf-confirma-antecipacao-da-janela-para-o-dia-20.html) |
+| Janela do meio do ano | 2012 | [DOL](https://dol.com.br/esporte/esporte-brasil/noticia-200971-cbf-antecipa-janela-de-transferencias.html), [Palmeiras Online](https://palmeirasonline.com/2012/05/14/cbf-adianda-janela-internacional-e-clubes-brasileiros-podem-contratar/) |
+| Janela do meio do ano | 2014 | [Wikipédia](https://en.wikipedia.org/wiki/List_of_Brazilian_football_transfers_winter_2014), [Terra, com o fechamento](https://www.terra.com.br/esportes/futebol/lnet-traz-resumo-da-janela-de-transferencias-para-atletas-do-exterior,37ab3e18bb1d7410VgnCLD200000b2bf46d0RCRD.html) |
+| Janela do meio do ano | 2016 | Superesportes: [abertura](https://www.mg.superesportes.com.br/app/noticias/futebol/futebol-nacional/2016/06/20/noticia_futebol_nacional,338104/com-abertura-da-janela-clubes-se-movimentam-em-busca-de-reforcos-do-exterior-veja-resumo.shtml) e [fechamento](https://www.mg.superesportes.com.br/app/noticias/futebol/atletico-mg/2016/07/22/noticia_atletico_mg,340128/entenda-como-a-janela-atrapalhou-o-galo-e-ajudou-o-river-a-se-aproximar-do-zagueiro-mina.shtml) |
+| Janela do meio do ano | 2018 | [DOL](https://dol.com.br/esporte/mundo/noticia-534917-clubes-do-brasil-movimentam-r-975-milhoes-entre-vendas-e-contratacoes.html), [Goal, com o fechamento](https://www.goal.com/br/not%C3%ADcias/brasil-segue-exportador-e-prioriza-transacoes-sem-custos-na-hora-/1uyxfbro65uar1c5hpwtn3n8hl) |
+| Duas janelas remarcadas pela pandemia | 2020 | [Terra](https://www.terra.com.br/esportes/futebol/cbf-define-calendario-para-as-janelas-de-transferencias-internacionais-de-2020,1ff5cc5872e4d6c13d6b0d379a2b6327cjve8651.html), [Goal](https://www.goal.com/br/not%C3%ADcias/janela-2020-ate-quando-os-times-brasileiros-poderao/1wawtfdctcx6x1lvfzuqsfzrsx) |
+| Janelas | 2021 | [Torcedores](https://www.torcedores.com/noticias/2020/11/fifa-muda-janela-de-transferencias-do-brasil-em-2021-veja-novas-datas), [comunicado da CBF ao futsal](https://www.federacaopaulistadefutsal.com.br/novo/janela-de-transferencia-internacionais/) |
+| Janelas | 2022 | [ESPN](https://www.espn.com.br/futebol/artigo/_/id/9638953/cbf-avisa-clubes-de-criacao-de-janela-nacional-de-transferencias-para-2022-veja-o-que-muda), [Lance](https://www.lance.com.br/futebol-nacional/cbf-institui-nova-janela-de-transferencias-para-2022.html) |
+| Janelas | 2023 | [O Povo](https://www.opovo.com.br/esportes/futebol/2022/09/21/amp/cbf-divulga-calendario-da-temporada-2023-do-futebol-brasileiro.html), [Goal](https://www.goal.com/br/not%C3%ADcias/as-datas-da-janela-de-transferencias-no-brasil/blt8199c14598e18a22) |
+| Janelas | 2024 | [Itatiaia](https://www.itatiaia.com.br/esportes/futebol-nacional/2023/11/01/cbf-ajusta-janela-de-transferencias-de-2024-com-calendario-europeu-veja-as-datas), [Terra](https://www.terra.com.br/esportes/futebol/cbf-anuncia-mudanca-nas-datas-das-janelas-de-transferencias-confira,41ad511c12f83a4b2148a658da7874a4foqly62p.html) |
+| Janelas, com a de junho para o Mundial de Clubes | 2025 | [Lance](https://www.lance.com.br/lancepedia/janela-transferencias-brasil.html), [CNN Brasil](https://www.cnnbrasil.com.br/esportes/futebol/futebol-internacional/cbf-define-datas-das-janelas-de-transferencias-para-2025-com-novidade/) |
+| Janelas | 2026 | [CBF](https://www.cbf.com.br/a-cbf/noticias/federacoes/a/cbf-oficializa-datas-do-calendario-do-futebol-do-brasil-profissional-masculino-de-2026), [Itatiaia](https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/veja-todas-as-datas-do-novo-calendario-do-futebol-brasileiro-em-2026/) |
+
+**O Brasileirão não parou, e a data ficou de fora:** Copa América de 2007, 2011, 2015, 2016, 2021 e 2024, Copa das Confederações de 2009, a Data FIFA de junho de 2015 e 2019, setembro de 2013, 2014, 2015, 2018, 2019 e 2021, outubro de 2013, 2014, 2016, 2018, 2019, 2020 e 2021, novembro de 2013, 2014, 2017, 2018, 2019, 2020 e 2021, e junho de 2013 (primeira), 2016, 2017, 2021 e 2022. Em setembro de 2021, uma rodada teve cinco jogos. Todas as de março antes de 2026, e a de janeiro de 2022, caíram antes do começo do campeonato, e a Copa de 2022, depois do fim.
+
+**De fora, por falta de fonte ou por fontes que discordam:**
+
+- Janela do começo do ano, de 2006 a 2020. A de 2009 fechou em 08/04, sem fonte da abertura. A de 2020 fechou em 02/04, mas a abertura aparece como 01/01 e como 10/01. A de 2015 (01/01 a 31/03) só está na Wikipédia. Nesses anos, o site não diz que a janela estava fechada antes da do meio do ano.
+- Janela do meio do ano de 2006, 2008, 2010 e 2017: nada encontrado. A de 2013 fechou em 20/07 e a de 2015, em 21/07, sem fonte da abertura. A de 2019 aparece como 01 a 31/07 e como 01 a 30/07.
+- Junho de 2012: o Brasileirão ficou de 28/05 a 05/06 sem jogos, mas a CBF anunciou o ano sem parada em Data FIFA.
+
+**De fora, por decisão:** a parada da pandemia em 2020 e as janelas extras só para trocas dentro do Brasil.
 
 ## O conferidor
 
