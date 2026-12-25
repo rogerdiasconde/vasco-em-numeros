@@ -56,7 +56,7 @@ Apresentar em uma mensagem: o que muda no site, os gols e cartões, os jogadores
 
 1. **Site:** repetir o mesmo comando com `--gravar`.
 2. **Planilha:** achar a linha de novo pelo código. Gravar só as colunas da lista, uma faixa de cada vez, sem nenhuma faixa que passe pela coluna P. Data e hora entram como número de série, no formato das outras linhas. G, M, R, S e U são fórmulas: não tocar.
-3. Reler as células gravadas e comparar com o `jogos.json`.
+3. Reler as células gravadas e comparar com o `dados/jogos.json`.
 
 O endereço da planilha fica fora do repositório. Se não estiver disponível, pedir ao mantenedor. Nunca escrever em arquivo, commit ou pull request.
 

@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e arquivos de dados em `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json`, `previstos.json`, `datas.json`, `temporadas.json`, `jogadores.json`, `gols.json`, `disputas.json` e `penaltis-perdidos.json`, troca os códigos por nomes e calcula tudo no navegador.
+O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, o `estilo.css`, com o visual, e a pasta `dados/`, com os arquivos `.json`. Não há servidor, montagem nem biblioteca externa. Ao abrir, ele lê `jogos.json`, `cadastro.json`, `posicoes.json`, `previstos.json`, `datas.json`, `temporadas.json`, `jogadores.json`, `gols.json`, `disputas.json` e `penaltis-perdidos.json`, troca os códigos por nomes e calcula tudo no navegador.
 
 ## Caminho de uma tela
 
@@ -32,6 +32,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `index.html` | Estrutura da página, versão e lista de arquivos do código |
 | `codigo/` | Funções, descritas abaixo |
 | `estilo.css` | Visual: cores, tamanhos e posições |
+| `dados/` | Os 13 arquivos de dados que o site lê, das próximas linhas até `jogadores.json` |
 | `jogos.json` | Jogos disputados e marcados, só com códigos |
 | `cadastro.json` | Nome de cada campeonato, time, estádio e técnico, pelo código |
 | `links-antigos.json` | Liga os links do formato antigo aos códigos atuais |

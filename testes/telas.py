@@ -70,7 +70,7 @@ def slug(texto):
 
 def todas_as_telas():
     """Endereços de todas as partidas, páginas e meses, e de muitos cruzamentos de filtros."""
-    jogos, cadastro, antigos = (json.loads((RAIZ / f"{n}.json").read_text(encoding="utf-8")) for n in ("jogos", "cadastro", "links-antigos"))
+    jogos, cadastro, antigos = (json.loads((RAIZ / "dados" / f"{n}.json").read_text(encoding="utf-8")) for n in ("jogos", "cadastro", "links-antigos"))
     listas = {"a": "times", "c": "campeonatos", "e": "estadios", "n": "tecnicos"}
     valor = lambda j, k: slug(cadastro[listas[k]][j[k]]["nome"] if k in listas else j[k]) if j.get(k) else ""
     telas = ["inicio", "jogos", "futuros", "calendario", "adversarios", "competicoes", "tecnicos", "estadios", "temporadas", "rodadas", "recordes", "jogadores", "jogadores-contra", "jogadores-cartoes", "jogador-x-JG0002", "penaltis", "penaltis-goleiros", "penaltis-cobradores", "sobre", "nada-existe"]
@@ -265,7 +265,7 @@ def main():
     git = lambda *a: subprocess.run(["git", *a], cwd=RAIZ, capture_output=True, check=True).stdout
     commit = git("rev-parse", versao).decode().strip()
     # a versão de comparação só é percorrida uma vez: depois, fica guardada na pasta temporária do computador
-    dados = b"".join((RAIZ / n).read_bytes() for n in ("testes/telas.py", "testes/comum.py", "jogos.json"))
+    dados = b"".join((RAIZ / n).read_bytes() for n in ("testes/telas.py", "testes/comum.py", "dados/jogos.json"))
     guardado = Path(tempfile.gettempdir()) / f"telas-{commit[:10]}-{hashlib.sha1(dados).hexdigest()[:10]}"
     fotos = guardado / "fotos"
     if not (guardado / "antes.pickle").exists():

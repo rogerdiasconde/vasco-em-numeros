@@ -2,7 +2,7 @@
 
 ## Origem
 
-A planilha "Jogos Vasco", aba BASE, é a fonte principal. O site não lê a planilha: cada mudança é levada para os `.json`. A ligação é pela coluna `ID` (X). Gols, pênaltis e cartões não estão na planilha: ficam só no repositório.
+A planilha "Jogos Vasco", aba BASE, é a fonte principal. O site não lê a planilha: cada mudança é levada para os `.json` da pasta `dados/`. A ligação é pela coluna `ID` (X). Gols, pênaltis e cartões não estão na planilha: ficam só no repositório.
 
 | Arquivo | Origem |
 |---|---|

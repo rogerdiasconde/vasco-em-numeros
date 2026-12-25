@@ -24,7 +24,7 @@ def main(site):
     if index_certo() != INDEX.read_text(encoding="utf-8"):
         sys.exit("Esta cópia está com a versão atrasada: rode python3 ferramentas/versao.py")
     versao = INDEX.read_text(encoding="utf-8").split("const VERSAO = '")[1][:8]
-    arquivos = [INDEX, RAIZ / "estilo.css", RAIZ / "archivo.woff2", RAIZ / "site.webmanifest", *sorted((RAIZ / "icones").glob("*.png")), *sorted(RAIZ.glob("*.json")), *sorted((RAIZ / "codigo").rglob("*.js"))]
+    arquivos = [INDEX, RAIZ / "estilo.css", RAIZ / "archivo.woff2", RAIZ / "site.webmanifest", *sorted((RAIZ / "icones").glob("*.png")), *sorted((RAIZ / "dados").glob("*.json")), *sorted((RAIZ / "codigo").rglob("*.js"))]
     nomes = [arquivo.relative_to(RAIZ).as_posix() for arquivo in arquivos]
     with ThreadPoolExecutor(8) as tarefas:
         no_ar = list(tarefas.map(lambda nome: baixar(f"{site.rstrip('/')}/{nome}?v={versao}"), nomes))

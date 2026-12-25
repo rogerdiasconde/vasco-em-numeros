@@ -10,7 +10,7 @@ Site estático com os jogos oficiais do time principal do Vasco desde 2006. Ende
 |---|---|
 | Tela, texto, navegação ou cor | `docs/regras-do-produto.md` |
 | Código | `docs/arquitetura.md` |
-| Qualquer arquivo `.json` | `docs/identificadores.md` e `docs/dados.md`. Gols, pênaltis e cartões: também `fontes/README.md` |
+| Qualquer arquivo de `dados/` ou `fontes/` | `docs/identificadores.md` e `docs/dados.md`. Gols, pênaltis e cartões: também `fontes/README.md` |
 | Resultado ou data de um jogo | Usar o roteiro `/atualizar-jogo` |
 
 ## Regras que não podem ser quebradas
@@ -19,7 +19,7 @@ Site estático com os jogos oficiais do time principal do Vasco desde 2006. Ende
 2. **Mudança na planilha "Jogos Vasco" só com aprovação do mantenedor.** Apresentar antes a lista do que vai mudar.
 3. **A coluna PRESENÇA é pessoal.** Nunca ler para o site, preencher, copiar para este repositório nem citar em commit.
 4. **O código de um jogo, time, estádio, técnico ou campeonato nunca muda e nunca é reaproveitado.**
-5. **Nenhum link antigo pode quebrar.** `links-antigos.json` está fechado.
+5. **Nenhum link antigo pode quebrar.** `dados/links-antigos.json` está fechado.
 6. **Nada privado no repositório:** endereço da planilha, senha, chave, e-mail ou link de documento. Isso fica em `CLAUDE.local.md`, que o git ignora.
 7. **Tudo o que entra na `main` vai para o ar.** O GitHub Pages publica a `main`. Trabalhar em outro ramo, abrir um pull request e só juntar com aprovação do mantenedor. Todo conteúdo enviado deve ser tratado como público.
 

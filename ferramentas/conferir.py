@@ -8,16 +8,14 @@ Compara com a main do GitHub. Para comparar com outra versão: python3 ferrament
 """
 import datetime, json, re, subprocess, sys
 from collections import Counter, defaultdict
-from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from conferir_lances import ARQUIVOS_DE_LANCES, comparar_lances, conferir_estrutura_dos_lances, conferir_lances
 from formatos import (
     conferir_campos, eh_data, eh_horario, eh_numero, eh_posicao, eh_texto, eh_texto_ou_vazio, lista_de_textos, um_de,
 )
-from versao import INDEX, index_certo
+from versao import INDEX, RAIZ, caminho, index_certo
 
-RAIZ = Path(__file__).resolve().parent.parent
 ARQUIVOS = ("jogos", "cadastro", "links-antigos", "previstos", "posicoes", "datas", "temporadas", "meta", *ARQUIVOS_DE_LANCES)
 
 OBRIGATORIOS = {"id", "t", "c", "f", "d", "h", "m", "a", "e", "n"}
@@ -610,7 +608,7 @@ def conferir(dados, antes, hoje):
 
 
 def ler_dados():
-    return {nome: json.loads((RAIZ / f"{nome}.json").read_text(encoding="utf-8")) for nome in ARQUIVOS}
+    return {nome: json.loads((RAIZ / caminho(nome)).read_text(encoding="utf-8")) for nome in ARQUIVOS}
 
 
 def git(*partes):
@@ -628,8 +626,13 @@ def versao_anterior(pedida=None):
 def ler_anterior(versao):
     antes = {}
     for nome in ARQUIVOS:
-        resposta = git("show", f"{versao}:{nome}.json") if versao else None
-        antes[nome] = json.loads(resposta.stdout) if resposta and resposta.returncode == 0 else None
+        antes[nome] = None
+        # até 25/12/2026, os dados ficavam soltos na raiz
+        for lugar in (caminho(nome), f"{nome}.json") if versao else ():
+            resposta = git("show", f"{versao}:{lugar}")
+            if resposta.returncode == 0:
+                antes[nome] = json.loads(resposta.stdout)
+                break
     # antes dos códigos fixos, os jogos não tinham como ser comparados
     if antes["jogos"] and not str(antes["jogos"][0].get("id", "")).startswith("CRVG-"):
         antes["jogos"] = None
