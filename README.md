@@ -12,10 +12,11 @@ Resultados, retrospectos, tabus e recordes do Vasco da Gama em todos os jogos of
 
 - **Retrospecto** contra cada adversário, por campeonato, temporada, estádio e técnico
 - **Tabus, sequências e recordes**
+- **Artilheiros** pelo Vasco e contra o Vasco, com a página de cada jogador
 - **Calendário** com os próximos jogos, as pausas e as janelas de contratação
 - **Rodada a rodada** do Brasileirão, com a posição e os pontos do Vasco
 - **Comparação** entre temporadas e entre adversários
-- **Busca** por time, técnico, estádio, data ou placar, como `Fluminense 2025` ou `oitavas copa do brasil 2026`
+- **Busca** por time, jogador, técnico, estádio, data ou placar, como `Fluminense 2025` ou `oitavas copa do brasil 2026`
 
 Os filtros se combinam, e todo endereço pode ser salvo ou compartilhado.
 

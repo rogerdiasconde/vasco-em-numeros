@@ -23,7 +23,7 @@ O site é o `index.html`, com a estrutura, a pasta `codigo/`, com as funções, 
 | `n` | técnico | `s` | resultado |
 | `g` | gols pró ou contra | `l` | data limite: só jogos antes dela |
 
-O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
+O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os filtros depois. Dentro do código, `j` é o filtro de jogador, que não vai no endereço. Detalhes em `identificadores.md`.
 
 ## Arquivos
 
@@ -89,6 +89,7 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | Arquivo | O que faz |
 |---|---|
 | `agenda.js` | Próximos jogos, datas previstas e ritmo de jogos |
+| `artilharia.js` | Quem fez os gols: artilheiros, gols de um jogador e posição |
 | `campanha.js` | Até onde o Vasco foi em cada campeonato |
 | `periodos.js` | Pedaços de temporada, para comparar um ano com outro na mesma altura |
 | `retrospecto.js` | Contas com uma lista de jogos realizados |
@@ -126,6 +127,8 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | `comparar-temporadas.js` | Bloco "Comparar temporadas" e a frase "Na mesma data" da página inicial |
 | `competicoes.js` | Página de competições, com um bloco para cada campeonato |
 | `inicio.js` | Página inicial: próximo jogo, últimos, futuros, neste dia, temporada e técnico |
+| `jogador.js` | Página de um jogador: gols, tabelas, jogos e pênaltis |
+| `jogadores.js` | Artilheiros pelo Vasco (`#jogadores`) e contra o Vasco (`#jogadores-contra`) |
 | `jogos.js` | Páginas de jogos realizados e de jogos futuros |
 | `lista.js` | Páginas de lista: adversários, técnicos, estádios, temporadas e competições (com filtro) |
 | `partida.js` | Página de um jogo |
@@ -147,7 +150,7 @@ O jogo usa `#jogo-texto-codigo`. Detalhes em `identificadores.md`.
 | `botoes.js` | O que cada botão faz. Um botão é achado pelo id ou pelo atributo data-... que ele tem |
 | `busca-e-teclado.js` | Campos de busca (o geral, #bgi, e o das listas, #bs) e uso do teclado |
 | `campos.js` | O que cada campo de escolha faz |
-| `menu.js` | Menu do alto (computador) e barra de baixo com o botão "Mais" (celular) |
+| `menu.js` | Menu do alto (computador) e barra de baixo com o botão "Mais" (até 900 px) |
 | `tela.js` | Desenha a tela pedida no endereço. Toda mudança passa por "desenhar", que refaz a página inteira |
 | `voltar.js` | Botão Voltar: guarda por onde a pessoa passou, com a rolagem e as listas abertas |
 
