@@ -1,0 +1,33 @@
+# Barra o pull request que muda dados sem revisão registrada na descrição. Só lê o repositório.
+# Fica separado dos testes porque roda de novo quando a descrição muda, e os testes são demorados.
+name: Revisão dos dados
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revisao-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisao:
+    name: Dados revisados
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # compara com a main
+          persist-credentials: false
+      - name: A conferência funciona
+        run: python3 testes/revisao.py
+      - name: Mudança nos dados tem revisão
+        env:
+          DESCRICAO: ${{ github.event.pull_request.body }} # texto de fora: nunca escrever direto no comando
+        run: |
+          printf '%s' "$DESCRICAO" > "$RUNNER_TEMP/descricao.md"
+          python3 ferramentas/revisao.py --registro "$RUNNER_TEMP/descricao.md"
