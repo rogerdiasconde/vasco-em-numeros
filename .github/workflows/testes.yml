@@ -18,10 +18,10 @@ defaults:
     shell: bash
 
 jobs:
-  testes:
-    name: Dados e site
+  dados:
+    name: Dados
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     env:
       TZ: America/Sao_Paulo
     steps:
@@ -32,7 +32,6 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
-
       - name: Dados
         run: |
           echo '### Conferidor de dados' >> "$GITHUB_STEP_SUMMARY"
@@ -47,90 +46,63 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 testes/atualizacao.py
 
-      # o navegador é o Google Chrome que já vem na máquina do GitHub
-      - name: Preparar os testes do site
-        id: preparar
-        if: ${{ !cancelled() }}
-        run: |
-          pip install --quiet playwright==1.66.1
-          npm install --prefix testes --no-save --ignore-scripts --silent axe-core@4.14.1
-      - name: Regras de datas e confrontos
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/regras.py
-      - name: Funções
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/funcoes.py
-      - name: Arquivo que não carrega
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/falhas.py
-      - name: Gols e pênaltis
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/gols.py
-      - name: Jogadores
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/jogadores.py
-      - name: Cartões
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/cartoes.py
-      - name: Página de pênaltis
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/penaltis.py
-      - name: Largura das telas
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/largura.py
-      - name: Segurança
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/seguranca.py
-      - name: Acessibilidade
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/acessibilidade.py
-      - name: Android simulado
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/aparelhos.py
-        env:
-          NAVEGADOR: chromium
-
-  outros-navegadores:
+  # partes de duração parecida, ao mesmo tempo. Teste novo entra na lista de uma delas
+  site:
     name: ${{ matrix.nome }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
-      fail-fast: false # um navegador com defeito não esconde o resultado do outro
+      fail-fast: false # uma parte com defeito não esconde o resultado das outras
       matrix:
         include:
-          - { nome: Firefox, navegador: firefox }
-          - { nome: Safari, navegador: webkit }
+          - { nome: 'Site, parte 1', navegador: chromium, testes: largura jogadores }
+          - { nome: 'Site, parte 2', navegador: chromium, testes: funcoes gols penaltis }
+          - { nome: 'Site, parte 3', navegador: chromium, testes: aparelhos regras cartoes }
+          - { nome: 'Site, parte 4', navegador: chromium, testes: acessibilidade falhas seguranca }
+          - { nome: 'Firefox, funções', navegador: firefox, testes: funcoes }
+          - { nome: 'Firefox, largura', navegador: firefox, testes: largura }
+          - { nome: 'Safari, funções', navegador: webkit, testes: funcoes }
+          - { nome: 'Safari, largura', navegador: webkit, testes: largura }
+          - { nome: iPhone e iPad simulados, navegador: webkit, testes: aparelhos }
     env:
       TZ: America/Sao_Paulo
       NAVEGADOR: ${{ matrix.navegador }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 0 # o conferidor compara com a main, e os testes usam dados do histórico
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
+      # no Chrome, o navegador é o que já vem na máquina do GitHub
       - name: Preparar
-        id: preparar
         run: |
           pip install --quiet playwright==1.66.1
-          playwright install --with-deps $NAVEGADOR
-      - name: Funções
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/funcoes.py
-      - name: Largura das telas
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
-        run: python3 testes/largura.py
-      - name: iPhone e iPad simulados
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' && matrix.navegador == 'webkit' }}
-        run: python3 testes/aparelhos.py
+          if [ "$NAVEGADOR" = chromium ]; then
+            npm install --prefix testes --no-save --ignore-scripts --silent axe-core@4.14.1
+          else
+            playwright install --with-deps "$NAVEGADOR"
+          fi
+      - name: Testes
+        run: |
+          falharam=''
+          for teste in ${{ matrix.testes }}; do
+            echo "== $teste"
+            python3 "testes/$teste.py" || falharam="$falharam $teste"
+            echo "$teste: ${SECONDS}s desde o começo"
+          done
+          if [ -n "$falharam" ]; then
+            echo "::error::Falharam:$falharam"
+            exit 1
+          fi
       - name: Guardar as fotos do iPhone e do iPad
-        if: ${{ !cancelled() && steps.preparar.outcome == 'success' && matrix.navegador == 'webkit' }}
+        if: ${{ !cancelled() && matrix.navegador == 'webkit' && matrix.testes == 'aparelhos' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fotos-aparelhos
           path: testes/fotos-aparelhos
+          if-no-files-found: ignore
           retention-days: 7
 
   windows:
