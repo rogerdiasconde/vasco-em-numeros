@@ -180,7 +180,6 @@ footer a { text-decoration: underline; }
 }
 
 @container (max-width:700px) {
-  .cx { grid-template-columns: minmax(0, 1fr) !important; padding: var(--e8) var(--e8); gap: var(--e2); }
 }
 
 @container (max-width:420px) {
@@ -246,8 +245,18 @@ a.d.TB { box-shadow: none; border: 2px dashed var(--cs); padding: var(--e4) var(
 .lg i.pt { background: none; border: 2px dotted var(--mut); }
 .pv .aw, .pv .k { color: var(--mut); }
 .tg[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.cx { grid-template-columns: 172px minmax(0, 1fr) minmax(0, 1fr); }
-.cx .al { color: var(--red); font-weight: 600; }
+/* conflitos de datas: o aviso e, embaixo, os dois jogos com a data em coluna fixa */
+.cxs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 var(--calha); }
+.cx { border-top: 1px solid var(--line); padding: var(--e12) 0; margin-top: var(--e8); }
+.cx h3 { margin: 0 0 var(--e4); font-size: var(--t-corpo); font-weight: 600; line-height: var(--l-lista); }
+.cx .al { color: var(--red); }
+.cx .t { grid-template-columns: 88px minmax(0, 1fr); align-items: start; border: 0; min-height: 0; padding: var(--e8) 0; font-size: var(--t-apoio); }
+.cx .t > *, .cx .t > a.n { white-space: normal; padding: 0; margin: 0; min-height: 0; display: block; line-height: var(--l-lista); }
+/* a área de toque da data vai até as bordas da linha */
+.cx .t > a.n { overflow: visible; align-self: stretch; }
+.cx .t > a.n::before { content: ""; position: absolute; inset: calc(-1 * var(--e8)) 0; }
+.cx .t b, .cx .t .mut { display: block; }
+.cx .t .mut { font-size: var(--t-nota); }
 .lg i.tb { background: none; border: 2px dashed var(--mut); }
 .lg a:hover { color: var(--ink); }
 .d.hj > i { color: var(--red); font-weight: 700; }
@@ -346,7 +355,6 @@ button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
   .d { padding: var(--e4) var(--e2); }
 }
 
-.cx > * { white-space: normal !important; }
 #m[data-g="p"] .gm .ho, #m[data-g="p"] .gm .aw { font-size: var(--nf, var(--t-apoio)); }
 #m[data-g="p"] .gm .k { font-size: var(--t-apoio); }
 .mh h2 { flex: none; }
