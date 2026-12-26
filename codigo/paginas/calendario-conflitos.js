@@ -8,14 +8,15 @@ import { confronto, faseCompleta, intervaloDeDatas } from '../nucleo/jogo.js';
 import { esc } from '../nucleo/textos.js';
 import { pontoDoCampeonato, provisorio } from '../pecas/linhas.js';
 import { enderecoDoCalendario } from './calendario-endereco.js';
+import { botaoDeExplicacao, explicacao } from '../pecas/explicacao.js';
 
 /** Os do ano que está na tela, em qualquer mês. */
 export function quadroDosConflitos(conflitos, ano) {
   const doAno = conflitos.filter(({ antes, apertado }) => !apertado && antes.d.startsWith(ano));
-  const explicacao =
+  const texto =
     `A CBF exige ${INTERVALO_MINIMO} horas entre dois jogos, e nestas datas não dá. ` +
     'Se um deles é da Conmebol, ela costuma adiar o do Brasileirão.';
-  return quadro('conflitos', `Conflitos de datas em ${ano}`, explicacao, doAno);
+  return quadro('conflitos', `Conflitos de datas em ${ano}`, texto, doAno);
 }
 
 /** São muitas no ano: só as do mês que está na tela. */
@@ -23,15 +24,15 @@ export function quadroDosApertados(conflitos, mes) {
   const doMes = conflitos.filter(
     ({ antes, depois, apertado }) => apertado && [antes, depois].some(jogo => jogo.d.startsWith(mes)),
   );
-  const explicacao = `Os dias ainda não foram definidos, e nem toda combinação deixa ${INTERVALO_MINIMO} horas entre os jogos.`;
-  return quadro('apertados', `Datas apertadas em ${MESES[+mes.slice(5) - 1].toLowerCase()}`, explicacao, doMes);
+  const texto = `Os dias ainda não foram definidos, e nem toda combinação deixa ${INTERVALO_MINIMO} horas entre os jogos.`;
+  return quadro('apertados', `Datas apertadas em ${MESES[+mes.slice(5) - 1].toLowerCase()}`, texto, doMes);
 }
 
 /** A regra vem antes da lista: sem ela, os avisos não se explicam. */
-function quadro(id, titulo, explicacao, pares) {
+function quadro(id, titulo, texto, pares) {
   if (!pares.length) return '';
   return [
-    `<section class="card" id="${id}"><h2>${titulo}</h2><p class="mut">${explicacao}</p>`,
+    `<section class="card" id="${id}"><h2>${titulo}${botaoDeExplicacao(id)}</h2>${explicacao(id, texto)}`,
     `<div class="cxs">${pares.map(parDeJogos).join('')}</div></section>`,
   ].join('');
 }

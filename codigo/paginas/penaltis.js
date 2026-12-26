@@ -10,6 +10,7 @@ import { avisoDeFalta } from '../pecas/falta.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { compridoOuCurto, pontoDoCampeonato, tabela } from '../pecas/linhas.js';
 import { tabelaDeJogadores } from '../pecas/tabela-de-jogadores.js';
+import { botaoDeExplicacao, explicacao } from '../pecas/explicacao.js';
 
 const ABAS = {
   penaltis: ['Disputas', blocoDasDisputas],
@@ -118,6 +119,8 @@ function blocosDosGoleiros(lista) {
   return (blocoDoVasco || '') + (blocoDosOutros || '');
 }
 
+const PODE_FALTAR = 'Um pênalti perdido em jogo antigo pode faltar, se nenhuma fonte o citou.';
+
 function blocosDosCobradores(lista) {
   const lances = cobrancas(lista);
   const blocos = [
@@ -132,7 +135,7 @@ function blocosDosCobradores(lista) {
       emDisputa.batidos && `${deQuantos(emDisputa)} em disputas`,
     ].filter(Boolean);
     return [
-      `<section class="card w"><h2>${titulo}</h2><p class="mut">Gols: ${juntarComE(partes)}</p>`,
+      `<section class="card w"><h2>${titulo}${botaoDeExplicacao(chave)}</h2>${explicacao(chave, PODE_FALTAR)}<p class="mut">Gols: ${juntarComE(partes)}</p>`,
       tabelaDeJogadores({
         chave, classe: 'pco', quem: 'Cobrador', colunas: DOS_COBRADORES, lista: jogadoresDoLado, limite,
         desempate: cobrador => cobrador.feitos * 100 - cobrador.perdidos, comTimes: lado == 'A',
@@ -140,6 +143,5 @@ function blocosDosCobradores(lista) {
       '</section>',
     ].join('');
   });
-  const nota = '<p class="mut nt">Um pênalti perdido em jogo antigo pode faltar, se nenhuma fonte o citou.</p>';
-  return blocos.some(Boolean) ? blocos.join('') + nota : '';
+  return blocos.join('');
 }

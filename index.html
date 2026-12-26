@@ -13,14 +13,14 @@
 <script>
 // A versão no endereço faz o navegador buscar tudo de novo quando algo muda. Quem preenche a versão e a lista é
 // ferramentas/versao.py. Aqui, os arquivos do código são pedidos todos de uma vez, sem esperar um chamar o outro.
-const VERSAO = 'e2a8c6a9';
+const VERSAO = 'c06dd597';
 const CODIGO = {
   'codigo': 'site',
   'codigo/calculos': 'agenda artilharia campanha cartoes conflitos penaltis periodos retrospecto',
   'codigo/navegacao': 'atualizado botoes busca-e-teclado campos menu tela voltar',
   'codigo/nucleo': 'arquivos dados datas endereco jogo preferencias textos',
   'codigo/paginas': 'calendario-conflitos calendario-dia calendario-endereco calendario-pausas calendario-toque calendario comparar-temporadas competicoes inicio jogador jogadores-cartoes jogadores jogos lista nao-achei partida penaltis recordes recorte resumo-do-ano-dica resumo-do-ano-janelas resumo-do-ano rodadas-escolhas rodadas-graficos rodadas-linhas rodadas sobre temporada',
-  'codigo/pecas': 'artilheiros blocos busca campeonatos cartoes falta filtros gols graficos-do-recorte graficos jogo-a-jogo leitor-de-tela linhas lista-na-tela listas medidas painel tabela-de-jogadores tabus-e-fatos',
+  'codigo/pecas': 'artilheiros blocos busca campeonatos cartoes explicacao falta filtros gols graficos-do-recorte graficos jogo-a-jogo leitor-de-tela linhas lista-na-tela listas medidas painel tabela-de-jogadores tabus-e-fatos',
 };
 // navegador antigo não entende este mapa: abre os mesmos arquivos, sem a versão
 if (window.HTMLScriptElement?.supports?.('importmap')) {
@@ -37,7 +37,7 @@ if (window.HTMLScriptElement?.supports?.('importmap')) {
   for (const pedido of Object.values(window.adiantados)) pedido.catch(() => {});
 }
 </script>
-<link rel="stylesheet" href="estilo.css?v=e2a8c6a9">
+<link rel="stylesheet" href="estilo.css?v=c06dd597">
 <script>
 // preferências de botões que saíram do site: o modo claro e as cores para daltonismo
 try {

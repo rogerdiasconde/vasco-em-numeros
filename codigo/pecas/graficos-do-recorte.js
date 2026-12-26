@@ -7,6 +7,7 @@ import { endereco, filtros } from '../nucleo/endereco.js';
 import { $, plural } from '../nucleo/textos.js';
 import { atributosDaColuna, graficoDeColunas, ligarDica } from './graficos.js';
 import { jogosPorAno, jogosPorMes } from './jogo-a-jogo.js';
+import { botaoDeExplicacao, explicacao } from './explicacao.js';
 
 const GRAFICOS = {
   r: {
@@ -60,7 +61,7 @@ export function graficosDoRecorte(jogos) {
   if (Math.max(...porAno.map(lista => lista.length)) <= CABEM_NA_COLUNA) return jogosPorAno(jogos);
 
   jogosDoGrafico = jogos;
-  const { titulo, explicacao, legenda } = GRAFICOS[escolhido];
+  const { titulo, explicacao: texto, legenda } = GRAFICOS[escolhido];
   const botoes = Object.entries(GRAFICOS).map(
     ([qual, { botao }]) =>
       `<button data-gm="${qual}" ${qual == escolhido ? 'aria-current="true"' : ''}>${botao}</button>`,
@@ -69,8 +70,8 @@ export function graficosDoRecorte(jogos) {
   return [
     '<section class="card"><div class="ctl"><h2>Gráficos</h2>',
     `<div class="seg" role="group" aria-label="Gráfico">${botoes.join('')}</div></div>`,
-    `<h3 class="sub">${titulo}</h3>`,
-    explicacao ? `<p class="mut">${explicacao}</p>` : '',
+    `<h3 class="sub">${titulo}${texto ? botaoDeExplicacao('grafico') : ''}</h3>`,
+    texto ? explicacao('grafico', texto) : '',
     itens ? `<div class="vl lgd">${itens}</div>` : '',
     '<div class="gf" id="g4"></div></section>',
   ].join('');

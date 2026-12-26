@@ -8,6 +8,7 @@ import { barraDeAtalhos, tabelaDeSequencias } from '../pecas/blocos.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { comBotaoDeGols } from '../pecas/gols.js';
 import { tabela, tabelaDeJogos } from '../pecas/linhas.js';
+import { botaoDeExplicacao, explicacao } from '../pecas/explicacao.js';
 
 export function paginaRecordes() {
   const lista = realizados.filter(jogo => atende(jogo, filtros));
@@ -68,10 +69,10 @@ function recordesDeTemporada(lista) {
   const linhas = MARCAS.map(marca => linhaDaMarca(marca.media ? comMedia : anos, marca));
   const nota =
     comMedia.length < anos.length
-      ? `<p class="mut pe">Médias: anos com pelo menos ${minimo} jogos.</p>`
+      ? explicacao('medias', `Médias: anos com pelo menos ${minimo} jogos.`)
       : '';
   const cabecalho = '<div class="t rs3 h"><span></span><span>Marca</span><span>Ano</span></div>';
-  return `<section class="card"><h2>Temporadas</h2>${tabela(cabecalho, linhas.join(''))}${nota}</section>`;
+  return `<section class="card"><h2>Temporadas${nota && botaoDeExplicacao('medias')}</h2>${nota}${tabela(cabecalho, linhas.join(''))}</section>`;
 }
 
 /** Vence o maior valor, ou o menor quando a marca pede. */

@@ -1994,3 +1994,28 @@ button:not(:disabled):active, .ch:active, .go:active { background: var(--pressao
   .g9 > :nth-child(7) { grid-column: span 5; }
   .g9 > :nth-child(9) { grid-column: span 7; }
 }
+
+/* o "i" da explicação: desenho de 20 px, toque de 44. O que sobra entra por dentro e sai por fora */
+.inf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--toque);
+  padding: 0;
+  margin: calc(-1 * var(--e12)) calc(-1 * var(--e8)) calc(-1 * var(--e12)) calc(-1 * var(--e4));
+  border: 0;
+  background: none;
+  color: var(--mut);
+  vertical-align: middle;
+}
+.inf svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.inf:hover, .inf[aria-expanded="true"] { color: var(--ink); }
+.exp { max-width: 70ch; line-height: var(--l-texto); padding-bottom: var(--e8); }
+.exp[hidden] { display: none; }
+h1 + .exp { margin-top: var(--e8); }
+.lg:has(.inf) { align-items: center; }
+.lg.exp { max-width: none; padding-top: var(--e4); }
+.fxb { display: flex; align-items: center; }
+.fxb .inf { margin-left: 0; }
+.fxb + .exp { margin-top: var(--e8); }
+.exp p + .tb, .exp .tb + p { margin-top: var(--e8); }
