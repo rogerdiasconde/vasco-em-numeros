@@ -30,7 +30,7 @@ export function blocosDosCartoes(lista) {
     const quantos = tipo => dele.filter(({ cartao }) => cartao.k == tipo).length;
     const vermelhos = dele.length - quantos('A');
     return [
-      `<section class="card w"><h2>${titulo}${tecnicos ? ' <small>desde 2019</small>' : ''}${botaoDeExplicacao(chave)}</h2>`,
+      `<section class="card w"><h2>${titulo}${botaoDeExplicacao(chave)}${tecnicos ? ' <small>desde 2019</small>' : ''}</h2>`,
       explicacao(chave, (tecnicos ? 'Técnicos passaram a levar cartão em 2019. ' : '') + PODE_FALTAR),
       `<p class="mut">${plural(quantos('A'), 'amarelo', 'amarelos')} e ${plural(vermelhos, 'vermelho', 'vermelhos')}</p>`,
       tabelaDeJogadores({

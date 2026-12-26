@@ -110,12 +110,13 @@ A função é a mesma em todas as telas. Muda só a arrumação.
 - O foco do teclado é um contorno vermelho de 3 px.
 - Cor nunca é o único sinal: o resultado tem a letra V, E ou D, e o gráfico tem legenda.
 - Filtro é sempre o mesmo botão, em todas as páginas: `barraDeFiltros`.
+- **Ícone de explicação:** um "i" em um círculo de 20 px, com 44 de toque, 8 px depois do título. O meio do desenho fica no meio das maiúsculas, em qualquer tamanho de letra. O texto abre embaixo do título, sem balão, e não cobre nada. Usar `botaoDeExplicacao` e `explicacao`.
 - Nota ou link no fim de um bloco usa a classe `pe`.
 
 ## Gráficos
 
 - O valor aparece em cima da barra sempre que cabe, também no celular.
-- Ano sem dado mantém o lugar no eixo, e uma linha embaixo do título diz por quê.
+- Ano sem dado mantém o lugar no eixo, e o ícone de explicação diz por quê.
 - Nome escrito dentro do gráfico fica onde nenhuma linha passa.
 - No mouse, apontar mostra e tocar abre. No dedo, o primeiro toque mostra e o segundo abre.
 - No teclado, cada gráfico é uma parada só. Setas, Home e End andam por ele, e Enter abre. O nome de cada barra é lido pelo leitor de tela.

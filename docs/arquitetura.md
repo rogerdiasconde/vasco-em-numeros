@@ -107,6 +107,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | Arquivo | O que faz |
 |---|---|
 | `falta.js` | Aviso no lugar de uma conta que ficaria errada, porque um arquivo não carregou ou ainda não chegou |
+| `explicacao.js` | O "i" ao lado de um título e o texto que ele mostra ou esconde |
 | `artilheiros.js` | Artilheiros dentro da página de um filtro e recordes de gols |
 | `blocos.js` | Blocos que várias páginas usam |
 | `busca.js` | Busca geral: aceita nome, ano, data (21/12), placar (3 x 0) e combinações (Fluminense 2025) |
