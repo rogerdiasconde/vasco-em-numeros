@@ -1994,3 +1994,36 @@ button:not(:disabled):active, .ch:active, .go:active { background: var(--pressao
   .g9 > :nth-child(7) { grid-column: span 5; }
   .g9 > :nth-child(9) { grid-column: span 7; }
 }
+
+/* o "i" da explicação: desenho de 20 px, toque de 44. O que sobra entra por dentro e sai por fora */
+.inf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--toque);
+  padding: 0;
+  margin: calc(-1 * var(--e12)) calc(-1 * var(--e8)) calc(-1 * var(--e12)) calc(-1 * var(--e4));
+  border: 0;
+  background: none;
+  color: var(--mut);
+  /* o meio do desenho fica no meio das maiúsculas do título, em qualquer tamanho: metade da altura delas na Archivo, 0,343em */
+  font-size: inherit;
+  vertical-align: calc(0.343em - 10px);
+}
+.inf svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.inf:hover, .inf[aria-expanded="true"] { color: var(--ink); }
+.exp { max-width: 70ch; line-height: var(--l-texto); padding-bottom: var(--e8); }
+.exp[hidden] { display: none; }
+h1 + .exp { margin-top: var(--e8); }
+.lg:has(.inf) { align-items: center; }
+.lg.exp { max-width: none; padding-top: var(--e4); }
+.fxb { display: flex; align-items: center; }
+.fxb .inf { margin-right: calc(-1 * var(--e12)); }
+.lg .inf { margin-left: calc(-1 * var(--e12)); }
+.fxb + .exp { margin-top: var(--e8); }
+.exp p + .tb, .exp .tb + p { margin-top: var(--e8); }
+/* aqui o ícone segue o meio da linha, que fica 1 px abaixo do meio das maiúsculas */
+.lg .inf { position: relative; top: -1px; }
+@media (min-width: 701px) {
+  .g2 > .card > h2:first-child > .inf { position: relative; top: -1px; }
+}

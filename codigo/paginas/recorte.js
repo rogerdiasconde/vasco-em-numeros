@@ -29,6 +29,7 @@ import { provisorio, tabelaDeJogos, verTodos } from '../pecas/linhas.js';
 import { tabelaDaLista } from '../pecas/listas.js';
 import { painel } from '../pecas/painel.js';
 import { fatos, tabus } from '../pecas/tabus-e-fatos.js';
+import { botaoDeExplicacao, explicacao } from '../pecas/explicacao.js';
 
 export function paginaDoRecorte() {
   const lista = realizados.filter(jogo => atende(jogo, filtros));
@@ -42,10 +43,6 @@ export function paginaDoRecorte() {
   const temJogos = lista.length > 0;
   return [
     cabecalho(emUso, lista),
-    filtros.c == 'Carioca' && filtros.f
-      ? '<p class="mut">O formato do Carioca mudou várias vezes desde 2006. ' +
-        'A mesma rodada pode ter peso diferente em cada ano.</p>'
-      : '',
     temJogos ? (emUso.length ? painel(lista, futuros) : retrospectoGeral(lista)) : '',
     soTemporada && temJogos ? retrospectiva(lista) : '',
     soCampeonato ? blocosDoCampeonato(futuros) : '',
@@ -70,8 +67,15 @@ function titulo(emUso) {
 
 function cabecalho(emUso, lista) {
   const lugar = filtros.a && lugarPorExtenso(filtros.a);
+  const nota =
+    filtros.c == 'Carioca' && filtros.f
+      ? explicacao(
+          'formato',
+          'O formato do Carioca mudou várias vezes desde 2006. A mesma rodada pode ter peso diferente em cada ano.',
+        )
+      : '';
   return [
-    `<div>${trilha()}<h1>${esc(titulo(emUso))}</h1>${lugar ? `<p class="mut">${esc(lugar)}</p>` : ''}</div>`,
+    `<div>${trilha()}<h1>${esc(titulo(emUso))}${nota && botaoDeExplicacao('formato')}</h1>${nota}${lugar ? `<p class="mut">${esc(lugar)}</p>` : ''}</div>`,
     barraDeFiltros() + avisoMesmoLugar(),
     lista.length ? barraDeAtalhos() : '',
   ].join('');
@@ -105,8 +109,8 @@ function blocosDoCampeonato(futuros) {
   const emDisputa = futuros.length && jogos.some(jogo => jogo.c == campeonato && jogo.t == temporada);
   return [
     ehPontosCorridos(campeonato) && temPosicoes(campeonato)
-      ? `<section class="card"><div class="ctl"><h2>Posição final por ano</h2>${rodadaARodada}</div>` +
-        `<p class="mut">Faixa cinza: zona de rebaixamento. ${anoSemPonto(campeonato)}</p>` +
+      ? `<section class="card"><div class="ctl"><h2>Posição final por ano${botaoDeExplicacao('final')}</h2>${rodadaARodada}</div>` +
+        explicacao('final', `Faixa cinza: zona de rebaixamento. ${anoSemPonto(campeonato)}.`) +
         '<div class="gf" id="g5"></div></section>'
       : '',
     `<section class="card"><h2>Edição por edição</h2>${tabelaDeEdicoes(campeonato)}</section>`,

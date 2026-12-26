@@ -22,6 +22,7 @@ import {
 import { aproximar, verTudo } from '../paginas/rodadas-linhas.js';
 import { apagarBuscas } from '../nucleo/preferencias.js';
 import { abrirBusca, mostrarResultados } from '../pecas/busca.js';
+import { alternarExplicacao } from '../pecas/explicacao.js';
 import { alternarGols } from '../pecas/gols.js';
 import { escolherGrafico } from '../pecas/graficos-do-recorte.js';
 import { filtrarLista, limitarLista } from '../pecas/lista-na-tela.js';
@@ -99,6 +100,7 @@ const POR_ATRIBUTO = {
     $('#bgi').focus();
   },
   // listas
+  inf: alternarExplicacao,
   mg: (_, botao) => alternarGols(botao),
   td() {
     tela.listaInteira = true;

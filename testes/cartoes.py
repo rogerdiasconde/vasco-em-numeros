@@ -51,7 +51,7 @@ LER_JOGOS = """async codigos => {
   return telas;
 }"""
 LER_ABA = """() => [...document.querySelectorAll('#m section')].map(s => [s.querySelector('h2').firstChild.data.trim(),
-  s.querySelector('.mut').textContent, [...s.querySelectorAll('.pct:not(.h)')].map(l =>
+  s.querySelector('p.mut').textContent, [...s.querySelectorAll('.pct:not(.h)')].map(l =>
     [l.querySelector('.k').textContent, ...[...l.children].slice(1).map(c => +c.textContent)])])"""
 
 

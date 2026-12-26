@@ -31,6 +31,7 @@ import {
 import { resumoDoAno } from './resumo-do-ano.js';
 import { barraDeFiltros, botaoCampeonatoInteiro } from '../pecas/filtros.js';
 import { tabelaDeJogos } from '../pecas/linhas.js';
+import { botaoDeExplicacao, explicacao } from '../pecas/explicacao.js';
 
 // no celular, os filtros ficam atrás de um botão
 let filtrosAbertos = false;
@@ -208,7 +209,9 @@ function legenda(doMes, dia, conflitos) {
     noMes(par => par.apertado) && '<span><b>?</b> Data apertada</span>',
     doMes.some(jogo => jogo.s) && '<span>Gols do Vasco primeiro</span>',
   ];
-  return `<p class="lg">${[...campeonatos, ...notas].filter(Boolean).join('')}</p>`;
+  const textos = notas.filter(Boolean);
+  const fixos = campeonatos.join('') + (textos.length ? botaoDeExplicacao('legenda') : '');
+  return `<p class="lg">${fixos}</p>${textos.length ? explicacao('legenda', textos.join(''), 'lg') : ''}`;
 }
 
 /** Conta todos os jogos do ano, mesmo com filtro na tela. */

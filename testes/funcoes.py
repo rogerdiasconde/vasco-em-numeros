@@ -125,7 +125,7 @@ with S() as p:
         else:barra.tap();W();ok=H()=='rodadas' and '2008: 40 pontos' in tx('#g3 .tp');barra.tap();W();return ok and H()=='t-2008--c-brasileirao'
         W();return H()=='t-2008--c-brasileirao'
     T(P('rodadas: a barra de pontos abre a temporada'),abrir_pela_barra)
-    go('rodadas');T(P('rodadas: ano fora da Série A fica no eixo'),lambda:g.locator('#g3 [data-b]').count()==21 and g.locator('#g3 [aria-label="2009: fora da Série A"][role=img]').count()==1 and 'fora da Série A' in tx())
+    go('rodadas');T(P('rodadas: ano fora da Série A fica no eixo'),lambda:g.locator('#g3 [data-b]').count()==21 and g.locator('#g3 [aria-label="2009: fora da Série A"][role=img]').count()==1 and (g.click('#i-pontos'),'Ano sem barra: Vasco fora da Série A' in tx())[-1])
     T(P('rodadas: valores em cima das barras'),lambda:g.locator('#g2 .fo').count()>0 and g.locator('#g3 .fo').count()==16)
     def setas():
         g.locator('#g3 [tabindex="0"]').focus();uma=g.locator('#g3 [tabindex="0"]').count()==1
@@ -169,6 +169,22 @@ with S() as p:
           const certos=await Promise.all(todos.map(async([u,lado])=>{const i=new Image();i.src=u;await i.decode();return i.naturalWidth==lado&&i.naturalHeight==lado}));
           return certos.length==5&&certos.every(Boolean)&&new URL(m.start_url,l).pathname==new URL('./',location).pathname}''')
     T(P('ícones da tela inicial e da aba'),icones)
+    # o "i" das explicações
+    def explicacao():
+        go('rodadas');x=g.locator('#x-posicoes');b=g.locator('#i-posicoes');fechada=not x.is_visible() and b.get_attribute('aria-expanded')=='false'
+        b.click();aberta=x.is_visible() and b.get_attribute('aria-expanded')=='true';g.click('[data-hi=t]');W();continua='Quantas rodadas' in x.inner_text()
+        b.focus();g.keyboard.press('Enter');return fechada and aberta and continua and not x.is_visible() and ativo()=='Explicação'
+    T(P('explicação: abre, continua aberta e fecha pelo teclado'),explicacao)
+    def icone_alinhado():
+        # o meio do desenho fica no meio das maiúsculas do título
+        fora=[]
+        for pagina in ('rodadas','calendario-mes-2027-04-01','c-brasileirao','c-carioca--f-1-rodada','jogadores-cartoes'):
+            go(pagina);fora+=g.evaluate('''()=>[...document.querySelectorAll(':is(h1,h2,h3) > .inf')].map(e=>{const t=e.previousSibling,s=getComputedStyle(e.parentElement),c=document.createElement('canvas').getContext('2d'),r=document.createRange();
+              c.font=`${s.fontWeight} ${s.fontSize} Archivo`;r.selectNodeContents(t);const l=[...r.getClientRects()].at(-1),m=c.measureText('H'),d=e.firstChild.getBoundingClientRect();
+              const base=l.top+(l.height-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent;return [e.id,Math.round((d.top+d.height/2-base+m.actualBoundingBoxAscent/2)*10)/10]}).filter(([,d])=>Math.abs(d)>1.5)''')
+        if fora:print(fora)
+        return not fora
+    T(P('ícone de explicação na altura do título'),icone_alinhado)
     go('nada-existe');T(P('endereço errado não quebra'),lambda:g.locator('#m h1').count()==1)
     T(P('sem erro de programa'),lambda:not er);er and print(er[:3])
 ok=sum(r[0] for r in R);print(ok,'de',len(R));[print(' X',n,m) for a,n,m in R if not a]

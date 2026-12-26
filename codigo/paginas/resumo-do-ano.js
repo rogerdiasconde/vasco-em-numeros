@@ -28,6 +28,7 @@ import {
   periodosDoAno,
   quadrosDasJanelas,
 } from './resumo-do-ano-janelas.js';
+import { botaoDeExplicacao, explicacao } from '../pecas/explicacao.js';
 
 export function resumoDoAno(ano) {
   const doAno = jogos.filter(jogo => jogo.t == ano);
@@ -84,11 +85,14 @@ export function resumoDoAno(ano) {
     tecnicos.length
       ? `<h3 class="sub">Técnicos</h3><div class="qs">${tecnicos.map(t => quadroDoTecnico(t, ano)).join('')}</div>`
       : '',
-    `<h3 class="sub">Ritmo de jogos</h3><div class="qs">${quadrosDoRitmo(sequencias)}</div>`,
-    '<details class="cc"><summary>Como contamos o ritmo</summary><p class="mut">Uma sequência junta jogos no meio e ',
-    'no fim de semana, sem folga. A semana é livre quando o Vasco joga no meio de semana e só volta no outro meio de ',
-    'semana, ou joga no fim de semana e só volta no outro. ',
-    `${notaDosPrevistos(ano)}</p></details></section>`,
+    `<h3 class="sub">Ritmo de jogos${botaoDeExplicacao('ritmo')}</h3>`,
+    explicacao(
+      'ritmo',
+      'Uma sequência junta jogos no meio e no fim de semana, sem folga. A semana é livre quando o Vasco joga no meio ' +
+        'de semana e só volta no outro meio de semana, ou joga no fim de semana e só volta no outro. ' +
+        notaDosPrevistos(ano),
+    ),
+    `<div class="qs">${quadrosDoRitmo(sequencias)}</div></section>`,
   ].join('');
 }
 

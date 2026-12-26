@@ -23,6 +23,7 @@ import {
   temporadasNoGrafico,
 } from './rodadas-escolhas.js';
 import { letraDaColuna, tabela } from '../pecas/linhas.js';
+import { botaoDeExplicacao, explicacao } from '../pecas/explicacao.js';
 
 export function paginaRodadas() {
   const temporadas = temporadasNaSerieA();
@@ -36,8 +37,8 @@ export function paginaRodadas() {
     escolhaDaRodada(),
     comparacaoDeTemporadas(temporadas),
     `<div class="g2 two">${posicoesMaisComuns()}`,
-    `<section class="card"><h2>Pontos até a ${rodada}ª rodada</h2>` +
-      `<p class="mut">Ano sem barra: Vasco fora da Série A</p><div class="gf" id="g3"></div></section></div>`,
+    `<section class="card"><h2>Pontos até a ${rodada}ª rodada${botaoDeExplicacao('pontos')}</h2>` +
+      `${explicacao('pontos', 'Ano sem barra: Vasco fora da Série A.')}<div class="gf" id="g3"></div></section></div>`,
     tabelaDaRodada(temporadas),
   ].join('');
 }
@@ -96,7 +97,7 @@ function comparacaoDeTemporadas(temporadas) {
     '<button data-zm="0" id="zm0">Ver tudo</button><button data-zm="-1" aria-label="Afastar o gráfico">−</button>',
     '<button data-zm="1" aria-label="Aproximar o gráfico">+</button></div><div class="gf" id="g1"></div>',
     medida == 'pos' && temVagas()
-      ? `<div class="fxb"><button class="tg" id="fxm" aria-pressed="${mostraFaixas}">Zonas da tabela</button></div>`
+      ? `<div class="fxb"><button class="tg" id="fxm" aria-pressed="${mostraFaixas}">Zonas da tabela</button>${mostraFaixas ? botaoDeExplicacao('zonas') : ''}</div>`
       : '',
     medida == 'pos' && mostraFaixas && temVagas() ? explicacaoDasFaixas() : '',
     '</section>',
@@ -110,18 +111,18 @@ function explicacaoDasFaixas() {
       const ate = sulAmericana ? `até o ${sulAmericana}º` : 'outro critério';
       return `<div class="t ct3"><b>${ano}</b><span>até o ${libertadores}º</span><span>${ate}</span></div>`;
     });
-  return [
-    '<details class="cc"><summary>Como calculamos as zonas</summary>',
-    `<p class="mut">Até o ${mediaDeVaga('libertadores')}º lugar, Libertadores. `,
+  const conteudo = [
+    `<p>Até o ${mediaDeVaga('libertadores')}º lugar, Libertadores. `,
     `Até o ${mediaDeVaga('sulAmericana')}º, Sul-Americana. É a média da última posição com vaga pelo Brasileirão `,
     'nas temporadas do Vasco na Série A desde 2006.</p>',
     tabela(
       '<div class="t ct3 h"><span>Ano</span><span>Libertadores</span><span>Sul-Americana</span></div>',
       linhas.join(''),
     ),
-    '<p class="mut">Vagas pelas copas ficam fora da conta. De 2012 a 2015, a vaga na Sul-Americana dependia também ',
-    'da Copa do Brasil.</p></details>',
+    '<p>Vagas pelas copas ficam fora da conta. De 2012 a 2015, a vaga na Sul-Americana dependia também ',
+    'da Copa do Brasil.</p>',
   ].join('');
+  return explicacao('zonas', conteudo);
 }
 
 // ---- posições mais comuns e tabela
@@ -137,13 +138,17 @@ function posicoesMaisComuns() {
     return `<div><b>${quantas}</b>${nome}</div>`;
   });
   return [
-    '<section class="card"><div class="ctl"><h2>Posições mais comuns</h2>',
+    '<section class="card"><div class="ctl"><h2>Posições mais comuns' + botaoDeExplicacao('posicoes') + '</h2>',
     botoes('hi', periodo, [
       ['r', rodada + 'ª rodada'],
       ['t', 'Todas'],
     ]),
-    `</div><p class="mut">${periodo == 'r' ? 'Quantas temporadas' : 'Quantas rodadas'} em cada posição. `,
-    `Faixa cinza: rebaixamento</p><div class="fx">${faixas.join('')}</div><div class="gf" id="g2"></div></section>`,
+    '</div>',
+    explicacao(
+      'posicoes',
+      `${periodo == 'r' ? 'Quantas temporadas' : 'Quantas rodadas'} em cada posição. Faixa cinza: rebaixamento.`,
+    ),
+    `<div class="fx">${faixas.join('')}</div><div class="gf" id="g2"></div></section>`,
   ].join('');
 }
 
@@ -173,8 +178,9 @@ function tabelaDaRodada(temporadas) {
   });
   const extremos = `melhor em ${quemFicou(Math.min(...posicoes))}, pior em ${quemFicou(Math.max(...posicoes))}`;
   return [
-    `<section class="card"><h2>Na ${rodada}ª rodada: ${extremos}</h2>`,
+    `<section class="card"><h2>Na ${rodada}ª rodada: ${extremos}${botaoDeExplicacao('adiados')}</h2>`,
+    explicacao('adiados', 'Inclui os jogos adiados.'),
     tabela(CABECALHO_DA_RODADA, linhas.join('')),
-    '<p class="mut pe">Inclui os jogos adiados.</p></section>',
+    '</section>',
   ].join('');
 }

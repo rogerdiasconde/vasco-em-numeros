@@ -88,7 +88,7 @@ with S() as p:
         ver([linha[2] for linha in lista] == sorted((linha[2] for linha in lista), reverse=True), f"{endereco}: fora de ordem")
         # o total da frase fecha com o placar
         placar = sum(JOGOS[codigo]["gp" if lado == "V" else "gc"] for codigo in jogos)
-        numeros = [int(n) for n in re.findall(r"(\d+) (?:gols?\b|de \d+ jogador|contra)", pagina.inner_text("#m .card .mut"))]
+        numeros = [int(n) for n in re.findall(r"(\d+) (?:gols?\b|de \d+ jogador|contra)", pagina.inner_text("#m .card p.mut"))]
         ver(numeros[0] == placar == sum(numeros[1:]), f"{endereco}: {numeros}, e o placar soma {placar}")
 
     # todas as páginas de jogador

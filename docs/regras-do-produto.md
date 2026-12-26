@@ -13,6 +13,7 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 - **Eficiência:** tocar e já ver. Sem animação decorativa.
 - **Pouco texto:** não escrever o que título, cor ou legenda já dizem. Bloco sem conteúdo não aparece. Nada repetido na mesma página.
+- **Explicação no ícone:** o que ensina a ler a tela (regra da conta, legenda, limite dos dados) fica escondido em um "i" dentro de um círculo, ao lado do título. Tocar mostra o texto embaixo do título, e tocar de novo esconde. O texto aberto continua aberto ao trocar de página, até recarregar o site. Ficam sempre à vista: números e resumos, "desde 2006", avisos do momento (erro, carregando, nada encontrado, datas previstas) e as cores de vitória, empate e derrota. Escolha do mantenedor em 26/12/2026.
 - **Tudo clicável:** todo nome leva à sua página, e todo número abre a lista do que ele conta. Zero não é clicável.
 - **O recorte se mantém:** clicar dentro de Vasco × Botafogo soma filtro, não troca.
 - **A tela não pula:** trocar mês, filtro ou botão não muda a rolagem.
@@ -75,7 +76,7 @@ Espaço, grade, letra e larguras de tela: `padrao-visual.md`.
 **Cartões, na página Jogadores:** só os do Vasco, com amarelos, vermelhos pelo segundo amarelo e vermelhos diretos. Regras da conta:
 
 - Quem é expulso pelo segundo amarelo conta um amarelo e um "2º amarelo".
-- Os cartões a confirmar ficam de fora, e a página avisa que um cartão pode faltar.
+- Os cartões a confirmar ficam de fora, e o ícone de explicação avisa que um cartão pode faltar.
 - Técnicos em tabela separada, desde 2019, quando passaram a levar cartão. O nome abre a página do técnico.
 - Não há média por jogo: a base não sabe quem jogou.
 
@@ -91,7 +92,7 @@ Espaço, grade, letra e larguras de tela: `padrao-visual.md`.
 - **Goleiros:** os do Vasco, com disputas, vencidas, cobranças, sofridos, para fora ou na trave, defesas nas disputas, defesas em jogo e total. Uma linha em cima dos títulos separa o que é em disputas e em jogo. No celular, cobranças e para fora ficam de fora por falta de espaço. Dos adversários, só quem defendeu.
 - **Cobradores:** do Vasco e adversários, com jogo e disputa separados. "22 de 26" são os gols e as cobranças.
 - Tocar no título de uma coluna ordena, e tocar de novo inverte.
-- Não há percentual de defesas em jogo: quando o pênalti entrou, a base não diz quem era o goleiro. E um pênalti perdido em jogo antigo pode faltar, se nenhuma fonte o citou. A página avisa.
+- Não há percentual de defesas em jogo: quando o pênalti entrou, a base não diz quem era o goleiro. E um pênalti perdido em jogo antigo pode faltar, se nenhuma fonte o citou. O ícone de explicação avisa.
 
 **Jogos:** realizados ou futuros, com filtros sempre à mão. Marca de mata-mata só no jogo que decidiu: tique, xis (também para vice) ou troféu no jogo que garantiu o título. Taça Guanabara e Taça Rio não têm marca.
 
@@ -105,7 +106,7 @@ Espaço, grade, letra e larguras de tela: `padrao-visual.md`.
 
 **Competições:** em destaque só as que o Vasco disputa na temporada atual. O resto em "Outras competições". Carioca avisa que o formato mudou.
 
-**Rodadas:** a rodada escolhida vale para todos os quadros e fica no endereço (`#rodadas-10`). Melhor e pior posição citam todos os anos empatados. Até seis temporadas no gráfico. Zonas da tabela (vagas) pela média das temporadas. Tocar na barra de pontos abre a temporada. Série B fica fora: esses anos ficam sem barra, com a nota "Ano sem barra: Vasco fora da Série A".
+**Rodadas:** a rodada escolhida vale para todos os quadros e fica no endereço (`#rodadas-10`). Melhor e pior posição citam todos os anos empatados. Até seis temporadas no gráfico. Zonas da tabela (vagas) pela média das temporadas. Tocar na barra de pontos abre a temporada. Série B fica fora: esses anos ficam sem barra, e o ícone de explicação diz "Ano sem barra: Vasco fora da Série A".
 
 **Sobre:** avisa que o site é um protótipo com a base em expansão e diz, em blocos, de onde vêm os dados, o que ainda falta e os planos, sem data. Tom profissional: frases curtas, claras e precisas. Sem quantidades, que envelhecem. Abre pelo menu e pelo rodapé. Mudou uma fonte ou um limite dos dados? Rever o texto.
 
@@ -123,7 +124,7 @@ Espaço, grade, letra e larguras de tela: `padrao-visual.md`.
 - **"Campeonato inteiro":** mostra datas previstas até a final, com borda pontilhada. Somem quando o Vasco é eliminado ou quando os jogos reais entram. No mata-mata, um jogo marcado ocupa a data prevista mais perto dele, e a do outro jogo continua até ele ser marcado. Copa do Brasil: só as duas primeiras datas de cada fase.
 - **Conflitos de datas:** o quadro embaixo do calendário lista os do ano, com ou sem "Campeonato inteiro", e o dia leva "!". Só entra o par em que nenhum dos dias possíveis respeita o intervalo: até 2 dias de distância, ou 3 quando os horários marcados não dão as horas. Some quando o jogo ganha data nova.
 - **Datas apertadas:** quando a CBF ainda pode escolher um dia que serve, mas nem todos servem. O quadro mostra só as do mês e diz que dias não cabem juntos, e o dia leva "?".
-- **Como os dois quadros se leem:** primeiro a regra, depois cada par: o aviso em uma linha e, embaixo, os dois jogos, com a data em coluna fixa, o confronto em destaque e o campeonato com a rodada em cinza. Data prevista mostra "Adversário a definir" e "se avançar".
+- **Como os dois quadros se leem:** a regra no ícone de explicação e, embaixo do título, cada par: o aviso em uma linha e, embaixo, os dois jogos, com a data em coluna fixa, o confronto em destaque e o campeonato com a rodada em cinza. Data prevista mostra "Adversário a definir" e "se avançar".
 - **Intervalo mínimo:** 66 horas entre o fim previsto de um jogo e o começo do outro ([Manual de Competições da CBF de 2026, item 2.3.1](https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/Manual_de_Competicoes_CBF_2026_f5b02a4e04.pdf)). Rever quando sair o de 2027. Entre dois jogos do Carioca, 60 ([regulamento geral da Ferj de 2026, artigo 16](https://www.tjdrj.org.br/wp-content/uploads/2026/08/RGC-FERJ-2026.pdf)). Cada jogo conta 2 horas. Quando a data bate com a da Conmebol, a CBF adia o jogo do Brasileirão ([Conselho Técnico de 2027](https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/campeonato-brasileiro-serie-a/conselho-tecnico-cbf-apresenta-novidades-do-brasileirao-de-2027)).
 - **Pausas e janela de contratação:** marcar só o dia em que começa e o dia em que termina. No dia 1º, mostrar o que já vinha do mês anterior.
 - **Semana livre:** joga no meio de semana (terça a quinta) e só volta no outro meio, ou joga no fim de semana (sexta a segunda) e só volta no outro. **Sequência:** jogos seguidos sem semana livre. Daqui para a frente, o nome é "Sem jogos marcados", porque ainda pode entrar jogo. Com "Campeonato inteiro" desligado, o calendário avisa quantas datas previstas caem nesses dias. Escolha do mantenedor em 25/12/2026.

@@ -8,6 +8,7 @@ import { blocosDosCartoes } from './jogadores-cartoes.js';
 import { avisoDeFalta } from '../pecas/falta.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { compridoOuCurto, tabela } from '../pecas/linhas.js';
+import { botaoDeExplicacao, explicacao } from '../pecas/explicacao.js';
 
 export function paginaJogadores() {
   const cartoes = pagina == 'jogadores-cartoes';
@@ -18,7 +19,7 @@ export function paginaJogadores() {
     `<a href="${endereco(nome, filtros)}" ${atual ? 'aria-current="true"' : ''}>${texto}</a>`;
   const assunto = cartoes ? 'Cartões do Vasco' : 'Gols';
   const alto = [
-    `<div><h1>Jogadores</h1><p class="mut">${assunto}${filtros.t ? '' : ' desde 2006'}${cartoes ? '' : ', sem contar disputa de pênaltis'}</p></div>`,
+    `<div><h1>Jogadores</h1><p class="mut">${assunto}${filtros.t ? '' : ' desde 2006'}</p></div>`,
     '<div class="seg" role="group" aria-label="O que mostrar">',
     aba('jogadores', 'Gols do Vasco', !contra && !cartoes) +
       aba('jogadores-contra', 'Gols sofridos', contra) +
@@ -41,7 +42,9 @@ export function paginaJogadores() {
   ].join('');
   const linhas = todos.slice(0, tela.mostrados).map(jogador => linhaDoArtilheiro(jogador, contra));
   return [
-    `${alto}<section class="card w"><h2>Artilheiros</h2><p class="mut">${deQuemSaoOsGols(gols, todos.length)}</p>`,
+    `${alto}<section class="card w"><h2>Artilheiros${botaoDeExplicacao('artilheiros')}</h2>`,
+    explicacao('artilheiros', 'Gols em disputa de pênaltis não contam.'),
+    `<p class="mut">${deQuemSaoOsGols(gols, todos.length)}</p>`,
     `${tabela(cabecalho, linhas.join(''))}${mostrarMais}</section>`,
   ].join('');
 }
