@@ -2,7 +2,7 @@
 
 import { alternarCampeonatoInteiro } from '../calculos/agenda.js';
 import { abrirMenuMais, menuMaisAberto } from './menu.js';
-import { desenhar, focar, redesenhar, semPular } from './tela.js';
+import { desenhar, focar, focarTitulo, redesenhar, semPular } from './tela.js';
 import { endereco, filtros, pagina, semFiltros, tela } from '../nucleo/endereco.js';
 import { $ } from '../nucleo/textos.js';
 import { alternarJanela, alternarPausas } from '../paginas/calendario-pausas.js';
@@ -20,6 +20,7 @@ import {
   tirarTemporada,
 } from '../paginas/rodadas-escolhas.js';
 import { aproximar, verTudo } from '../paginas/rodadas-linhas.js';
+import { apagarBuscas } from '../nucleo/preferencias.js';
 import { abrirBusca, mostrarResultados } from '../pecas/busca.js';
 import { alternarGols } from '../pecas/gols.js';
 import { escolherGrafico } from '../pecas/graficos-do-recorte.js';
@@ -27,7 +28,11 @@ import { filtrarLista, limitarLista } from '../pecas/lista-na-tela.js';
 import { ordenarPor } from '../pecas/listas.js';
 
 const POR_ID = {
-  // alto da página
+  // alto da página. "Pular" é botão, e não link, porque o endereço depois do # é o da tela
+  pular() {
+    scrollTo({ top: 0, behavior: 'instant' });
+    focarTitulo();
+  },
   lupa: abrirBusca,
   buscar: abrirBusca,
   bgx: () => $('#bg').close(),
@@ -80,6 +85,12 @@ const POR_ATRIBUTO = {
     const nome = botao.getAttribute('aria-label');
     escolherDia(dia);
     redesenhar(nome && `#m [aria-label="${nome}"]`);
+  },
+  // apagar as últimas buscas
+  ab() {
+    apagarBuscas();
+    mostrarResultados();
+    $('#bgi').focus();
   },
   // exemplo de busca
   ex(texto) {

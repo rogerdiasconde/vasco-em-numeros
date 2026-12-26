@@ -149,7 +149,7 @@ O site não lê. As letras e os critérios estão em `fontes/README.md`.
 
 **Juntar dois códigos da mesma pessoa:** trocar o código nos lances, apagar o repetido do `jogadores.json`, registrar em `fontes/jogadores-fora-de-uso.json` e, se ele já esteve no ar, pôr em `antigos` de quem ficou. Exige fonte que mostre ser a mesma pessoa, anotada em `fontes/README.md`.
 
-**Incluir um arquivo de dados:** pôr em `dados/`. No site, registrar em `ARQUIVOS`, em `codigo/nucleo/arquivos.js`, e usar em `montarDados`, em `dados.js`. No conferidor, acrescentar em `ARQUIVOS` e escrever as regras: arquivo que ele não conhece barra o envio.
+**Incluir um arquivo de dados:** pôr em `dados/`. No site, registrar em `ARQUIVOS`, em `codigo/nucleo/arquivos.js`, e usar em `montarJogos` ou, se for lance, em `LANCES` e `montarLances`, em `dados.js`. No conferidor, acrescentar em `ARQUIVOS` e escrever as regras: arquivo que ele não conhece barra o envio.
 
 **Antes de enviar:** rodar o conferidor. O que ele barra e o que só avisa está em `dados.md`.
 

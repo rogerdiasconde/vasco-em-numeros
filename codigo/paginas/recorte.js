@@ -21,7 +21,7 @@ import { comBotaoDeGols } from '../pecas/gols.js';
 import { compararTemporadas } from './comparar-temporadas.js';
 import { retrospectiva } from './temporada.js';
 import { blocosDeArtilheiros } from '../pecas/artilheiros.js';
-import { avisoMesmoLugar, barraDeResultados, numerosGerais, trilha } from '../pecas/blocos.js';
+import { avisoMesmoLugar, barraDeAtalhos, barraDeResultados, numerosGerais, trilha } from '../pecas/blocos.js';
 import { posicoesNaRodada, tabelaDeEdicoes } from '../pecas/campeonatos.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { graficosDoRecorte } from '../pecas/graficos-do-recorte.js';
@@ -73,7 +73,7 @@ function cabecalho(emUso, lista) {
   return [
     `<div>${trilha()}<h1>${esc(titulo(emUso))}</h1>${lugar ? `<p class="mut">${esc(lugar)}</p>` : ''}</div>`,
     barraDeFiltros() + avisoMesmoLugar(),
-    lista.length ? '<nav class="ir" aria-label="Nesta página"></nav>' : '',
+    lista.length ? barraDeAtalhos() : '',
   ].join('');
 }
 
@@ -90,6 +90,14 @@ const retrospectoGeral = lista =>
   `<section class="card"><h2>Retrospecto</h2>${numerosGerais(lista)}` +
   `${lista.length > 1 ? barraDeResultados(somar(lista)) : ''}</section>`;
 
+/** Por que alguns anos não têm ponto no gráfico da posição final. */
+function anoSemPonto(campeonato) {
+  const ultimaTemporada = realizados.at(-1).t;
+  const emDisputa = marcados.some(jogo => jogo.c == campeonato && jogo.t == ultimaTemporada);
+  const serie = campeonato == 'Brasileirão' ? 'Série A' : campeonato;
+  return `Ano sem ponto: Vasco fora da ${serie}${emDisputa ? ' ou campeonato em disputa' : ''}`;
+}
+
 function blocosDoCampeonato(futuros) {
   const campeonato = filtros.c;
   const rodadaARodada = campeonato == 'Brasileirão' ? '<a class="go" href="#rodadas">Rodada a rodada</a>' : '';
@@ -98,7 +106,8 @@ function blocosDoCampeonato(futuros) {
   return [
     ehPontosCorridos(campeonato) && temPosicoes(campeonato)
       ? `<section class="card"><div class="ctl"><h2>Posição final por ano</h2>${rodadaARodada}</div>` +
-        '<p class="mut">Faixa cinza: zona de rebaixamento</p><div class="gf" id="g5"></div></section>'
+        `<p class="mut">Faixa cinza: zona de rebaixamento. ${anoSemPonto(campeonato)}</p>` +
+        '<div class="gf" id="g5"></div></section>'
       : '',
     `<section class="card"><h2>Edição por edição</h2>${tabelaDeEdicoes(campeonato)}</section>`,
     emDisputa

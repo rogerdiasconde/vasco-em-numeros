@@ -39,20 +39,22 @@ Espaço, grade, letra e larguras de tela: `padrao-visual.md`.
 - **Menu, pela largura da janela:** de 901 px em diante, no alto. Tocar no grupo abre a primeira página dele, com os filtros da tela. Uma segunda linha mostra as páginas do grupo atual, também nas páginas de jogo, jogador, time e outras de detalhe. Início e Sobre não têm segunda linha. Até 900 px, barra embaixo com Início, Jogos, Calendário, Adversários e Mais, que mostra os cinco grupos inteiros e Sobre o projeto. Toda página do menu fica a no máximo dois toques.
 - Botão Voltar ao lado do nome: volta à tela anterior, no mesmo ponto e com os mesmos filtros. Trocar de mês ou de rodada não conta como outra tela.
 - O nome da aba do navegador é o título da página. No Início, só o nome do site.
-- Busca geral aceita time, jogador, técnico, estádio, campeonato, ano, rodada, data e placar, combinados. Reconhece nomes antigos.
+- Busca geral aceita time, jogador, técnico, estádio, campeonato, ano, rodada, data e placar, combinados. Reconhece nomes antigos. Com o campo vazio, mostra os cinco últimos resultados abertos, com o botão Apagar. Eles ficam só no aparelho.
 - Filtros no topo: tocar no nome troca, tocar no × tira. O número ao lado de cada opção, e na busca, conta só jogos realizados. Sem nenhum, a busca diz quantos estão por vir. Em Futuros, conta os futuros.
 - **Endereço errado:** a tela diz o que não foi achado (página, jogo ou jogador) e oferece a busca e o Início. Se sobra um filtro válido, a página dele abre. Link antigo de jogo continua abrindo o jogo.
 - **Link de lista:** diz quantos e o quê: "Ver os 26 artilheiros", "Ver as 21 temporadas".
 - **Ordem das tabelas:** a coluna escolhida continua ao trocar de tela e ao recarregar, até fechar a aba do navegador.
 - **Leitor de tela:** nas tabelas de números, cada valor é lido com o nome da coluna, e a coluna em ordem diz se vai do maior ao menor ou ao contrário.
 - **Crédito no rodapé:** "Classificação adaptada de Adão Duque (CC BY 4.0)", com link para a base e para a licença. Fica em todas as páginas enquanto a classificação vier dessa base.
+- **Teclado e leitor de tela:** o primeiro Tab mostra "Pular para o conteúdo". Ao trocar de página, o foco vai para o título, e o leitor de tela diz onde a pessoa está.
+- **Primeira visita:** a tela abre com os jogos. Jogadores, gols, pênaltis e cartões vêm em seguida, sem a página pular. Enquanto não chegam, a página que depende deles diz "Carregando", nunca um total incompleto.
 - **Arquivo que não carrega:** a página que depende dele mostra o aviso e "Tentar de novo" no lugar dos números. Nunca uma conta feita só com o que chegou. Arquivo que chega vazio conta como arquivo que não carregou.
 
 ## Páginas
 
 **Início:** a temporada atual. Antes da estreia, a que terminou, com as campanhas em cada campeonato. O primeiro placar traz a nova. O bloco do técnico diz de que ano são os números, e o dos últimos confrontos, contra quem. Próximo jogo em quadrinhos. "Neste dia" só aparece quando há jogo na data. Tabus não ficam aqui.
 
-**Páginas de estatística** (adversário, técnico, estádio, campeonato, temporada, rodada), nesta ordem: números gerais, últimos jogos, próximos, tabus e "Fique sabendo", gráficos, tabelas, comparação. Com atalhos fixos no alto.
+**Páginas de estatística** (adversário, técnico, estádio, campeonato, temporada, rodada), nesta ordem: números gerais, últimos jogos, próximos, tabus e "Fique sabendo", gráficos, tabelas, comparação. Com atalhos fixos no alto, também na página do jogador e na de jogos futuros, onde são os meses.
 
 **Gols nas listas:** a lista abre sem os gols, com todas as linhas da mesma altura. O botão "Mostrar gols", no alto de cada lista, mostra os de todos os jogos, em todas as listas, até a pessoa esconder ou abrir o site de novo. Os gols ficam embaixo do placar, na ordem em que foram feitos, misturando os dois times: Vasco em branco, sem negrito, e adversário em cinza. Gols seguidos do mesmo jogador ficam juntos. "(p)" é pênalti, "(f)" é falta, e "(c)" é contra. O gol contra fica no time que ganhou o gol, com o nome de quem fez. No 0 × 0 e no jogo sem os autores, o lugar dos gols fica vazio, e o gol em dúvida, com "autor a confirmar". No computador, cada nome abre o jogador, com os filtros da tela. No celular, a linha é fina demais para acertar um nome, e o toque abre o jogo. Na página do jogo, os nomes são links nos dois.
 
@@ -103,7 +105,7 @@ Espaço, grade, letra e larguras de tela: `padrao-visual.md`.
 
 **Competições:** em destaque só as que o Vasco disputa na temporada atual. O resto em "Outras competições". Carioca avisa que o formato mudou.
 
-**Rodadas:** a rodada escolhida vale para todos os quadros e fica no endereço (`#rodadas-10`). Melhor e pior posição citam todos os anos empatados. Até seis temporadas no gráfico. Zonas da tabela (vagas) pela média das temporadas. Série B fica fora.
+**Rodadas:** a rodada escolhida vale para todos os quadros e fica no endereço (`#rodadas-10`). Melhor e pior posição citam todos os anos empatados. Até seis temporadas no gráfico. Zonas da tabela (vagas) pela média das temporadas. Tocar na barra de pontos abre a temporada. Série B fica fora: esses anos ficam sem barra, com a nota "Ano sem barra: Vasco fora da Série A".
 
 **Sobre:** avisa que o site é um protótipo com a base em expansão e diz, em blocos, de onde vêm os dados, o que ainda falta e os planos, sem data. Tom profissional: frases curtas, claras e precisas. Sem quantidades, que envelhecem. Abre pelo menu e pelo rodapé. Mudou uma fonte ou um limite dos dados? Rever o texto.
 

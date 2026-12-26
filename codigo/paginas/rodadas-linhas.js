@@ -1,5 +1,6 @@
 // Gráfico de linhas das rodadas: uma linha para cada temporada, com aproximação e destaque.
 //   dedo ou mouse: mostra os valores da rodada; toque em uma linha: destaca a temporada;
+//   setas, Home e End: mudam a rodada dos valores;
 //   dois dedos, + e −, Ctrl com a roda: aproxima; arrastar com o gráfico aproximado: anda pelas rodadas.
 
 import { mediaDeVaga, naRodada, temVagas } from '../calculos/campanha.js';
@@ -103,16 +104,18 @@ export function desenharLinhas() {
   const quadro = criarQuadro(lugar);
   const { porPosicao, temporadas, de, ate, largura, altura } = quadro;
   const nomes = nomesDasTemporadas(quadro);
+  const comFaixas = porPosicao && mostraFaixas && temVagas();
   // a destacada é desenhada por último, em cima das outras
   const emOrdem = emFoco ? [...temporadas.filter(temporada => temporada != emFoco), emFoco] : temporadas;
   lugar.innerHTML = [
     `<svg viewBox="0 0 ${largura} ${altura}" height="${altura}" role="img" `,
     `aria-label="${porPosicao ? 'Posição' : 'Pontos'} do Vasco da ${de}ª à ${ate}ª rodada: ${temporadas.join(', ')}. `,
     `Os valores da rodada escolhida estão na tabela abaixo.">`,
-    porPosicao && mostraFaixas && temVagas() ? faixas(quadro) : '',
+    comFaixas ? faixas(quadro) : '',
     eixos(quadro),
     `<line class="rm" id="cur" y1="${TOPO - 6}" y2="${altura - BASE + 4}" visibility="hidden"/>`,
     emOrdem.map(temporada => linhaDaTemporada(quadro, temporada)).join(''),
+    comFaixas ? nomesDasFaixas(quadro) : '',
     ...nomes.map(({ temporada, y }) => {
       const classe = emFoco && temporada != emFoco ? 'fo apg' : 'fo';
       return `<text class="${classe}" x="${largura - DIREITA + 7}" y="${y + 4}">${temporada}</text>`;
@@ -121,24 +124,58 @@ export function desenharLinhas() {
   ].join('');
   atualizarBotoes(quadro);
   ligarGestos(lugar, quadro, nomes);
+  ligarTeclado(lugar, quadro);
 }
 
-/** Faixas de Libertadores, Sul-Americana e rebaixamento. */
-function faixas({ largura, util, y }) {
-  const libertadores = mediaDeVaga('libertadores');
-  const sulAmericana = mediaDeVaga('sulAmericana');
-  const faixa = (classe, de, ate) =>
-    `<rect class="${classe}" x="${ESQUERDA}" y="${de}" width="${util}" height="${ate - de}"/>`;
-  const nome = (texto, altura) =>
-    `<text class="zt" x="${largura - DIREITA - 12}" y="${altura + 3}" text-anchor="end">${texto}</text>`;
+/** Limites, na tela, das faixas de Libertadores, Sul-Americana e rebaixamento: { classe, nome, de, ate }. */
+function limitesDasFaixas({ y }) {
+  const libertadores = y(mediaDeVaga('libertadores') + 0.5);
   return [
-    faixa('zl', y(1) - 6, y(libertadores + 0.5)),
-    faixa('zs', y(libertadores + 0.5), y(sulAmericana + 0.5)),
-    faixa('zr', y(16.5), y(20) + 6),
-    nome('Libertadores', y(libertadores)),
-    nome('Sul-Americana', y(sulAmericana)),
-    nome('Rebaixamento', y(18.7)),
-  ].join('');
+    { classe: 'zl', nome: 'Libertadores', de: y(1) - 6, ate: libertadores },
+    { classe: 'zs', nome: 'Sul-Americana', de: libertadores, ate: y(mediaDeVaga('sulAmericana') + 0.5) },
+    { classe: 'zr', nome: 'Rebaixamento', de: y(16.5), ate: y(20) + 6 },
+  ];
+}
+
+const faixas = quadro =>
+  limitesDasFaixas(quadro)
+    .map(
+      ({ classe, de, ate }) =>
+        `<rect class="${classe}" x="${ESQUERDA}" y="${de}" width="${quadro.util}" height="${ate - de}"/>`,
+    )
+    .join('');
+
+const LARGURA_DA_LETRA = 7;
+const ALTURA_DO_NOME = 12;
+
+/** Cada nome fica no lugar da faixa em que menos linhas passam. No empate, o mais à direita. */
+function nomesDasFaixas(quadro) {
+  const { temporadas, de, ate, largura, x, y, valorEm } = quadro;
+  // pontos das linhas, de 4 em 4 pixels
+  const pontos = temporadas.flatMap(temporada => {
+    const fim = ultimaRodada(temporada, ate);
+    return rodadasDoTrecho({ de, ate: fim - 1 }).flatMap(n => {
+      const [x1, x2, y1, y2] = [x(n), x(n + 1), y(valorEm(temporada, n)), y(valorEm(temporada, n + 1))];
+      const partes = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 4));
+      return Array.from({ length: partes }, (_, i) => [x1 + ((x2 - x1) * i) / partes, y1 + ((y2 - y1) * i) / partes]);
+    });
+  });
+  return limitesDasFaixas(quadro)
+    .map(faixa => {
+      const comprimento = faixa.nome.length * LARGURA_DA_LETRA;
+      const cobertos = (fim, base) =>
+        pontos.filter(([px, py]) => px > fim - comprimento - 4 && px < fim + 4 && py > base - ALTURA_DO_NOME && py < base + 4)
+          .length;
+      let melhor = { quantos: Infinity };
+      for (let fim = largura - DIREITA - 12; fim > ESQUERDA + comprimento; fim -= 8)
+        for (let base = faixa.ate - 5; base > faixa.de + ALTURA_DO_NOME; base -= 4) {
+          const quantos = cobertos(fim, base);
+          if (quantos < melhor.quantos) melhor = { quantos, fim, base };
+        }
+      const { fim = largura - DIREITA - 12, base = faixa.ate - 5 } = melhor;
+      return `<text class="zt" x="${fim}" y="${base}" text-anchor="end">${faixa.nome}</text>`;
+    })
+    .join('');
 }
 
 function eixos({ porPosicao, de, ate, largura, altura, passo, valores, x, y }) {
@@ -211,25 +248,34 @@ function atualizarBotoes({ de, ate }) {
 
 // ---- caixinha com os valores da rodada
 
-function mostrarDica(lugar, { porPosicao, temporadas, de, ate, largura, passo, x }, evento) {
-  if (!temporadas.length) return;
+function rodadaApontada(lugar, { de, ate, passo }, evento) {
   const apontada = de + (evento.clientX - lugar.getBoundingClientRect().left - ESQUERDA) / passo;
-  const n = ate > de ? Math.max(de, Math.min(ate, Math.round(apontada))) : de;
+  return ate > de ? Math.max(de, Math.min(ate, Math.round(apontada))) : de;
+}
+
+/** Valores de cada temporada na rodada, do melhor ao pior: { temporada, pos, pts }. */
+const valoresDaRodada = ({ porPosicao, temporadas }, n) =>
+  temporadas
+    .map(temporada => ({ temporada, ...naRodada(temporada, n) }))
+    .filter(({ pos }) => pos)
+    .sort((a, b) => (porPosicao ? a.pos - b.pos : b.pts - a.pts));
+
+const mostrarApontada = (lugar, quadro, evento) => mostrarDica(lugar, quadro, rodadaApontada(lugar, quadro, evento));
+
+function mostrarDica(lugar, quadro, n) {
+  const { temporadas, largura, x } = quadro;
+  if (!temporadas.length) return;
   const cursor = $('#cur');
   cursor.setAttribute('x1', x(n));
   cursor.setAttribute('x2', x(n));
   cursor.setAttribute('visibility', 'visible');
-  const linhas = temporadas
-    .map(temporada => ({ temporada, ...naRodada(temporada, n) }))
-    .filter(({ pos }) => pos)
-    .sort((a, b) => (porPosicao ? a.pos - b.pos : b.pts - a.pts))
-    .map(({ temporada, pos, pts }) => {
-      const cor = corDaTemporada[temporada];
-      // a cor 6 é escura demais para o fundo da caixinha
-      const amostra = cor == 6 ? '#8a8a8a' : `var(--s${cor})`;
-      const nome = temporada == emFoco ? `<b>${temporada}</b>` : temporada;
-      return `<i style="background:${amostra}"></i><b>${pos}º</b> ${pts} pts, ${nome}`;
-    });
+  const linhas = valoresDaRodada(quadro, n).map(({ temporada, pos, pts }) => {
+    const cor = corDaTemporada[temporada];
+    // a cor 6 é escura demais para o fundo da caixinha
+    const amostra = cor == 6 ? '#8a8a8a' : `var(--s${cor})`;
+    const nome = temporada == emFoco ? `<b>${temporada}</b>` : temporada;
+    return `<i style="background:${amostra}"></i><b>${pos}º</b> ${pts} pts, ${nome}`;
+  });
   const dica = lugar.querySelector('.tp');
   dica.hidden = false;
   dica.innerHTML = `<b>${n}ª rodada</b><br>${linhas.join('<br>')}`;
@@ -239,6 +285,49 @@ function mostrarDica(lugar, { porPosicao, temporadas, de, ate, largura, passo, x
 function esconderDica(lugar) {
   lugar.querySelector('.tp').hidden = true;
   $('#cur')?.setAttribute('visibility', 'hidden');
+}
+
+// ---- teclado: o gráfico inteiro é uma parada, e as setas mudam a rodada
+
+let rodadaDoTeclado = 0;
+
+function ligarTeclado(lugar, quadro) {
+  const { porPosicao, de, ate } = quadro;
+  const dizer = n => {
+    rodadaDoTeclado = n;
+    lugar.setAttribute('aria-valuenow', n);
+    const valores = valoresDaRodada(quadro, n).map(({ temporada, pos, pts }) => `${temporada}, ${pos}º lugar, ${pts} pontos`);
+    lugar.setAttribute('aria-valuetext', `${n}ª rodada: ${valores.join('; ') || 'sem jogos'}`);
+  };
+  const atributos = {
+    tabindex: 0,
+    role: 'slider',
+    'aria-label': `${porPosicao ? 'Posição' : 'Pontos'} em cada rodada`,
+    'aria-valuemin': 1,
+    'aria-valuemax': rodada,
+  };
+  for (const [nome, valor] of Object.entries(atributos)) lugar.setAttribute(nome, valor);
+  dizer(rodadaDoTeclado >= de && rodadaDoTeclado <= ate ? rodadaDoTeclado : ate);
+
+  lugar.onfocus = () => {
+    if (lugar.matches(':focus-visible')) mostrarDica(lugar, quadro, rodadaDoTeclado);
+  };
+  lugar.onblur = () => esconderDica(lugar);
+  lugar.onkeydown = e => {
+    const n = rodadaDoTeclado;
+    const destinos = {
+      ArrowLeft: n - 1, ArrowDown: n - 1, ArrowRight: n + 1, ArrowUp: n + 1, PageDown: n - 5, PageUp: n + 5, Home: 1, End: rodada,
+    };
+    if (!(e.key in destinos) || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    const nova = Math.max(1, Math.min(rodada, destinos[e.key]));
+    rodadaDoTeclado = nova;
+    // fora do trecho aproximado: o gráfico anda até ela
+    if (nova < de) mudarTrecho(nova, nova + ate - de);
+    else if (nova > ate) mudarTrecho(nova - ate + de, nova);
+    else dizer(nova);
+    mostrarDica(lugar, criarQuadro(lugar), nova);
+  };
 }
 
 // ---- gestos. O gráfico é redesenhado no meio deles: o que precisa continuar fica fora de ligarGestos
@@ -260,20 +349,20 @@ function ligarGestos(lugar, quadro, nomes) {
       lugar.setPointerCapture(e.pointerId);
     } catch (_) {}
     comeco = { posicoes: [...dedos.values()], trecho: trecho(), passo, moveu: false };
-    if (dedos.size == 1) mostrarDica(lugar, quadro, e);
+    if (dedos.size == 1) mostrarApontada(lugar, quadro, e);
     else esconderDica(lugar);
   };
 
   lugar.onpointermove = e => {
     if (!dedos.has(e.pointerId)) {
-      if (e.pointerType == 'mouse') mostrarDica(lugar, quadro, e);
+      if (e.pointerType == 'mouse') mostrarApontada(lugar, quadro, e);
       return;
     }
     dedos.set(e.pointerId, e.clientX);
     if (dedos.size > 1) aproximarComDoisDedos(lugar, quadro);
     else if (comeco.posicoes.length > 1) return;
     else if (zoom) andarPelasRodadas(e.clientX);
-    else mostrarDica(lugar, quadro, e);
+    else mostrarApontada(lugar, quadro, e);
   };
 
   lugar.onpointerup = lugar.onpointercancel = e => {
@@ -290,7 +379,7 @@ function ligarGestos(lugar, quadro, nomes) {
       if (novoFoco != emFoco) {
         emFoco = novoFoco;
         desenharLinhas();
-        mostrarDica(lugar, criarQuadro(lugar), e);
+        mostrarApontada(lugar, criarQuadro(lugar), e);
         return;
       }
     }

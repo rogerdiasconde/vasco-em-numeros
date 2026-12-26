@@ -9,6 +9,7 @@ import { dataCompleta } from '../nucleo/datas.js';
 import { atende, endereco, enderecoDoJogador, enderecoDoJogo, filtros, jogadorDoEndereco, rotulo, tela } from '../nucleo/endereco.js';
 import { confronto } from '../nucleo/jogo.js';
 import { esc, juntarComE, plural } from '../nucleo/textos.js';
+import { barraDeAtalhos } from '../pecas/blocos.js';
 import { comBotaoDeGols } from '../pecas/gols.js';
 import { paginaNaoAchei } from './nao-achei.js';
 import { TIPO_DO_CARTAO, quandoFoi } from '../pecas/cartoes.js';
@@ -51,6 +52,7 @@ export function paginaDoJogador(texto) {
     `<div><nav class="mg"><a href="${endereco(volta, filtros)}">‹ Jogadores</a></nav>`,
     `<h1>${esc(jogadores[codigo].nome)}</h1><p class="mut">${apresentacao(codigo, contra)}</p></div>`,
     barraDeFiltros(['t', 'c', 'a', 'm']),
+    barraDeAtalhos(),
     conteudo || '<p>Nada neste recorte.</p>',
   ].join('');
 }

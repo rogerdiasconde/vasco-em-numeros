@@ -88,6 +88,11 @@ body {
 a { color: inherit; text-decoration: none; }
 a:hover { color: var(--red); }
 :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: var(--raio); }
+/* recebe o foco só para o leitor de tela dizer a página nova */
+h1:focus { outline: 0; }
+/* aparece só com o Tab */
+#pular { position: fixed; top: var(--e8); left: var(--e8); z-index: 9; }
+#pular:not(:focus) { transform: translateY(calc(-1 * (var(--toque) + var(--e16)))); }
 button, select {
   font: inherit;
   font-size: var(--t-apoio);
@@ -255,8 +260,6 @@ a.d.TB { box-shadow: none; border: 2px dashed var(--cs); padding: var(--e4) var(
   font-weight: 500;
   font-size: var(--t-apoio);
 }
-.fl { display: contents; }
-.fl select { max-width: 210px; }
 button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
 .ctl h2 { margin: 0; flex: 1 1 160px; }
 .lg { display: flex; gap: var(--e8) var(--e16); flex-wrap: wrap; padding-top: var(--e12); font-size: var(--t-nota); color: var(--mut); }
@@ -286,7 +289,6 @@ button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
   .d b { font-size: var(--t-legenda); }
   .card:has(.cal) { padding: var(--e12) var(--e8); }
   .ctl h2:has(~ button) { flex: 1 1 calc(100% - 90px); font-size: var(--t-titulo-3); }
-  .fl { display: flex; gap: var(--e8); width: 100%; overflow-x: auto; }
   .seg { width: 100%; }
   .seg a, .seg button { flex: 1 1 0; text-align: center; justify-content: center; }
   .ctl select#cm, .ctl select#ca { flex: 1 1 0; }
@@ -339,8 +341,6 @@ button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
 }
 
 @media (max-width: 700px) {
-  .fl { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
-  .fl select { max-width: none; width: 100%; padding: 0 var(--e8); font-size: var(--t-apoio); }
   .tg { flex: 1 1 auto; }
   .d .sg { display: block; font-weight: 700; font-size: var(--t-legenda); }
   .d { padding: var(--e4) var(--e2); }
@@ -368,6 +368,9 @@ button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
 .gf .zr { fill: var(--eb); opacity: 0.7; }
 .gf .rm { stroke: var(--mut); stroke-width: 1; stroke-dasharray: 3 3; }
 .gf [data-b] { outline: none; cursor: pointer; }
+.gf [data-b][role="img"] { cursor: default; }
+/* coluna escolhida pelo teclado */
+.gf [data-b]:focus-visible > rect:first-child { fill: color-mix(in srgb, var(--red) 25%, transparent); stroke: var(--red); }
 .gf a { text-decoration: none; }
 .tp {
   position: absolute;
@@ -764,6 +767,7 @@ button.so:hover { color: var(--red); }
 }
 .chips .ch button:hover { background: var(--red); color: #fff; }
 .seg + .chips { margin-top: calc(-1 * var(--e24)); }
+.cft > .chips { margin-top: 0 !important; }
 .par > .w { grid-column: auto; }
 .ir button { flex: none; }
 main > div:has(+ .seg), main > div:has(+ .ctl:not(.cft) > .seg) { margin-bottom: calc(-1 * var(--e24)); }
@@ -871,6 +875,8 @@ main > div:has(+ .seg), main > div:has(+ .ctl:not(.cft) > .seg) { margin-bottom:
 #bgr a:hover b, #bgr a:focus b { color: var(--red); }
 #bgr > p { padding: var(--e4) 0 var(--e12); }
 .exs { display: flex; flex-wrap: wrap; gap: var(--e8); }
+.ub { display: flex; align-items: center; justify-content: space-between; margin: var(--e24) 0 var(--e8); }
+.ub h2 { margin: 0; font-size: var(--t-titulo-3); }
 .cmpt { margin: var(--e12) 0; }
 .cmpt b { font-size: var(--t-titulo-3); }
 .cmpr { max-width: 70ch; margin-bottom: var(--e16); line-height: var(--l-texto); }
@@ -1297,14 +1303,12 @@ section.card:has(> .mvm) { overflow-x: clip; }
     border-width: 0 1.5px 1.5px 0;
     transform: translateY(-2px) rotate(45deg);
   }
-  .cft .fl { grid-template-columns: 1.3fr 1.1fr 0.85fr; }
 }
 
 @media (max-width: 350px) {
   .card .cnv select { padding-left: var(--e4); }
   .cnv { gap: var(--e4); }
   .cnv button { min-width: 34px; padding: 0 var(--e8); font-size: var(--t-apoio); }
-  .cft .fl select { font-size: var(--t-legenda); padding: 0 0 0 var(--e4); }
 }
 
 /* cores com um só significado: resultado, campeonato, técnico (cinzas) e temporada */
@@ -1464,7 +1468,7 @@ a.yg:hover { outline: 0; box-shadow: 0 0 0 2px var(--ink); }
 @media (max-width: 700px) {
   .cal .d .rs small.dj { display: inline !important; font-size: var(--t-mini); font-weight: 500; white-space: nowrap; }
   .cal .d .rs small.ln { display: none !important; }
-  .cft:not(.ab) > .fl, .cft:not(.ab) > .tg { display: none !important; }
+  .cft:not(.ab) > .chips, .cft:not(.ab) > .tg { display: none !important; }
   .ndh { flex-wrap: nowrap; }
 }
 
@@ -1594,7 +1598,7 @@ a.qd.tc[data-tn] { border-top: 5px solid var(--k0); }
   paint-order: stroke;
   stroke-width: 3px;
   stroke-linejoin: round;
-  stroke: none;
+  stroke: var(--bg);
 }
 .ct3 { grid-template-columns: 60px 132px 1fr; gap: 0 var(--e12); max-width: 420px; }
 #g1 .zr { opacity: 1; }
@@ -1673,6 +1677,7 @@ header, #tab, #sub { background: #000; }
   .tsl .tsm { width: 100%; }
   #cfi[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
   .cft .seg { flex: 1 1 180px; width: auto; }
+  .cft > .chips { width: 100%; }
   .cnv h2 + button { order: 5; }
   .cnv button[aria-label="Mês anterior"] { order: 0; }
   .cnv #ca { flex: 0 0 84px; order: 2; }
@@ -1730,7 +1735,31 @@ header { border-bottom: 1px solid var(--line); }
   padding-block: var(--e4);
   margin-block: calc(-1 * var(--e4));
 }
-#m[data-g="p"] .gm .m > a.n { margin-block: calc(-1 * var(--e2)); }
+/* no celular: a data cresce para cima, e o campeonato, a rodada e o estádio, para baixo e para os lados, sem se cobrir */
+#m[data-g="p"] .gm .m > a.n { position: relative; overflow: visible; margin-block: calc(-1 * var(--e2)); }
+#m[data-g="p"] .gm .m > a.n::before { content: ""; position: absolute; inset: calc(-1 * var(--e4)) calc(-1 * var(--e4)) 0; }
+#m[data-g="p"] .gm .m > span:has(> a) { padding-inline: var(--e4); margin-inline: calc(-1 * var(--e4)); max-width: calc(100% + var(--e8)); }
+#m[data-g="p"] .gm .m > span > a {
+  padding: var(--e4) var(--e4) var(--e8);
+  margin-inline: calc(-1 * var(--e4));
+  margin-bottom: calc(-1 * var(--e4));
+}
+/* "1ª" é estreita: a rodada fica com o espaço dos dois lados */
+#m[data-g="p"] .gm .m > span:nth-child(2):has(> a), #m[data-g="p"] .gm .m > span:nth-child(2) > a {
+  padding-right: var(--e8);
+  margin-right: calc(-1 * var(--e8));
+}
+#m[data-g="p"] .gm .m > span:nth-child(3):has(> a), #m[data-g="p"] .gm .m > span:nth-child(3) > a {
+  padding-left: 0;
+  margin-left: 0;
+}
+@media (max-width: 900px) {
+  .g9 > .cel { overflow: visible; }
+  .g9 a.cp4 {
+    padding-block: var(--e4) var(--e8) !important;
+    margin-block: calc(-1 * var(--e4)) calc(-1 * var(--e8)) !important;
+  }
+}
 
 /* nos tabus, os dois links ficam perto: um cresce para cima, e o outro, para baixo */
 .ln2 a.k { padding-top: var(--e8) !important; }

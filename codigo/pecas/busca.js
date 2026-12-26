@@ -2,9 +2,10 @@
 
 import { golsDeTodos, golsDoJogador, posicaoDe, timesDosGols } from '../calculos/artilharia.js';
 import { cartoesDosJogos } from '../calculos/cartoes.js';
-import { ESTADOS, jogadores, jogadoresComLances, jogos, lugarDe, lugarPorExtenso, nomeCurto, nomesDeBusca, realizados } from '../nucleo/dados.js';
+import { ESTADOS, jogadores, jogadoresComLances, jogos, lancesACaminho, lugarDe, lugarPorExtenso, nomeCurto, nomesDeBusca, realizados } from '../nucleo/dados.js';
 import { atende, endereco, enderecoDoJogador, enderecoDoJogo, NOME_DO_FILTRO, rotulo, semFiltros, valorDe } from '../nucleo/endereco.js';
 import { confronto, quando } from '../nucleo/jogo.js';
+import { lerBuscas } from '../nucleo/preferencias.js';
 import { $, esc, juntarComE, plural, simplificar } from '../nucleo/textos.js';
 
 const PALAVRAS_IGNORADAS = new Set(
@@ -52,6 +53,8 @@ function montarIndice() {
 }
 
 let indice = null;
+/** Os jogadores que estavam carregados quando o índice foi feito. */
+let jogadoresNoIndice = null;
 
 /** 3 nome igual, 2 começa igual, 1 tem todas as palavras, 0 não combina. */
 function semelhanca(item, nome, palavras) {
@@ -68,7 +71,8 @@ function semelhanca(item, nome, palavras) {
 
 /** Itens que combinam, do melhor ao pior: { filtro, valor, total, nota, outroNome }. */
 function procurarNoIndice(palavras) {
-  indice ??= montarIndice();
+  if (jogadoresNoIndice != jogadores) indice = montarIndice();
+  jogadoresNoIndice = jogadores;
   const achados = [];
   for (const item of indice) {
     let nota = 0;
@@ -214,6 +218,13 @@ function procurar(texto) {
 
 const EXEMPLOS = ['Fluminense 2025', 'São Januário', 'Copa do Brasil final', '3 x 0', '21/12'];
 
+function ultimasBuscas() {
+  const buscas = lerBuscas();
+  if (!buscas.length) return '';
+  const links = buscas.map(({ link, titulo }) => `<a href="${link}"><b>${esc(titulo)}</b></a>`);
+  return `<div class="ub"><h2>Últimas buscas</h2><button data-ab="">Apagar</button></div>${links.join('')}`;
+}
+
 export function mostrarResultados() {
   const texto = $('#bgi').value;
   const lugar = $('#bgr');
@@ -221,7 +232,7 @@ export function mostrarResultados() {
     const botoes = EXEMPLOS.map(exemplo => `<button data-ex="${exemplo}">${exemplo}</button>`).join('');
     lugar.innerHTML =
       '<p class="mut">Digite um time, jogador, técnico, estádio, campeonato, ano, data ou placar. Dá para juntar.</p>' +
-      `<div class="exs">${botoes}</div>`;
+      `<div class="exs">${botoes}</div>${ultimasBuscas()}`;
     return;
   }
   if (!jogos.length) {
@@ -232,7 +243,9 @@ export function mostrarResultados() {
   const linhas = procurar(texto).map(({ aviso, link, titulo, detalhe }) =>
     aviso ? `<p class="mut">${aviso}</p>` : `<a href="${link}"><b>${esc(titulo)}</b><span>${esc(detalhe)}</span></a>`,
   );
-  lugar.innerHTML = linhas.join('') || '<p class="mut">Nada encontrado. Confira o nome ou tente só uma parte dele.</p>';
+  const semNada = 'Nada encontrado. Confira o nome ou tente só uma parte dele.';
+  const nota = lancesACaminho ? 'Os jogadores ainda estão carregando.' : linhas.length ? '' : semNada;
+  lugar.innerHTML = linhas.join('') + (nota && `<p class="mut">${nota}</p>`);
 }
 
 export function abrirBusca() {

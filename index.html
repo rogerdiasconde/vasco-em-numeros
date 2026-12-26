@@ -13,7 +13,7 @@
 <script>
 // A versão no endereço faz o navegador buscar tudo de novo quando algo muda. Quem preenche a versão e a lista é
 // ferramentas/versao.py. Aqui, os arquivos do código são pedidos todos de uma vez, sem esperar um chamar o outro.
-const VERSAO = '27abfe8a';
+const VERSAO = '3b28087c';
 const CODIGO = {
   'codigo': 'site',
   'codigo/calculos': 'agenda artilharia campanha cartoes conflitos penaltis periodos retrospecto',
@@ -30,9 +30,12 @@ if (window.HTMLScriptElement?.supports?.('importmap')) {
   const imports = Object.fromEntries(arquivos.map(arquivo => [arquivo, comVersao(arquivo)]));
   novo('script', { type: 'importmap', textContent: JSON.stringify({ imports }) });
   for (const arquivo of arquivos) novo('link', { rel: 'modulepreload', href: comVersao(arquivo) });
+  // os dois dados sem os quais a tela não abre vêm junto com o código, sem esperar ele chegar
+  for (const dados of ['jogos', 'cadastro'])
+    novo('link', { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: comVersao(`dados/${dados}.json`) });
 }
 </script>
-<link rel="stylesheet" href="estilo.css?v=27abfe8a">
+<link rel="stylesheet" href="estilo.css?v=3b28087c">
 <script>
 // preferências de botões que saíram do site: o modo claro e as cores para daltonismo
 try {
@@ -42,6 +45,7 @@ try {
 </script>
 <script type="module">import './codigo/site.js';</script>
 </head><body>
+<button id="pular">Pular para o conteúdo</button>
 <header><div class="bar"><button id="vol" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg><span>Voltar</span></button><a class="logo" href="#inicio">VASCO</a><nav id="nav" aria-label="Principal"></nav><button id="lupa" aria-label="Buscar no portal" title="Buscar (tecla /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div><nav id="nav2" aria-label="Páginas do grupo" hidden></nav></header>
 <dialog id="bg" aria-label="Busca"><div class="bgt"><input id="bgi" type="search" autocomplete="off" enterkeyhint="go" placeholder="Fluminense 2025, São Januário, 3 x 0" aria-label="Buscar no portal"><button id="bgx">Fechar</button></div><div id="bgr" role="status"></div></dialog>
 <nav id="tab" aria-label="Áreas"></nav>

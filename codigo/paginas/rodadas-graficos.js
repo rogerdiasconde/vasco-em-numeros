@@ -6,7 +6,7 @@ import { endereco } from '../nucleo/endereco.js';
 import { $, plural } from '../nucleo/textos.js';
 import { periodo, rodada } from './rodadas-escolhas.js';
 import { desenharLinhas } from './rodadas-linhas.js';
-import { centralizarDica, eixoVertical, escala } from '../pecas/graficos.js';
+import { atributosDaColuna, eixoVertical, escala, ligarDica } from '../pecas/graficos.js';
 
 export function desenharGraficosDasRodadas() {
   if (!$('#g1')) return;
@@ -28,22 +28,29 @@ const itensDasPosicoes = () =>
     return { valor: vezes.length, rotulo: posicao + 'º', descricao: `${posicao}º lugar: ${texto}` };
   });
 
-const itensDosPontos = () =>
-  temporadasNaSerieA().flatMap(temporada => {
+/** Todos os anos, para o vão de quem ficou fora da Série A aparecer no eixo. */
+function itensDosPontos() {
+  const disputadas = temporadasNaSerieA();
+  const [primeira, ultima] = [+disputadas[0], +disputadas.at(-1)];
+  return Array.from({ length: ultima - primeira + 1 }, (_, i) => {
+    const temporada = String(primeira + i);
     const { pts, pos } = naRodada(temporada, rodada) || {};
-    if (!pos) return [];
+    const semPosicao = disputadas.includes(temporada) ? `ainda sem a ${rodada}ª rodada` : 'fora da Série A';
     return {
-      valor: pts,
+      valor: pos ? pts : 0,
       rotulo: "'" + temporada.slice(2),
-      descricao: `${temporada}: ${pts} pontos, ${pos}º lugar`,
-      link: endereco('', { t: temporada, c: 'Brasileirão' }),
+      descricao: `${temporada}: ${pos ? `${pts} pontos, ${pos}º lugar` : semPosicao}`,
+      link: pos ? endereco('', { t: temporada, c: 'Brasileirão' }) : '',
     };
   });
+}
 
 const ALTURA = 230;
 const MARGEM = 30;
 const TOPO = 34;
 const BASE = 24;
+/** Largura de um algarismo, para saber se o número cabe em cima da barra. */
+const ALGARISMO = 6.5;
 
 function graficoDeBarras(lugar, itens, { titulo, descricao, comRebaixamento }) {
   const largura = lugar.clientWidth;
@@ -51,6 +58,10 @@ function graficoDeBarras(lugar, itens, { titulo, descricao, comRebaixamento }) {
   const passo = (largura - MARGEM) / itens.length;
   const larguraDaBarra = Math.min(24, passo - 2);
   const alturaDe = valor => (valor * (ALTURA - TOPO - BASE)) / medida.maximo;
+  const cabeONumero = Math.max(...itens.map(item => String(item.valor).length)) * ALGARISMO <= passo;
+  const letra = passo > 17 ? 'fo' : 'fo min';
+  // na tela estreita, um nome sim, outro não: do 1º lugar em diante, ou do último ano para trás
+  const temNome = i => largura > 430 || (comRebaixamento ? i : itens.length - 1 - i) % 2 == 0;
 
   const barras = itens.map((item, i) => {
     const x = MARGEM + passo * i + (passo - larguraDaBarra) / 2;
@@ -63,14 +74,13 @@ function graficoDeBarras(lugar, itens, { titulo, descricao, comRebaixamento }) {
       `M${x} ${ALTURA - BASE}V${y + canto}Q${x} ${y} ${x + canto} ${y}H${direita - canto}` +
       `Q${direita} ${y} ${direita} ${y + canto}V${ALTURA - BASE}Z`;
     return [
-      `<g data-b="${i}" tabindex="0" role="button" aria-label="${item.descricao}">`,
+      `<g ${atributosDaColuna(i, item)}>`,
       `<rect x="${MARGEM + passo * i}" y="0" width="${passo}" height="${ALTURA}" fill="transparent"/>`,
       item.valor ? `<path class="bar" d="${forma}"/>` : '',
-      item.valor && passo > 17
-        ? `<text class="fo" x="${meio}" y="${y - 5}" text-anchor="middle">${item.valor}</text>`
+      item.valor && cabeONumero
+        ? `<text class="${letra}" x="${meio}" y="${y - 5}" text-anchor="middle">${item.valor}</text>`
         : '',
-      // na tela estreita, um nome sim, outro não
-      largura > 430 || i % 2 == 0
+      temNome(i)
         ? `<text x="${meio}" y="${ALTURA - 7}" text-anchor="middle">${item.rotulo}</text>`
         : '',
       '</g>',
@@ -85,27 +95,5 @@ function graficoDeBarras(lugar, itens, { titulo, descricao, comRebaixamento }) {
     `<svg viewBox="0 0 ${largura} ${ALTURA}" height="${ALTURA}" role="group" aria-label="${descricao}">`,
     `${rebaixamento}${eixo}${barras.join('')}</svg><div class="tp" hidden></div>`,
   ].join('');
-
-  const dica = lugar.querySelector('.tp');
-  const itemDe = evento => {
-    const barra = evento.target.closest('[data-b]');
-    return barra ? +barra.dataset.b : -1;
-  };
-  const mostrar = e => {
-    const i = itemDe(e);
-    dica.hidden = i < 0;
-    if (i < 0) return;
-    dica.style.whiteSpace = 'normal';
-    dica.style.maxWidth = Math.min(260, largura) + 'px';
-    dica.textContent = itens[i].descricao;
-    centralizarDica(dica, MARGEM + passo * (i + 0.5), largura);
-    dica.style.top = ALTURA + 2 + 'px';
-  };
-  const esconder = () => (dica.hidden = true);
-  lugar.onpointermove = lugar.onfocusin = lugar.onpointerdown = mostrar;
-  lugar.onpointerleave = lugar.onfocusout = esconder;
-  lugar.onclick = e => {
-    const link = itens[itemDe(e)]?.link;
-    if (link && e.pointerType != 'touch') location.hash = link;
-  };
+  ligarDica(lugar, itens, { largura, passo, altura: ALTURA, margem: MARGEM });
 }

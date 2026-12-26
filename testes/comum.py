@@ -2,7 +2,7 @@
 import datetime, functools, http.server, os, shutil, threading
 from dados_fixos import ler_fixo
 from pathlib import Path
-from playwright.sync_api import sync_playwright as S
+from playwright.sync_api import Page, sync_playwright as S
 
 RAIZ = Path(__file__).resolve().parent.parent
 NAVEGADOR = os.environ.get("NAVEGADOR", "chromium")
@@ -37,6 +37,21 @@ def usar_dados_fixos():
 servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(DoSite, directory=str(RAIZ)))
 threading.Thread(target=servidor.serve_forever, daemon=True).start()
 U = f"http://127.0.0.1:{servidor.server_port}/index.html#"
+
+
+_esperar = Page.wait_for_selector
+
+
+def _esperar_com_os_lances(pagina, seletor, **opcoes):
+    """A tela abre com os jogos e se completa com gols e cartões. Os testes esperam as duas coisas."""
+    achado = _esperar(pagina, seletor, **opcoes)
+    if seletor.startswith(("#m", "h1", "h2", "[", ".")):
+        pagina.wait_for_function("'pronto' in document.documentElement.dataset", timeout=20000)
+        achado = _esperar(pagina, seletor, **opcoes)
+    return achado
+
+
+Page.wait_for_selector = _esperar_com_os_lances
 
 
 def abrir(p):

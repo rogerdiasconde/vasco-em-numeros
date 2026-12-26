@@ -36,7 +36,8 @@ export function paginaRodadas() {
     escolhaDaRodada(),
     comparacaoDeTemporadas(temporadas),
     `<div class="g2 two">${posicoesMaisComuns()}`,
-    `<section class="card"><h2>Pontos até a ${rodada}ª rodada</h2><div class="gf" id="g3"></div></section></div>`,
+    `<section class="card"><h2>Pontos até a ${rodada}ª rodada</h2>` +
+      `<p class="mut">Ano sem barra: Vasco fora da Série A</p><div class="gf" id="g3"></div></section></div>`,
     tabelaDaRodada(temporadas),
   ].join('');
 }

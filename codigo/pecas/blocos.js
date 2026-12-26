@@ -2,8 +2,9 @@
 
 import { maiorSequencia, somar, TIPOS_DE_SEQUENCIA } from '../calculos/retrospecto.js';
 import { estadiosJuntos, estadiosNoMesmoLugar, jogos } from '../nucleo/dados.js';
+import { MESES } from '../nucleo/datas.js';
 import { comFiltro, endereco, filtros, listaDoFiltro, NOME_DA_LISTA, semFiltros } from '../nucleo/endereco.js';
-import { $, esc, juntarComE, plural, porcento } from '../nucleo/textos.js';
+import { $, esc, juntarComE, plural, porcento, slug } from '../nucleo/textos.js';
 import { linkDaData, tabela } from './linhas.js';
 
 /** Caixa com título, valor e detalhe, como as do próximo jogo. */
@@ -91,7 +92,20 @@ export function trilha() {
 
 // ---- atalhos do alto da página ("Nesta página"), feitos com os títulos dos blocos
 
+/** Onde fica a barra. Quem a preenche é montarAtalhos, com a página já na tela. */
+export const barraDeAtalhos = () => '<nav class="ir" aria-label="Nesta página"></nav>';
+
+/** Começo do título e nome no atalho. Na página de futuros, o nome é o mês. */
 const ATALHOS = [
+  [/^Jogos em que marcou pelo/, 'Jogos'],
+  [/^Jogos em que marcou contra/, 'Contra o Vasco'],
+  [/^Jogos com cartão/, 'Amarelos'],
+  [/^Gols por/, 'Gols'],
+  [/^Disputas de pênaltis no gol/, 'Disputas'],
+  [/^Pênaltis em|^Pênaltis perd/, 'Pênaltis'],
+  [/^Expulsões/, 'Expulsões'],
+  [/^Aguardando/, 'Aguardando'],
+  ...MESES.map(mes => [new RegExp(`^${mes} de `), mes]),
   [/^Retrospectiva/, 'Resumo'],
   [/^Maiores (v|d)|^Jogos com/, 'Jogos'],
   [/^Maiores s/, 'Sequências'],
@@ -109,16 +123,18 @@ export function montarAtalhos() {
   const barra = $('nav.ir');
   if (!barra) return;
   const nomes = [];
+  const botoes = [];
   for (const bloco of document.querySelectorAll('#m section.card')) {
     const titulo = bloco.querySelector('h2')?.textContent || '';
     const [, nome] = ATALHOS.find(([comeco]) => comeco.test(titulo)) || [];
     if (!nome || nomes.includes(nome)) continue;
-    bloco.id = 's-' + nome;
+    bloco.id ||= 's-' + slug(nome);
     nomes.push(nome);
+    botoes.push(`<button data-ir="${bloco.id}">${nome}</button>`);
   }
   // com um ou dois blocos, a barra não ajuda
   barra.hidden = nomes.length < 3;
-  barra.innerHTML = barra.hidden ? '' : nomes.map(nome => `<button data-ir="s-${nome}">${nome}</button>`).join('');
+  barra.innerHTML = barra.hidden ? '' : botoes.join('');
 }
 
 /** Maracanã antigo e novo, por exemplo: são estádios diferentes no mesmo lugar. */
