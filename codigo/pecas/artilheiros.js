@@ -36,7 +36,7 @@ function blocoDeArtilheiros(lista, lado, time) {
   const pagina = lado == 'V' ? 'jogadores' : 'jogadores-contra';
   const verTodos =
     todos.length > PRIMEIROS
-      ? `<p style="padding-top:10px"><a href="${endereco(pagina, filtros)}" class="go">Ver os ${todos.length} artilheiros</a></p>`
+      ? `<p class="pe"><a href="${endereco(pagina, filtros)}" class="go">Ver os ${todos.length} artilheiros</a></p>`
       : '';
   return [
     `<section class="card agr"><h2>Artilheiros${time ? ` <small>${esc(time)}</small>` : ''}</h2>`,
@@ -91,7 +91,7 @@ function tresGolsNoJogo(lista, lado, deQuem, limite) {
   );
   const verTodos =
     feitos.length > tela[limite]
-      ? `<p style="padding-top:10px"><button data-mais="${limite}" class="go">Ver todos os ${feitos.length}</button></p>`
+      ? `<p class="pe"><button data-mais="${limite}" class="go">Ver todos os ${feitos.length}</button></p>`
       : '';
   return [
     `<section class="card"><h2>Três gols ou mais no jogo <small>${deQuem}</small></h2>`,

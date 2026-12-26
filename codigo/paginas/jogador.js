@@ -138,7 +138,7 @@ function blocoDeJogos(titulo, lances, maximo = Infinity) {
   if (!jogos.length) return '';
   const mostrarMais =
     jogos.length > maximo
-      ? '<p style="padding-top:12px"><button id="mais" class="go">Mostrar mais 20</button></p>'
+      ? '<p class="pe"><button id="mais" class="go">Mostrar mais 20</button></p>'
       : '';
   const alto = comBotaoDeGols(`<h2>${titulo} (${jogos.length})</h2>`, jogos);
   return [
@@ -223,7 +223,7 @@ function blocoDosAmarelos(lances) {
   const jogos = [...new Set(lances.map(({ jogo }) => jogo))].reverse();
   const mostrarMais =
     jogos.length > tela.mostradosContra
-      ? '<p style="padding-top:12px"><button data-mais="mostradosContra" class="go">Mostrar mais 20</button></p>'
+      ? '<p class="pe"><button data-mais="mostradosContra" class="go">Mostrar mais 20</button></p>'
       : '';
   const visiveis = jogos.slice(0, tela.mostradosContra);
   const alto = comBotaoDeGols(`<h2>Jogos com cartão amarelo (${jogos.length})</h2>`, visiveis);

@@ -7,7 +7,7 @@ import { ESTADOS, jogos, lugarDe, lugarPorExtenso, marcados, realizados } from '
 import { atende, endereco, filtros, pagina, rotulo, semFiltros } from '../nucleo/endereco.js';
 import { TROFEU } from '../nucleo/jogo.js';
 import { esc } from '../nucleo/textos.js';
-import { nomeComCurto, numeroComLink, tabela } from './linhas.js';
+import { letraDaColuna, nomeComCurto, numeroComLink, tabela } from './linhas.js';
 
 // ---- campanhas ao lado de cada ano, na página de temporadas
 
@@ -71,8 +71,16 @@ function linhaDaLista(filtro, soma) {
 }
 
 const CABECALHO =
-  '<div class="t gr h"><span></span><span title="Jogos">J</span><span title="Vitórias">V</span>' +
-  '<span title="Empates">E</span><span title="Derrotas">D</span><span title="Aproveitamento">Aprov.</span></div>';
+  [
+  '<div class="t gr h"><span></span>',
+  ...[
+    ['J', 'Jogos'],
+    ['V', 'Vitórias'],
+    ['E', 'Empates'],
+    ['D', 'Derrotas'],
+  ].map(([letra, nome]) => `<span title="${nome}">${letraDaColuna(letra)}</span>`),
+  '<span title="Aproveitamento">Aprov.</span></div>',
+].join('');
 
 /** Parte de uma lista, dentro de outra página. */
 export const tabelaDaLista = (filtro, somas) =>
@@ -131,7 +139,7 @@ export function botaoDeOrdem(lista, i, titulo, nome) {
   const seta = atual ? `<i>${sentido < 0 ? '▾' : '▴'}</i>` : '';
   return [
     `<button class="so" data-so="${i}" data-sk="${lista}" title="Ordenar por ${nome}" `,
-    `aria-label="Ordenar por ${nome}" ${atual ? 'aria-current="true"' : ''}>${titulo}${seta}</button>`,
+    `aria-label="Ordenar por ${nome}" ${atual ? 'aria-current="true"' : ''}>${titulo.length == 1 ? letraDaColuna(titulo, seta) : titulo + seta}</button>`,
   ].join('');
 }
 

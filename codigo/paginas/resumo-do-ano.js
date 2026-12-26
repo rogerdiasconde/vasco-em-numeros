@@ -113,7 +113,7 @@ function criarEscala(ano, ultimoJogo) {
     fim,
     meses,
     // largura da linha na tela, para o texto só aparecer onde cabe
-    pontos: innerWidth > 800 ? Math.min(innerWidth, 1160) - 32 - 140 : innerWidth - 32,
+    pontos: innerWidth > 700 ? Math.min(innerWidth, 1176) - 48 - 144 : innerWidth - 32,
     posicao: data => ((diasEntre(inicio, data) / total) * 100).toFixed(2),
     largura: (de, ate) => (((diasEntre(de, ate) + 1) / total) * 100).toFixed(2),
   };

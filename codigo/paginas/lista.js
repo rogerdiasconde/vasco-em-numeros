@@ -19,7 +19,7 @@ export function paginaDeLista(filtro) {
     filtro == 't' && somas.length > 1 ? '<button class="go" data-ir="s-ct">Comparar temporadas</button>' : '';
   const mostrarTodos =
     somas.length > 60
-      ? `<p id="td" style="padding-top:10px"><button class="go" data-td="1">Mostrar todos os ${somas.length}</button></p>`
+      ? `<p id="td" class="pe"><button class="go" data-td="1">Mostrar todos os ${somas.length}</button></p>`
       : '';
   return [
     `<div><h1>${NOME_DA_LISTA[filtro]}</h1>${irParaComparar}</div>${barraDeFiltros()}<section class="card">`,

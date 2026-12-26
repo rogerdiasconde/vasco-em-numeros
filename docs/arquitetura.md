@@ -31,7 +31,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 |---|---|
 | `index.html` | Estrutura da página, versão e lista de arquivos do código |
 | `codigo/` | Funções, descritas abaixo |
-| `estilo.css` | Visual: cores, tamanhos e posições |
+| `estilo.css` | Visual: cores, tamanhos e posições. As medidas do começo seguem `padrao-visual.md` |
 | `dados/` | Os 13 arquivos de dados que o site lê, das próximas linhas até `jogadores.json` |
 | `jogos.json` | Jogos disputados e marcados, só com códigos |
 | `cadastro.json` | Nome de cada campeonato, time, estádio e técnico, pelo código |

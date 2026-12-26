@@ -140,8 +140,8 @@ function desenharPosicoes(lugar) {
   };
   const ponto = (i, posicao) =>
     `<circle cx="${x(i)}" cy="${y(posicao)}" r="5" fill="var(--n1)" stroke="var(--bg)" stroke-width="2"/>` +
-    `<text class="fo" x="${x(i)}" y="${y(posicao) + distanciaDoNumero(i, posicao)}" text-anchor="middle" ` +
-    `${passo > 24 ? '' : 'style="font-size:10.5px"'}>${posicao}º</text>`;
+    `<text class="fo${passo > 24 ? '' : ' min'}" x="${x(i)}" y="${y(posicao) + distanciaDoNumero(i, posicao)}" ` +
+    `text-anchor="middle">${posicao}º</text>`;
 
   const colunas = anos.map((ano, i) => {
     const posicao = posicaoEm(ano);

@@ -37,7 +37,7 @@ export function paginaInicio() {
     verTodos(realizados.length, '#jogos', 'Ver todos os jogos'),
     '</section><section class="card w"><h2>Próximos 5 jogos</h2>',
     tabelaDeJogos(futuros.slice(0, 5), SEM_FILTROS),
-    '<p style="padding-top:12px"><a class="go" href="#futuros">Ver todos os futuros</a></p></section>',
+    '<p class="pe"><a class="go" href="#futuros">Ver todos os futuros</a></p></section>',
     nesteDia(),
     estreou
       ? resumo('Temporada', temporada, filtroDoAno, daTemporada, filtroDoAno, mesmaDataDoAnoAnterior(temporada))

@@ -20,7 +20,7 @@ with S() as p:
       for x in g.evaluate('''()=>[...document.querySelectorAll('#m [role=table]')].flatMap(t=>{const [h,...l]=[...t.querySelectorAll('[role=row]')],n=h.children.length,ruim=[...l.filter(r=>r.children.length!=n),...[...h.children].filter(c=>!(c.getAttribute('aria-label')||c.textContent.trim()))];return ruim.slice(0,1).map(r=>[t.getAttribute('aria-label')||'sem nome',r.outerHTML.slice(0,120)])})'''):
         V.setdefault(('tabela',x[0]),[0,h,w,dk,x[1],'']);V[('tabela',x[0])][0]+=1
       if h in('penaltis-goleiros','tecnicos','jogadores') and not g.locator('#m [role=table] [role=columnheader]').count():V[('tabela','sem marcação em '+h)]=[1,h,w,dk,'','']
-# Quadradinhos do "Mês a mês": têm 17 px para caber um mês inteiro na linha. A área de toque tem a altura da linha,
+# Quadradinhos do "Mês a mês": têm 16 px para caber um mês inteiro na linha. A área de toque tem a altura da linha,
 # mas o axe mede só o desenho. Tirar daqui se mudar.
 CONHECIDOS={('target-size',lugar) for lugar in ('m mj>A.V','m mj>A.D','m mj>A.E')}
 novos={k:v for k,v in V.items() if k not in CONHECIDOS}

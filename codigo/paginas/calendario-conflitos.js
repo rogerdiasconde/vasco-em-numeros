@@ -19,7 +19,7 @@ export function quadroDosConflitos(conflitos, ano) {
   return [
     `<section class="card" id="conflitos"><h2>Conflitos de datas em ${ano}</h2>`,
     tabela('', doAno.map(linhaDoConflito).join('')),
-    `<p class="mut" style="padding-top:10px">${nota}</p></section>`,
+    `<p class="mut pe">${nota}</p></section>`,
   ].join('');
 }
 
@@ -33,7 +33,7 @@ export function quadroDosApertados(conflitos, mes) {
   return [
     `<section class="card" id="apertados"><h2>Datas apertadas em ${MESES[+mes.slice(5) - 1].toLowerCase()}</h2>`,
     tabela('', doMes.map(linhaDoConflito).join('')),
-    `<p class="mut" style="padding-top:10px">${nota}</p></section>`,
+    `<p class="mut pe">${nota}</p></section>`,
   ].join('');
 }
 

@@ -33,7 +33,7 @@ export function paginaJogadores() {
   const todos = artilheiros(lista, lado);
   const mostrarMais =
     todos.length > tela.mostrados
-      ? '<p style="padding-top:12px"><button id="mais" class="go">Mostrar mais 20</button></p>'
+      ? '<p class="pe"><button id="mais" class="go">Mostrar mais 20</button></p>'
       : '';
   const cabecalho = [
     '<div class="t art h"><span></span><span>Jogador</span><span>Gols</span>',

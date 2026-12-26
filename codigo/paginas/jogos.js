@@ -102,7 +102,7 @@ function jogosRealizados(botoes, feitos) {
 function listaDeRealizados(feitos) {
   const mostrarMais =
     feitos.length > tela.mostrados
-      ? '<p style="padding-top:12px"><button id="mais" class="go">Mostrar mais 20</button></p>'
+      ? '<p class="pe"><button id="mais" class="go">Mostrar mais 20</button></p>'
       : '';
   const titulo = `<h2>${filtros.g ? 'Jogos' : 'Do mais recente ao mais antigo'}</h2>`;
   const visiveis = feitos.slice().reverse().slice(0, tela.mostrados);
@@ -127,7 +127,7 @@ function golsPorAdversario(feitos, golsDoVasco) {
   const cabecalho = '<div class="t go2 h"><span>Adversário</span><span>Gols</span><span>Jogos</span></div>';
   const nota =
     times.length > 20
-      ? `<p class="mut" style="padding-top:10px">Os 20 primeiros de ${times.length} adversários.</p>`
+      ? `<p class="mut pe">Os 20 primeiros de ${times.length} adversários.</p>`
       : '';
   return [
     `<section class="card w"><h2>${golsDoVasco ? 'Em quem o Vasco marcou' : 'Quem marcou no Vasco'}</h2>`,

@@ -5,7 +5,7 @@ import { somar } from '../calculos/retrospecto.js';
 import { classificacao, realizados } from '../nucleo/dados.js';
 import { endereco } from '../nucleo/endereco.js';
 import { TROFEU } from '../nucleo/jogo.js';
-import { compridoOuCurto, numeroComLink, rodadaComCurta, tabela } from './linhas.js';
+import { compridoOuCurto, LETRAS_DO_RETROSPECTO, numeroComLink, rodadaComCurta, tabela } from './linhas.js';
 
 export function campanhaHtml(campeonato, temporada) {
   const { texto, campeao } = campanha(campeonato, temporada);
@@ -16,7 +16,7 @@ export function campanhaHtml(campeonato, temporada) {
 }
 
 const CABECALHO_DAS_EDICOES =
-  '<div class="t edt h"><span>Ano</span><span>Campanha</span><span>J</span><span>V</span><span>E</span><span>D</span>' +
+  `<div class="t edt h"><span>Ano</span><span>Campanha</span>${LETRAS_DO_RETROSPECTO}` +
   '<span class="gx">GP</span><span class="gx">GC</span><span>Aprov.</span></div>';
 
 /** Uma linha para cada ano em que o Vasco jogou o campeonato. */

@@ -20,6 +20,12 @@ export const pontoDoCampeonato = campeonato => `<i class="dot c-${slug(campeonat
 
 export const tabela = (cabecalho, linhas, classe = '') => `<div class="tb ${classe}">${cabecalho}${linhas}</div>`;
 
+/** Título de uma letra, no meio da largura de dois números, que ficam alinhados à direita. */
+export const letraDaColuna = (letra, seta = '') => `<span class="um">${letra}${seta}</span>`;
+
+/** Os títulos J, V, E e D de uma tabela sem ordem. */
+export const LETRAS_DO_RETROSPECTO = ['J', 'V', 'E', 'D'].map(letra => `<span>${letraDaColuna(letra)}</span>`).join('');
+
 export const linhaDupla = (titulo, valor, detalhe, data) =>
   `<div class="t ln2"><b>${titulo}</b><b>${valor}</b><span>${detalhe}</span><span>${data}</span></div>`;
 
@@ -43,7 +49,7 @@ export const numeroComLink = (numero, filtrosDoLink) =>
 
 /** "Ver todos", só quando a tela mostrou uma parte (5). */
 export const verTodos = (quantos, link, texto) =>
-  quantos > 5 ? `<p style="padding-top:10px"><a class="go" href="${link}">${texto}</a></p>` : '';
+  quantos > 5 ? `<p class="pe"><a class="go" href="${link}">${texto}</a></p>` : '';
 
 // ---- nome da rodada
 
@@ -157,7 +163,7 @@ const CABECALHO_DOS_JOGOS =
 export function tabelaDeJogos(jogos, base) {
   if (!jogos.length) return '<p class="mut">Nenhuma partida neste recorte.</p>';
   const nota = jogos.some(jogo => jogo.pj && jogo.se)
-    ? '<p class="mut" style="padding-top:8px">* Se o Vasco avançar até essa fase.</p>'
+    ? '<p class="mut pe">* Se o Vasco avançar até essa fase.</p>'
     : '';
   return tabela(CABECALHO_DOS_JOGOS, jogos.map(jogo => linhaDeJogo(jogo, base)).join('') + nota);
 }

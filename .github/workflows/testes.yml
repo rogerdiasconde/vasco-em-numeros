@@ -61,7 +61,7 @@ jobs:
           - { nome: 'Site, parte 1', navegador: chromium, testes: largura jogadores }
           - { nome: 'Site, parte 2', navegador: chromium, testes: funcoes gols penaltis }
           - { nome: 'Site, parte 3', navegador: chromium, testes: aparelhos regras cartoes }
-          - { nome: 'Site, parte 4', navegador: chromium, testes: acessibilidade falhas seguranca }
+          - { nome: 'Site, parte 4', navegador: chromium, testes: acessibilidade falhas seguranca padrao }
           - { nome: 'Firefox, funções', navegador: firefox, testes: funcoes }
           - { nome: 'Firefox, largura', navegador: firefox, testes: largura }
           - { nome: 'Safari, funções', navegador: webkit, testes: funcoes }

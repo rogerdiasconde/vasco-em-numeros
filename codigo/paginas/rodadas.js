@@ -22,7 +22,7 @@ import {
   rodada,
   temporadasNoGrafico,
 } from './rodadas-escolhas.js';
-import { tabela } from '../pecas/linhas.js';
+import { letraDaColuna, tabela } from '../pecas/linhas.js';
 
 export function paginaRodadas() {
   const temporadas = temporadasNaSerieA();
@@ -148,7 +148,8 @@ function posicoesMaisComuns() {
 
 const CABECALHO_DA_RODADA =
   '<div class="t re h"><span>Ano</span><span title="Posição">Pos.</span><span title="Pontos">Pts</span>' +
-  '<span title="Vitórias">V</span><span title="Empates">E</span><span title="Derrotas">D</span>' +
+  `<span title="Vitórias">${letraDaColuna('V')}</span><span title="Empates">${letraDaColuna('E')}</span>` +
+  `<span title="Derrotas">${letraDaColuna('D')}</span>` +
   '<span title="Gols pró">GP</span><span title="Gols contra">GC</span></div>';
 
 function tabelaDaRodada(temporadas) {
@@ -173,6 +174,6 @@ function tabelaDaRodada(temporadas) {
   return [
     `<section class="card"><h2>Na ${rodada}ª rodada: ${extremos}</h2>`,
     tabela(CABECALHO_DA_RODADA, linhas.join('')),
-    '<p class="mut" style="padding-top:10px">Inclui os jogos adiados.</p></section>',
+    '<p class="mut pe">Inclui os jogos adiados.</p></section>',
   ].join('');
 }

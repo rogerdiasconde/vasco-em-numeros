@@ -184,7 +184,7 @@ function resumoDoMes(doMes) {
 
 function listaDoMes(doMes) {
   const conteudo = doMes.length ? tabelaDeJogos(doMes, {}) : '<p class="mut">Nenhum jogo neste mês.</p>';
-  return `<div class="mvm" style="margin-top:10px">${conteudo}</div>`;
+  return `<div class="mvm">${conteudo}</div>`;
 }
 
 const DIAS_DA_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -206,7 +206,7 @@ function gradeDoMes(doMes, dia, conflitos) {
   });
   const semana = DIAS_DA_SEMANA.map(nome => `<span>${nome}</span>`);
   // #dj recebe o jogo do dia tocado, no celular
-  return `<div class="cal mvm mes" style="margin-top:14px">${semana.join('')}${dias.join('')}</div><div id="dj"></div>`;
+  return `<div class="cal mvm mes">${semana.join('')}${dias.join('')}</div><div id="dj"></div>`;
 }
 
 function legenda(doMes, dia, conflitos) {
