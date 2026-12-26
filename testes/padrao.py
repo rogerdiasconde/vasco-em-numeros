@@ -75,11 +75,57 @@ MEDIR = r'''() => {
     const r = e.getBoundingClientRect(), p = parseFloat(getComputedStyle(e).paddingLeft);
     if (r.width && Math.abs(r.left + p - certa) > 1) anotar('fora da margem de ' + certa, e, r.left + p);
   }
+  const caixa = e => e.getBoundingClientRect(), meio = e => (caixa(e).top + caixa(e).bottom) / 2, centro = e => (caixa(e).left + caixa(e).right) / 2;
+  const visivel = e => e && caixa(e).width > 0;
+  // no celular, times, placar e resultado ficam na mesma linha, e as datas, na mesma coluna
+  const jogos = document.querySelector('#m').dataset.g == 'p' ? [...document.querySelectorAll('.gm:not(.h)')].filter(visivel) : [];
+  for (const jogo of jogos) {
+    const placar = jogo.querySelector(':scope > .k');
+    for (const item of placar ? jogo.querySelectorAll(':scope > :is(.ho, .aw, .q)') : [])
+      if (visivel(item) && Math.abs(meio(item) - meio(placar)) > 1.5) anotar('fora da linha do placar', item, Math.round(meio(item) - meio(placar)));
+    const data = jogo.querySelector('.dt'), primeira = jogo.parentElement.querySelector('.gm:not(.h) .dt');
+    if (visivel(data) && Math.abs(caixa(data).left - caixa(primeira).left) > 1) anotar('data fora da coluna', data, '');
+  }
+  // título de uma letra: no meio de dois algarismos
+  for (const letra of document.querySelectorAll('.t.h .um')) {
+    const linha = letra.closest('.t'), lugar = [...linha.children].findIndex(e => e.contains(letra));
+    if (!visivel(letra)) continue;
+    for (const outra of linha.parentElement.querySelectorAll(':scope > .t:not(.h)')) {
+      let alvo = outra.children[lugar];
+      if (!alvo || !/^\d\d$/.test(alvo.textContent.trim())) continue;
+      const trecho = document.createRange(); trecho.selectNodeContents(document.createTreeWalker(alvo, 4).nextNode());
+      if (Math.abs(centro(trecho) - centro(letra)) > 1.5) anotar('título fora do meio dos números', linha, letra.textContent);
+      break;
+    }
+  }
+  // blocos lado a lado: títulos na mesma altura
+  for (const bloco of document.querySelectorAll('.g2, .par')) {
+    const titulos = [...bloco.children].map(c => [c, c.querySelector(':scope > h2, :scope > :is(.ctl, .tgl) > h2')]).filter(([, h]) => visivel(h));
+    for (const [c, h] of titulos)
+      for (const [d, i] of titulos)
+        if (Math.abs(caixa(c).top - caixa(d).top) < 1 && caixa(h).height < 40 && caixa(i).height < 40 && Math.abs(meio(h) - meio(i)) > 1.5) anotar('títulos vizinhos em alturas diferentes', h, h.textContent);
+  }
+  // o que fecha a linha no alto termina na margem
+  for (const e of document.querySelectorAll('#lupa svg, .ctl > .seg:last-child')) {
+    if (!visivel(e) || (e.matches('.seg') && !e.parentElement.querySelector('h2'))) continue;
+    const fim = e.matches('svg') ? largura - certa : caixa(e.parentElement).right;
+    if (Math.abs(caixa(e).right - fim) > 2.5) anotar('não termina na margem', e.parentElement, Math.round(caixa(e).right - fim));
+  }
+  // fileiras de quadros: a que tem menos quadros começa nas mesmas colunas da que tem mais
+  for (const grade of document.querySelectorAll('.hq')) {
+    const fileiras = {};
+    for (const q of grade.children) { const r = caixa(q); (fileiras[Math.round(r.top)] ??= []).push(r); }
+    const todas = Object.values(fileiras).sort((a, b) => b.length - a.length), fim = caixa(grade).right;
+    for (const fileira of todas) {
+      if (fileira.some(q => !todas[0].some(r => Math.abs(r.left - q.left) <= 1))) anotar('quadros desalinhados', grade, fileira.length);
+      if (!grade.matches('.nj') && Math.abs(fileira.at(-1).right - fim) > 1) anotar('fileira de quadros incompleta', grade, fileira.length);
+    }
+  }
   return saida;
 }'''
 PAGINAS = ('inicio', 'jogos', 'futuros', 'calendario-mes-2026-10-01', 'calendario-lista-2026-10-01', 'calendario-mes-2027-07-01', 'adversarios', 'competicoes', 'tecnicos',
            'estadios', 'temporadas', 'rodadas', 'recordes', 'jogadores', 'jogadores-contra', 'jogadores-cartoes', 'jogo-x-20191208-62', 'jogo-x-20260805-41',
-           'jogador-x-JG0002', 'penaltis', 'penaltis-goleiros', 'penaltis-cobradores', 'a-flamengo', 't-2024', 'c-carioca', 'n-rafael-paiva', 'e-maracana', 'sobre', 'nada-existe')
+           'jogador-x-JG0002', 'penaltis', 'penaltis-goleiros', 'penaltis-cobradores', 'a-flamengo', 't-2024', 'c-carioca', 'n-rafael-paiva', 'e-maracana', 'a-bangu', 'jogo-x-20180329-18', 'sobre', 'nada-existe')
 
 
 def conferir_telas():

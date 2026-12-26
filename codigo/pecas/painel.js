@@ -7,7 +7,7 @@ import { dataCompleta, diaMes } from '../nucleo/datas.js';
 import { endereco, enderecoDoJogo, filtros, semFiltros } from '../nucleo/endereco.js';
 import { confronto } from '../nucleo/jogo.js';
 import { esc, juntarComE, plural, slug } from '../nucleo/textos.js';
-import { barraDeResultados, caixa } from './blocos.js';
+import { barraDeResultados, caixa, gradeDeQuadros } from './blocos.js';
 import { linkDaData, provisorio } from './linhas.js';
 
 const base = () => semFiltros(filtros, 's', 'g');
@@ -128,5 +128,5 @@ export function painel(lista, proximos) {
     caixaDoMando(lista, 'Fora', 'Fora'),
     caixaDoProximo(proximos[0]),
   ];
-  return `<section class="card pn"><div class="hq hqc">${caixas.filter(Boolean).join('')}</div></section>`;
+  return gradeDeQuadros(caixas.filter(Boolean), 1);
 }

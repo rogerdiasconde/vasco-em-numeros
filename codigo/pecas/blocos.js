@@ -10,6 +10,13 @@ import { linkDaData, tabela } from './linhas.js';
 export const caixa = (titulo, valor, detalhe = '', classe = '') =>
   `<div class="hb ${classe}"><span>${titulo}</span>${valor}${detalhe ? `<em>${detalhe}</em>` : ''}</div>`;
 
+/** Quadros em uma grade de quatro colunas. "largos" é quantos já ocupam duas. A sobra diz ao estilo como fechar a última fileira. */
+export function gradeDeQuadros(caixas, largos = 0) {
+  const lugares = caixas.length + largos;
+  const sobra = lugares % 4 == 1 && caixas.length < 5 ? 'um' : lugares % 4;
+  return `<section class="card pn"><div class="hq hqc" data-sobra="${sobra}">${caixas.join('')}</div></section>`;
+}
+
 /** Linha com jogos, vitórias, empates, derrotas, gols e aproveitamento. Cada número abre os jogos dele. */
 export function numerosGerais(lista, base = filtros) {
   const soma = somar(lista);

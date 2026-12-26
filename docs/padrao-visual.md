@@ -50,8 +50,14 @@ O espaço que só aumenta a área de toque entra por dentro e sai por fora, com 
 
 - Conteúdo com até 1128 px: 12 colunas de 72 px, com 24 px entre elas.
 - Dois blocos lado a lado ocupam 6 colunas cada um. No celular, um embaixo do outro.
+- Quadros de número usam sempre as mesmas colunas em todas as fileiras: quatro no computador e no tablet, duas no celular. Na última fileira, um quadro ocupa duas colunas (ou a linha toda) para fechar a conta. A função é `gradeDeQuadros`.
 - Colunas de número nas tabelas têm largura em múltiplos de 4 px, alinhadas à direita. As das tabelas de jogos são medidas por `codigo/pecas/medidas.js`, para ficarem iguais em todas as páginas.
 - Linha de tabela com pelo menos 44 px.
+- Número alinhado à direita. Título de uma letra (J, V, E, D) no meio de dois algarismos: `letraDaColuna`.
+- No celular, times, placar e quadrado do resultado ficam na mesma linha, e as datas, na mesma coluna.
+- Blocos lado a lado têm o título na mesma altura, mesmo quando só um deles tem botão.
+- Ao trocar de aba (Realizados e Futuros, Mês e Lista), as abas não mudam de lugar.
+- O que fecha uma linha à direita, como a lupa e as abas de um gráfico, termina na margem.
 - Menu, conteúdo e rodapé começam na mesma margem.
 
 ## Letra

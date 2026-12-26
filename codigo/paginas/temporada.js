@@ -8,7 +8,7 @@ import { placar } from '../nucleo/jogo.js';
 import { esc } from '../nucleo/textos.js';
 import { tabelaDeSequencias } from '../pecas/blocos.js';
 import { campanhaHtml } from '../pecas/campeonatos.js';
-import { nomeComCurto, numeroComLink, tabela } from '../pecas/linhas.js';
+import { LETRAS_DO_RETROSPECTO, nomeComCurto, numeroComLink, tabela } from '../pecas/linhas.js';
 import { fatos } from '../pecas/tabus-e-fatos.js';
 
 export function retrospectiva(jogos) {
@@ -40,8 +40,7 @@ export function tabelaDeCampanhas(jogos, ano) {
     ].join('');
   });
   return tabela(
-    '<div class="t cpt h"><span>Campeonato</span><span>Campanha</span><span>J</span><span>V</span><span>E</span>' +
-      '<span>D</span><span>Aprov.</span></div>',
+    `<div class="t cpt h"><span>Campeonato</span><span>Campanha</span>${LETRAS_DO_RETROSPECTO}<span>Aprov.</span></div>`,
     linhas.join(''),
   );
 }
@@ -64,9 +63,7 @@ function mesAMes(jogos, ano) {
       `<span>${soma.E}</span><span>${soma.D}</span><span>${soma.ap}</span></div>`,
     ].join('');
   });
-  const cabecalho =
-    '<div class="t mez h"><span>Mês</span><span></span><span>J</span><span>V</span><span>E</span><span>D</span>' +
-    '<span>Aprov.</span></div>';
+  const cabecalho = `<div class="t mez h"><span>Mês</span><span></span>${LETRAS_DO_RETROSPECTO}<span>Aprov.</span></div>`;
   return [
     `<section class="card"><h2>Mês a mês</h2>${melhorEPior(meses)}`,
     tabela(cabecalho, linhas.join('')) + '</section>',

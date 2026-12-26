@@ -10,7 +10,7 @@ import { confronto, emCasa, textoDoDesfecho } from '../nucleo/jogo.js';
 import { esc, slug } from '../nucleo/textos.js';
 import { comBotaoDeGols } from '../pecas/gols.js';
 import { paginaNaoAchei } from './nao-achei.js';
-import { barraComLegenda, caixa } from '../pecas/blocos.js';
+import { barraComLegenda, caixa, gradeDeQuadros } from '../pecas/blocos.js';
 import { quadroDosCartoes } from '../pecas/cartoes.js';
 import { quadroDaDisputa, quadroDosGols } from '../pecas/gols.js';
 import { linkDaRodada, linkDoFiltro, marcaDoDesfecho, provisorio, tabelaDeJogos } from '../pecas/linhas.js';
@@ -37,7 +37,7 @@ export function paginaDaPartida(texto) {
     `<div><nav class="mg">${vizinho(jogos[i - 1], '‹ Jogo anterior')}${vizinho(jogos[i + 1], 'Próximo jogo ›')}</nav>`,
     `<h1>${confronto(jogo)}</h1></div>`,
     quadros ? `<div class="g2 two">${quadros}</div>` : '',
-    `<section class="card pn"><div class="hq hqc">${dadosDoJogo(jogo)}</div></section>`,
+    gradeDeQuadros(dadosDoJogo(jogo)),
     '<div class="g2"><section class="card w">',
     comBotaoDeGols('<h2>Confrontos anteriores</h2>', anteriores.slice(-5)),
     anteriores.length
@@ -76,6 +76,5 @@ function dadosDoJogo(jogo) {
   ];
   return caixas
     .filter(Boolean)
-    .map(([titulo, valor, detalhe, classe]) => caixa(titulo, `<b>${valor}</b>`, detalhe, classe))
-    .join('');
+    .map(([titulo, valor, detalhe, classe]) => caixa(titulo, `<b>${valor}</b>`, detalhe, classe));
 }

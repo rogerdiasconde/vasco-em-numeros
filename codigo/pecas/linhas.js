@@ -20,6 +20,12 @@ export const pontoDoCampeonato = campeonato => `<i class="dot c-${slug(campeonat
 
 export const tabela = (cabecalho, linhas, classe = '') => `<div class="tb ${classe}">${cabecalho}${linhas}</div>`;
 
+/** Título de uma letra, no meio da largura de dois números, que ficam alinhados à direita. */
+export const letraDaColuna = (letra, seta = '') => `<span class="um">${letra}${seta}</span>`;
+
+/** Os títulos J, V, E e D de uma tabela sem ordem. */
+export const LETRAS_DO_RETROSPECTO = ['J', 'V', 'E', 'D'].map(letra => `<span>${letraDaColuna(letra)}</span>`).join('');
+
 export const linhaDupla = (titulo, valor, detalhe, data) =>
   `<div class="t ln2"><b>${titulo}</b><b>${valor}</b><span>${detalhe}</span><span>${data}</span></div>`;
 

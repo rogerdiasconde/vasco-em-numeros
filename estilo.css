@@ -152,6 +152,7 @@ footer a { text-decoration: underline; }
 .gm .vg { font-weight: 700; }
 .gm .k, .gm .jg { text-align: center; font-weight: 700; }
 .gm .jg { grid-column: span 3; }
+.gm.h .jg { font-weight: 400; }
 .q { display: grid; place-items: center; font-weight: 700; }
 .h .q { background: none; }
 .mk { font-weight: 700; font-size: var(--t-corpo); line-height: var(--l-numero); text-align: center; }
@@ -301,7 +302,7 @@ button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
 #m[data-g="p"] .gm {
   grid-template-columns: minmax(0, 1fr) var(--k, 56px) minmax(0, 1fr) 24px;
   gap: var(--e2) var(--e8);
-  padding: var(--e8) var(--e8);
+  padding: var(--e8) 0;
   font-size: var(--t-apoio);
 }
 #m[data-g="p"] .gm .m {
@@ -316,7 +317,11 @@ button.x { border: 0; background: none; color: var(--red); font-weight: 500; }
 #m[data-g="p"] .gm .m > * { flex: none; max-width: 100%; }
 #m[data-g="p"] .gm .m a, #m[data-g="p"] .gm a.n { padding: var(--e4) 0; }
 #m[data-g="p"] .gm .m a { display: inline-block; }
-#m[data-g="p"] .gm .q { grid-column: 4; grid-row: 1/3; align-self: center; }
+/* o quadrado do resultado fica na linha do placar. Cada peça tem o seu lugar, para nenhuma tomar o canto dele */
+#m[data-g="p"] .gm > .m:first-child { grid-row: 1; }
+#m[data-g="p"] .gm > :is(.ho, .k, .aw, .jg) { grid-row: 2; }
+#m[data-g="p"] .gm > .q { grid-column: 4; grid-row: 2; align-self: center; }
+#m[data-g="p"] .gm .wd { min-width: 32px; }
 #m[data-g="p"] .gm .mk { grid-column: 4; grid-row: 3; font-size: var(--t-corpo); }
 /* a taça é mais alta que o ✓: sem isto, a linha da final fica maior que as outras */
 #m[data-g="p"] .gm .mk.tf { margin-block: calc(-1 * var(--e2)); }
@@ -702,6 +707,15 @@ button.so:first-child { text-align: left; }
 button.so:hover { color: var(--red); }
 .so[aria-current] { color: var(--ink); font-weight: 700; }
 .so i { font-style: normal; font-size: var(--t-mini); margin-left: var(--e2); }
+/* título de uma letra: no meio de dois algarismos, cada um com 0,585 da letra. A seta fica fora da conta */
+.um { display: inline-block; position: relative; width: calc(1.17 * var(--t-apoio)); text-align: center; }
+.um i { position: absolute; left: calc(50% + 0.35em); }
+.t.h > :has(> .um), .t.h .so:has(.um) { overflow: visible; }
+
+@container (max-width:700px) {
+  .um { width: calc(1.17 * var(--t-nota)); }
+}
+
 .ch { display: inline-flex; max-width: 100%; border: 1px solid var(--borda); border-radius: var(--raio); font-size: var(--t-apoio); }
 .ch.on { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 500; }
 .cs { position: relative; display: flex; min-width: 0; }
@@ -752,7 +766,7 @@ button.so:hover { color: var(--red); }
 .seg + .chips { margin-top: calc(-1 * var(--e24)); }
 .par > .w { grid-column: auto; }
 .ir button { flex: none; }
-main > div:has(+ .seg) { margin-bottom: calc(-1 * var(--e24)); }
+main > div:has(+ .seg), main > div:has(+ .ctl:not(.cft) > .seg) { margin-bottom: calc(-1 * var(--e24)); }
 .tb.full .gr.h { position: sticky; top: var(--topo); z-index: 3; background: var(--bg); }
 
 
@@ -798,7 +812,8 @@ main > div:has(+ .seg) { margin-bottom: calc(-1 * var(--e24)); }
 .st + .vb { margin-top: var(--e16); }
 #lupa {
   flex: none;
-  margin-left: auto;
+  /* o botão tem 44 px e o desenho, 24: a margem põe o desenho, e não o botão, no fim da página */
+  margin: 0 calc(-1 * var(--e12)) 0 auto;
   width: var(--toque);
   height: var(--toque);
   min-height: var(--toque);
@@ -1026,7 +1041,7 @@ button[data-dz]:disabled { opacity: 0.35; cursor: default; }
 .hb a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .hb.cp { border-top: 5px solid var(--cs); padding-top: var(--e8); }
 .w2 { grid-column: span 2; }
-.hr3 { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: var(--e2); }
+.hr3 { display: grid; grid-template-columns: repeat(3, 1fr); }
 .hr3 a { display: flex; flex-direction: column; }
 .hr3 b { font-size: var(--t-grande); line-height: var(--l-numero); }
 .hb .vb { margin: var(--e12) 0 0; height: 9px; }
@@ -1055,9 +1070,13 @@ button[data-dz]:disabled { opacity: 0.35; cursor: default; }
   .h5 em:last-child { font-size: var(--t-legenda); }
 }
 
-.hq.hqc { display: flex; flex-wrap: wrap; align-items: stretch; margin-top: 0; }
-.hqc .hb { flex: 1 1 215px; border-color: var(--quadro); }
-.hqc .hb.lg2x { flex: 2 1 460px; }
+/* todas as fileiras usam as mesmas colunas. O que sobra na última ocupa duas ou quatro */
+.hq.hqc { margin-top: 0; }
+.hqc .lg2x,
+[data-sobra="1"] > :is(:nth-last-child(-n + 2), :nth-last-child(5)),
+[data-sobra="2"] > :nth-last-child(-n + 2),
+[data-sobra="3"] > :nth-last-child(3) { grid-column: span 2; }
+[data-sobra="um"] > :last-child { grid-column: 1 / -1; }
 .hqc .hb b { color: var(--ink); }
 .hqc .hb > span, .hqc .hb em { color: var(--mut); }
 .hqc .hb a:hover, .hqc a.hb:hover b, .hqc .hb a:hover b { color: var(--red); }
@@ -1073,7 +1092,9 @@ button[data-dz]:disabled { opacity: 0.35; cursor: default; }
   .hb { padding: var(--e12) var(--e12) var(--e12); }
   .hb b { font-size: var(--t-titulo-2); }
   .hr3 b { font-size: var(--t-grande); }
-  .hqc .hb { flex-basis: 140px; }
+  /* duas colunas: só o último ímpar ocupa as duas */
+  .hq[data-sobra] > :not(.lg2x) { grid-column: auto; }
+  .hq:is([data-sobra="1"], [data-sobra="3"], [data-sobra="um"]) > :last-child { grid-column: 1 / -1; }
   .hqc .d2 b, .hqc b.xl { font-size: var(--t-titulo-1); }
 }
 
@@ -1293,6 +1314,8 @@ section.card:has(> .mvm) { overflow-x: clip; }
 .yg.E, #ano .lg i.E { background: var(--E); }
 .cj a.E:hover { color: #000; }
 .mk.tf, .edt .tf, .cpt .tf, .qd .tf, .es .ti b { color: var(--ink); }
+/* a taça não empurra o texto para baixo da linha dos números */
+:is(.edt, .cpt) .tf svg { margin-block: calc(-1 * var(--e4)); }
 .es .ti, .es a.ti:hover { background: var(--ink); }
 .es a.ti, .es .ti b { color: var(--bg); }
 .d .mk.tf { color: var(--ct); }
@@ -1481,13 +1504,13 @@ a.qd.tc[data-tn] { border-top: 5px solid var(--k0); }
 .gs { display: none; }
 
 @media (max-width: 700px) {
-  .hqc .hb.lg2x { flex-basis: 100%; }
   .yg.cola { box-shadow: -1px 0 0 var(--bg); }
   .yg { width: var(--p3, 3px); }
 }
 
 @media (max-width: 900px) {
   .full .gr.g9 { grid-template-columns: repeat(24, minmax(0, 1fr)) !important; gap: var(--e4) 0; padding-bottom: var(--e8); }
+  .full .gr.g9.h { padding-bottom: 0; gap: 0; }
   .g9 .cp4.nd { visibility: hidden; }
   .g9 .cp4 .g, .g9 .cp4 .tf { font-weight: 600; }
   .gl { display: none; }
@@ -1645,7 +1668,6 @@ header, #tab, #sub { background: #000; }
 
 @media (max-width: 700px) {
   .d strong .ln, .d strong .sh { display: none !important; }
-  #m[data-g="p"] .gm { padding: var(--e8) 0; }
   .tb.full .gr.h { top: 48px; }
   .cj > div > div { flex: 1; flex-direction: row; }
   .tsl .tsm { width: 100%; }
@@ -1654,7 +1676,7 @@ header, #tab, #sub { background: #000; }
   .cnv h2 + button { order: 5; }
   .cnv button[aria-label="Mês anterior"] { order: 0; }
   .cnv #ca { flex: 0 0 84px; order: 2; }
-  main:has(.cal) { gap: var(--e24); }
+  main:has(.cft) { gap: var(--e24); }
   .cj > div > div a { min-width: 0; flex: 0 0 var(--w, 44px); height: var(--p32, 32px); }
   .cal a.d em.evj { font-size: var(--t-mini); line-height: var(--l-titulo); margin-top: var(--e2); letter-spacing: -0.01em; }
   .cal a.d .evj .ln { display: none !important; }
@@ -1719,7 +1741,8 @@ header { border-bottom: 1px solid var(--line); }
 
 /* gols: o botão da lista, a linha embaixo de cada jogo e os quadros da página do jogo */
 .tgl { display: flex; align-items: center; justify-content: space-between; gap: var(--e12); margin-bottom: var(--e8); }
-.tgl > :is(h2, .mut) { margin: 0; }
+.tgl > :is(h2, .mut, .qt) { margin: 0; }
+.tgl > .qt { min-height: 0; }
 .ctl + .tgl { margin-top: var(--e8); }
 .tgl button { flex: none; margin-left: auto; background: none; font-size: var(--t-apoio); }
 html:not(.gols) .gls { display: none; }
@@ -1773,13 +1796,19 @@ html:not(.gols) .gls { display: none; }
 .art small { display: block; font-size: var(--t-nota); white-space: normal; }
 .gj { grid-template-columns: minmax(0, 1fr) 40px; }
 .nj button { font: inherit; text-align: left; min-height: 0; background: none; }
-.nj .hb { max-width: 260px; }
+.hq.nj { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .nj button:hover b { color: var(--red); }
+
+@media (max-width: 900px) {
+  .hq.nj { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hqc .hb > b:not(.xl) { font-size: var(--t-titulo-2); }
+}
+
 .tres { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 
 @media (max-width: 700px) {
   .art { grid-template-columns: 28px minmax(0, 1fr) 40px 36px 40px; }
-  .nj .hb { flex: 1 1 100px; max-width: none; }
+  .hq.nj { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* pênaltis */
@@ -1915,7 +1944,9 @@ button:not(:disabled):active, .ch:active, .go:active { background: var(--pressao
   .rk + .mut { margin-top: calc(-1 * var(--e24)); }
 }
 @media (min-width: 701px) {
-  .ctl > .seg { margin-right: var(--e16); }
+  .ctl > .seg:not(:last-child) { margin-right: var(--e16); }
+  /* lado a lado: o título sozinho fica na altura do que tem botão */
+  .g2:has(> .card > :is(.ctl, .tgl) > h2) > .card > h2:first-child { display: flex; align-items: center; min-height: var(--toque); }
 }
 
 /* celular de 320 px */
