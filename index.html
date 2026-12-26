@@ -13,7 +13,7 @@
 <script>
 // A versão no endereço faz o navegador buscar tudo de novo quando algo muda. Quem preenche a versão e a lista é
 // ferramentas/versao.py. Aqui, os arquivos do código são pedidos todos de uma vez, sem esperar um chamar o outro.
-const VERSAO = '3b28087c';
+const VERSAO = 'cbf634fc';
 const CODIGO = {
   'codigo': 'site',
   'codigo/calculos': 'agenda artilharia campanha cartoes conflitos penaltis periodos retrospecto',
@@ -30,12 +30,14 @@ if (window.HTMLScriptElement?.supports?.('importmap')) {
   const imports = Object.fromEntries(arquivos.map(arquivo => [arquivo, comVersao(arquivo)]));
   novo('script', { type: 'importmap', textContent: JSON.stringify({ imports }) });
   for (const arquivo of arquivos) novo('link', { rel: 'modulepreload', href: comVersao(arquivo) });
-  // os dois dados sem os quais a tela não abre vêm junto com o código, sem esperar ele chegar
-  for (const dados of ['jogos', 'cadastro'])
-    novo('link', { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: comVersao(`dados/${dados}.json`) });
+  // os dois dados sem os quais a tela não abre vêm junto com o código. Quem os recebe é buscarDados, de arquivos.js
+  window.adiantados = Object.fromEntries(
+    ['jogos.json', 'cadastro.json'].map(arquivo => [arquivo, fetch(comVersao(`dados/${arquivo}`))]),
+  );
+  for (const pedido of Object.values(window.adiantados)) pedido.catch(() => {});
 }
 </script>
-<link rel="stylesheet" href="estilo.css?v=3b28087c">
+<link rel="stylesheet" href="estilo.css?v=cbf634fc">
 <script>
 // preferências de botões que saíram do site: o modo claro e as cores para daltonismo
 try {

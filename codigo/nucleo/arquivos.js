@@ -33,7 +33,8 @@ export const PODE_VIR_VAZIO = ['previstos.json'];
 const VERSAO = new URL(import.meta.url).search;
 
 export async function buscarDados(arquivo) {
-  const resposta = await fetch('dados/' + arquivo + VERSAO);
+  // jogos e cadastro já foram pedidos pelo index.html
+  const resposta = await (globalThis.adiantados?.[arquivo] || fetch('dados/' + arquivo + VERSAO));
   if (!resposta.ok) throw new Error(`${arquivo}: resposta ${resposta.status}`);
   return resposta.json();
 }

@@ -136,9 +136,10 @@ export function ligarDica(lugar, itens, { largura, passo, altura, margem }) {
     const coluna = evento.target.closest('[data-b]');
     return coluna ? +coluna.dataset.b : -1;
   };
-  let mostrado = -1;
+  let tocado = -1;
+  let ultimoToque = -Infinity;
   const mostrar = i => {
-    mostrado = i;
+    if (i < 0) tocado = -1;
     dica.hidden = i < 0;
     if (i < 0) return;
     dica.style.whiteSpace = 'normal';
@@ -162,10 +163,15 @@ export function ligarDica(lugar, itens, { largura, passo, altura, margem }) {
     if (e.target.matches(':focus-visible')) mostrar(itemDe(e));
   });
   desenho.addEventListener('focusout', () => mostrar(-1));
+  lugar.ontouchend = e => (ultimoToque = e.timeStamp);
   lugar.onclick = e => {
     const i = itemDe(e);
-    if (e.pointerType == 'touch' && i >= 0 && mostrado != i) mostrar(i);
-    else abrir(i);
+    // no Safari, o clique nem sempre diz que veio do dedo
+    const comDedo = e.pointerType == 'touch' || e.timeStamp - ultimoToque < 800;
+    if (comDedo && i >= 0 && tocado != i) {
+      mostrar(i);
+      tocado = i;
+    } else abrir(i);
   };
   const andar = andarComAsSetas(lugar);
   lugar.onkeydown = e => {
