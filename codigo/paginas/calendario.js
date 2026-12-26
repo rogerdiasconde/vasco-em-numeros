@@ -13,7 +13,7 @@ import { conflitosDeDatas } from '../calculos/conflitos.js';
 import { separar, somar } from '../calculos/retrospecto.js';
 import { jogos } from '../nucleo/dados.js';
 import { diaMes, hoje, MESES, paraIso } from '../nucleo/datas.js';
-import { atende, filtros, NOME_DO_FILTRO, pagina, rotulo, semFiltros } from '../nucleo/endereco.js';
+import { atende, filtros, pagina, rotulo, semFiltros } from '../nucleo/endereco.js';
 import { emCasa } from '../nucleo/jogo.js';
 import { esc, plural, slug } from '../nucleo/textos.js';
 import { comBotaoDeGols } from '../pecas/gols.js';
@@ -29,7 +29,7 @@ import {
   pausasDoMes,
 } from './calendario-pausas.js';
 import { resumoDoAno } from './resumo-do-ano.js';
-import { botaoCampeonatoInteiro } from '../pecas/filtros.js';
+import { barraDeFiltros, botaoCampeonatoInteiro } from '../pecas/filtros.js';
 import { tabelaDeJogos } from '../pecas/linhas.js';
 
 // no celular, os filtros ficam atrás de um botão
@@ -62,12 +62,9 @@ export function paginaCalendario() {
   const doMes = [...jogos.filter(jogo => atende(jogo, filtros)), ...previstosNoFiltro()]
     .filter(jogo => jogo.d.startsWith(mes))
     .sort((a, b) => a.d.localeCompare(b.d));
-  const outrosFiltros = Object.entries(filtros).filter(([filtro]) => !'cam'.includes(filtro));
   const conflitos = conflitosDeDatas();
-  const nomes = outrosFiltros.map(([filtro, valor]) => esc(rotulo(filtro, valor))).join(', ');
   return [
     `<div><h1>Calendário</h1></div>${barraDoCalendario(forma, dia)}`,
-    nomes ? `<p class="mut">Também filtrado por: ${nomes}</p>` : '',
     `<section class="card">${trocaDeMes(forma, dia)}`,
     forma == 'lista' ? comBotaoDeGols(resumoDoMes(doMes), doMes) : resumoDoMes(doMes),
     forma == 'lista' && !foraAplicados ? botaoFiltrosDeFora() : '',
@@ -112,28 +109,12 @@ function barraDoCalendario(forma, dia) {
     const link = enderecoDoCalendario(destino, dia, filtrosDaForma(forma, destino, dia));
     return `<a href="${link}" ${destino == forma ? 'aria-current="true"' : ''}>${nome}</a>`;
   });
-  const ligados = [filtros.c, filtros.a, filtros.m, campeonatoInteiro, mostraPausas, mostraJanela].filter(Boolean);
-  const limpar = Object.keys(filtros).length
-    ? `<button class="x" data-go="${enderecoDoCalendario(forma, dia, {})}">Limpar filtros</button>`
-    : '';
+  const ligados = [...Object.keys(filtros), campeonatoInteiro, mostraPausas, mostraJanela].filter(Boolean);
   return [
     `<div class="ctl cft${filtrosAbertos ? ' ab' : ''}">`,
     `<div class="seg" role="group" aria-label="Forma de ver">${formas.join('')}</div>`,
     `<button id="cfi" aria-expanded="${filtrosAbertos}">Filtros${ligados.length ? ` <b>${ligados.length}</b>` : ''}</button>`,
-    `<span class="fl">${escolha('c', 'Campeonato')}${escolha('a', 'Adversário')}${escolha('m', 'Mando')}</span>`,
-    `${botaoCampeonatoInteiro()}${botaoPausas()}${botaoJanela()}${limpar}</div>`,
-  ].join('');
-}
-
-function escolha(filtro, titulo) {
-  const valores = [...new Set(jogos.map(jogo => jogo[filtro]))].sort((a, b) => a.localeCompare(b, 'pt'));
-  const opcoes = valores.map(valor => {
-    const marcada = filtros[filtro] == valor ? 'selected' : '';
-    return `<option value="${esc(valor)}" ${marcada}>${esc(rotulo(filtro, valor))}</option>`;
-  });
-  return [
-    `<select data-f="${filtro}" aria-label="Filtrar por ${NOME_DO_FILTRO[filtro]}">`,
-    `<option value="">${titulo}</option>${opcoes.join('')}</select>`,
+    `${barraDeFiltros(['c', 'a', 'm'])}${botaoCampeonatoInteiro()}${botaoPausas()}${botaoJanela()}</div>`,
   ].join('');
 }
 

@@ -1,6 +1,6 @@
 // Botão Voltar: guarda por onde a pessoa passou, com a rolagem e as listas abertas.
 
-import { abrirEndereco, focar, manterFiltrosNoLugar, semPular } from './tela.js';
+import { abrirEndereco, anunciarPagina, focar, manterFiltrosNoLugar, semPular } from './tela.js';
 import { pagina, tela, TELA_NOVA } from '../nucleo/endereco.js';
 import { $ } from '../nucleo/textos.js';
 
@@ -129,4 +129,5 @@ addEventListener('hashchange', () => {
     scrollTo({ top: rolagemAntes, behavior: 'instant' });
     focar('#su');
   } else if (!ficouNoLugar) scrollTo({ top: rolagem, behavior: 'instant' });
+  anunciarPagina();
 });

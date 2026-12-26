@@ -110,8 +110,11 @@ function completarJogo(jogo) {
 const arquivosQueFaltam = new Set();
 export const ARQUIVOS_DOS_LANCES = ['gols.json', 'disputas.json', 'penaltis-perdidos.json'];
 export const marcarFalta = arquivo => arquivosQueFaltam.add(arquivo);
-/** Falta algum destes? Sem os nomes, os lances não dizem nada, e faltam todos. */
-export const falta = (...arquivos) => ['jogadores.json', ...arquivos].some(arquivo => arquivosQueFaltam.has(arquivo));
+/** Os jogos já estão na tela, e os lances ainda vêm. */
+export let lancesACaminho = false;
+/** Falta algum destes, ou ainda não chegou? Sem os nomes, os lances não dizem nada, e faltam todos. */
+export const falta = (...arquivos) =>
+  lancesACaminho || ['jogadores.json', ...arquivos].some(arquivo => arquivosQueFaltam.has(arquivo));
 
 /** Por código: { nome, posicao }. */
 export let jogadores = {};
@@ -143,6 +146,12 @@ function juntarLances(campo, lances) {
 
 /** Recebe o conteúdo de cada arquivo de ARQUIVOS (arquivos.js), pelo nome dele. */
 export function montarDados(arquivos) {
+  montarJogos(arquivos);
+  montarLances(arquivos);
+}
+
+/** Tudo, menos os LANCES de arquivos.js. */
+export function montarJogos(arquivos) {
   const cadastro = arquivos['cadastro.json'];
   lerCadastro(cadastro);
   ({ pausas, janelas, trocasNoBrasil } = arquivos['datas.json']);
@@ -152,13 +161,6 @@ export function montarDados(arquivos) {
 
   jogos = arquivos['jogos.json'].map(jogo => trocarCodigos(jogo, cadastro)).sort((a, b) => a.d.localeCompare(b.d));
   jogos.forEach(completarJogo);
-  jogadores = arquivos['jogadores.json'];
-  if (!falta()) {
-    juntarLances('gols', arquivos['gols.json']);
-    juntarLances('disputa', arquivos['disputas.json']);
-    juntarLances('perdidos', arquivos['penaltis-perdidos.json']);
-    juntarLances('cartoes', arquivos['cartoes.json']);
-  }
   realizados = jogos.filter(jogo => jogo.s);
   marcados = jogos.filter(jogo => !jogo.s);
   previstos = arquivos['previstos.json'].map(data => {
@@ -175,6 +177,17 @@ export function montarDados(arquivos) {
     }
   }
   for (const data of previstos) nomePorEndereco.d[slug(data.d)] = data.d;
+  lancesACaminho = true;
+}
+
+export function montarLances(arquivos) {
+  lancesACaminho = false;
+  jogadores = arquivos['jogadores.json'];
+  if (falta()) return;
+  juntarLances('gols', arquivos['gols.json']);
+  juntarLances('disputa', arquivos['disputas.json']);
+  juntarLances('perdidos', arquivos['penaltis-perdidos.json']);
+  juntarLances('cartoes', arquivos['cartoes.json']);
 }
 
 export function guardarMeta(conteudo) {

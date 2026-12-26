@@ -42,14 +42,11 @@ const POR_ID = {
 
 document.addEventListener('change', ({ target: campo }) => {
   const { value: valor } = campo;
-  const { f: filtroDoCalendario, ch: filtro, tt: temporada } = campo.dataset;
+  const { ch: filtro, tt: temporada } = campo.dataset;
   if (Object.hasOwn(POR_ID, campo.id)) POR_ID[campo.id](valor);
   else if (ehCampoDaComparacao(campo.id)) {
     escolherComparacao(campo.id, valor);
     redesenhar('#' + campo.id);
-  } else if (filtroDoCalendario) {
-    const { forma, dia } = lerCalendario();
-    location.hash = enderecoDoCalendario(forma, dia, comEscolha(filtroDoCalendario, valor));
   } else if (filtro && valor) {
     manterFiltrosNoLugar(true);
     location.hash = endereco(pagina, comEscolha(filtro, valor));

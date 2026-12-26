@@ -6,6 +6,7 @@ import { marcados, realizados } from '../nucleo/dados.js';
 import { MESES } from '../nucleo/datas.js';
 import { atende, endereco, filtros, pagina, RESULTADOS, rotulo, semFiltros, tela } from '../nucleo/endereco.js';
 import { esc, plural } from '../nucleo/textos.js';
+import { barraDeAtalhos } from '../pecas/blocos.js';
 import { barraDeFiltros, botaoCampeonatoInteiro } from '../pecas/filtros.js';
 import { comBotaoDeGols } from '../pecas/gols.js';
 import { pontoDoCampeonato, tabela, tabelaDeJogos } from '../pecas/linhas.js';
@@ -44,6 +45,7 @@ function jogosFuturos(botoes, futuros, previstos, filtrosDosFuturos) {
     `<div><h1>Jogos futuros</h1><p class="mut">${contagem}</p></div>`,
     `<div class="ctl">${botoes}${botaoCampeonatoInteiro()}</div>${outrosFiltros ? barraDeFiltros() : ''}`,
     escolhaDoCampeonato(filtrosDosFuturos),
+    barraDeAtalhos(),
     aguardando.length
       ? `<section class="card"><h2>Aguardando resultado (${aguardando.length})</h2>${tabelaDeJogos(aguardando)}</section>`
       : '',
@@ -104,7 +106,7 @@ function listaDeRealizados(feitos) {
     feitos.length > tela.mostrados
       ? '<p class="pe"><button id="mais" class="go">Mostrar mais 20</button></p>'
       : '';
-  const titulo = `<h2>${filtros.g ? 'Jogos' : 'Do mais recente ao mais antigo'}</h2>`;
+  const titulo = `<h2>${filtros.g ? 'Jogos' : 'Mais recentes primeiro'}</h2>`;
   const visiveis = feitos.slice().reverse().slice(0, tela.mostrados);
   return [
     `<section class="card w">${comBotaoDeGols(titulo, visiveis)}`,

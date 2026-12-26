@@ -81,7 +81,7 @@ export function graficoDeColunas(lugar, itens, classes, opcoes) {
     const total = totalDe(item);
     const mostraTotal = !ladoALado && passo > 20 && (total || sufixo);
     return [
-      `<g data-b="${i}" tabindex="0" role="link" aria-label="${item.descricao}">`,
+      `<g ${atributosDaColuna(i, item)}>`,
       `<rect x="${margem + passo * i}" y="0" width="${passo}" height="${ALTURA}" fill="transparent"/>`,
       desenhar(item.valores, classes, x, larguraDaColuna, ALTURA - BASE, alturaDe),
       mostraTotal ? numeroEmCima(meio, ALTURA - BASE - alturaDe(total) - 5, total) : '',
@@ -109,6 +109,26 @@ export function posicionarAoLado(dica, x, largura) {
   dica.style.left = Math.max(0, Math.min(largura - dica.offsetWidth, x + desvio)) + 'px';
 }
 
+/** Uma parada só na tecla Tab. Dentro do gráfico, as setas, Home e End andam pelas colunas. */
+function andarComAsSetas(lugar) {
+  const colunas = [...lugar.querySelectorAll('[data-b]')];
+  const parada = coluna => colunas.forEach(outra => outra.setAttribute('tabindex', outra == coluna ? 0 : -1));
+  parada(colunas[0]);
+  return e => {
+    const i = colunas.indexOf(e.target.closest('[data-b]'));
+    const destino = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: colunas.length - 1 }[e.key];
+    if (i < 0 || destino === undefined || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    const coluna = colunas[Math.max(0, Math.min(colunas.length - 1, destino))];
+    parada(coluna);
+    coluna.focus({ preventScroll: true });
+  };
+}
+
+/** Papel e nome de uma coluna, para o leitor de tela. Só o que abre alguma coisa é link. */
+export const atributosDaColuna = (i, { link, descricao }) =>
+  `data-b="${i}" tabindex="-1" role="${link ? 'link' : 'img'}" aria-label="${descricao}"`;
+
 /** Mostra a descrição embaixo do gráfico ao apontar. Com o dedo, o primeiro toque mostra e o segundo abre o link. */
 export function ligarDica(lugar, itens, { largura, passo, altura, margem }) {
   const dica = lugar.querySelector('.tp');
@@ -116,9 +136,10 @@ export function ligarDica(lugar, itens, { largura, passo, altura, margem }) {
     const coluna = evento.target.closest('[data-b]');
     return coluna ? +coluna.dataset.b : -1;
   };
-  let mostrado = -1;
+  let tocado = -1;
+  let ultimoToque = -Infinity;
   const mostrar = i => {
-    mostrado = i;
+    if (i < 0) tocado = -1;
     dica.hidden = i < 0;
     if (i < 0) return;
     dica.style.whiteSpace = 'normal';
@@ -136,15 +157,25 @@ export function ligarDica(lugar, itens, { largura, passo, altura, margem }) {
   lugar.onpointerleave = e => {
     if (e.pointerType != 'touch') mostrar(-1);
   };
-  lugar.onfocusin = e => {
+  // focusin e focusout não têm a forma "on...". No desenho, que é refeito a cada vez, não se acumulam
+  const desenho = lugar.querySelector('svg');
+  desenho.addEventListener('focusin', e => {
     if (e.target.matches(':focus-visible')) mostrar(itemDe(e));
-  };
+  });
+  desenho.addEventListener('focusout', () => mostrar(-1));
+  lugar.ontouchend = e => (ultimoToque = e.timeStamp);
   lugar.onclick = e => {
     const i = itemDe(e);
-    if (e.pointerType == 'touch' && i >= 0 && mostrado != i) mostrar(i);
-    else abrir(i);
+    // no Safari, o clique nem sempre diz que veio do dedo
+    const comDedo = e.pointerType == 'touch' || e.timeStamp - ultimoToque < 800;
+    if (comDedo && i >= 0 && tocado != i) {
+      mostrar(i);
+      tocado = i;
+    } else abrir(i);
   };
+  const andar = andarComAsSetas(lugar);
   lugar.onkeydown = e => {
     if (e.key == 'Enter') abrir(itemDe(e));
+    else andar(e);
   };
 }

@@ -4,7 +4,7 @@ import { agrupar, pontos } from '../calculos/retrospecto.js';
 import { marcados, realizados } from '../nucleo/dados.js';
 import { atende, endereco, filtros } from '../nucleo/endereco.js';
 import { recordesDeGols } from '../pecas/artilheiros.js';
-import { tabelaDeSequencias } from '../pecas/blocos.js';
+import { barraDeAtalhos, tabelaDeSequencias } from '../pecas/blocos.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { comBotaoDeGols } from '../pecas/gols.js';
 import { tabela, tabelaDeJogos } from '../pecas/linhas.js';
@@ -22,7 +22,7 @@ export function paginaRecordes() {
   const atual = !filtros.t && !filtros.n;
   return [
     alto,
-    '<nav class="ir" aria-label="Nesta página"></nav>',
+    barraDeAtalhos(),
     osCinco('Maiores vitórias', vitorias, (a, b) => saldo(b) - saldo(a) || b.gp - a.gp),
     osCinco('Maiores derrotas', derrotas, (a, b) => saldo(a) - saldo(b) || b.gc - a.gc),
     osCinco('Jogos com mais gols', lista.slice(), (a, b) => b.gp + b.gc - a.gp - a.gc),

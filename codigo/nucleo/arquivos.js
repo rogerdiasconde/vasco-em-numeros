@@ -1,8 +1,9 @@
 // Arquivos da pasta dados/: quais o site lê ao abrir e como busca cada um.
 
 /**
- * Arquivo novo entra aqui e em montarDados, de dados.js. O site abre sem os secundários: cada um tem o nome para o aviso
- * e o que usar no lugar. Os que têm null são essenciais: sem eles, não abre. Arquivo vazio vale como arquivo que faltou.
+ * Arquivo novo entra aqui e em montarJogos ou montarLances, de dados.js. O site abre sem os secundários: cada um tem o
+ * nome para o aviso e o que usar no lugar. Os que têm null são essenciais: sem eles, não abre. Arquivo vazio vale como
+ * arquivo que faltou.
  */
 export const ARQUIVOS = {
   'jogos.json': null,
@@ -18,6 +19,12 @@ export const ARQUIVOS = {
   'cartoes.json': ['os cartões', []],
 };
 
+/**
+ * Os lances: só são pedidos quando os jogos chegam, para não disputar a internet com eles. A tela abre antes, e as páginas
+ * que dependem deles dizem que estão carregando.
+ */
+export const LANCES = ['jogadores.json', 'gols.json', 'disputas.json', 'penaltis-perdidos.json', 'cartoes.json'];
+
 /** O único que pode vir vazio: as datas saem dele conforme os jogos são marcados. */
 export const PODE_VIR_VAZIO = ['previstos.json'];
 
@@ -26,7 +33,8 @@ export const PODE_VIR_VAZIO = ['previstos.json'];
 const VERSAO = new URL(import.meta.url).search;
 
 export async function buscarDados(arquivo) {
-  const resposta = await fetch('dados/' + arquivo + VERSAO);
+  // jogos e cadastro já foram pedidos pelo index.html
+  const resposta = await (globalThis.adiantados?.[arquivo] || fetch('dados/' + arquivo + VERSAO));
   if (!resposta.ok) throw new Error(`${arquivo}: resposta ${resposta.status}`);
   return resposta.json();
 }

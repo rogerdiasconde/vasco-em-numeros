@@ -6,7 +6,7 @@ O que o site mostra e como se comporta está em `regras-do-produto.md`, que venc
 
 ## De onde vem cada regra
 
-A base é a Apple HIG. Os outros cinco sistemas entram onde ela não dá número para a web.
+A base é a Apple HIG. Cada um dos outros cinco responde por um assunto só, para os padrões não se misturarem.
 
 | Assunto | Regra adotada | Origem |
 |---|---|---|
@@ -14,10 +14,12 @@ A base é a Apple HIG. Os outros cinco sistemas entram onde ela não dá número
 | Letra | Tamanhos da Apple: 11, 12, 13, 15, 17, 20, 22, 28 e 34. Nunca menos de 11 | [Apple, Typography](https://developer.apple.com/design/human-interface-guidelines/typography) |
 | Toque | Botão e campo com 44 px de altura | [Apple, Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility), igual à [Fluent](https://fluent2.microsoft.design/layout) na web |
 | Contraste | Texto com 4,5:1. Contorno de botão e campo com 3:1 | Apple e WCAG AA |
-| Espaço | Uma escala, com base 8 e meios passos de 4 | [Carbon](https://carbondesignsystem.com/elements/spacing/overview/), igual à [Atlassian](https://atlassian.design/foundations/spacing) nos valores usados |
-| Medida com nome | Nenhum valor solto no estilo: sempre `var(--...)` | [Fluent](https://fluent2.microsoft.design/layout) e Atlassian |
+| Espaço | Uma escala, com base 8 e meios passos de 4 | [Atlassian](https://atlassian.design/foundations/spacing) |
+| Medida com nome | Nenhum valor solto no estilo: sempre `var(--...)` | [Fluent](https://fluent2.microsoft.design/layout) |
 | Grade | 12 colunas. Os espaços da grade saem da mesma escala | Fluent. As 24 da [Ant Design](https://ant.design/docs/spec/layout) dividem as mesmas 12 ao meio, e o site não precisa |
-| Telas | Decidir pela largura da janela, não pelo aparelho. Um painel no estreito, dois no largo | [Material 3](https://m3.material.io/foundations/layout/applying-layout) e Apple (compacto e regular) |
+| Telas | Decidir pela largura da janela, não pelo aparelho. Um painel no estreito, dois no largo | [Material 3](https://m3.material.io/foundations/layout/applying-layout) |
+| Tabelas e gráficos | Número à direita, legenda perto do desenho, valor na barra quando cabe, vão explicado quando falta dado | [Carbon](https://www.carbondesignsystem.com/data-visualization/getting-started/) |
+| Ordem da página | Do resumo ao detalhe, com menu nas páginas longas | [Ant Design](https://ant.design/docs/spec/layout) |
 
 **O que ficou de fora:** as escalas de 6, 10 e 20 px da Fluent, da Atlassian e da Ant Design, para não misturar escalas. O Liquid Glass da Apple, as sombras e os cantos grandes da Material, porque o site é minimalista, sem caixas arredondadas nem sombras.
 
@@ -102,12 +104,21 @@ A função é a mesma em todas as telas. Muda só a arrumação.
 ## Botões, campos e quadros
 
 - Altura de 44 px (`--toque`) e canto de 4 px (`--raio`). Quadros e tabelas têm canto reto.
-- Link dentro de uma linha de tabela tem pelo menos 24 px de altura. A linha inteira também abre o jogo ou a página.
+- Link dentro de uma linha de tabela tem pelo menos 24 px de altura e de largura. No celular, data, rodada, estádio e campanha chegam perto de 30 px, o que a linha comporta. A linha inteira também abre o jogo ou a página.
 - Contorno de controle em `--borda`, de quadro em `--quadro` e de linha em `--line`. Assim se vê o que é botão.
 - Texto secundário e provisório em `--mut`, o único cinza de texto.
 - O foco do teclado é um contorno vermelho de 3 px.
 - Cor nunca é o único sinal: o resultado tem a letra V, E ou D, e o gráfico tem legenda.
+- Filtro é sempre o mesmo botão, em todas as páginas: `barraDeFiltros`.
 - Nota ou link no fim de um bloco usa a classe `pe`.
+
+## Gráficos
+
+- O valor aparece em cima da barra sempre que cabe, também no celular.
+- Ano sem dado mantém o lugar no eixo, e uma linha embaixo do título diz por quê.
+- Nome escrito dentro do gráfico fica onde nenhuma linha passa.
+- No mouse, apontar mostra e tocar abre. No dedo, o primeiro toque mostra e o segundo abre.
+- No teclado, cada gráfico é uma parada só. Setas, Home e End andam por ele, e Enter abre. O nome de cada barra é lido pelo leitor de tela.
 
 ## Ao mexer na tela
 

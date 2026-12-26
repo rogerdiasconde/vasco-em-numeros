@@ -22,7 +22,10 @@ COMECOS = ("", "a-", "c-", "jogo-", "t-", "calendario-mes-", "adversarios--u-", 
 # a página em branco, aberta entre um teste e outro, não tem armazenamento
 ERRO_ESPERADO = "Access is denied for this document"
 ADULTERAR = """for (const k of ['tema', 'faixas', 'pausas', 'janela'])
-  localStorage.setItem(k, '"><img src=x onerror=window.__x=1>')"""
+  localStorage.setItem(k, '"><img src=x onerror=window.__x=1>');
+  const titulo = '<img src=x onerror=window.__x=1>';
+  localStorage.setItem('buscas', JSON.stringify([
+    { link: 'javascript:window.__x=1', titulo }, { link: '#a-"><img src=x onerror=window.__x=1>', titulo }, { link: '#jogos', titulo }, null]));"""
 SITUACAO = """[!!window.__x, document.querySelector('#m')?.innerText.length || 0, !!document.querySelector('#m img')]"""
 
 problemas, erros, enderecos = [], [], set()
@@ -63,6 +66,11 @@ with S() as p:
     for tela in ("rodadas", "calendario"):
         abrir_tela(tela, 300)
         conferir(f"armazenamento adulterado em {tela}")
+    pagina.click("#lupa")
+    pagina.wait_for_timeout(200)
+    links = pagina.eval_on_selector_all("#bgr a", "lista => lista.map(a => a.getAttribute('href'))")
+    if links != ["#jogos"] or pagina.locator("#bgr img").count() or pagina.evaluate("!!window.__x"):
+        problemas.append(f"últimas buscas adulteradas: {links}")
 
     de_fora = {e for e in enderecos if e and not e.startswith("127.0.0.1:")}
     if de_fora:

@@ -29,7 +29,7 @@ npm install --prefix testes axe-core   # só para o teste de acessibilidade
 
 | Comando | Confere | Esperado |
 |---|---|---|
-| `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `166 de 166` |
+| `python3 testes/funcoes.py` | Menu, busca, filtros, calendário, comparações, partida | `188 de 188` |
 | `node testes/contas.mjs` | As contas do site, sem navegador: tabus, sequências, semana livre, períodos e campanhas. Precisa do Node 22 ou mais novo | `fail 0` |
 | `python3 testes/conferidor.py` | O conferidor recusa cada valor errado e avisa cada pendência. Não usa navegador | `Tudo certo` |
 | `python3 testes/atualizacao.py` | O comando que atualiza um jogo muda só o que foi pedido, lança gols, pênaltis e cartões e recusa pedido errado. Não usa navegador | `Tudo certo` |

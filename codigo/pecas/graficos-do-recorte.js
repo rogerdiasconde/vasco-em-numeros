@@ -5,7 +5,7 @@ import { agrupar, pontos, separar } from '../calculos/retrospecto.js';
 import { marcados, realizados } from '../nucleo/dados.js';
 import { endereco, filtros } from '../nucleo/endereco.js';
 import { $, plural } from '../nucleo/textos.js';
-import { graficoDeColunas, ligarDica } from './graficos.js';
+import { atributosDaColuna, graficoDeColunas, ligarDica } from './graficos.js';
 import { jogosPorAno, jogosPorMes } from './jogo-a-jogo.js';
 
 const GRAFICOS = {
@@ -147,7 +147,7 @@ function desenharPosicoes(lugar) {
     const posicao = posicaoEm(ano);
     const mostraAno = passo > 28 || (anos.length - 1 - i) % 2 == 0;
     return [
-      `<g data-b="${i}" tabindex="${posicao ? 0 : -1}" role="link" aria-label="${itens[i].descricao}">`,
+      `<g ${atributosDaColuna(i, itens[i])}>`,
       `<rect x="${margem + passo * i}" y="0" width="${passo}" height="${altura}" fill="transparent"/>`,
       posicao ? ponto(i, posicao) : '',
       mostraAno ? `<text x="${x(i)}" y="${altura - 5}" text-anchor="middle">'${ano.slice(2)}</text>` : '',

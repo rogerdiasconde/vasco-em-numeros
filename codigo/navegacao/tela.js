@@ -66,8 +66,11 @@ export function abrirEndereco() {
   desenhar();
 }
 
+let desenhado = '';
+
 export function desenhar() {
-  $('#m').innerHTML = conteudoDaPagina();
+  desenhado = conteudoDaPagina();
+  $('#m').innerHTML = desenhado;
   lembrarFiltros();
   desenharMenu();
   // daqui para baixo, o que depende da página já estar na tela
@@ -88,6 +91,19 @@ export function desenhar() {
   }
 }
 
+/** Leva o foco ao título, sem contorno: o leitor de tela diz a página nova, e o Tab continua dali. */
+export function focarTitulo() {
+  const titulo = $('#m h1');
+  if (!titulo) return;
+  titulo.tabIndex = -1;
+  titulo.focus({ preventScroll: true });
+}
+
+/** Depois de trocar de página, o que estava selecionado sumiu ou ficou no menu. */
+export function anunciarPagina() {
+  if (!$('#m').contains(document.activeElement) && !$('#bg').open) focarTitulo();
+}
+
 // ---- desenhar sem a página pular
 
 /** Refaz a tela na mesma rolagem. "foco" é o que continua selecionado para quem usa o teclado. */
@@ -96,6 +112,22 @@ export function redesenhar(foco) {
   desenhar();
   scrollTo({ top: altura, behavior: 'instant' });
   focar(foco);
+}
+
+/**
+ * Os lances chegaram depois de a tela abrir. Refaz só se algo mudou, sem tirar do lugar o título que a pessoa está vendo
+ * nem o que está selecionado.
+ */
+export function completarTela() {
+  lerEndereco(abrirEndereco);
+  if (conteudoDaPagina() == desenhado) return;
+  const titulos = () => [...document.querySelectorAll('#m h2')];
+  const visto = scrollY > 0 && titulos().find(titulo => titulo.getBoundingClientRect().bottom > 0);
+  const antes = visto && { texto: visto.textContent, top: visto.getBoundingClientRect().top };
+  const selecionado = $('#m').contains(document.activeElement) && seletorDe(document.activeElement);
+  redesenhar(selecionado && '#m ' + selecionado);
+  const mesmo = antes && titulos().find(titulo => titulo.textContent == antes.texto);
+  if (mesmo) scrollBy({ top: mesmo.getBoundingClientRect().top - antes.top, behavior: 'instant' });
 }
 
 export const focar = seletor => seletor && $(seletor)?.focus({ preventScroll: true });
@@ -113,7 +145,6 @@ const pontoFixo = () => $('#cm') || (mantemFiltrosNoLugar ? $('.chips') : null);
 function seletorDe(elemento) {
   if (elemento?.id) return '#' + elemento.id;
   if (elemento?.dataset?.ch) return `[data-ch="${elemento.dataset.ch}"]`;
-  if (elemento?.dataset?.f) return `[data-f="${elemento.dataset.f}"]`;
   const nome = elemento?.getAttribute?.('aria-label');
   return nome ? `[aria-label="${nome}"]` : '';
 }

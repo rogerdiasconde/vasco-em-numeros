@@ -1,6 +1,7 @@
 // Campos de busca (o geral, #bgi, e o das listas, #bs) e uso do teclado.
 
 import { abrirMenuMais, menuMaisAberto } from './menu.js';
+import { guardarBusca } from '../nucleo/preferencias.js';
 import { $ } from '../nucleo/textos.js';
 import { abrirBusca, mostrarResultados } from '../pecas/busca.js';
 import { abrirSugestoes, filtrarLista } from '../pecas/lista-na-tela.js';
@@ -56,8 +57,10 @@ document.addEventListener('keydown', e => {
 // ---- busca geral: #bg é a janela e #bgr, os resultados
 
 $('#bg').addEventListener('click', e => {
+  const resultado = e.target.closest('#bgr a');
+  if (resultado) guardarBusca(resultado.getAttribute('href'), resultado.querySelector('b').textContent);
   // toque fora da janela ou em um resultado
-  if (e.target.id == 'bg' || e.target.closest('a')) $('#bg').close();
+  if (e.target.id == 'bg' || resultado) $('#bg').close();
 });
 
 addEventListener('keydown', e => {
@@ -82,7 +85,7 @@ function teclaNaBusca(e) {
   } else if (e.key == 'ArrowUp' && i >= 0) {
     e.preventDefault();
     (resultados[i - 1] || $('#bgi')).focus();
-  } else if (e.key == 'Enter' && e.target.id == 'bgi') {
+  } else if (e.key == 'Enter' && e.target.id == 'bgi' && e.target.value.trim()) {
     e.preventDefault();
     resultados[0].click();
   }

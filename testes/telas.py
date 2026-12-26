@@ -100,7 +100,7 @@ FOTOS = [
     ("jogos", "jogos", [(CLICA, "#mais"), (ESCOLHE, "[data-ch=t]", "2025"), (ESCOLHE, "[data-ch=s]", "V"), (CLICA, "[data-rm=t]"), (CLICA, "#vol")]),
     ("gols", "jogos--g-gols-pro", []),
     ("futuros", "futuros", [(CLICA, "#int"), (CLICA, ".fc a >> nth=2")]),
-    ("calendário", "calendario", [(CLICA, "#cfi"), (CLICA, "#jan"), (CLICA, "#pau"), (CLICA, "#int"), (CLICA, "[aria-label='Próximo mês']"), (CLICA, "[aria-label='Próximo mês']"), (CLICA, "[aria-label='Próximo mês']"), (ESCOLHE, "#cm", "6"), (ESCOLHE, "#cm", "7"), (ESCOLHE, "#cm", "9"), (ESCOLHE, "#ca", "2024"), (ESCOLHE, "[data-f=c]", "Brasileirão"), (CLICA, ".seg a >> nth=1")]),
+    ("calendário", "calendario", [(CLICA, "#cfi"), (CLICA, "#jan"), (CLICA, "#pau"), (CLICA, "#int"), (CLICA, "[aria-label='Próximo mês']"), (CLICA, "[aria-label='Próximo mês']"), (CLICA, "[aria-label='Próximo mês']"), (ESCOLHE, "#cm", "6"), (ESCOLHE, "#cm", "7"), (ESCOLHE, "#cm", "9"), (ESCOLHE, "#ca", "2024"), (ESCOLHE, "[data-ch=c]", "Brasileirão"), (CLICA, ".seg a >> nth=1")]),
     ("calendário, dia", "calendario-mes-2026-04-01", [(CLICA, ".cal a.d >> nth=1")]),
     ("calendário, linha do ano", "calendario-mes-2026-04-01", [(PASSA, "#ano .yj .yg >> nth=8"), (PASSA, "#ano [data-tn] >> nth=0")]),
     ("calendário, 2027 inteiro", "calendario-mes-2027-05-01", [(CLICA, "#cfi"), (CLICA, "#int"), (CLICA, "details summary")]),
