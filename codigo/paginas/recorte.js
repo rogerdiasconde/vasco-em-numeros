@@ -103,7 +103,7 @@ function blocosDoCampeonato(futuros) {
     `<section class="card"><h2>Edição por edição</h2>${tabelaDeEdicoes(campeonato)}</section>`,
     emDisputa
       ? `<section class="card"><h2>Edição de ${temporada}</h2>${tabelaDeJogos(futuros.slice(0, 3))}` +
-        `<p class="mut" style="padding-top:10px"><a href="${comFiltro('t', temporada)}" class="go">` +
+        `<p class="mut pe"><a href="${comFiltro('t', temporada)}" class="go">` +
         'Ver a edição completa</a></p></section>'
       : '',
   ].join('');
@@ -157,7 +157,7 @@ function detalhes(lista, emUso) {
       if (!somas.length || (somas.length == 1 && filtro != 'c')) return '';
       const todos =
         somas.length > 6
-          ? `<p style="padding-top:10px"><a href="${endereco(listaDoFiltro(filtro), filtros)}" class="go">` +
+          ? `<p class="pe"><a href="${endereco(listaDoFiltro(filtro), filtros)}" class="go">` +
             `Ver ${filtro == 'c' || filtro == 't' ? 'as' : 'os'} ${somas.length} ${NOME_DA_LISTA[filtro].toLowerCase()}</a></p>`
           : '';
       const nome = NOME_DO_FILTRO[filtro];
@@ -209,5 +209,5 @@ function tabelaDaComparacao(lista, filtro, outro) {
     ([nome, conta]) => `<tr><td>${nome}</td><td><b>${deste[conta]}</b></td><td><b>${doOutro[conta]}</b></td></tr>`,
   );
   const nomes = `<tr><th></th><th>${esc(filtros[filtro])}</th><th>${esc(outro)}</th></tr>`;
-  return `<table style="margin-top:12px">${nomes}${linhas.join('')}</table>`;
+  return `<table class="cmpv">${nomes}${linhas.join('')}</table>`;
 }

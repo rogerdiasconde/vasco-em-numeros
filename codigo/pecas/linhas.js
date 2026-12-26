@@ -43,7 +43,7 @@ export const numeroComLink = (numero, filtrosDoLink) =>
 
 /** "Ver todos", só quando a tela mostrou uma parte (5). */
 export const verTodos = (quantos, link, texto) =>
-  quantos > 5 ? `<p style="padding-top:10px"><a class="go" href="${link}">${texto}</a></p>` : '';
+  quantos > 5 ? `<p class="pe"><a class="go" href="${link}">${texto}</a></p>` : '';
 
 // ---- nome da rodada
 
@@ -157,7 +157,7 @@ const CABECALHO_DOS_JOGOS =
 export function tabelaDeJogos(jogos, base) {
   if (!jogos.length) return '<p class="mut">Nenhuma partida neste recorte.</p>';
   const nota = jogos.some(jogo => jogo.pj && jogo.se)
-    ? '<p class="mut" style="padding-top:8px">* Se o Vasco avançar até essa fase.</p>'
+    ? '<p class="mut pe">* Se o Vasco avançar até essa fase.</p>'
     : '';
   return tabela(CABECALHO_DOS_JOGOS, jogos.map(jogo => linhaDeJogo(jogo, base)).join('') + nota);
 }

@@ -8,7 +8,7 @@ Site estático com os jogos oficiais do time principal do Vasco desde 2006. Ende
 
 | Vai mexer em | Ler |
 |---|---|
-| Tela, texto, navegação ou cor | `docs/regras-do-produto.md` |
+| Tela, texto, navegação ou cor | `docs/regras-do-produto.md` e `docs/padrao-visual.md` |
 | Código | `docs/arquitetura.md` |
 | Qualquer arquivo de `dados/` ou `fontes/` | `docs/identificadores.md` e `docs/dados.md`. Gols, pênaltis e cartões: também `fontes/README.md` |
 | Resultado ou data de um jogo | Usar o roteiro `/atualizar-jogo` |
@@ -62,6 +62,7 @@ python3 testes/jogadores.py       # precisa terminar em "Tudo certo"
 python3 testes/cartoes.py         # precisa terminar em "Tudo certo"
 python3 testes/penaltis.py        # precisa terminar em "Tudo certo"
 python3 testes/largura.py         # precisa mostrar só "fim"
+python3 testes/padrao.py          # se mexeu no estilo ou na tela: precisa terminar em "Tudo certo"
 python3 testes/seguranca.py       # se mexeu em busca, endereço ou armazenamento
 python3 testes/acessibilidade.py  # se mexeu em cor ou tamanho
 python3 testes/telas.py           # se mexeu no código sem querer mudar a tela: precisa dar "Nenhuma diferença"

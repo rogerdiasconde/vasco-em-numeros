@@ -68,7 +68,7 @@ function recordesDeTemporada(lista) {
   const linhas = MARCAS.map(marca => linhaDaMarca(marca.media ? comMedia : anos, marca));
   const nota =
     comMedia.length < anos.length
-      ? `<p class="mut" style="padding-top:10px">Médias: anos com pelo menos ${minimo} jogos.</p>`
+      ? `<p class="mut pe">Médias: anos com pelo menos ${minimo} jogos.</p>`
       : '';
   const cabecalho = '<div class="t rs3 h"><span></span><span>Marca</span><span>Ano</span></div>';
   return `<section class="card"><h2>Temporadas</h2>${tabela(cabecalho, linhas.join(''))}${nota}</section>`;

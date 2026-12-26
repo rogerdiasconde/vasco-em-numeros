@@ -31,7 +31,7 @@ export function tabelaDeJogadores({
   });
   const mostrarMais =
     lista.length > tela[limite]
-      ? `<p style="padding-top:12px"><button data-mais="${limite}" class="go">Mostrar mais 20</button></p>`
+      ? `<p class="pe"><button data-mais="${limite}" class="go">Mostrar mais 20</button></p>`
       : '';
   const alto = `<div class="t ${classe} h">${botaoDeOrdem(chave, 0, quem, 'nome')}${cabecalho.join('')}</div>`;
   return tabela(grupos + alto, linhas.join('')) + mostrarMais;

@@ -32,12 +32,12 @@ function larguraQueCabe(espaco, quantos, entre, maximo) {
 
 function ajustarQuadradinhos() {
   const pontos = pontosPorPx();
-  // --p17, por exemplo, é 17 px arredondados para pontos inteiros. O estilo usa
-  for (const px of [2, 3, 4, 6, 17, 24, 26, 30, 32])
+  // --p16, por exemplo, é 16 px arredondados para pontos inteiros. O estilo usa
+  for (const px of [3, 6, 16, 32])
     document.documentElement.style.setProperty('--p' + px, Math.max(1, Math.round(px * pontos)) / pontos + 'px');
 
   for (const mes of document.querySelectorAll('.mj')) {
-    const lado = Math.max(1, larguraQueCabe(mes.clientWidth, mes.children.length, 2, 17));
+    const lado = Math.max(1, larguraQueCabe(mes.clientWidth, mes.children.length, 2, 16));
     mes.style.setProperty('--w', lado / pontos + 'px');
   }
   for (const grafico of document.querySelectorAll('.cj')) {
@@ -48,7 +48,7 @@ function ajustarQuadradinhos() {
       grafico.style.gridTemplateColumns = `repeat(${quantos},${largura / pontos}px)`;
     } else
       for (const linha of grafico.querySelectorAll(':scope>div>div')) {
-        const largura = larguraQueCabe(linha.clientWidth, linha.children.length, 3, 42);
+        const largura = larguraQueCabe(linha.clientWidth, linha.children.length, 4, 44);
         linha.style.setProperty('--w', largura / pontos + 'px');
       }
   }
@@ -84,7 +84,7 @@ function alinharLinhaDoAno() {
 const FORMATO_LONGO = 'l';
 const FORMATO_CURTO = 'c';
 const FORMATO_CELULAR = 'p';
-const ESPACO_ENTRE_COLUNAS = { l: 14, c: 9 };
+const ESPACO_ENTRE_COLUNAS = { l: 12, c: 8 };
 const LARGURA_DO_RESULTADO = { l: 28, c: 24 };
 const LARGURA_DO_DESFECHO = 20;
 
@@ -220,8 +220,8 @@ function medirColunas(pagina, escondida, formato) {
  * Serve se elas ficarem com pelo menos 30% do caminho entre a largura curta e a comprida.
  */
 function larguraIntermediaria(largura, longas, curtas) {
-  // a letra do formato comprido é 9% maior
-  const minimas = longas.map((longa, i) => Math.min(Math.ceil(curtas[i] * 1.09) + 2, longa));
+  // a letra do formato comprido é 16% maior: 15 px, e não 13
+  const minimas = longas.map((longa, i) => Math.min(Math.ceil(curtas[i] * 1.16) + 2, longa));
   const fixas = somar(longas.filter((_, i) => !COLUNAS_DE_NOME.includes(i)));
   const paraNomes = largura - ESPACO_ENTRE_COLUNAS.l * 10 - fixas;
   const soNomes = colunas => somar(COLUNAS_DE_NOME.map(i => colunas[i]));
@@ -234,6 +234,8 @@ function larguraIntermediaria(largura, longas, curtas) {
 
 const LETRA_DO_CELULAR = 15;
 const MENOR_LETRA = 12;
+/** A letra acompanha o tamanho escolhido no navegador, que por padrão é 16 px. */
+const emRem = px => px / 16 + 'rem';
 
 /** No celular, a letra dos times diminui até o maior nome caber. */
 function medirCelular(pagina, escondida) {
@@ -241,9 +243,9 @@ function medirCelular(pagina, escondida) {
   const placares = [...escondida.querySelectorAll('.gm:not(.h) .k')];
   const doPlacar = Math.ceil(Math.max(...placares.map(larguraDoTexto))) + 'px';
   pagina.style.setProperty('--k', doPlacar);
-  pagina.style.setProperty('--nf', LETRA_DO_CELULAR + 'px');
+  pagina.style.setProperty('--nf', emRem(LETRA_DO_CELULAR));
   const times = [...escondida.querySelectorAll('.gm:not(.h) .ho,.gm:not(.h) .aw')];
   const reducao = Math.min(1, ...times.map(time => (time.clientWidth - 1) / larguraDoTexto(time)));
   const letra = Math.max(MENOR_LETRA, Math.floor(LETRA_DO_CELULAR * reducao * 4) / 4);
-  return { formato: FORMATO_CELULAR, variaveis: { '--k': doPlacar, '--nf': letra + 'px' } };
+  return { formato: FORMATO_CELULAR, variaveis: { '--k': doPlacar, '--nf': emRem(letra) } };
 }

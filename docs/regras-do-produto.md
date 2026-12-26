@@ -20,6 +20,8 @@ Decisões de produto em vigor. Qualquer mudança depende da aprovação do mante
 
 ## Visual
 
+Espaço, grade, letra e larguras de tela: `padrao-visual.md`.
+
 - Só escuro, com um fundo único. Fonte Archivo. Minimalista, sem caixas arredondadas, sombras ou faixa transversal. Links sem sublinhado vermelho.
 - Verde, amarelo e vermelho são vitória, empate e derrota. Exceções: início e fim de pausa e de janela, e a cor do cartão, sempre com o tipo do vermelho por escrito.
 - Cada campeonato tem a sua cor, diferente das de resultado. Casa em tom forte, fora em tom suave.

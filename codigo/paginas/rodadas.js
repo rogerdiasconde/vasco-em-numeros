@@ -173,6 +173,6 @@ function tabelaDaRodada(temporadas) {
   return [
     `<section class="card"><h2>Na ${rodada}ª rodada: ${extremos}</h2>`,
     tabela(CABECALHO_DA_RODADA, linhas.join('')),
-    '<p class="mut" style="padding-top:10px">Inclui os jogos adiados.</p></section>',
+    '<p class="mut pe">Inclui os jogos adiados.</p></section>',
   ].join('');
 }

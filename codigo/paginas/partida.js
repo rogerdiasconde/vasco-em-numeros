@@ -44,7 +44,7 @@ export function paginaDaPartida(texto) {
       ? barraComLegenda(somar(anteriores), ateAqui) + tabelaDeJogos(anteriores.slice(-5).reverse(), SEM_FILTROS)
       : '<p class="mut">Primeiro jogo entre os dois desde 2006.</p>',
     outrosJogos
-      ? `<p style="padding-top:10px"><a href="${endereco('', daqui)}" class="go">Ver todo o confronto</a></p>`
+      ? `<p class="pe"><a href="${endereco('', daqui)}" class="go">Ver todo o confronto</a></p>`
       : '',
     `</section></div><div class="par">${tabus(anteriores, ateAqui, true)}${fatos(anteriores)}</div>`,
   ].join('');
