@@ -6,7 +6,7 @@ A data fica parada em 23/12/2026, e os dados são os fixos de dados_fixos.py. Jo
 Rodar: python3 testes/funcoes.py
 Precisa de: pip install playwright && playwright install chromium
 """
-from comum import S, abrir, U, HOJE, NAVEGADOR, usar_dados_fixos
+from comum import S, abrir, U, HOJE, NAVEGADOR, usar_dados_fixos, RAIZ
 from dados_fixos import dados_fixos
 usar_dados_fixos();G=dados_fixos('jogos.json')
 FEITOS=sum('gp' in j for j in G);MARCADOS=len(G)-FEITOS
@@ -179,7 +179,7 @@ with S() as p:
         raiz=U.split('/index.html')[0];h=c.new_page();falhas=[]
         def entregar(r):
             nome=r.request.url.split('/vasco-em-numeros/')[1].split('?')[0].split('#')[0]
-            r.fulfill(response=r.fetch(url=f"{raiz}/{'404.html' if nome.startswith('nada') else nome or 'index.html'}"))
+            r.fulfill(path=RAIZ/('404.html' if nome.startswith('nada') else nome or 'index.html'))
         h.route('**/vasco-em-numeros/**',entregar);h.on('response',lambda r:r.ok or falhas.append(r.url))
         h.goto(raiz+'/vasco-em-numeros/nada/existe');certo='Página não encontrada' in h.inner_text('h1') and h.evaluate("getComputedStyle(document.body).backgroundColor")=='rgb(16, 16, 16)' and h.evaluate('document.documentElement.scrollWidth<=innerWidth')
         h.click('text=Ver todos os jogos');h.wait_for_selector('#m .gm:not(.h)');certo=certo and h.url.endswith('/vasco-em-numeros/#jogos');h.close();return certo and not falhas
