@@ -4,7 +4,7 @@ import { agrupar, sequenciaAtual } from '../calculos/retrospecto.js';
 import { estadioForaDeUso } from '../nucleo/dados.js';
 import { dataCompleta } from '../nucleo/datas.js';
 import { endereco, enderecoDoJogo, valorDe } from '../nucleo/endereco.js';
-import { nomeDaRodada, placar } from '../nucleo/jogo.js';
+import { nomeDaRodada, placar, placarDaDisputa } from '../nucleo/jogo.js';
 import { esc, plural } from '../nucleo/textos.js';
 import { linhaDupla, tabela } from './linhas.js';
 
@@ -62,7 +62,7 @@ function linhaDosPenaltis(jogos) {
     return +vasco > +adversario;
   }).length;
   const ultimo = jogos.at(-1);
-  const texto = `${placar(ultimo)}, ${ultimo.p.replace('x', '\u00a0×\u00a0')} nos pênaltis`;
+  const texto = `${placar(ultimo)}, ${placarDaDisputa(ultimo, '\u00a0')} nos pênaltis`;
   return linhaDupla(
     'Pênaltis',
     plural(vencidas, 'vencida', 'vencidas') + ', ' + plural(jogos.length - vencidas, 'perdida', 'perdidas'),

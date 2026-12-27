@@ -11,7 +11,7 @@ import { linhaDosGols } from './gols.js';
 export const compridoOuCurto = (comprido, curto) =>
   `<span class="ln">${comprido}</span><span class="sh">${curto}</span>`;
 
-export const nomeComCurto = nome => (nomeCurto[nome] ? compridoOuCurto(esc(nome), nomeCurto[nome]) : esc(nome));
+export const nomeComCurto = nome => (nomeCurto[nome] ? compridoOuCurto(esc(nome), esc(nomeCurto[nome])) : esc(nome));
 
 /** Dado que ainda pode mudar: aparece em itálico. */
 export const provisorio = (ehProvisorio, texto) => (ehProvisorio ? `<i class="prv">${texto}</i>` : texto);
@@ -123,7 +123,7 @@ function placarDaLinha(jogo) {
   const gols = mandantePrimeiro([jogo.gp, jogo.gc]).join(' × ');
   if (!jogo.p) return gols;
   const [mandante, visitante] = mandantePrimeiro(jogo.p.split('x'));
-  return `(${mandante}) ${gols} (${visitante})`;
+  return `(${esc(mandante)}) ${gols} (${esc(visitante)})`;
 }
 
 function horarioDaLinha(jogo) {

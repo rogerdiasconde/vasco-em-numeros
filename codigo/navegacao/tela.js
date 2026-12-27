@@ -6,6 +6,7 @@ import { atualizarVoltar } from './voltar.js';
 import { filtros, lerEndereco, LISTAS, pagina } from '../nucleo/endereco.js';
 import { $ } from '../nucleo/textos.js';
 import { lembrarFiltros, paginaCalendario } from '../paginas/calendario.js';
+import { mesNaoExiste } from '../paginas/calendario-endereco.js';
 import { desenharComparacao } from '../paginas/comparar-temporadas.js';
 import { paginaInicio } from '../paginas/inicio.js';
 import { paginaJogos } from '../paginas/jogos.js';
@@ -41,14 +42,16 @@ const PAGINAS = {
   sobre: paginaSobre,
 };
 
+const NAO_EXISTE = 'Página não encontrada';
+
 function conteudoDaPagina() {
   if (Object.hasOwn(PAGINAS, pagina)) return PAGINAS[pagina]();
-  if (pagina.startsWith('calendario')) return paginaCalendario();
+  if (pagina.startsWith('calendario')) return mesNaoExiste() ? paginaNaoAchei(NAO_EXISTE) : paginaCalendario();
   if (ehRodadas(pagina)) return paginaRodadas();
   if (pagina.startsWith('jogador-')) return paginaDoJogador(pagina);
   if (pagina.startsWith('jogo-')) return paginaDaPartida(pagina);
   if (Object.hasOwn(LISTAS, pagina)) return paginaDeLista(LISTAS[pagina]);
-  if (pagina && !Object.keys(filtros).length) return paginaNaoAchei('Página não encontrada');
+  if (pagina && !Object.keys(filtros).length) return paginaNaoAchei(NAO_EXISTE);
   return paginaDoRecorte();
 }
 

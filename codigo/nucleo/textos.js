@@ -2,7 +2,7 @@
 
 export const $ = seletor => document.querySelector(seletor);
 
-/** Protege o texto antes de ir para a tela. Usar sempre com texto digitado ou vindo do endereço. */
+/** Protege o texto antes de ir para a tela. Usar sempre com texto digitado, vindo do endereço ou dos dados. */
 export const esc = texto => String(texto).replace(/[&<>"']/g, letra => '&#' + letra.charCodeAt(0) + ';');
 
 const semAcento = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');

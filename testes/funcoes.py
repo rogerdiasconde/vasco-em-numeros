@@ -83,6 +83,7 @@ with S() as p:
     T(P('calendário: filtro por adversário'),lambda:(go('calendario-mes-2027-03-01'),abre(),g.select_option('[data-ch=a]','Flamengo'),W(),g.locator('.cal a.d').count()==1)[-1])
     T(P('resumo do ano: botão troca para as janelas'),lambda:(go('calendario-mes-2027-02-01'),g.click('[data-vj=janelas]'),W(),tx('#ano .ys.mx').startswith('10') and '1ª janela aberta' in tx('#ano') and g.get_attribute('[data-vj=janelas]','aria-current')=='true')[-1])
     T(P('resumo do ano: botão volta para os campeonatos'),lambda:(g.click('[data-vj=campeonatos]'),W(),'Jogos sem folga' in tx('#ano') and 'janela aberta' not in tx('#ano'))[-1])
+    T(P('calendário: mês que não existe'),lambda:all((go(e),'Página não encontrada' in tx('h1'))[-1] for e in ('calendario-mes-2026-13-01','calendario-lista-2026-00-01')))
     T(P('calendário: lista'),lambda:(go('calendario-mes-2026-04-01'),g.locator('.seg a',has_text='Lista').click(),W(),g.locator('#m .gm:not(.h)').count()==9)[-1])
     def lista_no_mesmo_mes():
         lista=lambda:(g.locator('.seg a',has_text='Lista').click(),W())

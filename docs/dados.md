@@ -105,6 +105,7 @@ Só entra período com começo e fim em fonte. **Pausa é só a que parou o Bras
 | Dois jogos no mesmo dia, jogo com placar em data que ainda não chegou | Jogo que passou sem placar |
 | Fase que o site não conhece naquele campeonato, ou escrita de outro jeito | Vaga, posição na Série B ou período do calendário diferente da `main` |
 | Campo ou lista que falta, sobra, está vazio ou é do tipo errado. Ano que some de `temporadas.json` | |
+| Texto com `<`, `>`, aspas ou `&`, que poderia esconder código em um nome | |
 | Data prevista com campeonato, estádio ou data errada | Data prevista que já pode sair de `previstos.json` |
 | Gols que não somam o placar, cobranças que não somam a disputa | Jogo sem os gols, a disputa ou os cartões, e gol com autor a confirmar |
 | Minuto impossível, gols fora da ordem, pênalti defendido sem goleiro, cobrador que repete antes dos outros, pessoa nos dois times do mesmo jogo | Lance de jogo antigo, nome ou posição de jogador diferente da `main` |

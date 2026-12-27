@@ -4,7 +4,7 @@ import { cobradores, cobrancas, goleiros, placarDas, teveDisputa, venceuADisputa
 import { ARQUIVOS_DOS_LANCES, falta, realizados } from '../nucleo/dados.js';
 import { atende, endereco, enderecoDoJogo, filtros, pagina } from '../nucleo/endereco.js';
 import { dataCompleta } from '../nucleo/datas.js';
-import { faseCompleta } from '../nucleo/jogo.js';
+import { faseCompleta, placarDaDisputa } from '../nucleo/jogo.js';
 import { esc, juntarComE, plural } from '../nucleo/textos.js';
 import { avisoDeFalta } from '../pecas/falta.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
@@ -54,7 +54,7 @@ function blocoDasDisputas(lista) {
       `<div class="t dsp"><span>${compridoOuCurto(data, data.replace(/\/20(\d\d)$/, '/$1'))}</span>`,
       `<span><a class="k" href="#${enderecoDoJogo(jogo)}">${esc(jogo.a)}</a>`,
       `<small>${pontoDoCampeonato(jogo.c)}${esc(jogo.c)}, ${esc(faseCompleta(jogo))}</small></span>`,
-      `<b>${jogo.p.replace('x', ' × ')}</b><span class="q ${resultado}" title="${dica}">${resultado}</span></div>`,
+      `<b>${placarDaDisputa(jogo)}</b><span class="q ${resultado}" title="${dica}">${resultado}</span></div>`,
     ].join('');
   });
   return [

@@ -16,5 +16,8 @@ export function lerCalendario() {
   };
 }
 
+/** "calendario-mes-2026-13-01" não existe. */
+export const mesNaoExiste = () => !/-(0[1-9]|1[0-2])-/.test(lerCalendario().dia);
+
 export const enderecoDoCalendario = (forma, dia, filtrosDoLink = filtros) =>
   endereco(`calendario-${forma}-${dia}`, filtrosDoLink);

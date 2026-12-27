@@ -214,6 +214,11 @@ ERROS = [
     (mudar(SEMI_TG_2007, f="Semifinal Taça Guanabara"), "fase desconhecida em Carioca"),
     (na_lista("previstos", 0, f="Repescagem"), "fase desconhecida em Copa do Brasil: Repescagem"),
     (lambda d: (d["cadastro"]["campeonatos"].update(CP099={"nome": "Supercopa"}), jogo(d, COPA).update(c="CP099")), "não tem a lista de fases"),
+    # código escondido em um texto
+    *((lambda d, lista=lista: next(iter(d["cadastro"][lista].values())).update(curto="A<img src=x>"), "cadastro.json: sinal que não pode existir") for lista in ("campeonatos", "times", "estadios", "tecnicos")),
+    (lambda d: d["datas"]["pausas"][0].update(curto='A"'), "datas.json: sinal que não pode existir"),
+    (lambda d: d["jogadores"]["JG0001"].update(nome="A&lt;"), "jogadores.json: sinal que não pode existir"),
+    (na_lista("previstos", 0, n="<b>"), "previstos.json: sinal que não pode existir"),
     # estrutura: o que falta, o que sobra e o tipo errado
     *((lambda d, lista=lista: d["datas"].pop(lista), f"datas.json: falta {lista}") for lista in ("pausas", "janelas", "trocasNoBrasil")),
     *((lambda d, lista=lista: d["temporadas"].pop(lista), f"temporadas.json: falta {lista}") for lista in ("vagas", "serieB")),

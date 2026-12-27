@@ -51,7 +51,7 @@ function diaPrevisto(data, numero, classes, avisos, extras) {
 function placarOuHorario(jogo) {
   if (jogo.s) return `${jogo.gp} × ${jogo.gc}`;
   if (aguardaResultado(jogo)) return '<small class="ln">aguardando</small><small class="dj">aguard.</small>';
-  if (jogo.h) return jogo.h;
+  if (jogo.h) return esc(jogo.h);
   return jogo.j ? '<small class="ln">a confirmar</small><small class="dj">a conf.</small>' : '×';
 }
 
@@ -64,7 +64,7 @@ function diaDeJogo(jogo, numero, classes, avisos, extras) {
   const link = endereco(jogo.s ? 'jogos' : 'futuros', { d: jogo.d });
   return [
     `<a class="d c-${slug(jogo.c)}${estado}${classes}" href="${link}" title="${dica}">`,
-    `<i>${numero}<u>${casa ? 'Casa' : 'Fora'}</u></i><strong>${textoOuSigla(esc(jogo.a), sigla(jogo.a))}</strong>`,
+    `<i>${numero}<u>${casa ? 'Casa' : 'Fora'}</u></i><strong>${textoOuSigla(esc(jogo.a), esc(sigla(jogo.a)))}</strong>`,
     `<span class="rs"><b>${placarOuHorario(jogo)}</b>`,
     jogo.s ? `<span class="q ${jogo.s}" title="${RESULTADOS[jogo.s]}">${jogo.s}</span>` : '',
     `${jogo.k ? marcaDoDesfecho(jogo) : ''}</span>${avisos}`,
@@ -85,7 +85,8 @@ function avisoDaJanela(data, numero) {
   return null;
 }
 
-const nomesDaPausa = ({ tipo, nome, curto }) => {
+const nomesDaPausa = ({ tipo, ...pausa }) => {
+  const [nome, curto] = [esc(pausa.nome), esc(pausa.curto)];
   if (tipo == 'fifa') return ['da Data FIFA', 'FIFA'];
   if (tipo == 'parada') return ['da parada do Brasileirão', 'parada'];
   if (nome.startsWith('Mundial')) return ['do ' + nome, curto];
@@ -102,7 +103,7 @@ function avisosDePausa(data, numero) {
       if (data == pausa.inicio)
         return { texto: 'Início ' + nome, curto: 'Início ' + curto, classe: ' i ini', ate: diaMes(pausa.fim) };
       if (data == pausa.fim) return { texto: 'Fim ' + nome, curto: 'Fim ' + curto, classe: ' i fim' };
-      return { texto: pausa.nome, curto: pausa.curto, classe: '' };
+      return { texto: esc(pausa.nome), curto: esc(pausa.curto), classe: '' };
     });
 }
 
