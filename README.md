@@ -2,9 +2,9 @@
 
 Estatísticas do Vasco da Gama em todos os jogos oficiais do time principal desde 2006: resultados, retrospectos, artilheiros, cartões, tabus e recordes.
 
-**[Abrir o site](https://rogerdiasconde.github.io/vasco-em-numeros/)**
+**[Abrir o site](https://vascoemnumeros.github.io/)**
 
-O site ainda é um protótipo, e a base de dados está em expansão. A página [Sobre o projeto](https://rogerdiasconde.github.io/vasco-em-numeros/#sobre) diz de onde vêm os dados, o que ainda falta e os planos.
+O site ainda é um protótipo, e a base de dados está em expansão. A página [Sobre o projeto](https://vascoemnumeros.github.io/#sobre) diz de onde vêm os dados, o que ainda falta e os planos.
 
 ![Retrospecto contra o Fluminense: vitórias, empates, derrotas, gols e aproveitamento](docs/imagens/adversario.png)
 
@@ -77,7 +77,7 @@ Para abrir o site no seu computador ou rodar os testes, veja o [guia de testes](
 
 ## Encontrou um erro?
 
-[Relate um erro nos dados](https://github.com/rogerdiasconde/vasco-em-numeros/issues/new) com o jogo e a data, o que está errado e a fonte da informação certa. Sem fonte, o dado não muda.
+[Relate um erro nos dados](https://github.com/vascoemnumeros/vascoemnumeros.github.io/issues/new) com o jogo e a data, o que está errado e a fonte da informação certa. Sem fonte, o dado não muda.
 
 ## Licença
 

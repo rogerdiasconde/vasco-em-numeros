@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from versao import INDEX, RAIZ, index_certo
 
-SITE = "https://rogerdiasconde.github.io/vasco-em-numeros/"
+SITE = "https://vascoemnumeros.github.io/"
 
 
 def baixar(endereco):

@@ -46,7 +46,7 @@ const bloco = (titulo, itens) =>
     '</dl></section>',
   ].join('');
 
-const RELATAR = fora('https://github.com/rogerdiasconde/vasco-em-numeros/issues/new', 'Relate no GitHub');
+const RELATAR = fora('https://github.com/vascoemnumeros/vascoemnumeros.github.io/issues/new', 'Relate no GitHub');
 
 export const paginaSobre = () =>
   [
