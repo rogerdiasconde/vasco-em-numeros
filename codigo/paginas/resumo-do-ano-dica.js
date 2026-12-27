@@ -25,7 +25,8 @@ const tecnicoNoPonto = (linha, x) =>
 
 function textoDoJogo(marca) {
   const jogo = jogoDoEndereco(marca.getAttribute('href'));
-  const { t: detalhe, p: prevista } = marca.dataset;
+  // o navegador desfaz a proteção ao ler o atributo: precisa proteger de novo
+  const [detalhe, prevista] = [esc(marca.dataset.t), esc(marca.dataset.p)];
   if (!jogo) return `<b>${prevista}</b><br>${detalhe}`;
   const tecnico = jogo.n ? '<br>' + esc(jogo.n) : '';
   return `<a href="#${enderecoDoJogo(jogo)}"><b>${confronto(jogo)}</b></a><br>${detalhe}${tecnico}`;
@@ -49,7 +50,7 @@ function mostrarDica(e) {
   }
   const canto = area.getBoundingClientRect();
   const alvo = (marca || linha).getBoundingClientRect();
-  dica.innerHTML = marca ? textoDoJogo(marca) : `<b>${esc(faixa.dataset.n)}</b><br>${faixa.dataset.q}`;
+  dica.innerHTML = marca ? textoDoJogo(marca) : `<b>${esc(faixa.dataset.n)}</b><br>${esc(faixa.dataset.q)}`;
   dica.hidden = false;
   dica.style.top = alvo.bottom - canto.top + (marca ? 4 : -4) + 'px';
   centralizarDica(dica, (marca ? alvo.left : e.clientX) - canto.left, canto.width);

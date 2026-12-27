@@ -2,6 +2,7 @@
 
 import { goleiroDaDisputa, nomeDoJogador } from '../nucleo/dados.js';
 import { enderecoDoJogador, semFiltros } from '../nucleo/endereco.js';
+import { placarDaDisputa } from '../nucleo/jogo.js';
 import { esc, juntarComE } from '../nucleo/textos.js';
 import { linkDoFiltro, provisorio, tabela } from './linhas.js';
 
@@ -107,7 +108,7 @@ export function quadroDaDisputa(jogo) {
   const cabecalho = `<div class="t cob h"><span>Vasco</span><span></span><span></span><span>${esc(jogo.a)}</span></div>`;
   const goleiros = juntarComE(['V', 'A'].map(lado => linkDoJogador(goleiroDaDisputa(jogo, lado))));
   return [
-    `<section class="card"><h2>Disputa de pênaltis <small>${jogo.p.replace('x', ' × ')}</small></h2>`,
+    `<section class="card"><h2>Disputa de pênaltis <small>${placarDaDisputa(jogo)}</small></h2>`,
     `${tabela(cabecalho, linhas.join(''))}<p class="mut nt">Goleiros: ${goleiros}.</p></section>`,
   ].join('');
 }

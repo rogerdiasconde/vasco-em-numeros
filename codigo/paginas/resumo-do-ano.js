@@ -133,7 +133,7 @@ function fundoDaLinha(ano, { inicio, fim, posicao, largura }, tecnicos) {
   });
   const paradas = pausasDoAno(ano).map(pausa => {
     const lugar = `left:${posicao(pausa.inicio)}%;width:${largura(pausa.inicio, pausa.fim)}%`;
-    const dica = `${pausa.nome}, ${diaMes(pausa.inicio)} a ${diaMes(pausa.fim)}`;
+    const dica = `${esc(pausa.nome)}, ${diaMes(pausa.inicio)} a ${diaMes(pausa.fim)}`;
     return `<i class="yp" style="${lugar}" title="${dica}"></i>`;
   });
   const dia = hoje();

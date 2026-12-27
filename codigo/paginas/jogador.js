@@ -60,7 +60,7 @@ export function paginaDoJogador(texto) {
 function apresentacao(codigo, contra) {
   const times = timesDosGols(contra);
   return [
-    posicaoDe(codigo),
+    esc(posicaoDe(codigo)),
     times.length && `Contra o Vasco, marcou por ${esc(juntarComE(times))}`,
     !filtros.t && 'Dados desde 2006',
   ]
@@ -164,7 +164,7 @@ function blocoDasDisputas(disputas) {
     const link = `<a class="k" href="#${enderecoDoJogo(jogo)}">${confronto(jogo)}</a>`;
     const placar = jogo.p.split('x');
     const venceu = venceuADisputa(jogo);
-    const fim = `Vasco ${venceu ? 'venceu' : 'perdeu'} por ${(venceu ? placar : placar.reverse()).join(' × ')}`;
+    const fim = `Vasco ${venceu ? 'venceu' : 'perdeu'} por ${esc((venceu ? placar : placar.reverse()).join(' × '))}`;
     return linhaDupla(`Defendeu ${quantas('D')}, sofreu ${quantas('G')}`, link, `${fim}, ${esc(jogo.c)}`, dataCompleta(jogo.d));
   });
   return [

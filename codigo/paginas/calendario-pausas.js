@@ -3,6 +3,7 @@
 import { janelas, pausas, trocasNoBrasil } from '../nucleo/dados.js';
 import { diaMes, diasEntre } from '../nucleo/datas.js';
 import { guardarPreferencia, lerPreferencia } from '../nucleo/preferencias.js';
+import { esc } from '../nucleo/textos.js';
 import { enderecoDoCalendario, lerCalendario } from './calendario-endereco.js';
 
 export const noPeriodo = (dia, periodo) => dia >= periodo.inicio && dia <= periodo.fim;
@@ -32,7 +33,7 @@ function textoDaPausa(pausa) {
     pausa.tipo == 'copa' &&
     pausas.find(outra => outra.tipo == 'parada' && outra.inicio <= pausa.inicio && outra.fim >= pausa.fim);
   const nota = parada ? `. O Brasileirão para de ${datasDe(parada)}` : '';
-  return `<span><b>${pausa.nome}</b>, ${datasDe(pausa)}${nota}</span>`;
+  return `<span><b>${esc(pausa.nome)}</b>, ${datasDe(pausa)}${nota}</span>`;
 }
 
 export function pausasDoMes(mes) {
@@ -43,7 +44,7 @@ export function pausasDoMes(mes) {
   if (!temNoAno(pausas.filter(pausa => pausa.tipo == 'fifa'), mes)) return '';
   const proxima = pausas.find(pausa => mesDe(pausa.inicio) > mes && haMenosDeUmAno(mes, pausa.inicio));
   if (!proxima) return '<p class="pq">Nenhuma pausa neste mês.</p>';
-  const link = linkDoMes(proxima.inicio, `${proxima.nome}, a partir de ${diaMes(proxima.inicio)}`);
+  const link = linkDoMes(proxima.inicio, `${esc(proxima.nome)}, a partir de ${diaMes(proxima.inicio)}`);
   return `<p class="pq">Nenhuma pausa neste mês. A próxima é ${link}</p>`;
 }
 

@@ -69,7 +69,7 @@ function maisGolsNaTemporada(lista) {
   const linhas = visiveis.map(({ ano, codigo, gols }) => {
     const doAno = { ...filtros, t: ano };
     const linkDoAno = `<a href="${endereco('', doAno)}">${ano}</a>`;
-    return linhaDupla(linkDoJogador(codigo, doAno, 'class="k"'), plural(gols, 'gol', 'gols'), posicaoDe(codigo), linkDoAno);
+    return linhaDupla(linkDoJogador(codigo, doAno, 'class="k"'), plural(gols, 'gol', 'gols'), esc(posicaoDe(codigo)), linkDoAno);
   });
   return `<section class="card"><h2>Mais gols em uma temporada</h2>${tabela('', linhas.join(''))}</section>`;
 }

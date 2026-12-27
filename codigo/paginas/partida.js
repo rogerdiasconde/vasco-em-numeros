@@ -6,7 +6,7 @@ import { somar } from '../calculos/retrospecto.js';
 import { jogos, lugarPorExtenso, realizados } from '../nucleo/dados.js';
 import { dataCompleta, diaDaSemana } from '../nucleo/datas.js';
 import { ehLinkAntigo, endereco, enderecoDoJogo, jogoDoEndereco } from '../nucleo/endereco.js';
-import { confronto, emCasa, textoDoDesfecho } from '../nucleo/jogo.js';
+import { confronto, emCasa, placarDaDisputa, textoDoDesfecho } from '../nucleo/jogo.js';
 import { esc, slug } from '../nucleo/textos.js';
 import { comBotaoDeGols } from '../pecas/gols.js';
 import { paginaNaoAchei } from './nao-achei.js';
@@ -53,7 +53,7 @@ export function paginaDaPartida(texto) {
 function dadosDoJogo(jogo) {
   const { d, c, a, e, n, k, p } = jogo;
   const link = (filtro, valor) => linkDoFiltro(filtro, valor, SEM_FILTROS);
-  let hora = jogo.h || provisorio(true, 'horário a confirmar');
+  let hora = esc(jogo.h) || provisorio(true, 'horário a confirmar');
   if (jogo.j) hora = provisorio(true, 'dia e horário a confirmar');
   if (aguardaResultado(jogo)) hora = provisorio(true, 'aguardando resultado');
   const data = `<a href="#calendario-mes-${d.slice(0, 7)}-01">${provisorio(jogo.j, dataCompleta(d))}</a>`;
@@ -66,7 +66,7 @@ function dadosDoJogo(jogo) {
     ['Estádio', e ? link('e', e) : '<i class="nd">a definir</i>', `mando do ${emCasa(jogo) ? 'Vasco' : 'adversário'}`],
     n && ['Técnico', link('n', n)],
     k && [k == 'T' ? 'Título' : 'Mata-mata', `${marcaDoDesfecho(jogo)} ${textoDoDesfecho(jogo)}`],
-    p && ['Pênaltis', p.replace('x', ' × '), 'gols do Vasco primeiro'],
+    p && ['Pênaltis', placarDaDisputa(jogo), 'gols do Vasco primeiro'],
     dupla && [
       'Placar somado',
       `Vasco ${dupla.gp} × ${dupla.gc}`,

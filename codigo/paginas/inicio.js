@@ -75,7 +75,7 @@ function proximoJogo(jogo) {
   const semana = diaDaSemana(jogo.d) + (jogo.j ? ', a confirmar' : '');
   const caixas = [
     caixa('Data', `<b>${provisorio(jogo.j, diaMes(jogo.d))}</b>`, provisorio(jogo.j, semana) + quantoFalta(jogo)),
-    caixa('Horário', `<b>${jogo.h || aDefinir}</b>`),
+    caixa('Horário', `<b>${esc(jogo.h) || aDefinir}</b>`),
     caixa(
       'Estádio',
       `<b>${jogo.e ? linkDoFiltro('e', jogo.e, SEM_FILTROS) : aDefinir}</b>`,

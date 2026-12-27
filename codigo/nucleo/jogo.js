@@ -13,8 +13,11 @@ export const duelo = jogo => (emCasa(jogo) ? 'Vasco × ' + esc(jogo.a) : esc(jog
 /** Placar, se já houve jogo. Se não, só os times. */
 export const confronto = jogo => (jogo.s ? placar(jogo) : duelo(jogo));
 
+/** Pênaltis da disputa, com o Vasco primeiro: "4 × 3". */
+export const placarDaDisputa = (jogo, espaco = ' ') => esc(jogo.p.replace('x', `${espaco}×${espaco}`));
+
 export const quando = jogo => dataCompleta(jogo.d) + (jogo.j ? ', a confirmar' : '');
-export const horario = jogo => jogo.h || (jogo.s ? '' : 'a confirmar');
+export const horario = jogo => esc(jogo.h || (jogo.s ? '' : 'a confirmar'));
 
 /** Datas possíveis de um jogo sem dia confirmado: "12/05–14/05" ou "12–14/05". */
 export function intervaloDeDatas(jogo) {

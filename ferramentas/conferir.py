@@ -145,7 +145,31 @@ def conferir_listas(arquivo, conteudo, listas, tipo, erro):
     return [nome for nome in listas if isinstance(conteudo.get(nome), tipo)]
 
 
+def textos_de(valor):
+    """Todos os textos, em qualquer nível, com os nomes dos campos."""
+    if isinstance(valor, dict):
+        for campo, dentro in valor.items():
+            yield campo
+            yield from textos_de(dentro)
+    elif isinstance(valor, list):
+        for dentro in valor:
+            yield from textos_de(dentro)
+    elif isinstance(valor, str):
+        yield valor
+
+
+def conferir_textos(dados, erro):
+    """Nenhum dado do site usa estes sinais. Eles servem para esconder código em um nome."""
+    for arquivo in dados:
+        if arquivo.startswith("fontes/"):
+            continue  # não vai para a tela
+        for texto in textos_de(dados[arquivo]):
+            if re.search(r'[<>"&]', texto):
+                erro(f"{arquivo}.json: sinal que não pode existir em um texto (<, >, aspas ou &): {texto}")
+
+
 def conferir_estrutura(dados, erro):
+    conferir_textos(dados, erro)
     for arquivo in ("jogos", "posicoes", "previstos"):
         if not isinstance(dados[arquivo], list) or not all(isinstance(item, dict) for item in dados[arquivo]):
             erro(f"{arquivo}.json: deveria ser uma lista, com os campos de cada item")
