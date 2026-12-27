@@ -7,8 +7,8 @@ Abrem o site em um navegador de verdade, no tamanho de computador e de celular. 
 É preciso ter o Python 3 e o Git:
 
 ```bash
-git clone https://github.com/rogerdiasconde/vasco-em-numeros.git
-cd vasco-em-numeros
+git clone https://github.com/vascoemnumeros/vascoemnumeros.github.io.git
+cd vascoemnumeros.github.io
 python3 -m http.server 8000     # no Windows: py -m http.server 8000
 ```
 

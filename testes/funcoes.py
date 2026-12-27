@@ -175,14 +175,11 @@ with S() as p:
           return v('image').startsWith(v('url')+'icones/')&&i.naturalWidth==v('image:width')&&i.naturalHeight==v('image:height')&&v('description')==document.querySelector('meta[name=description]').content}''')
     T(P('imagem ao compartilhar o link'),compartilhar)
     def endereco_que_nao_existe():
-        # no ar, o site fica em /vasco-em-numeros/, e o GitHub entrega a 404.html em qualquer endereço errado
+        # no ar, o site fica na raiz do endereço, e o GitHub entrega a 404.html em qualquer endereço errado
         raiz=U.split('/index.html')[0];h=c.new_page();falhas=[]
-        def entregar(r):
-            nome=r.request.url.split('/vasco-em-numeros/')[1].split('?')[0].split('#')[0]
-            r.fulfill(path=RAIZ/('404.html' if nome.startswith('nada') else nome or 'index.html'))
-        h.route('**/vasco-em-numeros/**',entregar);h.on('response',lambda r:r.ok or falhas.append(r.url))
-        h.goto(raiz+'/vasco-em-numeros/nada/existe');certo='Página não encontrada' in h.inner_text('h1') and h.evaluate("getComputedStyle(document.body).backgroundColor")=='rgb(16, 16, 16)' and h.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        h.click('text=Ver todos os jogos');h.wait_for_selector('#m .gm:not(.h)');certo=certo and h.url.endswith('/vasco-em-numeros/#jogos');h.close();return certo and not falhas
+        h.route('**/nada/**',lambda r:r.fulfill(path=RAIZ/'404.html'));h.on('response',lambda r:r.ok or falhas.append(r.url))
+        h.goto(raiz+'/nada/existe');certo='Página não encontrada' in h.inner_text('h1') and h.evaluate("getComputedStyle(document.body).backgroundColor")=='rgb(16, 16, 16)' and h.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        h.click('text=Ver todos os jogos');h.wait_for_selector('#m .gm:not(.h)');certo=certo and h.url==raiz+'/#jogos';h.close();return certo and not falhas
     T(P('endereço que não existe'),endereco_que_nao_existe)
     # o "i" das explicações
     def explicacao():

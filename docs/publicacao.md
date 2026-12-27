@@ -6,6 +6,14 @@ O GitHub Pages publica a pasta raiz da `main`. Não há etapa de montagem: o que
 
 No ar desde 24/12/2026. Só o mantenedor suspende ou reabre: deixar o repositório privado tira o site do ar.
 
+## Endereço
+
+O site fica em https://vascoemnumeros.github.io/. Para ele abrir na raiz, o repositório precisa ser da organização `vascoemnumeros` e se chamar `vascoemnumeros.github.io`. Mudar um dos dois muda o endereço e quebra os links já enviados: o GitHub redireciona o repositório, mas não o site.
+
+Se o endereço mudar, trocar em `index.html` (imagem ao compartilhar), `404.html` (a linha `base`), `codigo/paginas/sobre.js`, `ferramentas/publicado.py`, `README.md`, `CLAUDE.md`, `testes/README.md` e neste documento.
+
+O nome do mantenedor não aparece no site nem nos arquivos. No histórico do git e nos pull requests, o usuário dele continua visível.
+
 ## Reabrir, se um dia for suspenso
 
 1. Conferir que nada privado está no repositório. **Ao ficar público, todo o histórico fica visível**, não só a versão atual.
@@ -44,8 +52,8 @@ A cópia de todas as versões é o próprio histórico do git. A planilha não f
 Com o Python instalado pelo site oficial e o Git, no PowerShell:
 
 ```powershell
-git clone https://github.com/rogerdiasconde/vasco-em-numeros.git
-cd vasco-em-numeros
+git clone https://github.com/vascoemnumeros/vascoemnumeros.github.io.git
+cd vascoemnumeros.github.io
 py -m pip install -r ferramentas/requisitos.txt
 py ferramentas/conferir.py
 ```

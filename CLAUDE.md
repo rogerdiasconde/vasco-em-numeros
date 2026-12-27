@@ -1,6 +1,6 @@
 # Vasco em Números
 
-Site estático com os jogos oficiais do time principal do Vasco desde 2006. Endereço: https://rogerdiasconde.github.io/vasco-em-numeros/, publicado pelo GitHub Pages.
+Site estático com os jogos oficiais do time principal do Vasco desde 2006. Endereço: https://vascoemnumeros.github.io/, publicado pelo GitHub Pages.
 
 **Mantenedor** é o responsável pelo projeto. É ele quem aprova mudanças nos dados, no produto e na `main`. As respostas a ele são sempre em português do Brasil, com frases curtas e sem termos técnicos desnecessários.
 
