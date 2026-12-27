@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Desenha os ícones do site, com a letra do próprio site: tela inicial do celular e aba do navegador.
+"""Desenha, com a letra do próprio site, os ícones da tela inicial e da aba e a imagem que aparece ao compartilhar o link.
 
 Só rodar para mudar o desenho: python3 ferramentas/icone.py
 Precisa de: pip install playwright pillow && playwright install chromium
@@ -24,6 +24,9 @@ i {{ width: 300px; height: 16px; margin-top: 18px; background: #d2203a; }}
 ESTILO_DA_ABA = "b { font-size: 188px; font-stretch: 62%; letter-spacing: 0; } i { width: 440px; height: 34px; margin-top: 22px; }"
 # o Android pode cortar em círculo: o desenho cabe nos 80% do meio
 ICONES = {"icone-512.png": (512, ""), "icone-192.png": (192, ""), "icone-180.png": (180, ""), "icone-48.png": (48, ESTILO_DA_ABA)}
+# ao compartilhar o link: 1200 x 630. Alguns aplicativos mostram só o quadrado do meio, e o texto cabe nele
+COMPARTILHAR = """body { height: 630px; } b { font-size: 184px; } i { width: 432px; height: 16px; margin-top: 24px; }
+u { font: 700 64px/1 Archivo; font-stretch: 87.5%; text-decoration: none; margin-top: 40px; }"""
 
 with S() as p:
     pagina = abrir(p).new_page(viewport={"width": 512, "height": 512})
@@ -33,4 +36,10 @@ with S() as p:
         pagina.wait_for_timeout(200)
         foto = Image.open(io.BytesIO(pagina.screenshot())).convert("RGB")
         foto.resize((lado, lado), Image.LANCZOS).save(RAIZ / "icones" / nome, optimize=True)
-print(len(ICONES), "ícones em icones/")
+    pagina.set_viewport_size({"width": 1200, "height": 630})
+    pagina.set_content(f"<style>{ESTILO}{COMPARTILHAR}</style><b>VASCO</b><i></i><u>em números</u>")
+    pagina.evaluate("document.fonts.load('900 100px Archivo')")
+    pagina.wait_for_timeout(200)
+    foto = Image.open(io.BytesIO(pagina.screenshot())).convert("RGB")
+    foto.save(RAIZ / "icones" / "compartilhar.png", optimize=True)
+print(len(ICONES), "ícones e a imagem de compartilhamento em icones/")

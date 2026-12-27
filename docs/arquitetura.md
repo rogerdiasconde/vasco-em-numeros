@@ -30,6 +30,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | Arquivo | Conteúdo |
 |---|---|
 | `index.html` | Estrutura da página, versão e lista de arquivos do código |
+| `404.html` | O que o GitHub Pages mostra em um endereço que não existe. Endereço errado depois do `#` é com `nao-achei.js` |
 | `codigo/` | Funções, descritas abaixo |
 | `estilo.css` | Visual: cores, tamanhos e posições. As medidas do começo seguem `padrao-visual.md` |
 | `dados/` | Os 13 arquivos de dados que o site lê, das próximas linhas até `jogadores.json` |
@@ -46,7 +47,7 @@ O jogo usa `#jogo-texto-codigo`, e o jogador, `#jogador-nome-codigo`, com os fil
 | `jogadores.json` | Nome e posição de cada jogador, pelo código |
 | `fontes/` | Fontes e pendências dos lances. Não são do site |
 | `archivo.woff2` | Fonte Archivo |
-| `site.webmanifest`, `icones/` | Nome e ícones para a tela inicial do celular e a aba. O desenho sai de `ferramentas/icone.py` |
+| `site.webmanifest`, `icones/` | Nome e ícones para a tela inicial do celular e a aba. O desenho sai de `ferramentas/icone.py`, que faz também `icones/compartilhar.png`, a imagem do link enviado no WhatsApp ou nas redes |
 | `ferramentas/atualizar.py` | Atualiza um jogo nos dados do site, depois de mostrar o que muda |
 | `ferramentas/lancar.py` | Parte do `atualizar.py` que lança gols, pênaltis, cartões e jogadores novos |
 | `ferramentas/conferir.py` | Confere os dados antes de cada envio |
