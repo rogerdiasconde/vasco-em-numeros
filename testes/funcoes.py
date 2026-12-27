@@ -6,7 +6,7 @@ A data fica parada em 23/12/2026, e os dados são os fixos de dados_fixos.py. Jo
 Rodar: python3 testes/funcoes.py
 Precisa de: pip install playwright && playwright install chromium
 """
-from comum import S, abrir, U, HOJE, NAVEGADOR, usar_dados_fixos
+from comum import S, abrir, U, HOJE, NAVEGADOR, usar_dados_fixos, RAIZ
 from dados_fixos import dados_fixos
 usar_dados_fixos();G=dados_fixos('jogos.json')
 FEITOS=sum('gp' in j for j in G);MARCADOS=len(G)-FEITOS
@@ -169,6 +169,21 @@ with S() as p:
           const certos=await Promise.all(todos.map(async([u,lado])=>{const i=new Image();i.src=u;await i.decode();return i.naturalWidth==lado&&i.naturalHeight==lado}));
           return certos.length==5&&certos.every(Boolean)&&new URL(m.start_url,l).pathname==new URL('./',location).pathname}''')
     T(P('ícones da tela inicial e da aba'),icones)
+    def compartilhar():
+        return g.evaluate('''async()=>{const v=n=>document.querySelector(`meta[property="og:${n}"]`).content,i=new Image();
+          i.src='icones/'+v('image').split('/icones/')[1];await i.decode();
+          return v('image').startsWith(v('url')+'icones/')&&i.naturalWidth==v('image:width')&&i.naturalHeight==v('image:height')&&v('description')==document.querySelector('meta[name=description]').content}''')
+    T(P('imagem ao compartilhar o link'),compartilhar)
+    def endereco_que_nao_existe():
+        # no ar, o site fica em /vasco-em-numeros/, e o GitHub entrega a 404.html em qualquer endereço errado
+        raiz=U.split('/index.html')[0];h=c.new_page();falhas=[]
+        def entregar(r):
+            nome=r.request.url.split('/vasco-em-numeros/')[1].split('?')[0].split('#')[0]
+            r.fulfill(path=RAIZ/('404.html' if nome.startswith('nada') else nome or 'index.html'))
+        h.route('**/vasco-em-numeros/**',entregar);h.on('response',lambda r:r.ok or falhas.append(r.url))
+        h.goto(raiz+'/vasco-em-numeros/nada/existe');certo='Página não encontrada' in h.inner_text('h1') and h.evaluate("getComputedStyle(document.body).backgroundColor")=='rgb(16, 16, 16)' and h.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        h.click('text=Ver todos os jogos');h.wait_for_selector('#m .gm:not(.h)');certo=certo and h.url.endswith('/vasco-em-numeros/#jogos');h.close();return certo and not falhas
+    T(P('endereço que não existe'),endereco_que_nao_existe)
     # o "i" das explicações
     def explicacao():
         go('rodadas');x=g.locator('#x-posicoes');b=g.locator('#i-posicoes');fechada=not x.is_visible() and b.get_attribute('aria-expanded')=='false'

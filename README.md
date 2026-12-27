@@ -56,7 +56,8 @@ HTML, CSS e JavaScript puros: sem servidor próprio, sem etapa de montagem e sem
 |---|---|
 | `index.html`, `estilo.css` | Estrutura e visual |
 | `codigo/` | Funções do site |
-| `icones/`, `site.webmanifest` | Ícone na tela inicial do celular |
+| `404.html` | Aviso de endereço que não existe |
+| `icones/`, `site.webmanifest` | Ícone na tela inicial do celular e imagem ao compartilhar o link |
 | `dados/` | Jogos, nomes, classificação, datas, gols, pênaltis e cartões |
 | `fontes/` | De onde veio cada gol, pênalti e cartão |
 | `ferramentas/` | Conferir os dados, atualizar um jogo e conferir a publicação |
