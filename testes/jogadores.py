@@ -326,6 +326,33 @@ with S() as p:
         ver(busca.locator("#m section[data-limite]:visible").count() == 1, "tabela de técnicos vazia à vista")
         busca.fill("#bs", "diniz")
         ver(any("Diniz" in linha for linha in busca.evaluate(VISIVEIS)), "a busca nos cartões não acha técnico")
+        # o nome continua ao trocar de aba e de filtro, mesmo passando por um recorte sem gols, e some fora de Jogadores
+        def continua(onde):
+            busca.wait_for_function("h => location.hash.startsWith(h) && document.querySelector('#m h1')", arg="#" + onde)
+            linhas = busca.evaluate(VISIVEIS)
+            ver(busca.input_value("#bs") == "vegetti" and all("Vegetti" in linha for linha in linhas), f"{onde}: a busca não continua, {linhas[:3]}")
+        busca.goto(U + "jogadores")
+        busca.fill("#bs", "vegetti")
+        for texto, onde in (("Gols sofridos", "jogadores-contra"), ("Cartões", "jogadores-cartoes"), ("Gols do Vasco", "jogadores")):
+            busca.click(f"#m .seg a:has-text('{texto}')")
+            continua(onde)
+        ver(len(busca.evaluate(VISIVEIS)) == 1, "Vegetti some ao voltar para a primeira aba")
+        for onde in ("jogadores--t-2025", "jogadores--t-2025--a-flamengo"):
+            busca.evaluate("h => location.hash = h", onde)
+            continua(onde)
+        busca.evaluate("location.hash = 'jogadores--t-2006--a-ponte-preta--c-carioca'")
+        busca.wait_for_selector("p:has-text('Nenhum gol neste recorte')")
+        busca.evaluate("location.hash = 'jogadores'")
+        busca.wait_for_selector("#bs")
+        continua("jogadores")
+        busca.fill("#bs", "")
+        busca.click("#m .seg a:has-text('Cartões')")
+        busca.wait_for_selector("#m .pct")
+        ver(busca.input_value("#bs") == "", "busca apagada voltou ao trocar de aba")
+        busca.fill("#bs", "vegetti")
+        busca.evaluate("location.hash = 'estadios'")
+        busca.wait_for_selector("h1:has-text('Estádios')")
+        ver(busca.input_value("#bs") == "", "o nome do jogador foi para Estádios")
         busca.close()
     ver(not erros, f"erros: {erros[:3]}")
 

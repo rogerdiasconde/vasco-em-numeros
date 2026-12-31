@@ -65,7 +65,7 @@ Espaço, grade, letra e larguras de tela: `padrao-visual.md`.
 
 **Cartões na página do jogo:** um quadro com os do Vasco, em ordem, com minuto, cor e nome. O vermelho diz se foi direto ou pelo segundo amarelo, e o técnico aparece como técnico. Sem minuto nas fontes, o lugar fica vazio, ou diz "no intervalo" ou "depois do jogo". Jogo sem cartão não tem o quadro.
 
-**Jogadores:** três abas: "Gols do Vasco", "Gols sofridos" e "Cartões". As duas primeiras têm os artilheiros, com gols, de pênalti e de falta. Em todas, filtros de temporada, campeonato, adversário e mando, e um campo que procura pelo nome, com ou sem acento, na lista inteira. Ele aparece com mais de 12 pessoas, não muda o lugar de cada artilheiro e, em Cartões, procura também os técnicos. Regras da conta:
+**Jogadores:** três abas: "Gols do Vasco", "Gols sofridos" e "Cartões". As duas primeiras têm os artilheiros, com gols, de pênalti e de falta. Em todas, filtros de temporada, campeonato, adversário e mando, e um campo que procura pelo nome, com ou sem acento, na lista inteira. O nome continua ao trocar de aba ou de filtro. O campo aparece com mais de 12 pessoas ou com um nome já buscado, não muda o lugar de cada artilheiro e, em Cartões, procura também os técnicos. Regras da conta:
 
 - Só gols desde 2006, em jogos oficiais. Disputa de pênaltis não entra.
 - Gol contra não conta para ninguém e aparece à parte. A frase do alto soma tudo, diz de qual lado foram os gols contra e fecha com o placar.

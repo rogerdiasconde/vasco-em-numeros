@@ -9,9 +9,9 @@ const TABELAS = '#m section[data-limite]';
 /** Atributo da linha que passa do limite, enquanto ninguém busca. */
 export const escondida = (i, limite) => (i >= tela[limite] ? ' hidden' : '');
 
-/** O mesmo campo das outras listas (#bs), com o número de pessoas ao lado (#bn). */
+/** O mesmo campo das outras listas (#bs), com o número de pessoas ao lado (#bn). Com um nome já buscado, aparece sempre. */
 export function campoDeJogadores(quantos) {
-  if (quantos <= CABEM_SEM_BUSCA) return '';
+  if (quantos <= CABEM_SEM_BUSCA && !history.state?.q) return '';
   return [
     '<div class="bs"><input id="bs" type="search" autocomplete="off" enterkeyhint="search" ',
     'placeholder="Buscar jogador" aria-label="Buscar jogador">',
