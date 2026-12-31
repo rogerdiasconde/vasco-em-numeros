@@ -32,9 +32,9 @@ const guardarVisitadas = () => {
 addEventListener('pagehide', guardarVisitadas);
 
 /** Escreve no histórico do navegador o número da tela atual. */
-export function guardarNoHistorico() {
+export function guardarNoHistorico(outros) {
   try {
-    history.replaceState({ ...history.state, i: atual }, '');
+    history.replaceState({ ...history.state, ...outros, i: atual }, '');
   } catch (e) {
     semHistorico = true;
   }
@@ -102,13 +102,21 @@ function listaDeOrigem({ h = '', listaDeOrigem = '' }) {
   return /^#(jogadores(-contra|-cartoes)?)(--|$)/.exec(h)?.[1] || '';
 }
 
+/** Nome buscado em Jogadores: continua ao trocar de aba ou de filtro. Sem o campo na tela, vale o último. */
+function buscaQueContinua() {
+  const ehJogadores = hash => /^#jogadores(-contra|-cartoes)?(--|$)/.test(hash || '');
+  if (!ehJogadores(visitadas[atual].h) || !ehJogadores(enderecoAtual())) return '';
+  return $('#bs') ? $('#bs').value : visitadas[atual].q || '';
+}
+
 function irParaTelaNova() {
+  const q = buscaQueContinua();
   const origem = listaDeOrigem(visitadas[atual]);
   atual++;
   visitadas.length = atual;
-  visitadas[atual] = { listaDeOrigem: origem };
+  visitadas[atual] = { listaDeOrigem: origem, q };
   Object.assign(tela, TELA_NOVA, { listaDeOrigem: origem });
-  guardarNoHistorico();
+  guardarNoHistorico(q && { q });
 }
 
 addEventListener('hashchange', () => {
