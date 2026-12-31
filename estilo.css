@@ -1633,6 +1633,8 @@ a.qd.tc[data-tn] { border-top: 5px solid var(--k0); }
 }
 
 .bs { position: relative; }
+/* fora de um quadro, o espaço da página basta */
+#m > .bs { margin-bottom: 0; }
 #bs { scroll-margin-top: 64px; }
 #bl {
   position: absolute;

@@ -51,7 +51,7 @@ document.addEventListener('keydown', e => {
 
 /** Enter abre o primeiro da lista. */
 document.addEventListener('keydown', e => {
-  if (e.key == 'Enter' && e.target.id == 'bs') $('#m .full .gr:not(.h):not([hidden]) .k')?.click();
+  if (e.key == 'Enter' && e.target.id == 'bs') $('#m :is(.full, [data-limite]:not([hidden])) .t:not(.h, [hidden]) .k')?.click();
 });
 
 // ---- busca geral: #bg é a janela e #bgr, os resultados

@@ -5,6 +5,7 @@ import { falta, jogadores, realizados } from '../nucleo/dados.js';
 import { atende, endereco, enderecoDoJogador, filtros, pagina, tela } from '../nucleo/endereco.js';
 import { esc, juntarComE, plural } from '../nucleo/textos.js';
 import { blocosDosCartoes } from './jogadores-cartoes.js';
+import { campoDeJogadores, escondida } from '../pecas/busca-de-jogadores.js';
 import { avisoDeFalta } from '../pecas/falta.js';
 import { barraDeFiltros } from '../pecas/filtros.js';
 import { compridoOuCurto, tabela } from '../pecas/linhas.js';
@@ -40,9 +41,9 @@ export function paginaJogadores() {
     '<div class="t art h"><span></span><span>Jogador</span><span>Gols</span>',
     `<span>${compridoOuCurto('De pênalti', 'Pên.')}</span><span>${compridoOuCurto('De falta', 'Falta')}</span></div>`,
   ].join('');
-  const linhas = todos.slice(0, tela.mostrados).map(jogador => linhaDoArtilheiro(jogador, contra));
+  const linhas = todos.map((jogador, i) => linhaDoArtilheiro(jogador, contra, escondida(i, 'mostrados')));
   return [
-    `${alto}<section class="card w"><h2>Artilheiros${botaoDeExplicacao('artilheiros')}</h2>`,
+    `${alto}${campoDeJogadores(todos.length)}<section class="card w" data-limite="mostrados"><h2>Artilheiros${botaoDeExplicacao('artilheiros')}</h2>`,
     explicacao('artilheiros', 'Gols em disputa de pênaltis não contam.'),
     `<p class="mut">${deQuemSaoOsGols(gols, todos.length)}</p>`,
     `${tabela(cabecalho, linhas.join(''))}${mostrarMais}</section>`,
@@ -67,7 +68,7 @@ function anosDosGols(lances) {
   return primeiro == ultimo ? `gols em ${primeiro}` : `gols de ${primeiro} a ${ultimo}`;
 }
 
-function linhaDoArtilheiro({ codigo, lugar, lances }, contra) {
+function linhaDoArtilheiro({ codigo, lugar, lances }, contra, esconder) {
   const detalhes = [
     posicaoDe(codigo),
     contra && !filtros.a && juntarComE(timesDosGols(lances)),
@@ -75,7 +76,7 @@ function linhaDoArtilheiro({ codigo, lugar, lances }, contra) {
   ].filter(Boolean);
   const link = enderecoDoJogador(codigo, filtros);
   return [
-    `<div class="t art"><span>${lugar}</span>`,
+    `<div class="t art"${esconder}><span>${lugar}</span>`,
     `<span><a class="k" href="${link}">${esc(jogadores[codigo].nome)}</a><small>${esc(detalhes.join(', '))}</small></span>`,
     `<b>${lances.length}</b><span>${quantosDoTipo(lances, 'P')}</span><span>${quantosDoTipo(lances, 'F')}</span></div>`,
   ].join('');

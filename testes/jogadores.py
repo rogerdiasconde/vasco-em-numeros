@@ -5,6 +5,7 @@ Precisa de: pip install playwright && playwright install chromium
 """
 import re
 import sys
+import unicodedata
 from collections import Counter, defaultdict
 
 from comum import S, U, abrir, usar_dados_fixos
@@ -25,6 +26,7 @@ CARTOES = dados_fixos("cartoes.json")
 GOLS, DISPUTAS, PERDIDOS = (dados_fixos(nome) for nome in ("gols.json", "disputas.json", "penaltis-perdidos.json"))
 TIMES = {codigo: time["nome"] for codigo, time in dados_fixos("cadastro.json")["times"].items()}
 nome = lambda codigo: JOGADORES[codigo]["nome"]
+simples = lambda texto: unicodedata.normalize("NFD", texto).encode("ascii", "ignore").decode().lower()
 codigo_de = lambda texto: next(c for c, j in JOGADORES.items() if j["nome"] == texto)
 
 
@@ -287,6 +289,44 @@ with S() as p:
               .map(a => a.textContent)""")
             ver(not fora, f"menu em {largura}: fora da janela {fora}")
             menu.click("#mn")
+    # busca por nome: na lista inteira, sem acento, sem mudar o lugar, nas três abas
+    VISIVEIS = "() => [...document.querySelectorAll('#m section[data-limite] .t:not(.h)')].filter(l => l.offsetHeight).map(l => l.innerText)"
+    for largura in (390, 1280):
+        busca = navegador.new_page(viewport={"width": largura, "height": 800})
+        busca.on("pageerror", lambda erro: erros.append(str(erro)))
+        for endereco, lado in (("jogadores", "V"), ("jogadores-contra", "A")):
+            certa = tabela(lado, set(JOGOS))
+            # o último da lista, longe dos 20 primeiros, escrito sem acento
+            ultimo = max(certa, key=lambda codigo: (certa[codigo][0], simples(nome(codigo))))
+            busca.goto(U + endereco)
+            busca.wait_for_selector("#m .art")
+            ver(len(busca.evaluate(VISIVEIS)) == 20 and busca.inner_text("#bn") == f"{len(certa)} no total", f"{endereco}: lista antes da busca")
+            busca.fill("#bs", simples(nome(ultimo)).upper())
+            esperados = sorted(f"{certa[c][0]} {nome(c)}" for c in certa if simples(nome(ultimo)) in simples(nome(c)))
+            lidos = sorted(" ".join(linha.split("\n")[:2]) for linha in map(lambda t: re.sub(r"\n+", "\n", t), busca.evaluate(VISIVEIS)))
+            ver(lidos == esperados, f"{endereco}: busca achou {lidos}, e não {esperados}")
+            ver(not busca.is_visible("#mais"), f"{endereco}: Mostrar mais durante a busca")
+            busca.fill("#bs", "xyzw")
+            ver(not busca.evaluate(VISIVEIS) and "Nenhum encontrado" in busca.inner_text("#bn"), f"{endereco}: busca sem resultado")
+            busca.fill("#bs", "")
+            ver(len(busca.evaluate(VISIVEIS)) == 20 and busca.is_visible("#mais"), f"{endereco}: apagar a busca não devolve a lista")
+        # Enter abre o primeiro, e o Voltar devolve a busca
+        busca.goto(U + "jogadores")
+        busca.fill("#bs", "vegetti")
+        busca.press("#bs", "Enter")
+        busca.wait_for_selector("h1:has-text('Vegetti')")
+        busca.click("#vol")
+        busca.wait_for_selector("#bs")
+        ver(busca.input_value("#bs") == "vegetti" and len(busca.evaluate(VISIVEIS)) == 1, "o Voltar perde a busca de jogador")
+        # cartões: a ordem escolhida mantém a busca, e a tabela sem ninguém some
+        busca.goto(U + "jogadores-cartoes")
+        busca.fill("#bs", "vegetti")
+        busca.click("#m section[data-limite] .so >> nth=0")
+        ver(busca.input_value("#bs") == "vegetti" and len(busca.evaluate(VISIVEIS)) == 1, "ordenar os cartões perde a busca")
+        ver(busca.locator("#m section[data-limite]:visible").count() == 1, "tabela de técnicos vazia à vista")
+        busca.fill("#bs", "diniz")
+        ver(any("Diniz" in linha for linha in busca.evaluate(VISIVEIS)), "a busca nos cartões não acha técnico")
+        busca.close()
     ver(not erros, f"erros: {erros[:3]}")
 
 print(f"{len(com_lances)} páginas de jogador")
