@@ -3,6 +3,7 @@
 import { cartoesDosJogos, ehTecnico, porPessoa } from '../calculos/cartoes.js';
 import { falta } from '../nucleo/dados.js';
 import { plural } from '../nucleo/textos.js';
+import { campoDeJogadores } from '../pecas/busca-de-jogadores.js';
 import { avisoDeFalta } from '../pecas/falta.js';
 import { tabelaDeJogadores } from '../pecas/tabela-de-jogadores.js';
 import { botaoDeExplicacao, explicacao } from '../pecas/explicacao.js';
@@ -30,15 +31,15 @@ export function blocosDosCartoes(lista) {
     const quantos = tipo => dele.filter(({ cartao }) => cartao.k == tipo).length;
     const vermelhos = dele.length - quantos('A');
     return [
-      `<section class="card w"><h2>${titulo}${botaoDeExplicacao(chave)}${tecnicos ? ' <small>desde 2019</small>' : ''}</h2>`,
+      `<section class="card w" data-limite="${limite}"><h2>${titulo}${botaoDeExplicacao(chave)}${tecnicos ? ' <small>desde 2019</small>' : ''}</h2>`,
       explicacao(chave, (tecnicos ? 'Técnicos passaram a levar cartão em 2019. ' : '') + PODE_FALTAR),
       `<p class="mut">${plural(quantos('A'), 'amarelo', 'amarelos')} e ${plural(vermelhos, 'vermelho', 'vermelhos')}</p>`,
       tabelaDeJogadores({
         chave, classe: 'pct', quem: tecnicos ? 'Técnico' : 'Jogador', colunas: COLUNAS, lista: porPessoa(dele), desempate,
-        limite, grupos: GRUPOS, comPosicao: !tecnicos,
+        limite, comBusca: true, grupos: GRUPOS, comPosicao: !tecnicos,
       }),
       '</section>',
     ].join('');
   });
-  return blocos.join('');
+  return campoDeJogadores(porPessoa(lances).length) + blocos.join('');
 }

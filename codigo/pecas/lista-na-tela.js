@@ -4,6 +4,7 @@ import { aproveitamento } from '../calculos/retrospecto.js';
 import { ESTADOS, lugarDe, nomesDeBusca } from '../nucleo/dados.js';
 import { endereco, filtros, LISTAS, pagina, tela } from '../nucleo/endereco.js';
 import { $, esc, plural, simplificar } from '../nucleo/textos.js';
+import { filtrarJogadores, temBuscaDeJogadores } from './busca-de-jogadores.js';
 import { descreverLinha } from './leitor-de-tela.js';
 import { ordemDaLista } from './listas.js';
 
@@ -96,6 +97,15 @@ function outroNome(link, busca) {
 export function filtrarLista() {
   const campo = $('#bs');
   if (!campo) return;
+  if (temBuscaDeJogadores()) filtrarJogadores();
+  else filtrarNomes(campo);
+  // o botão Voltar traz a busca de volta
+  try {
+    history.replaceState({ ...history.state, q: campo.value }, '');
+  } catch (e) {}
+}
+
+function filtrarNomes(campo) {
   const busca = simplificar(campo.value);
   const linhas = linhasDaLista();
   const avisos = [];
@@ -114,10 +124,6 @@ export function filtrarLista() {
   $('#bn').innerHTML = contagem;
   limitarLista();
   $('#ba').innerHTML = avisos.slice(0, 4).join('<br>');
-  // o botão Voltar traz a busca de volta
-  try {
-    history.replaceState({ ...history.state, q: campo.value }, '');
-  } catch (e) {}
 }
 
 /** Lista que abre embaixo do campo de busca, na página de adversários. */
